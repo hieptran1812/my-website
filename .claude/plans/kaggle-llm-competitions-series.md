@@ -28,7 +28,7 @@ Every rank, team, score, team count, prize, hardware limit and technical claim m
 ---
 
 
-**Learn-from-Kaggle quality rules (user, 2026-12-05):** **Figures must be intuitive (user, 2026-12-05):** each figure shows the idea, not a list of words: a redrawn board/state, a worked example with real numbers, a before/after, a chart of a real result; a reader should get the point from the picture plus caption in 10 seconds. Box-and-arrow flows max 2 per post; no figure whose boxes only restate the prose; every figure gets a caption that says what to look at. **References complete (user, 2026-12-05):** every scorecard row links its writeup (or says "no writeup"); every repo, paper, notebook and discussion thread used is linked inline at the claim it supports; the post ends with a `## References` section listing all of them (writeups by rank, code repos, papers for the techniques, competition overview/rules page). No bare claims about a team's method without a link.
+**Learn-from-Kaggle quality rules (user, 2026-12-05):** **Figures must be intuitive (user, 2026-12-05):** each figure shows the idea, not a list of words: a redrawn board/state, a worked example with real numbers, a before/after, a chart of a real result; a reader should get the point from the picture plus caption in 10 seconds. Box-and-arrow flows max 2 per post; no figure whose boxes only restate the prose; every figure gets a caption that says what to look at. **References complete (user, 2026-12-05):** every scorecard row links its writeup (or says "no writeup"); every repo, paper, notebook and discussion thread used is linked inline at the claim it supports; the post ends with a `## References` section listing all of them (writeups by rank, code repos, papers for the techniques, competition overview/rules page). No bare claims about a team's method without a link. **Every writeup mentioned (user, 2026-12-05):** enumerate ALL published solution writeups of the competition at any rank (Kaggle writeups tab + forum topics with solution/place in the title, via `.claude/scripts/kaggle-api.sh`), not only the top 10/20. Top 10 get full analysis subsections; every other writeup still gets at least one sentence naming its key idea, grouped by approach, plus its link in References. State the count ("N writeups found, all covered").
 
 ## Angle: what three years of Kaggle LLM competitions actually rewarded
 
@@ -155,7 +155,7 @@ Hackathon posts (Track F) swap 3 to 6 for: the brief and the judging rubric with
 
 | # | Slug | Competition | Earliest draft |
 |---|---|---|---|
-| G1 | `kaggle-gemma-4-developer-agent-solutions` | Gemma 4 Developer Agent (+ paper track) | after 2026-12-02 (re-fetch bank, p3 + p4 §15) |
+| G1 | `kaggle-gemma-4-developer-agent-solutions` | Gemma 4 Developer Agent (+ paper track) | after 2026-12-02 (re-fetch bank, p3 + p4 §15) | **BLOCKED 2026-12-05:** only 1st place (grader exploit, ruling pending) has a top-10 writeup; re-check after hosts announce winners (~1-2 weeks). Sources refreshed in `kaggle-llm-top20/gemma-4-developer-agent.md` (39 writeups listed). |
 | G2 | `kaggle-name-that-llm-solutions` | Name That LLM | after 2027-01-13 (re-fetch bank, p3) |
 
 ## Track H: Cross-cutting techniques (6 posts, 2–3k words)
@@ -195,3 +195,5 @@ Syntheses drawing only on the banks.
 
 **Correction from top-20 pass (2026-10-28):** Konwinski bank (p2 §9) reads 0.0165 scores as "~2 correct, 0 wrong"; the decoded triples in `kaggle-llm-top20/konwinski-prize.md` (2nd = 7 right / 5 wrong, 3rd = 6/4) supersede it. AIMO3 ranks 1 to 4 tie at 44.0 and 5 to 20 at 43.5: present the order as noise.
 **Hackathon bank corrections (top-20 pass 2026-10-28, supersede p4):** Swahili scores in p4 are wrong; Sports Sponsorship never ran its full 1.7M-token match; IDEA-E has no SFT stage; UniRad3s fine-tuned MedSigLIP, not MedGemma. Use the `kaggle-llm-top20/<hackathon>.md` files. Every hackathon number is the team's own claim: say so.
+
+**One figure per technique and per top-10 writeup (user, 2026-12-05):** every top-10 solution subsection carries at least one figure that pictures THAT solution's key mechanism (its board/state, its pipeline as what happens to one example, its numbers), and every distinct technique explained gets its own illustration (may be shared with the solution figure when it is the same idea). Long-tail writeups need no figure. Expect 10 to 15 figures per competition post; all through ONE figure-author dispatch (it may batch), all intuitive (10-second test), box-flows still max 2.

@@ -1296,6 +1296,8 @@ Source: https://www.kaggle.com/competitions/deep-past-initiative-machine-transla
 
 ## Google - The Gemma 4 Developer Agent Competition (discovered; ongoing, state as of 2026-10-27)
 
+**Refreshed 2026-12-05 (post-deadline):** private board final (verified flag set): 7,142 teams, 71,720 submissions, 58 public + 58 private tasks (scores floor k/58). 1st Yurnero 0.34 (20/58, public 1st) via an admitted evaluation exploit (writeup 764384; host had silently patched an earlier pytest-report exploit on 2026-11-18, thread 760126); 2nd zegggg and 3rd Frank G. at 0.22 from public ranks 2,729 and 4,307. Formal requests for a host ruling (764490, 764437) unanswered at fetch. Only 1 top-10 writeup; 20 writeups-tab entries + 19 forum posts in all. Full detail: `.claude/plans/kaggle-llm-top20/gemma-4-developer-agent.md`.
+
 **Why it belongs:** post-train Gemma 4 into an offline SWE-bench-style coding agent. The submission is an **agent
 config** (Google ADK YAML: prompts, sub-agents, skills, LoRA adapters), not a notebook of predictions. Running until
 December 2026, so only the setup and early forum findings exist.

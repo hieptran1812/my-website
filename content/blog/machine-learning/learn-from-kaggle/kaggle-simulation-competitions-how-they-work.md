@@ -8,20 +8,20 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 13
+readTime: 18
 ---
 
 In September 2020 the winner of Kaggle's Halite competition, Tom Van de Wiele, opened his writeup with a confession. He had spent a month trying to make deep reinforcement learning work: "after spending a month trying to get the ships to do anything different from standing still, I decided to move on." He won with more than 11,000 lines of hand-written rules. Five years later, the winner of Orbit Wars trained one 200M-parameter transformer by pure self-play for 15 billion steps and wrote that "spending time scaling training ... worked better than ... a domain-specific, smaller-scale solution". Same platform, same format, opposite answer.
 
 ![The approach strip: five families, and how many competitions each one won](/imgs/blogs/kaggle-simulation-competitions-how-they-work-1.webp)
 
-The strip above is the mental model for this whole series. Every winning agent falls into one of five families: **Rules** (hand-written logic, heuristics, statistical bots), **Search** (alpha-beta, BFS, Bayesian search over a hidden target), **Imitation** (supervised learning on other teams' replays), **RL self-play** (an agent trained by playing copies of itself) and **Hybrid** (imitation, then RL, then rule patches). Across the 17 competitions with a known winner, rules and RL self-play each took six. The interesting part is *when* each one won, and that is the series' central question: **what properties of a game decide whether rules, search or RL wins, and why did the line move in 2025?**
+The strip above is the mental model for this whole series. Every winning agent falls into one of five families: **Rules** (hand-written logic, heuristics, statistical bots), **Search** (alpha-beta, BFS, Bayesian search over a hidden target), **Imitation** (supervised learning on other teams' replays), **RL self-play** (an agent trained by playing copies of itself) and **Hybrid** (imitation, then RL, then rule patches). Across the 16 competitions in this series, RL self-play took six and rules five. The interesting part is *when* each one won, and that is the series' central question: **what properties of a game decide whether rules, search or RL wins, and why did the line move in 2025?**
 
-This post covers the format itself, because most later lessons are lessons about the format: what you submit, how the ladder ranks it, why local tests lie, and why the ladder leaks a training set. Every number comes from the series' writeup banks, built from Kaggle's own leaderboard and discussion data.
+This post covers the format itself, because most later lessons are lessons about the format: what you submit, how the ladder ranks it, why local tests lie, and why the ladder leaks a training set. It then maps the eight techniques that winners keep reusing, with the writeups that show each one. Every number comes from the series' writeup banks, built from Kaggle's own leaderboard and discussion data.
 
 ## 1. You submit an agent, not predictions
 
-In a **simulation competition** you upload a program, not a CSV, and Kaggle plays it against everyone else's program for weeks. Kaggle calls the format "Simulations". ConnectX, opened on 2020-01-03, was its "beta-version", and Kaggle's own recap calls Halite (June 2020) its first simulation competition.
+In a **simulation competition** you upload a program, not a CSV, and Kaggle plays it against everyone else's program for weeks. ConnectX (January 2020) was the beta; Kaggle calls Halite (June 2020) its first simulation competition.
 
 The program runs inside `kaggle-environments`, Kaggle's open-source game harness. Each game is an environment that calls your agent once per step with two objects: an **observation** (what you can see this turn) and a **configuration** (the fixed rules: board size, step limits, timeouts). Your agent returns an action. That is a Markov decision process with the opponent hidden inside the transition function. If that framing is new, the [MDP post](/blog/machine-learning/reinforcement-learning/markov-decision-processes) and [multi-agent RL fundamentals](/blog/machine-learning/reinforcement-learning/multi-agent-rl-fundamentals) cover it.
 
@@ -81,7 +81,7 @@ The clock shapes everything else, and it varies enormously:
 | Orbit Wars (2026) | 1 s per turn, plus 60 s overage | 100 MiB submission |
 | Kaggriculture (2026) | 1 s per step, plus 60 s overage | 720 steps per game |
 
-The **overage** budget is a bank of extra seconds for the whole game that any step can borrow from. Teams spend it deliberately: Hungry Geese's 2nd-place team spent overage time dynamically when their search policy was still shifting, and the Orbit Wars winner shipped a fallback 5M-parameter model for when the overage budget ran low. The Kore 2022 and Lux AI Season 3 budgets were never published, and those posts say so.
+The **overage** budget is a bank of extra seconds for the whole game that any step can borrow from. The Orbit Wars winner even shipped a fallback 5M-parameter model for when it ran low. The Kore 2022 and Lux AI Season 3 budgets were never published, and those posts say so.
 
 ## 2. The ladder: a Gaussian rating that ignores the score
 
@@ -155,7 +155,7 @@ copy 3: mu by day 600 1088 1130 1152 1165 1199 1205 1224 | final sigma 18
 
 Look at the right edge of the chart: the same agent, submitted three times, finishes 63 points apart, and across 200 copies the spread is 175 points. The rating's $\sigma$ claims about 18 points of uncertainty, yet early luck sends each copy to a different neighbourhood of opponents. Real leaderboards agree. Tom Van de Wiele "submitted 22 agents of which 16 would have taken the first place" in Halite. Kore 2022's winner watched the lead flip daily in the final period. Hungry Geese was decided by **1.3 rating points** (1312.8 against 1311.5). This is why top teams submit several variants near the deadline: on a noisy ladder, more tickets is a real strategy, and Santa 2020's winner said so explicitly, submitting the maximum number of agents to "make the most of the luck factor".
 
-Two more consequences of "margin ignored". First, a bot that wins narrowly every time beats a bot that wins big half the time, so teams optimise **win probability, not score**: nagiss validated his Santa 2020 agents on win rate rather than mean reward. Second, one exploitable corner case costs you every game against whoever finds it: in Kore 2022 a single `continue` in shared baseline code was exploited across many top agents.
+One more consequence of "margin ignored": a bot that wins narrowly every time beats a bot that wins big half the time, so teams optimise **win probability, not score**: nagiss validated his Santa 2020 agents on win rate rather than mean reward.
 
 ## 3. Why your local win rate lies
 
@@ -234,44 +234,84 @@ The ceiling is real, though. In Lux AI Season 1 the imitators finished 4th to 6t
 
 The timeline above is the third recurring visual; each competition post redraws it with its own dot ringed. It has three eras:
 
-| Competition | Final year | Teams | Winner | Family |
-| --- | --- | --- | --- | --- |
-| ConnectX | rolling | 252 now | no final ranking (no writeup) | Search (perfect solvers) |
-| Halite IV | 2020 | 1,139 | [Tom Van de Wiele](https://www.kaggle.com/competitions/halite/discussion/183543) | Rules |
-| Google Research Football | 2020 | 1,138 | [WeKick](https://www.kaggle.com/competitions/google-football/discussion/202232) | RL self-play + league |
-| Rock, Paper, Scissors | 2021 | 1,662 | [Where is my bag](https://www.kaggle.com/competitions/rock-paper-scissors/writeups/where-is-my-bag-1st-place-solution-where-is-my-bag) | Rules (bandit over bots) |
-| Santa 2020 | 2021 | 792 | [nagiss](https://www.kaggle.com/competitions/santa-2020/discussion/218453) | Imitation (GBDT on replays) |
-| Hungry Geese | 2021 | 879 | HandyRL (no writeup) | RL self-play + search |
-| Lux AI Season 1 | 2021 | 1,178 | [Toad Brigade](https://www.kaggle.com/competitions/lux-ai-2021/writeups/toad-brigade-toad-brigade-s-approach-deep-reinforc) | RL self-play |
-| Kore 2022 | 2022 | 469 | [Harm Buisman](https://www.kaggle.com/competitions/kore-2022/writeups/harm-buisman-1st-place-solution) | Rules + route search |
-| Lux AI Season 2 | 2023 | 646 | [ry_andy_](https://www.kaggle.com/competitions/lux-ai-season-2/writeups/ry-andy-1st-place-solution) | Rules + forward simulation |
-| LLM 20 Questions | 2024 | 832 | [c-number](https://www.kaggle.com/competitions/llm-20-questions/writeups/c-number-1st-place-solution) | Search (protocol + Bayesian) |
-| Efficient Chess | 2025 | 1,120 | [linrock](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/linrock-my-solution-cfish-nnue-data-1st) | Search (alpha-beta + NNUE) |
-| Lux AI Season 3 | 2025 | 701 | [Flat Neurons](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/flat-neurons-1st-place-approach-by-flat-neurons) | RL self-play |
-| Orbit Wars | 2026 | 4,729 | [Isaiah @ Tufa Labs](https://www.kaggle.com/competitions/orbit-wars/writeups/1st-place-solution-scaling-reinforcement-learnin) | RL self-play |
-| PTCG AI Battle | 2026 | 6,807 | [Luca](https://www.kaggle.com/competitions/pokemon-tcg-ai-battle-challenge-strategy/writeups/new-writeup-1784257142000) | RL self-play |
-| Kaggriculture | 2026 | 10,148 | [M & M & P & Q](https://www.kaggle.com/competitions/kaggriculture/discussion/745073) | Hybrid |
-| Maze Crawler | 2026 | 459 | [Maksim Savelev](https://www.kaggle.com/competitions/maze-crawler/writeups/maze-crawler-1st-place-preliminary-solution-wr) | Rules (heuristic BFS) |
+| Competition | Final year | Teams | Winner | Family | Writeups |
+| --- | --- | --- | --- | --- | --- |
+| ConnectX | rolling | 252 now | no final ranking (no writeup) | Search (perfect solvers) | [5](/blog/machine-learning/learn-from-kaggle/kaggle-connectx-solutions) |
+| Halite IV | 2020 | 1,139 | [Tom Van de Wiele](https://www.kaggle.com/competitions/halite/discussion/183543) | Rules | [11](/blog/machine-learning/learn-from-kaggle/kaggle-halite-iv-solutions) |
+| Google Research Football | 2020 | 1,138 | [WeKick](https://www.kaggle.com/competitions/google-football/discussion/202232) | RL self-play + league | [13](/blog/machine-learning/learn-from-kaggle/kaggle-google-research-football-solutions) |
+| Rock, Paper, Scissors | 2021 | 1,662 | [Where is my bag](https://www.kaggle.com/competitions/rock-paper-scissors/writeups/where-is-my-bag-1st-place-solution-where-is-my-bag) | Rules (bandit over bots) | [26](/blog/machine-learning/learn-from-kaggle/kaggle-rock-paper-scissors-solutions) |
+| Santa 2020 | 2021 | 792 | [nagiss](https://www.kaggle.com/competitions/santa-2020/discussion/218453) | Imitation (GBDT on replays) | [19](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2020-candy-cane-solutions) |
+| Hungry Geese | 2021 | 879 | HandyRL (no writeup) | RL self-play + search | [12](/blog/machine-learning/learn-from-kaggle/kaggle-hungry-geese-solutions) |
+| Lux AI Season 1 | 2021 | 1,178 | [Toad Brigade](https://www.kaggle.com/competitions/lux-ai-2021/writeups/toad-brigade-toad-brigade-s-approach-deep-reinforc) | RL self-play | [15](/blog/machine-learning/learn-from-kaggle/kaggle-lux-ai-season-1-solutions) |
+| Kore 2022 | 2022 | 469 | [Harm Buisman](https://www.kaggle.com/competitions/kore-2022/writeups/harm-buisman-1st-place-solution) | Rules + route search | [14](/blog/machine-learning/learn-from-kaggle/kaggle-kore-2022-solutions) |
+| Lux AI Season 2 | 2023 | 646 | [ry_andy_](https://www.kaggle.com/competitions/lux-ai-season-2/writeups/ry-andy-1st-place-solution) | Rules + forward simulation | [19](/blog/machine-learning/learn-from-kaggle/kaggle-lux-ai-season-2-solutions) |
+| LLM 20 Questions | 2024 | 832 | [c-number](https://www.kaggle.com/competitions/llm-20-questions/writeups/c-number-1st-place-solution) | Search (protocol + Bayesian) | [22](/blog/machine-learning/learn-from-kaggle/kaggle-llm-20-questions-solutions) |
+| Efficient Chess | 2025 | 1,120 | [linrock](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/linrock-my-solution-cfish-nnue-data-1st) | Search (alpha-beta + NNUE) | [13](/blog/machine-learning/learn-from-kaggle/kaggle-efficient-chess-ai-solutions) |
+| Lux AI Season 3 | 2025 | 701 | [Flat Neurons](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/flat-neurons-1st-place-approach-by-flat-neurons) | RL self-play | [17](https://www.kaggle.com/competitions/lux-ai-season-3/writeups) |
+| Orbit Wars | 2026 | 4,729 | [Isaiah @ Tufa Labs](https://www.kaggle.com/competitions/orbit-wars/writeups/1st-place-solution-scaling-reinforcement-learnin) | RL self-play | [41](https://www.kaggle.com/competitions/orbit-wars/writeups) |
+| PTCG AI Battle | 2026 | 6,807 | [Luca](https://www.kaggle.com/competitions/pokemon-tcg-ai-battle-challenge-strategy/writeups/new-writeup-1784257142000) | RL self-play | [938 reports](https://www.kaggle.com/competitions/pokemon-tcg-ai-battle-challenge-strategy/writeups) |
+| Kaggriculture | 2026 | 10,148 | [M & M & P & Q](https://www.kaggle.com/competitions/kaggriculture/discussion/745073) | Hybrid | [48](https://www.kaggle.com/competitions/kaggriculture/writeups) |
+| Maze Crawler | 2026 | 459 | [Maksim Savelev](https://www.kaggle.com/competitions/maze-crawler/writeups/maze-crawler-1st-place-preliminary-solution-wr) | Rules (heuristic BFS) | [4](https://www.kaggle.com/competitions/maze-crawler/writeups) |
 
-Hollow dots mark side events with no writeup or still open: the Halite Playground, the Kore and Lux 2022 Betas, and the PTCG Playground (open until January 2027). Lux AI Season 2's NeurIPS Stage 2 went to ry_andy_ again.
+The Writeups column counts every published solution writeup at any rank, from each writeups tab plus every forum topic titled as a solution or placing: **279 writeups across 15 competitions, plus 938 PTCG strategy-track reports**, each count linked to the competition post that covers the full set, or to Kaggle's writeups tab where that post is still to come.
 
 **Era 1, 2020 to 2021: the first experiments.** Rules, search and imitation took four of seven. Deep RL took three, and only where the game handed it a gift: Football let each team control one active player and allowed dense shaping, and Lux AI Season 1's Toad Brigade found that **a single network commanding every unit at once** sidesteps the per-unit [credit-assignment problem](/blog/machine-learning/reinforcement-learning/the-credit-assignment-problem) that had sunk RL in Halite.
 
 **Era 2, 2022 to early 2025: rules strike back.** Kore, Lux AI Season 2, 20 Questions and Chess all went to rules or search. Kore's flight plans were public, so the future could be simulated analytically. Lux AI Season 2's best RL agent, flg, finished 4th. In Chess, no RL agent made the top 10; RL entered only through the Leela Chess Zero self-play data used to train the winner's tiny network.
 
-**Era 3, 2025 to 2026: RL takes over.** From Lux AI Season 3 on, self-play RL, often bootstrapped from imitation, won every prize-money competition: Lux S3 (RL 1st and 2nd), Orbit Wars (RL 1st to 3rd), PTCG (all eight Strategy winners used self-play) and Kaggriculture (imitation, then self-play PPO, then rule patches). The levers that moved: faster environments (JAX-vectorised Lux, a Rust rewrite of Orbit Wars), engine source released on request (credited by the PTCG winner), imitation bootstrap from replays, and a KL anchor to a previous model. The [PPO post](/blog/machine-learning/reinforcement-learning/proximal-policy-optimization-ppo) and the [Atari to AlphaGo survey](/blog/machine-learning/reinforcement-learning/rl-for-game-playing-atari-to-alphago) cover the algorithms these teams scaled.
+**Era 3, 2025 to 2026: RL takes over.** From Lux AI Season 3 on, self-play RL, often bootstrapped from imitation, won every prize-money competition: Lux S3 (RL 1st and 2nd), Orbit Wars (RL 1st to 3rd), PTCG (all eight Strategy winners used self-play) and Kaggriculture (imitation, then self-play PPO, then rule patches). The [PPO post](/blog/machine-learning/reinforcement-learning/proximal-policy-optimization-ppo) and the [Atari to AlphaGo survey](/blog/machine-learning/reinforcement-learning/rl-for-game-playing-atari-to-alphago) cover the algorithms these teams scaled.
 
-The counterpoint keeps the story honest: Maze Crawler, a two-month Playground with no prize, went to "a fully heuristic agent: no learning, no search tree". RL wins when someone can afford to scale it.
+The counterpoint: Maze Crawler, a prize-less Playground, went to "a fully heuristic agent: no learning, no search tree". RL wins when someone can afford to scale it.
 
-A recurring cast carried lessons across eras. Tom Van de Wiele won Halite with rules after RL failed, then took 3rd in Football with clone-then-RL. LiamK and Isaiah Pressman went from 2nd in Hungry Geese (cloning plus MCTS) to 1st in Lux AI Season 1 with pure RL, having started with rules because rules had won Halite; Isaiah later took 2nd in Lux S3 and won Orbit Wars. The HandyRL authors went from 5th in Football to 1st in Hungry Geese with the same library.
+## 6. The eight techniques that keep winning
 
-## 6. Four things the banks cannot tell you
+The five families say *who* won. Underneath them sit eight techniques that winners reuse from game to game, usually several at once.
 
-Every rank, score and method in this series comes from a writeup or leaderboard, and gaps stay gaps. Four recur: the **Hungry Geese 1st-place writeup was deleted**, so HandyRL's final architecture, search and compute are unknown; **WeKick never published compute or code**; teams with **no writeup** (Halite 3rd convexOptimization, Rock Paper Scissors 3rd Stas Sl, Lux S1 3rd skyramp) are named as such, never given a method; and **ConnectX has no final standings**, because its leaderboard rolls.
+![Technique matrix: sixteen competitions by eight winning techniques, with self-play RL and hand-written rules the two busiest columns](/imgs/blogs/kaggle-simulation-competitions-how-they-work-7.webp)
 
-## 7. How to read the rest of the series
+By column, self-play RL appears in 7 of the 16 winners and hand-written rules in 6. By row, 11 of 16 winners combine two or more techniques, so "rules versus RL" is a simplification.
 
-Each competition post follows one skeleton: strip, game card, the deciding constraint, a sourced scorecard, the winner taken apart down to a toy version, runners-up, what failed, and lessons. This wave covers the first experiments: *ConnectX*, *Halite IV*, *Google Research Football*, *Rock, Paper, Scissors* and *Santa 2020 Candy Cane*. Later waves cover Hungry Geese through Maze Crawler, six technique posts and a capstone playbook.
+**Rules and role planners.** Hand-written logic wins when the state is fully visible and the strategic ideas are few but sharp. Tom Van de Wiele's [Halite agent](https://www.kaggle.com/competitions/halite/discussion/183543) scores every square of the 21 by 21 board for each ship (collect, return, build, attack) and assigns tasks through a priority planner. [Raine Force](https://www.kaggle.com/competitions/halite/writeups/raine-force-raine-force-writeup-2nd-place-solution) took 2nd with stateful, priority-sorted "Projects" that hold several ships and a halite budget across turns. In Lux AI Season 2, [ry_andy_](https://www.kaggle.com/competitions/lux-ai-season-2/writeups/ry-andy-1st-place-solution) gave about ten unit roles their own goal state machines. Roles turn one multi-unit problem into local ones a human can debug.
+
+![Rules: one ship's score map picks its target, and every other ship gets a role](/imgs/blogs/kaggle-simulation-competitions-how-they-work-9.webp)
+
+**Forward simulation and route search.** When the rules are deterministic and the opponent's commitments are public, you can play the future out instead of guessing it. [Harm Buisman](https://www.kaggle.com/competitions/kore-2022/writeups/harm-buisman-1st-place-solution) won Kore 2022 with a tree search over almost every candidate flight route, its depth tuned to the time left and its cache kept between turns. ry_andy_ spent about 2.9 seconds per call rolling his units forward to get a 5 to 50 step plan. [Maksim Savelev](https://www.kaggle.com/competitions/maze-crawler/writeups/maze-crawler-1st-place-preliminary-solution-wr) drove all of Maze Crawler's movement from one scored first-move BFS. Orbit Wars' 2nd place, [Hober Malloc](https://www.kaggle.com/competitions/orbit-wars/writeups/2nd-place-solution-for-orbit-wars), fed its network each body's simulated states for the next 19 steps.
+
+![Forward simulation: play each candidate route out and keep the best result](/imgs/blogs/kaggle-simulation-competitions-how-they-work-10.webp)
+
+**Tree search with an exact or learned evaluator.** Search wins where the branching is narrow and the clock allows depth. ConnectX's leaders combined a 19-ply opening book with negamax alpha-beta ([Taaha Khan's thread](https://www.kaggle.com/competitions/connectx/discussion/188305)). In Efficient Chess, [linrock](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/linrock-my-solution-cfish-nnue-data-1st) stripped Cfish down to fit the size cap and paired it with a tiny NNUE trained on 10B Stockfish-scored positions plus 12B positions from Leela Chess Zero's RL runs. LLM 20 Questions was search in disguise: [c-number](https://www.kaggle.com/competitions/llm-20-questions/writeups/c-number-1st-place-solution) weighted 116,937 nouns by frequency and a GPT-4o-mini "thing-ness" score, then bisected *probability mass* rather than word count. In Hungry Geese, [Goosebumps](https://www.kaggle.com/competitions/hungry-geese/writeups/goosebumps-goosebumps-solution-2nd-place) ran PUCT MCTS on a cloned policy; it reported that the winners also paired their network with search, hence the question mark.
+
+![Search over a weighted prior: splitting by probability mass halves the uncertainty, splitting by count does not](/imgs/blogs/kaggle-simulation-competitions-how-they-work-11.webp)
+
+**Imitation from replays.** Beyond section 4's examples, Lux S3's [aDg4b](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/adg4b-imitation-learning-3rd-place-solution) re-derived features from each cloned agent's fogged view and kept only won matches. Kaggriculture's [M & M & P & Q](https://www.kaggle.com/competitions/kaggriculture/discussion/745073) alternated behaviour cloning with self-play PPO, taking demonstrations from public replays and from their own heuristic planner ([code](https://github.com/msdsm/kaggriculture-1st-solution)).
+
+![Imitation: clone from the fogged view the agent actually had, not the full replay](/imgs/blogs/kaggle-simulation-competitions-how-they-work-12.webp)
+
+**Self-play RL with one network for the whole board.** This is the technique that took over in 2025, and the trick that unlocked it dates from 2021. [Toad Brigade](https://www.kaggle.com/competitions/lux-ai-2021/writeups/toad-brigade-toad-brigade-s-approach-deep-reinforc) let one network see the whole Lux board and emit an action for every unit on every square at once, so no unit needed its own reward.
+
+![One network for the whole board: per-unit agents cannot tell which unit earned the reward, a board-in, board-out network never has to ask](/imgs/blogs/kaggle-simulation-competitions-how-they-work-8.webp)
+
+Every later RL winner kept that shape with a bigger body. [Flat Neurons](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/flat-neurons-1st-place-approach-by-flat-neurons) stacked 24 residual blocks, a ConvLSTM for memory and 4 transformer blocks over the Lux S3 map. The [Orbit Wars winner](https://www.kaggle.com/competitions/orbit-wars/writeups/1st-place-solution-scaling-reinforcement-learnin) used one 200M-parameter transformer in which each source picks its target by attention. PTCG's [Luca](https://www.kaggle.com/competitions/pokemon-tcg-ai-battle-challenge-strategy/writeups/new-writeup-1784257142000) used a 2.24M-parameter transformer over card and option tokens.
+
+**Anchors and leagues.** Self-play is unstable: an agent can forget how to beat old strategies. One fix is a KL penalty that keeps the new policy near a reference: [Raw Beast](https://www.kaggle.com/competitions/google-football/discussion/200709) anchored to its clone, Toad Brigade to a frozen teacher, Flat Neurons to a frozen best model, and the Orbit Wars winner to its previous best checkpoint. The other is a diverse opponent pool: WeKick's league of distinct styles was worth about 100 Elo internally, and both Lux AI Season 1's 2nd place, [RL is all you need](https://www.kaggle.com/competitions/lux-ai-2021/writeups/rl-is-all-you-need-rliayn-s-approach-online-deep-r), and Orbit Wars' 3rd place, [Felix M Neumann](https://www.kaggle.com/competitions/orbit-wars/writeups/3rd-place-ab-in-den-orbit), sampled opponents by prioritised fictitious self-play.
+
+![Plain self-play circles a strategy cycle; a league plus a KL anchor holds the policy steady](/imgs/blogs/kaggle-simulation-competitions-how-they-work-13.webp)
+
+**Fast engines.** RL is hungry for games. In 2021 the Lux runners-up named the slow engine as their bottleneck; by 2025 top teams built the simulator first: [Frog Parade](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/frog-parade-frog-parade-s-solution), Lux S3's 2nd place, rewrote the engine in Rust with parity tests; Felix M Neumann wrote Orbit Wars in JAX; Luca drove the official C++ PTCG engine with batched calls at 40,000 to 60,000 samples per second on four GPUs.
+
+![A rewritten engine earns trust through parity tests, which also caught a bug in the official one](/imgs/blogs/kaggle-simulation-competitions-how-they-work-14.webp)
+
+**Opponent modelling.** [Where is my bag](https://www.kaggle.com/competitions/rock-paper-scissors/writeups/where-is-my-bag-1st-place-solution-where-is-my-bag) ran a Dirichlet-sampled bandit over a pool of predictor bots. nagiss's features included how often the opponent re-pulled each machine, and [Dmitriy Guller](https://www.kaggle.com/competitions/santa-2020/discussion/216536), 4th in Santa, went further with an LSTM estimating the opponent's beliefs plus deliberate deception. Flat Neurons predicted enemy positions under fog, and Luca inferred the opponent's hand from the game history.
+
+![Opponent modelling: sample a weight per predictor bot from its record and play the top draw](/imgs/blogs/kaggle-simulation-competitions-how-they-work-15.webp)
+
+## 7. Four things the banks cannot tell you
+
+Gaps stay gaps: the **Hungry Geese 1st-place writeup was deleted**, **WeKick never published compute or code**, teams with **no writeup** (Halite 3rd convexOptimization, Rock Paper Scissors 3rd Stas Sl, Lux S1 3rd skyramp) are never given a method, and **ConnectX has no final standings**.
+
+## 8. How to read the rest of the series
+
+Each competition post follows one skeleton: strip, game card, the deciding constraint, a sourced scorecard, the winner taken apart down to a toy version, runners-up, what failed, and lessons. The first wave covers the first experiments: [ConnectX](/blog/machine-learning/learn-from-kaggle/kaggle-connectx-solutions), [Halite IV](/blog/machine-learning/learn-from-kaggle/kaggle-halite-iv-solutions), [Google Research Football](/blog/machine-learning/learn-from-kaggle/kaggle-google-research-football-solutions), [Rock, Paper, Scissors](/blog/machine-learning/learn-from-kaggle/kaggle-rock-paper-scissors-solutions) and [Santa 2020 Candy Cane](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2020-candy-cane-solutions). Later waves cover Hungry Geese through Maze Crawler, six technique posts and a capstone playbook.
 
 If you are entering a simulation competition next week, this post reduces to five rules:
 
@@ -299,10 +339,12 @@ If you are entering a simulation competition next week, this post reduces to fiv
 - [Lux AI Season 3](https://www.kaggle.com/competitions/lux-ai-season-3)
 - [Orbit Wars](https://www.kaggle.com/competitions/orbit-wars)
 - PTCG AI Battle: [leaderboard](https://www.kaggle.com/competitions/pokemon-tcg-ai-battle/leaderboard), [strategy track hackathon winners](https://www.kaggle.com/competitions/pokemon-tcg-ai-battle-challenge-strategy/hackathon-winners)
-- Kaggriculture: [leaderboard](https://www.kaggle.com/competitions/kaggriculture/leaderboard), [organiser recap](https://www.kaggle.com/competitions/kaggriculture/discussion/751368)
+- Kaggriculture: [leaderboard](https://www.kaggle.com/competitions/kaggriculture/leaderboard), [writeups](https://www.kaggle.com/competitions/kaggriculture/writeups), [organiser recap](https://www.kaggle.com/competitions/kaggriculture/discussion/751368)
 - [Maze Crawler](https://www.kaggle.com/competitions/maze-crawler)
 
 **Writeups by rank**
+
+- Full writeup lists: [Lux AI Season 3](https://www.kaggle.com/competitions/lux-ai-season-3/writeups), [Orbit Wars](https://www.kaggle.com/competitions/orbit-wars/writeups), [PTCG strategy reports](https://www.kaggle.com/competitions/pokemon-tcg-ai-battle-challenge-strategy/writeups), [Maze Crawler](https://www.kaggle.com/competitions/maze-crawler/writeups)
 
 - ConnectX: [solved-game thread](https://www.kaggle.com/competitions/connectx/discussion/124397), [alpha-beta + opening book](https://www.kaggle.com/competitions/connectx/discussion/188305), [later thread](https://www.kaggle.com/competitions/connectx/discussion/310075)
 - Halite IV, 1st, Tom Van de Wiele: [writeup](https://www.kaggle.com/competitions/halite/discussion/183543)
@@ -313,17 +355,22 @@ If you are entering a simulation competition next week, this post reduces to fiv
 - Santa 2020, 1st, nagiss: [writeup](https://www.kaggle.com/competitions/santa-2020/discussion/218453)
 - Santa 2020, 2nd, kibuna: [writeup](https://www.kaggle.com/competitions/santa-2020/discussion/221030)
 - Santa 2020, 3rd: [writeup](https://www.kaggle.com/competitions/santa-2020/discussion/220634)
+- Santa 2020, 4th, Dmitriy Guller: [writeup](https://www.kaggle.com/competitions/santa-2020/discussion/216536)
 - Hungry Geese, 1st, HandyRL: no writeup
 - Hungry Geese, 2nd, Goosebumps: [writeup](https://www.kaggle.com/competitions/hungry-geese/writeups/goosebumps-goosebumps-solution-2nd-place)
 - Lux AI Season 1, 1st, Toad Brigade: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/writeups/toad-brigade-toad-brigade-s-approach-deep-reinforc)
+- Lux AI Season 1, 2nd, RL is all you need: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/writeups/rl-is-all-you-need-rliayn-s-approach-online-deep-r)
 - Lux AI Season 1, 5th, ironbar: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293911)
 - Kore 2022, 1st, Harm Buisman: [writeup](https://www.kaggle.com/competitions/kore-2022/writeups/harm-buisman-1st-place-solution)
 - Lux AI Season 2, 1st, ry_andy_: [writeup](https://www.kaggle.com/competitions/lux-ai-season-2/writeups/ry-andy-1st-place-solution)
 - LLM 20 Questions, 1st, c-number: [writeup](https://www.kaggle.com/competitions/llm-20-questions/writeups/c-number-1st-place-solution)
 - Efficient Chess, 1st, linrock: [writeup](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/linrock-my-solution-cfish-nnue-data-1st)
 - Lux AI Season 3, 1st, Flat Neurons: [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/flat-neurons-1st-place-approach-by-flat-neurons)
+- Lux AI Season 3, 2nd, Frog Parade: [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/frog-parade-frog-parade-s-solution)
 - Lux AI Season 3, 3rd, adg4b: [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/adg4b-imitation-learning-3rd-place-solution)
 - Orbit Wars, 1st, Isaiah @ Tufa Labs: [writeup](https://www.kaggle.com/competitions/orbit-wars/writeups/1st-place-solution-scaling-reinforcement-learnin)
+- Orbit Wars, 2nd, Hober Malloc: [writeup](https://www.kaggle.com/competitions/orbit-wars/writeups/2nd-place-solution-for-orbit-wars)
+- Orbit Wars, 3rd, Felix M Neumann: [writeup](https://www.kaggle.com/competitions/orbit-wars/writeups/3rd-place-ab-in-den-orbit)
 - PTCG AI Battle, 1st, Luca: [writeup](https://www.kaggle.com/competitions/pokemon-tcg-ai-battle-challenge-strategy/writeups/new-writeup-1784257142000)
 - Kaggriculture, 1st, M & M & P & Q: [preview](https://www.kaggle.com/competitions/kaggriculture/discussion/745073)
 - Maze Crawler, 1st, Maksim Savelev: [preliminary writeup](https://www.kaggle.com/competitions/maze-crawler/writeups/maze-crawler-1st-place-preliminary-solution-wr)
@@ -332,3 +379,5 @@ If you are entering a simulation competition next week, this post reduces to fiv
 
 - Halite IV, 1st: [ttvand/Halite](https://github.com/ttvand/Halite)
 - Hungry Geese, 1st: [DeNA/HandyRL](https://github.com/DeNA/HandyRL)
+- Lux AI Season 1, 1st: [IsaiahPressman/Kaggle_Lux_AI_2021](https://github.com/IsaiahPressman/Kaggle_Lux_AI_2021)
+- Kaggriculture, 1st: [msdsm/kaggriculture-1st-solution](https://github.com/msdsm/kaggriculture-1st-solution)

@@ -652,6 +652,8 @@ The team reports high success on Object and Goal tasks, with reproduction steps 
 
 ## 15. Google: The Gemma 4 Developer Agent Paper Track (ACTIVE, deadline 2026-11-12)
 
+**Refreshed 2026-12-05:** 1,359 teams, 1,493 submissions. No paper-track winners announced at fetch (participants asking in 764424, 761933, 760143). See `.claude/plans/kaggle-llm-top20/gemma-4-developer-agent.md` §7.
+
 - **URL:** https://www.kaggle.com/competitions/gemma-4-developer-agent-paper. It is the writeup-judged companion to the leaderboard competition https://www.kaggle.com/competitions/gemma-4-developer-agent (2026-09-23 to 2026-12-02, **3,932 teams**, $75k: $37k / $18k / $10k), which "ranks participants by bugs fixed".
 - **The brief:** post-train an open model, Gemma 4, into an **offline coding agent** that navigates codebases and drafts fixes for real issues on consumer hardware. The paper track takes *unpublished research* on agentic software engineering. Winning papers are to be highlighted at a Google-hosted event "such as a NeurIPS expo workshop".
 - **Rubric:** five criteria scored **0 to 5 and averaged equally**: **Novelty, Quality (generality beyond the competition), Relevance, Verifiability, Clarity**. The top 3 papers win. Rubric scores are not shared, and ties go to the earliest entry.
