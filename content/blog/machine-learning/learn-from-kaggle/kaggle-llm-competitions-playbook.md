@@ -177,7 +177,7 @@ The Konwinski row is worth checking yourself: 2 right and 0 wrong gives $(2 - 0 
 ## 5. What is still to come
 
 > **Still to come in this series** (titles only; each post will be drafted after its competition closes and its writeups are fetched):
-> - **ARC Prize 2026** (ARC-AGI-2, ARC-AGI-3 and a paper track): final submission 2026-11-02, papers 2026-11-09, winners announced 2026-12-04.
+> - **ARC Prize 2026** (ARC-AGI-2, ARC-AGI-3 and a paper track) is now out: [ARC Prize 2026: how ARC-AGI-2 went from 24% to 91% in a year, and what won ARC-AGI-3](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2026-solutions).
 > - **Gemma 4 Developer Agent**: final submission 2026-12-02, with an optional paper track due 2026-11-12.
 > - **Name That LLM**: final submission 2027-01-13.
 

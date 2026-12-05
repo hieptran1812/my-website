@@ -488,6 +488,8 @@ Large. Top 3 held (NVARC, ARChitects, MindsAI) but each lost 3–5 points public
 
 ## 8. ARC Prize 2026 (ONGOING as of 2026-10-27) — three Kaggle competitions
 
+> **Refreshed 2026-12-05.** Final results are public (winners announced 2026-12-04). ARC-AGI-2: 1 Yi-Chia Chen @ Fields Model 91.25 private (Grand Prize, $427,500 total), 2 Tufa Labs 90.00, 3 I have an overfitting problem 87.22, 4 okiek 85.56 (four teams above 85%). ARC-AGI-3: 1 Tufa Labs 72.56, 2 Fields Model 71.16, 3 NVARC3 59.30; 100% prize unclaimed. Paper awards: PRO-LONG (1st), Looped mdlARC (2nd), OPINE-World (3rd), 8 honorable mentions. The snapshot below is superseded wherever it disagrees: use `.claude/plans/kaggle-llm-top20/arc-prize-2026.md` (final boards, all 64 scored-track writeups, all 706 paper-track writeups).
+
 Status: submissions close 2026-11-02 23:59 UTC (both prediction tracks), paper track closes 2026-11-09, winners announced 2026-12-04. Everything below is a snapshot of the PUBLIC leaderboard on 2026-10-27; no private scores exist yet. Re-check before publishing.
 
 ### 8a. ARC-AGI-2 track — https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2 (id 133469)

@@ -123,7 +123,7 @@ Hackathon posts (Track F) swap 3 to 6 for: the brief and the judging rubric with
 |---|---|---|---|---|
 | D1 | `kaggle-arc-prize-2024-solutions` | ARC Prize 2024 (ARC-AGI-1) | p2 §6 | Test-time training: the ARChitects' augment, fine-tune per task, score candidates |
 | D2 | `kaggle-arc-prize-2025-solutions` | ARC Prize 2025 (ARC-AGI-2) | p2 §7 | Why ARC-AGI-2 cut scores by 2 to 3x; what the 2025 winners added |
-| D3 | `kaggle-arc-prize-2026-solutions` | ARC Prize 2026 (AGI-2, AGI-3, paper track) | p2 §8 | **DEFERRED to Wave 7: final 2026-11-02, papers 11-09, winners 12-04. Re-fetch before drafting.** |
+| D3 | `kaggle-arc-prize-2026-solutions` | ARC Prize 2026 (AGI-2, AGI-3, paper track) | p2 §8 | **SHIPPED 2026-12-05** (5,544 words, 18 figs; top-20 file kaggle-llm-top20/arc-prize-2026.md) |
 | D4 | `kaggle-konwinski-prize-solutions` | Konwinski Prize | p2 §9 | Contamination-free SWE-bench: why the winner fixed ~7.5% and the scoring that punishes wrong patches |
 | D5 | `kaggle-google-code-golf-2025-solutions` | NeurIPS 2025 Google Code Golf | p3 | Humans 1 to 3, best LLM-driven team 4th: what LLMs did and did not contribute |
 | D6 | `kaggle-neurogolf-2026-solutions` | NeuroGolf 2026 | p3 | Smallest network that solves ARC tasks: the log-parameter score |
