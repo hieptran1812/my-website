@@ -3,7 +3,7 @@
 **Subcategory:** `learn-from-kaggle` (EXISTING folder, renders "Learn from Kaggle"; holds the AIMO-2 solutions post)
 **Path:** `content/blog/machine-learning/learn-from-kaggle/<slug>.md`
 **frontmatter:** `category: "machine-learning"` · `subcategory: "Learn from Kaggle"`
-**Size:** **24 posts, 5 tracks (A to E) + capstone, 4 waves of 6.** **STATUS: SAVED 2026-10-27 to run later (not started). Defaults below (3–4k competition posts, English) stand unless the user changes them; start with Wave 1 in a fresh session.**
+**Size:** **24 posts, 5 tracks (A to E) + capstone, 4 waves of 6.** **STATUS 2026-12-05: Waves 1–2 SHIPPED (12/24: A1, B1–B7, C1–C4). PAUSED by user after W2; W3 next (D1–D5, E1). Agent brief: `.claude/plans/kaggle-game-agents-agent-brief.md`.**
 **Language:** English (repo convention, verify gate enforces it). Request came in VN: *tổng hợp writeup cho từng cuộc thi, giải thích dễ hiểu, rút ra bài học.*
 **Skill:** `blog-writer` (ML engine).
 
@@ -137,4 +137,4 @@ Each technique post is a synthesis across competitions, drawing only on the bank
 | W3 | D1, D2, D3, D4, D5, E1 | part2 §5–9 (re-check Kaggriculture + PTCG Tokyo final first) |
 | W4 | E2, E3, E4, E5, E6, F1 | both synthesis sections + published posts' scorecards (Grep only) |
 
-**Open gaps to re-check right before the relevant wave:** Kaggriculture full 1st-place writeup and anything from 2nd (Victor @ Tufa Labs); PTCG Tokyo final champion; code URLs for Lux S2 1st, Lux S3 1st, 20Q 2nd; Kore/Lux S3 per-step time limits; Lux S2 NeurIPS Stage 2 top-3 writeups. Hungry Geese 1st detail and WeKick compute are permanently unavailable: write around them.
+**Open gaps to re-check right before the relevant wave:** Kaggriculture full 1st-place writeup and anything from 2nd (Victor @ Tufa Labs); PTCG Tokyo final champion; code URL for Lux S3 1st; Lux S3 per-step time limit. (Resolved in W2: Lux S2 1st code = github.com/ryandy/Lux-S2-public; 20Q 2nd code = kaggle.com/code/jademonk/tricksy-hobbitses-llm-20-questions-solution; Kore limit stated as env default 3 s + 60 s overage, unconfirmed; Lux S2 NeurIPS Stage 2 top-3 writeups not found.) Hungry Geese 1st detail and WeKick compute are permanently unavailable: write around them.
