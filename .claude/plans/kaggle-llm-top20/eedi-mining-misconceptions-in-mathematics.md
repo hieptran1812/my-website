@@ -240,3 +240,21 @@ Public was 28% of test. Largest moves inside the top 20 (public -> private): 13t
 - 14th place reranker quantisation at inference: not stated (no vLLM).
 - 6th place vLLM use: not stated.
 - Matrix "N" cells for silent writeups mean "not reported".
+
+## Long-tail writeups (added 2026-12-06, audit A-batch)
+Enumerated from leaderboard `solutionWriteUpUrl` (23 teams) + all 198 forum topics (titles with place/solution). 30 team writeups total (15 top-20 + 15 below). Forum-only bodies via `GetForumTopicById {includeComments:true}` -> `forumTopic.firstMessage.rawMarkdown`.
+- 26th monnu (public 14th), writeups/monnu-26th-place-solution-public-14th: SFR-Embedding-2_R top 160, Qwen 32B AWQ/GPTQ yes/no reranker, vLLM prefix caching, 3-of-100 negative downsampling.
+- 28th retriever part, Bootstrapping (discussion/551455): LLM-expanded misconception text +0.017 LB; Qwen-32B-Instruct best retriever, single 0.534 LB / 0.489 PB; Llama 90B/405B + Gemma 27B synthetic helped CV not LB; reranker barely helped him (+0.001).
+- 29th 卓世科技 (title says 30th), writeups/30th-place-solution-just-public-notebook-public-35: public 14B retriever; QLoRA Qwen-72B GPTQ, 9-option logprobs sort; own synthetic data did not help overall.
+- 31st Double Zeta, writeups/double-zeta-31st-place-solution: Qwen2.5-32B-AWQ LoRA 9-option reranker, 4 of 8 distractors from ~900 unseen: public 0.554->0.539, private 0.514->0.531.
+- 33rd / Efficiency 1st Dipam Chakraborty, writeups/dipam-chakraborty-efficiency-track-1st-place-solut: Qwen2.5-0.5B embedder + prefix caching; SLERP merge of 6 full FTs (4 steps); 2-model merge public 0.305->0.330; best private at 3 merges.
+- Efficiency 2nd rsakata (discussion/552686): all-MiniLM-L6-v2 22.7M; 10 Qwen2.5-32B-AWQ explanations per misconception rotated per epoch; CachedMNRL; unseen excluded from negatives; private 0.22645->0.28002.
+- 63rd Pasha Burnyshev (discussion/552291): no training; public 14B -> 32B-AWQ logits processor top 25 -> QwQ-32B-Preview up to 1,500 tokens on top 7: 0.500/0.457 -> 0.519/0.497.
+- 64th bilzard, writeups/bilzard-almost-zero-shot-solution-private-64h: frozen GTE + MLP adapters, zero-shot LLM text, Qwen2.5-72B-AWQ reranker, unseen affine boost w=1.247; 0.559 / 0.495.
+- 68th ktokunaga, writeups/ktokunaga-68th-place-solution: public retriever; fine-tuned Qwen2.5-32B bnb 4-bit in transformers (6.5 h); 0.503/0.464 -> 0.529/0.493.
+- 86th Evan Arlian, writeups/evan-arlian-86th-place-solution-just-using-public-: 3 public 14B embeddings concatenated; untuned 32B-AWQ reorders top 9 (digits 1-9).
+- 94th Serhii Parakhin (discussion/551396): rerank top 3 over 3 shuffles, accept only unanimous; swap 1st/2nd when 2nd unseen and 1st seen.
+- 113th kyotoman (discussion/552085): weighted average of 4 public retrievers' embeddings (0.4/0.5/0.4/0.1).
+- 132nd Chenyu Lin (discussion/551419): Qwen2-72B ~2,000 synthetic; 14B retriever top 25, 14B yes-score reranker top 5; QuestionId CV 0.564 vs public 0.475.
+- 175th kuto (discussion/551415): Qwen 32B retriever, custom MNRL; CV split ~60% unseen; shook down.
+- 396th / Efficiency 3rd Ulrich G., writeups/ulrich-g-efficiency-3rd-place-public-model-simple-: public gte-base + (ConstructName, MisconceptionName) pointer post-processing; 1,623 seen / 964 unseen misconceptions.

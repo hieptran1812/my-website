@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 22
+readTime: 27
 ---
 
 > **TL;DR.** Kaggle's Eedi competition (September to December 2024, 1,446 teams, a USD 55,000 prize pool) gave you a math multiple-choice question and one wrong answer, and asked you to rank a pool of about 2,587 named misconceptions so that the one which explains the wrong answer lands near the top. The metric was MAP@25. Raja Biswas, solo as team MTH 101, won with 0.63881 private, 0.034 clear of second, using a cascade of Qwen2.5 models (a 14B retriever, then 14B, 32B and 72B rerankers on shrinking lists) trained on 10.6k synthetic questions that Claude 3.5 Sonnet wrote for groups of easily confused misconceptions. Every one of the 15 top-20 teams that published a writeup ran a LoRA-tuned retrieve-then-rerank stack; 13 of them generated synthetic questions. **The lesson:** when most test labels never appear in training, the edge is manufacturing training rows for those labels and checking your validation actually contains them.
@@ -21,7 +21,7 @@ The strip above is the series frame: five levers, one lit per competition. Eedi 
 
 Eedi runs Diagnostic Questions: four-option math questions where each of the three distractors was written to catch one specific misconception, so a wrong answer tells a teacher *why* the student is wrong. Experts tagged misconceptions by hand. The competition, hosted with Vanderbilt University and The Learning Agency Lab, asked for a model that does the tagging.
 
-![Budget card: two 16 GB T4s, nine hours, internet off](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-2.webp)
+![Budget card: two 16 GB T4s, nine hours, internet off](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-20.webp)
 
 Submissions were offline Kaggle notebooks, nine hours, any public weights allowed. The GPU was Kaggle's pair of 16 GB T4s, the constraint that shaped every top pipeline: a 72B model fits only 4-bit quantised and split across both cards. Training data was about 1.8k questions; the data page puts the hidden test at about 1,000, forum probing at about 685. The public board scored only 28% of it. Leaderboard prizes were USD 12k, 8k, 5k and 5k, plus a CPU-only efficiency track at 12k, 8k and 5k.
 
@@ -88,7 +88,7 @@ Read the private column as a cliff then a slope. MTH 101 is 0.034 ahead of 2nd; 
 
 ![Top-20 technique matrix](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-5.webp)
 
-The matrix counts only what the 15 writeups report; an empty cell means "not reported". I recomputed the counts from the cells.
+The matrix counts only what the 15 top-20 writeups report; an empty cell means "not reported". I recomputed the counts from the cells.
 
 **Table stakes.** All 15 used LoRA. 14 of 15 used a decoder LLM, nearly always Qwen2.5-14B, as the retriever (5th used a 1.5B Stella model). 13 of 15 had a Qwen2.5-32B in the final rerank, 13 of 15 ran 4-bit inference, and 13 of 15 generated synthetic questions, 10 with a frontier API model (Claude 3.5 Sonnet, GPT-4o or Gemini 1.5 Pro). Most started from sayoulala's public recipe for an LLM recall model (CV 0.490, LB 0.352). The [contrastive losses for retrieval post](/blog/machine-learning/recommendation-systems/sampled-softmax-and-contrastive-losses-for-retrieval) covers the loss.
 
@@ -97,7 +97,7 @@ The matrix counts only what the 15 writeups report; an empty cell means "not rep
 - **Bigger final rerankers.** Only 1st, 2nd and 13th ran a 70B-class model; 4th ran three 32B rerankers and 5th reranked a deep top 104. Below 5th, one 32B was the norm.
 - **Explicit work on unseen labels.** ConstructId folds (1st), SubjectId folds (5th), offline misconception explanations (2nd), an LB-probed boost (3rd), unseen-only slots and seen-label down-weighting (4th). Below 5th, most teams used QuestionId folds and no unseen handling (exceptions: 6th, 7th, 14th).
 
-**Contradictory findings.** The writeups disagree in useful ways, and I would not pick a side without testing on your own data.
+**Contradictory findings.** The writeups disagree; test on your own data before picking a side.
 
 | Question | Said yes | Said no |
 |---|---|---|
@@ -127,6 +127,8 @@ This is the lit lever. Generating one question per misconception teaches each la
 2. For each cluster, Claude 3.5 Sonnet writes 5 new questions, shown 4 to 5 reference questions from the same cluster. The prompt, built with Anthropic's metaprompt, asks for analysis and planning first, the exact misconception wording, and questions harder than the references.
 3. GPT-4o, as judge, scores 0 to 10 how logically the misconception leads to the wrong answer; low scores are dropped.
 4. Claude also invented new misconceptions while writing. Over 4,000 survived deduplication: string normalisation, then gte-base similarity of at least 0.995 counts as the same label, 0.95 to 0.995 is dropped as ambiguous, and anything below is kept as new.
+
+![Clusters of confusable misconceptions, five new questions each](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-19.webp)
 
 The result: 1.8k competition plus 10.6k synthetic questions over 4,791 misconceptions. The [synthetic data generation post](/blog/machine-learning/training-data/synthetic-data-generation) covers the generic generate, judge, dedup loop; the Eedi move is choosing which labels to generate for together.
 
@@ -195,7 +197,7 @@ He grouped folds by **ConstructId**: QuestionId was too optimistic, SubjectId to
 
 ### 2nd: CQYR, the listwise sliding window
 
-Four members (copasta, wangqihanginthesky, yokuyama, honglihang), training code and inference notebook public. Three ideas stand out.
+Four members, training code and inference notebook public. Three ideas stand out.
 
 **Enrich the labels.** Llama-3.1-70B-Instruct and Qwen2.5-72B-Instruct wrote a detailed explanation of each misconception, lifting the retriever 2 to 4% at zero submission cost, since label embeddings are precomputed. They also pulled parent subjects from the NeurIPS 2022 Eedi challenge metadata, which shares SubjectIds.
 
@@ -203,11 +205,15 @@ Four members (copasta, wangqihanginthesky, yokuyama, honglihang), training code 
 
 **Sliding-window listwise reranking.** Qwen2.5-14B-Instruct reorders ranks 8 to 17, then Qwen2.5-72B-Instruct and Llama-3.3-70B-Instruct finalise ranks 1 to 10, with reversed-order TTA. QLoRA on random lists of 3 to 25 items; the 72B trained about 8 hours on an H100. They quantised with intel/auto-round to 4 bits and padded the 72B intermediate size from 29568 to 29696 so it splits across GPUs. vLLM [prefix caching](/blog/machine-learning/model-serving/prefix-caching-and-radixattention) saved about 10%, and a logits processor (+100 on candidate tokens) replaced a classification head.
 
-Their ablation (private / public): retrievers 0.513 / 0.530; plus Qwen 14B 0.568 / 0.583; plus Qwen 72B alone 0.593 / 0.582; all three rerankers 0.596 / 0.609; plus the 8 to 17 window 0.604 / 0.622. Compare the 72B alone with the 14B alone: public went *down* (0.583 to 0.582) while private went up 0.025. Their validation said keep it, and they did.
+![2nd place: two overlapping windows over the retrieved list](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-9.webp)
+
+Why it fit: a listwise model compares near-duplicate labels side by side, and the 8-to-17 window gives a candidate the 14B liked a second chance at the top 10. Their ablation (private / public): retrievers 0.513 / 0.530; plus Qwen 14B 0.568 / 0.583; plus Qwen 72B alone 0.593 / 0.582; all three rerankers 0.596 / 0.609; plus the 8 to 17 window 0.604 / 0.622. Compare the 72B alone with the 14B alone: public went *down* (0.583 to 0.582) while private went up 0.025. Their validation said keep it, and they did.
 
 ### 3rd: Waseda Pochi, the magic boost
 
 Yi-Chia Chen, solo, led the public board at 0.67081. The base was modest: public Qwen-14B embedders, top 35, a Qwen-32B-Instruct-AWQ reranker with 6 LoRAs, scoring 0.590 public and 0.564 private.
+
+![3rd place: probe scores and the boost's before and after](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-10.webp)
 
 The "magic" was label-prior estimation by leaderboard probing. Submitting one prediction per row restricted to seen misconceptions scored 0.154; restricted to unseen ones, 0.444. He read that as about one seen row per three unseen, and multiplied unseen probabilities by a constant until 75% of top-1 predictions were unseen. Public went from 0.590 to 0.658 and private from 0.564 to 0.602: 0.038 private from post-processing alone. A toy version shows both the gain and the risk:
 
@@ -264,45 +270,113 @@ wrong prior: MAP@25 before 0.533  after 0.388
 
 When the prior is right, a model biased toward seen labels picks an unseen top-1 only 20% of the time, and the boost lifts the toy's MAP@25 from 0.373 to 0.493. When the guessed prior is wrong, the same boost drops it from 0.533 to 0.388. The correction is only as good as the probe, and the probe was run on 28% of the test.
 
-## Ranks 4 to 20, by approach family
+## Ranks 4 to 10, one by one
 
-### Unseen labels as a first-class design goal (4th, 6th, 7th)
+For each team: what they built, how it ran, why it fit this data, and what it bought.
 
-**4th, takoi & charmq & kami** tuned every stage for unseen labels. Qwen2.5-72B-Instruct-AWQ wrote about 8,000 questions for misconceptions absent from train, with **100 train questions as few-shot examples** in a roughly 20k-token prompt ("it was crucial to include a large number of examples"). An untuned Qwen2.5-32B guessed a misconception per row for the retriever input. Candidates: top 25 overall plus top 15 unseen. Three Qwen2.5-32B-GPTQ pointwise rerankers, then seen misconceptions multiplied by 0.40.
+### 4th: takoi & charmq & kami, every stage tuned for unseen labels
 
-**6th, Nikita Babich** (solo) weighted seen and unseen misconceptions equally in validation, arguing a QuestionId split (about 20% unseen) rewards overfitting to seen labels. His largest gain came from **excluding all test-only misconceptions from reranker training**. Self-distillation (soft logits from a second seed, KL plus cross-entropy) and rephrasing each misconception as "missing knowledge plus student belief" for TTA added about 0.01 each. A final stage rescored the top 2 in both orders, since an unsure reranker keeps the retriever's order.
+**What.** The team assumed most test misconceptions would be absent from train and built for that at three points: the candidate list, the training data and the final scores.
 
-**7th, terekaerumasahmet** (tereka, aerdem4, kaerunantoka, irrohas) was public 2nd. Three retriever plus Qwen2.5-32B-AWQ reranker pipelines, each a different format (40-option multiple choice run on two overlapping windows, yes/no pointwise, and a 9-option multiple choice trained with shuffled order and run with order TTA), merged by summing ${1/\text{rank}}$. Unseen misconceptions were boosted iteratively, unless a boost would make one rank 1 for some pair. This team is the one linked in the forum's "private dataset accidentally shared" thread (below); its writeup does not mention using that data.
+![4th place: unseen-only slots and the x0.40 seen-label factor](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-11.webp)
 
-### The listwise single-token reranker (5th, 13th)
+**How.** Qwen2.5-72B-Instruct-AWQ wrote about 8,000 questions for misconceptions never seen in train, each prompt carrying **100 random train questions as few-shot examples**, about 20k tokens ("it was crucial to include a large number of examples"). An untuned Qwen2.5-32B guessed a misconception for every row, appended to the retriever input. Two retrievers, a Qwen2.5-14B and a Qwen2.5-32B-GPTQ trained with 255 negatives per positive, had their embeddings concatenated. Each row's candidates were the top 25 overall **plus the top 15 among unseen misconceptions**. Three Qwen2.5-32B-GPTQ pointwise rerankers scored them, two built by averaging fold LoRAs, and seen misconceptions were multiplied by **0.40** at the end.
 
-**5th, Ebi & ktr** ran the most surprising top-five stack: a weak retriever (stella_en_1.5B_v5, CV 0.41) rescued by a deep listwise rerank. Qwen2.5-32B-Instruct sees 52 candidates labelled A to Z and a to z, emits one token, and the letter probabilities sort the list; two windows cover the top 104. A Qwen2.5-32B explanation of each mistake fed every model (+0.04 retriever CV), and **SubjectId** folds brought CV close to LB (0.626 vs 0.633).
+**Why it worked.** A retriever trained only on train positives under-ranks unseen labels; reserved slots guarantee the reranker sees some, and the 0.40 factor undoes the reranker's own bias. Drawing negatives only from misconceptions that appear as train positives lifted a single reranker by about 0.025.
 
-**13th, qwenqwenqwen...** rose 13 places, the biggest jump in the top 20. Qwen2.5-Math-7B solved each question to feed a Qwen2.5-14B retriever (top 100); Qwen2.5-32B ranked all 100 listwise, then Qwen2.5-72B the top 25, both fp16 loaded **one layer at a time**: about 500 of the 540 minutes, no quantisation loss.
+**What it bought.** The reranker trained on 2,500 synthetic rows added about 0.01 private. The 0.40 was picked on the public board, and the team still held 4th (public 3rd), so the correction transferred.
 
-### Pointwise rerankers with training tricks (8th, 9th, 14th)
+### 5th: Ebi & ktr, one token ranks 52 candidates
 
-**8th, Yannan Chen** (solo) used four Qwen2.5-14B fold retrievers and one Qwen2.5-32B "Yes"-logit reranker over the top 40, merged with **wise-FT at alpha 0.8** before AWQ, in about 6 hours. Public ladder: synthetic data 0.3x to 0.49, ensembling 0.51, reranker 0.57, wise-FT 0.59. Gotcha: AutoAWQ dropped a small Qwen's lm_head and embedding weights (random letters out), fixed by copying the keys back.
+**What.** The most unusual top-five stack: a weak retriever rescued by a reranker that reads 52 candidates at once.
 
-**9th, Study Hard** generated GPT-4o questions and, for misconceptions already in train, kept only rows where the best retriever put the target in its top 5 to 10: the retriever acts as a quality filter. A Qwen2.5-32B causal-LM reranker reading the "yes" logit beat a binary classification head by 0.035 public (0.641 vs 0.606), and reranker training began only a week before the deadline.
+![5th place: 52 lettered candidates, one output token](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-12.webp)
 
-**14th, eeee (rsi)** generated 13,921 GPT-4o rows (at least 7 per misconception), masked same-misconception in-batch negatives, and built a pointwise 32B that sees a shuffled list of about 30 candidates, reusing `past_key_values` for batches of 5. Post-mortem: one misconception per call cost far more time than listwise. Their out-of-distribution split tracked the leaderboard.
+**How.** The retriever was stella_en_1.5B_v5 (CV 0.41) with relaxed negatives, because hard negatives hurt. Qwen2.5-32B-Instruct then saw 52 candidates labelled A to Z and a to z and emitted **one token**; the probability of each letter sorted the list, an idea from the [single-token listwise reranking paper](https://arxiv.org/abs/2406.15657). Two windows covered the top 104. Training used LoRA rank 24 on a rented A100, about 7 hours per model; inference ran GPTQ 4-bit in vLLM, about 120 minutes per window pass. A Qwen2.5-32B explanation of each mistake fed every model, and gemini-1.5-pro wrote one synthetic question per unseen misconception.
 
-### Ensembles and merging (10th, 12th, 15th)
+**Why it worked.** A single forward pass compares all 52 candidates against each other, so the model judges which label is *more* plausible, not each in isolation. Recall matters more than retriever MAP when the reranker reads 104 deep.
 
-**10th, sayoulala**, whose recipe thread most of the field started from, pretrained Qwen2.5-14B and Qwen2.5-Coder-14B retrievers on 7k GPT-4o rows, then fine-tuned and fused five fold LoRAs; the reranker was a Qwen2.5-32B-AWQ choosing among the top 25 as a multiple-choice question. "LoRA fusion remains effective in any scenario," he wrote. **12th, chizhu** (solo) concatenated three 14B retrievers' embeddings and trained rerankers on 25 random candidates drawn from the top 50, so the reranker never learns the retriever's order. **15th, iws** (solo) mined progressively (SFR, then a 14B, then a 32B, each mining the next one's top 200) and sampled *random* negatives from that pool, reasoning that the target is recall@25, not top-1; averaging two pipelines' overlapping IDs added 0.02.
+**What it bought.** The explanations added 0.04 retriever CV. **SubjectId** folds brought CV close to LB (0.626 vs 0.633). Adding folds took private from 0.581 to 0.597.
 
-### Real data instead of synthetic (11th)
+### 6th: Nikita Babich, a split that weighs unseen labels equally
 
-**11th, H&Y&L** is the contrast case: no generated questions. They ran a three-stage curriculum, an external set first, then MalAlgoQA (wrong-answer rationales treated as misconceptions), then train, for both a Qwen2.5-32B retriever and reranker. Staging beat mixing; external data was worth 0.02 to 0.03 at retrieval. Cross-device negatives took public from 0.567 to 0.574.
+**What.** A solo entry built around one argument: the common QuestionId split, about 20% unseen labels, rewards a model that overfits seen ones.
 
-### No writeup (16th to 20th)
+![6th place: the same model scored by two validation weightings](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-13.webp)
 
-mathminds (16th), B.Z.Z.Z.L. (17th), Ilya Novoselskiy (18th), LRKBY (19th) and JIN (20th) published no writeup that a search of the leaderboard and 198 forum topics could find. Their methods are unknown.
+**How.** His validation weighted seen and unseen misconceptions equally. Four retrievers (gte-Qwen2-7B, SFR-Embedding-2_R, bge-multilingual-gemma2 and the public Qwen2.5-14B) fed a Qwen2.5-32B reranker trained with completion-only loss on 49 negatives from the top 100, the positive at a random position. Self-distillation retrained on a second seed's soft logits with KL plus cross-entropy. Each misconception was rephrased as "missing knowledge plus student belief" for TTA. A last stage rescored the top 2 in both orders, because an unsure reranker keeps the retriever's order. Compute: about USD 300 of rented A40 and A100 time.
 
-### The contrasting entry
+**Why it worked.** Under his example, a model at 0.65 seen and 0.30 unseen scores 0.58 on a QuestionId split but 0.475 weighted equally; only the second number warns you.
 
-The cleanest contrast is between 3rd and 6th. Both believed the test was dominated by unseen labels. Waseda Pochi measured the prior on the public board and corrected the output, gaining 0.038 private. Nikita Babich changed the training set and the validation weighting so the model generalised without a correction, and finished 5th public and 6th private with almost no movement. One approach is a measurement, the other is a design; the measurement won on points here, and the design is the one you can ship.
+**What it bought.** The largest gain came from **excluding all test-only misconceptions from reranker training**. Self-distillation and rephrased TTA added about 0.01 public each. He finished 5th public and 6th private.
+
+### 7th: terekaerumasahmet, three pipelines and a rank vote
+
+**What.** Public 2nd, four members (tereka, aerdem4, kaerunantoka, irrohas), three independent retriever-plus-reranker pipelines merged by summing ${1/\text{rank}}$.
+
+![7th place: three pipelines' lists merged by summed reciprocal rank](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-14.webp)
+
+**How.** All rerankers were Qwen2.5-32B-AWQ in vLLM with prefix caching. Pipeline 1 (Masaya) wrote the wrong answer's reasoning, retrieved with SFR-Embedding-2_R and asked a 40-option multiple-choice question on two overlapping windows. Pipeline 2 asked yes or no per candidate. Pipeline 3 (Ahmet) asked a 9-option question trained with shuffled order and run with order TTA. Unseen misconceptions were then boosted, iteratively, unless a boost made one rank 1 for some pair.
+
+**Why it worked.** Three output formats make different mistakes, and a reciprocal-rank vote keeps a label that two pipelines like near the top.
+
+**What it bought.** Removing unseen examples from retriever training left CV flat but "improved LB much" (Masaya's part). The team fell from public 2nd to private 7th, a reminder that the boost was tuned on 28% of the test.
+
+### 8th: Yannan Chen, two model sizes and a weight merge
+
+**What.** A solo entry using only 14B and 32B models in about 6 hours of the 9.
+
+![8th place: the public-board ladder, step by step](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-15.webp)
+
+**How.** 983 ChatGPT-written rows covered missing misconceptions, regenerated per fold. Four Qwen2.5-14B fold retrievers, each 4-bit on one T4, followed a manual curriculum: learning rate 5e-4 down to 1e-5 and the negative pool 80 down to 4 whenever validation stalled; iterative hard-negative mining was "very helpful". One Qwen2.5-32B read the "Yes" logit over the top 40, merged with **wise-FT at alpha 0.8**, AWQ-quantised and served in vLLM.
+
+**Why it worked.** Wise-FT interpolates fine-tuned and base weights; my reading is that it keeps some of the base model's generality, which unseen labels need.
+
+**What it bought.** Public: synthetic data took 0.3x to 0.49, ensembling to 0.51, the reranker to 0.57, wise-FT to 0.59. Gotcha: AutoAWQ dropped a small Qwen's lm_head and embedding weights, fixed by copying the keys back.
+
+### 9th: Study Hard, the retriever as a data filter
+
+**What.** GPT-4o synthetic data, filtered by the team's own retriever, and a reranker that reads the language model's own "yes" token.
+
+![9th place: binary head versus the LM's own yes token](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-16.webp)
+
+**How.** For misconceptions already in train, a generated row was kept only if the best retriever ranked its target in the top 5 to 10; unseen ones were kept unfiltered. Qwen2.5-32B-AWQ wrote a 50-token rationale for each wrong answer. The retriever was a Qwen2.5-14B on sayoulala's recipe; the reranker a Qwen2.5-32B causal LM, AWQ in vLLM.
+
+**Why it worked.** A row the retriever cannot match to its label is probably a bad row. Reading the "yes" logit reuses the pretrained head; a new classification head starts from scratch.
+
+**What it bought.** Public / private: retriever 0.547 / 0.491, binary head 0.606 / 0.542, causal-LM "yes" 0.641 / 0.571. Reranker training began only a week before the deadline.
+
+### 10th: sayoulala, the recipe author's own run
+
+**What.** sayoulala wrote the "LLM recall model" thread most of the field started from, and finished 10th from 19th public.
+
+![10th place: five fold adapters averaged into one](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-17.webp)
+
+**How.** Qwen2.5-14B and Qwen2.5-Coder-14B retrievers were LoRA-pretrained on 7k GPT-4o rows, fine-tuned on train, and five fold LoRAs were fused into one. The reranker, Qwen2.5-32B-AWQ, chose among the top 25 as a multiple-choice question with cross-entropy over the 25 option tokens, also a five-fold fusion.
+
+**Why it worked.** Averaging fold adapters gives the variance reduction of a five-model ensemble at the runtime of one, which matters when a 32B pass eats hours.
+
+**What it bought.** A 9-place climb on private. "LoRA fusion remains effective in any scenario," he wrote; distilling Qwen-72B outputs stayed offline.
+
+## Ranks 11 to 20
+
+**Ranks 11 to 15, by approach.** **11th, H&Y&L** used no generated questions: a three-stage curriculum (an external set, then MalAlgoQA with wrong-answer rationales as misconceptions, then train) for a Qwen2.5-32B retriever and reranker; staging beat mixing, external data was worth 0.02 to 0.03 at retrieval. **12th, chizhu** concatenated three 14B retrievers' embeddings and trained rerankers on 25 random candidates from the top 50, so the reranker never learns the retriever's order. **13th, qwenqwenqwen...** rose 13 places: Qwen2.5-Math-7B solved each question for the 14B retriever, then Qwen2.5-32B ranked 100 candidates listwise and Qwen2.5-72B the top 25, both fp16 loaded **one layer at a time** (about 500 of 540 minutes, no quantisation loss). **14th, eeee (rsi)** masked same-misconception in-batch negatives, generated 13,921 GPT-4o rows, and built a pointwise 32B that sees a shuffled list of about 30 candidates and reuses `past_key_values`; its out-of-distribution holdout tracked the board. **15th, iws** mined progressively (SFR, then 14B, then 32B, each mining the next one's top 200) with *random* negatives from that pool, since the target is recall@25.
+
+![In-batch negatives: the hidden positive that 1st and 14th removed](/imgs/blogs/kaggle-eedi-mining-misconceptions-solutions-18.webp)
+
+**No writeup (16th to 20th).** mathminds, B.Z.Z.Z.L., Ilya Novoselskiy, LRKBY and JIN published nothing that the leaderboard links or that any of the 198 forum topics contains. Their methods are unknown.
+
+## The other 15 writeups, ranks 26 to 396
+
+**30 writeups found, all covered**: the 15 above, plus 15 more that the leaderboard links or the forum's 198 topics contain. One line each, grouped by approach.
+
+**Own fine-tuned stack.** [26th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/monnu-26th-place-solution-public-14th) (monnu, public 14th) retrieved 160 candidates with SFR-Embedding-2_R and scored them with a yes/no Qwen 32B in vLLM, sampling 3 of 100 negatives per row to keep training cheap. [28th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/551455) (retriever part, by Bootstrapping) found LLM-expanded misconception descriptions worth 0.017 LB and Qwen-32B-Instruct the best retriever (0.534 public, 0.489 private alone). [29th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/30th-place-solution-just-public-notebook-public-35) (卓世科技, posted as 30th) QLoRA-tuned a Qwen-72B, GPTQ-quantised it, and sorted a 9-option list by per-option logprobs. [31st](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/double-zeta-31st-place-solution) (Double Zeta) filled 4 of 8 distractors in each reranker training row from the roughly 900 unseen misconceptions: public fell 0.554 to 0.539, private rose 0.514 to 0.531. [132nd](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/551419) (Chenyu Lin) had Qwen2-72B write about 2,000 questions and reranked only the top 5 with a 14B; his QuestionId split read 0.564 CV against 0.475 public. [175th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/551415) (kuto) trained a Qwen 32B retriever and tuned his split to about 60% unseen; CV tracked public, and he still dropped on private.
+
+**Public models, little or no training.** [63rd](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/552291) (Pasha Burnyshev) trained nothing and let QwQ-32B-Preview think for up to 1,500 tokens over the top 7: public 0.500 to 0.519, private 0.457 to 0.497, the opposite of 1st, 5th and 7th, who fine-tuned QwQ. [68th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/ktokunaga-68th-place-solution) (ktokunaga) fine-tuned a 32B but ran it in transformers (6.5 hours per pass): 0.503 / 0.464 to 0.529 / 0.493. [86th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/evan-arlian-86th-place-solution-just-using-public-) (Evan Arlian) concatenated three public 14B embeddings and let an untuned 32B reorder the top 9, numbered 1 to 9 because Qwen splits two-digit numbers. [94th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/551396) (Serhii Parakhin) reranked only the top 3 over three shuffled orders, kept the pick only if all three agreed, and swapped ranks 1 and 2 when only the second was unseen. [113th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/552085) (kyotoman) averaged four public retrievers' embeddings with weights 0.4, 0.5, 0.4 and 0.1.
+
+**Nearly zero-shot.** [64th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/bilzard-almost-zero-shot-solution-private-64h) (bilzard) trained only shallow MLP adapters on frozen GTE embeddings, in minutes, scaled unseen similarities by 1.247, and reranked with Qwen2.5-72B-AWQ: 0.559 public, 0.495 private.
+
+**Efficiency track (CPU only).** 1st, [Dipam Chakraborty](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/dipam-chakraborty-efficiency-track-1st-place-solut) (33rd on the main board), SLERP-merged six full fine-tunes of Qwen2.5-0.5B; merging two lifted public 0.305 to 0.330, and his best private came from 3 merge steps, not the 4 he submitted. 2nd, [rsakata](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/552686), fine-tuned all-MiniLM-L6-v2 (22.7M parameters) on ten Qwen2.5-32B-written explanations per misconception, rotated each epoch: private 0.226 to 0.280. 3rd, [Ulrich G.](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/ulrich-g-efficiency-3rd-place-public-model-simple-) (396th main), kept a public gte-base model and re-sorted its top 25 with construct-to-misconception pointers built from train, splitting the pool into 1,623 seen and 964 unseen labels.
 
 ## What the forum taught everyone
 
@@ -311,22 +385,17 @@ The cleanest contrast is between 3rd and 6th. Both believed the test was dominat
 - **The recipe thread.** sayoulala's "Some tricks for training LLM Recall Model" (171 votes) set the field's default retriever; earlier baselines scored LB 0.189 to 0.246.
 - **The long tail.** moth's "Most misconceptions appear only once in train" made synthetic data and unseen handling the centre of the competition.
 - **Fitting 70B on 2x T4.** Jagat Kiran's thread on running 70B-class models on two T4s and Ahmet Erdem's logits-processor thread were plumbing 2nd place used directly. The [quantization for LLM serving post](/blog/machine-learning/model-serving/quantization-for-llm-serving) explains the 4-bit trade-off.
-- **Test-size probing.** Forum members estimated about 685 test questions with many unseen subjects; 3rd place cited this.
-- **The dataset thread.** "Private dataset accidentally shared by Eedi?" (63 votes) reported that a member of the eventual 7th-place team had requested a non-public Eedi misconception-labelled dataset used in a UMass NAACL paper, and asked whether it overlapped the test. No host ruling appears in the thread, and it is not known whether any team used that data.
+- **The dataset thread.** "Private dataset accidentally shared by Eedi?" (63 votes) reported that a member of the eventual 7th-place team had requested a non-public Eedi dataset from a UMass NAACL paper. No host ruling appears in the thread; the 7th-place writeup does not mention using it.
 
-**The shake-up was moderate.** The public top two finished 3rd and 7th; MTH 101 climbed from 6th to 1st with a 0.034 margin. Within the top 20, 13th rose 13 places and 10th and 20th rose 9; 19th fell 7 and 17th fell 6. Sixth place credited the host's balanced split of seen and unseen labels across public and private for keeping the shuffle mild. The lesson the winners shared is in CQYR's 72B row: a choice that looks flat on 28% of the test can be worth 0.025 on the other 72%.
+**The shake-up was moderate.** The public top two finished 3rd and 7th; MTH 101 climbed from 6th to 1st. Within the top 20, 13th rose 13 places, 19th fell 7. Sixth place credited the host's balanced seen/unseen split across public and private. CQYR's 72B row is the lesson: a choice flat on 28% of the test was worth 0.025 on the other 72%.
 
 ## What did not work
 
-Aggregated across the 15 writeups, with who reported it.
+Aggregated across the top-15 writeups, with who reported it. Hard negatives, QwQ, the 72B and synthetic reranker data are in the contradictions table above.
 
 | Idea | Reported by | Note |
 |---|---|---|
-| Iterative hard-negative mining | 1st; 5th (hard negatives in general) | 8th and 14th found the opposite |
-| QwQ-32B-Preview as reranker | 1st, 5th, 7th | 2nd used QwQ well as a retriever |
-| 72B reranker over 32B | 6th | 1st and 2nd found it decisive |
 | Ensembling several 72B models | 13th | |
-| Synthetic data in reranker training | 6th; 3rd ("added little"); 13th (several variants) | 1st and 4th gained from it |
 | LLM rewrites of positives for oversampling | 14th | |
 | Rephrasing misconceptions for recall | 7th (recall "almost same") | 6th found it useful as TTA |
 | Other answer options, few-shot examples or step-by-step solutions in the reranker prompt | 14th; 5th; 13th | |
@@ -348,24 +417,21 @@ Most rows have a team on each side: the shared stack was strong, and the remaini
 
 1. **Spend the big model on the top of the list.** Under ${1/r}$, slot 1 is worth nine times slot 9. The winner ran a 72B on five candidates and a 14B on the rest, and the ablation shows the 72B adding 0.013 on top of everything else (1st place writeup).
 2. **Generate synthetic data for the boundaries, not the labels.** Clustering misconceptions the model already confuses, then writing questions for the cluster, beat one-label-at-a-time generation, and the biggest single step in the ablation was teacher pseudo-labels on that data (1st place writeup).
-3. **Label-side compute is free.** Anything you do to the label texts, explanations, rephrasings, embeddings, happens offline and costs nothing in the nine hours (2nd place writeup, 6th place writeup).
+3. **Label-side compute is free.** Explanations, rephrasings and embeddings of the labels happen offline and cost nothing in the nine hours (2nd, 6th and Efficiency 2nd place writeups).
 4. **Choose the validation split by the axis the test will stress.** ConstructId (1st), SubjectId (5th), equal-weight seen/unseen (6th) and an out-of-distribution holdout (14th) all moved CV toward LB; QuestionId folds overstated performance on seen labels (1st, 5th and 6th place writeups).
 5. **Prior correction is a measurement, so treat it like one.** The unseen boost was worth 0.038 private for 3rd place, and the toy shows the same boost costing more than it gains when the prior is wrong (3rd place writeup).
-6. **A weak retriever can be rescued by a deep reranker.** 5th place reranked 104 candidates with a 1.5B retriever behind it and finished above teams with far stronger retrievers (5th place writeup).
+6. **A weak retriever can be rescued by a deep reranker.** 5th place reranked 104 candidates behind a 1.5B retriever (5th place writeup).
 
 For a deeper look at the reranker side, see [reranker models: training and fine-tuning](/blog/machine-learning/large-language-model/reranker-models-training-finetuning-case-studies); for the LoRA failure modes several teams hit, [debugging LoRA and PEFT](/blog/machine-learning/debugging-training/debugging-lora-and-peft).
 
 ### If you enter a competition like this
 
-- Count labels with zero or one training row first. If many, the competition is about synthetic data.
-- Validate on labels absent from training; report seen and unseen scores separately.
-- Start from the public recipe and spend your own time on data and the final rerank.
+- Count labels with zero or one training row first; if many, the competition is about synthetic data.
+- Validate on labels absent from training and report seen and unseen scores separately.
 - One example per label per batch, or mask same-label negatives.
-- Precompute everything on the label side.
 - Time 4-bit inference of your largest reranker in the real limit in week one.
-- If you probe the leaderboard for a prior, decide in advance how far to trust a 28% sample.
 
-The sibling post on [MAP: Charting Student Math Misunderstandings](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions) covers the 2025 follow-up competition on student math misunderstandings, where the input is a student's written explanation rather than a chosen option. The [PII Data Detection post](/blog/machine-learning/learn-from-kaggle/kaggle-pii-data-detection-solutions) is the other Wave 2 competition decided by LLM-written training data, and the [LMSYS post](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) shows the same "fit a bigger model into the box" moves on a preference task.
+The sibling post on [MAP: Charting Student Math Misunderstandings](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions) covers the 2025 follow-up, where the input is a student's written explanation rather than a chosen option. The [PII Data Detection post](/blog/machine-learning/learn-from-kaggle/kaggle-pii-data-detection-solutions) is the other Wave 2 competition decided by LLM-written training data, and the [LMSYS post](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) shows the same "fit a bigger model into the box" moves on a preference task.
 
 ## References
 
@@ -390,7 +456,21 @@ The sibling post on [MAP: Charting Student Math Misunderstandings](/blog/machine
 - 13th, qwenqwenqwen...: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/qwenqwenqwenqwenqwenqwenqwenqw-13th-place-solution)
 - 14th, eeee (rsi): [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/eeee-rsi-14th-place-solution)
 - 15th, iws: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/iws-15th-place-solution)
-- Efficiency track 1st, Dipam Chakraborty: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/dipam-chakraborty-efficiency-track)
+- 26th, monnu: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/monnu-26th-place-solution-public-14th)
+- 28th, Bootstrapping (retriever part): [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/551455)
+- 29th, 卓世科技 (posted as 30th): [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/30th-place-solution-just-public-notebook-public-35)
+- 31st, Double Zeta: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/double-zeta-31st-place-solution)
+- 63rd, Pasha Burnyshev: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/552291)
+- 64th, bilzard: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/bilzard-almost-zero-shot-solution-private-64h)
+- 68th, ktokunaga: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/ktokunaga-68th-place-solution)
+- 86th, Evan Arlian: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/evan-arlian-86th-place-solution-just-using-public-)
+- 94th, Serhii Parakhin: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/551396)
+- 113th, kyotoman: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/552085)
+- 132nd, Chenyu Lin: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/551419)
+- 175th, kuto: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/551415)
+- Efficiency 1st, Dipam Chakraborty: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/dipam-chakraborty-efficiency-track-1st-place-solut)
+- Efficiency 2nd, rsakata: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/552686)
+- Efficiency 3rd, Ulrich G.: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/ulrich-g-efficiency-3rd-place-public-model-simple-)
 
 **Code**
 
@@ -404,4 +484,6 @@ The sibling post on [MAP: Charting Student Math Misunderstandings](/blog/machine
 
 **Papers and other sources**
 
+- Single-token listwise reranking (used by 5th): [arXiv 2406.15657](https://arxiv.org/abs/2406.15657)
+- [Final leaderboard](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/leaderboard)
 - Forum threads: [long tail](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/533920), [baselines](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/534317), [logits processors](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/546978), [70B on 2x T4](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/550223), [dataset question](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/550619), [test-size probing](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/550875)

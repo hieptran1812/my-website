@@ -165,3 +165,12 @@ None: the leaderboard is 100% public and the API gives identical public and priv
 - Whether Sakana's ALE-Agent system (vs humans with prompt generators) produced rank 14's code.
 - Whether ranks 1 and 3 used any LLM at all beyond what the bank records (writeups say no or are silent).
 - lv1.dev's split of LLM vs manual work.
+
+## Additional writeups found (audit 2026-12-06)
+
+Writeups tab (from `solutionWriteUpUrl` on all 1,143 leaderboard teams): 12 = ranks 1 to 10, 15, 25. Forum-only solution posts (131 topics scanned, sortBy TOP): 19th (614729) and:
+- 25th Ravi Annaswamy: https://www.kaggle.com/competitions/google-code-golf-2025/writeups/getting-to-rank-25-by-teaching-llms-to-golf (topic 614024). Claude, GPT-5, Gemini; multi-stage Claude Code pipeline (analyser/solver/tester/golfer/learner) collapsed because analyser errors could not be fixed downstream; "Anchors, Clues, Transforms" task framing got all 400 solved; ~40 hand-written golf tricks given as a checklist, agent asked to name new tricks (40 -> 80 -> 140) and write a "design review" journal per task; in the last week found solutions shorter than the LB best on several tasks.
+- 34th Ches Charlemagne (henrychibueze): topic 614023, first code-golf attempt, all solutions published (https://github.com/ches-001/NeurIPS-2025---Google-Code-Golf-Solutions , notebook https://www.kaggle.com/code/henrychibueze/all-my-400-task-solutions); no method described.
+- 8th companion: Marko Rupnik "Memorable solutions" topic 614199: a month spent thinking in regex; task 198 = recursive lambda k=99 rotating the grid and applying one regex 100 times to grow a leak through broken walls; task 105 recursion with a flag variable.
+- Not solution writeups: 614012 "Top solutions Takeaways" (chep0k, 52nd; notes on 1st-place code: recursion, regex, aliasing builtins hurts under compression, exec loops); 613954 "What is your experience using LLMs?" (chep0k: GPT-5 and Claude 4 nearly useless at golf for him, Gemini 2.5 Pro a few good suggestions).
+Total for the post: 14 writeups (12 tab + 19th + 34th), all covered.

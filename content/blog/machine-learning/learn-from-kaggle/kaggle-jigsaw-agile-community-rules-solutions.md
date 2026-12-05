@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 22
+readTime: 27
 ---
 
 > **TL;DR.** Winner: **Guanshuo Xu, solo, private AUC 0.92930**, also 1st on the public leaderboard. Decisive lever: **test-time compute**, in its training form. Every row of the hidden test file carried two labelled comments that broke its rule and two that did not, so the test file was also a training set for rules nobody had seen. Every top solution fine-tuned 7B to 14B instruct models with LoRA *inside* the 12-hour submission notebook on those examples, then read the probability of a violation from one next-token logit. Xu's edge was craft: loss on the Yes/No token only, log-odds over answer-token variants, per-rule rank normalisation, six models. The lesson: when the test set ships labelled examples, the examples are the model. What separated the top 8 from ranks 9 to 20 was fitting a 13B to 14B model into two T4s.
@@ -23,7 +23,7 @@ The competition ran from 2025-07-23 to 2025-10-23, hosted by Jigsaw and Conversa
 
 A Reddit moderator writes a rule ("no advertising"), and a comment arrives. Does the comment break the rule? Your model outputs a probability. The twist: training covers two rules, and the hidden test set asks about rules you have never seen.
 
-![The notebook budget: two T4 GPUs with 16 GB each, twelve hours, internet off, about 55,000 hidden rows split 30% public and 70% private, two rules in train and six in test with four never seen](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-2.webp)
+![The notebook budget: two 16 GB T4s, 12 hours, internet off, about 55,000 rows split 30:70, 2 rules in train and 6 in test](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-18.webp)
 
 It is a code competition: your notebook runs on **two NVIDIA T4s** with 16 GB each, at most **12 hours**, **internet off**. Public external models were allowed, so you could bring Qwen3-14B weights as a dataset, but not call an API. The official pages give no test row count; 8th place described the public share as "29% of 55k rows", so about **55,000 rows**, split **30:70** public to private. The 1st-place writeup says the host confirmed the split was random, which is why most top teams trusted the public leaderboard.
 
@@ -86,7 +86,7 @@ column-averaged AUC = 0.875
 pooled (global) AUC = 0.688
 ```
 
-Under "advertising" both violators (0.95, 0.80) sit above both clean comments (0.70, 0.40): 4 of 4. Under "spoilers" the violator at 0.10 sits below the clean comment at 0.20: 3 of 4. The mean is 0.875. Pooled into one AUC the same scores give 11 of 16 = 0.688, because every spoiler is scored below every advertising comment, and the competition metric does not care. That is why writeups talk about **per-rule rank normalisation**: when you average two models, one whose scores for a rule are squeezed into a narrow band barely moves that rule's ordering. Converting each model's scores to within-rule ranks scaled to [0, 1] gives every model an equal say in every rule. Whether that helped is one of the competition's disagreements (section 9).
+Under "advertising" both violators (0.95, 0.80) sit above both clean comments (0.70, 0.40): 4 of 4. Under "spoilers" the violator at 0.10 sits below the clean comment at 0.20: 3 of 4. The mean is 0.875. Pooled into one AUC the same scores give 11 of 16 = 0.688, because every spoiler is scored below every advertising comment, and the competition metric does not care. That is why writeups talk about **per-rule rank normalisation**: when you average two models, one whose scores for a rule are squeezed into a narrow band barely moves that rule's ordering. Within-rule ranks scaled to [0, 1] give every model an equal say in every rule. Whether that helped is one of the competition's disagreements (section 9).
 
 The winner beat 2nd by **0.00007** AUC and 20th by **0.00317**: a handful of pair orderings out of millions.
 
@@ -104,7 +104,7 @@ Yet the shake-up was mild. Public ranks 1 to 5 finished private 1, 5, 4, 8 and 3
 
 ## 4. The top-20 scorecard
 
-Private leaderboard order from Kaggle's leaderboard API. "Move" is public rank minus private rank (positive = rose). 15 of 20 published a writeup.
+Private leaderboard order from Kaggle's leaderboard API. "Move" is public rank minus private rank (positive = rose). 15 of 20 published a writeup; with 11 more below the top 20, **26 writeups found, all covered**.
 
 | Rank | Team | Private AUC | Public rank (move) | Key idea | Source |
 |---|---|---|---|---|---|
@@ -133,7 +133,7 @@ Ebi's post is titled "18th Solution (public 11th)", but the API ranks the team 1
 
 ## 5. The top-20 landscape
 
-![Technique matrix: twenty rank columns with five shaded as no writeup, twelve technique rows, and per-row counts such as 14 of 15 trained on the test set's examples and 2 of 15 used a safety-tuned base](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-6.webp)
+![Technique matrix: twelve techniques against the top 20, five no-writeup columns shaded, with N of 15 counts per row](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-6.webp)
 
 The matrix covers the 15 teams with writeups. Filled means in the final solution, empty means not used or dropped, "?" means not stated. Counts are "of 15", so every number is a floor.
 
@@ -146,8 +146,6 @@ The matrix covers the 15 teams with writeups. Filled means in the final solution
 - **Vote-clean or deduplicate labels:** 9 of 15.
 
 **What separated the top 8: model size, engineered into the budget.** Fine-tuning a 13B or larger LLM appears in 9 of 15 writeups: every one of ranks 1 to 8, then only 17th. Ranks 9, 11, 12, 13, 15 and 18 topped out at 4B to 8B and leaned on encoders; 11th said anything above 4B was too slow at inference. 5th is the asterisk: its largest *test-time-trained* models were 8B, and its Qwen2.5-32B was trained offline on the official data only.
-
-On top of size, each top-8 team had one distinctive training signal: answer-token loss masking (1st), majority-vote labels (2nd), pretrained LoRAs as the starting point (3rd), soft labels and uncertainty pseudo-labels (4th), paradigm diversity (5th), mutual learning (6th), moderation-tuned backbones (7th), seed-controlled ensembles (8th).
 
 ## 6. The winning solution, explained
 
@@ -165,7 +163,7 @@ Test examples were upsampled once and everything trained for 1 epoch, so effecti
 
 ### 6.3 Loss on one token
 
-![Token strip for one training sequence with only the Yes answer token carrying loss, then the answer-position logits of five Yes-variants and five No-variants merged by logsumexp into P(yes), feeding a per-rule rank blend](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-7.webp)
+![Loss on the Yes token only, then Yes-variant and No-variant logits merged into P(yes) and a per-rule rank blend](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-7.webp)
 
 A chat-formatted example is hundreds of tokens, and chat templates insert extra tokens around the answer, such as Qwen3's empty `<think>\n\n</think>\n\n` block. Standard fine-tuning puts loss on every assistant token. Xu **masked the loss to the single Yes/No token**: training got faster, and convergence became consistent across model families, so one hyperparameter set worked for all. When the only thing you read is one token, gradient spent on `</think>` is wasted.
 
@@ -207,7 +205,7 @@ P(yes), variant sets   = 0.694
 P(yes), Yes vs No only = 0.711
 ```
 
-In this invented example the variant sets move the probability from 0.711 to 0.694 because "no" spread its mass over `no` and `NO`. After a fine-tune that trained only `Yes` and `No`, variants carry little mass and the readouts mostly agree; the sum is insurance against a template that prefers another spelling. What AUC needs is a continuous score, not a hard label from greedy decoding.
+Here the variant sets move the probability from 0.711 to 0.694 because "no" spread its mass over `no` and `NO`. After a fine-tune on `Yes` and `No`, variants carry little mass; the sum is insurance. AUC needs a continuous score, not a greedy-decoded label.
 
 ### 6.5 Six models, ranked per rule
 
@@ -217,63 +215,127 @@ Each model's scores were ranked **within each rule**, normalised to [0, 1], then
 
 Larger was better, and Qwen3 beat the other families. The ensemble added 0.0047 public and 0.0054 private over the best single model, more than twice the 0.002 seed noise. Ettin sits 0.03 behind the LLMs and still earns a place: cheap diversity. The whole solution is a public baseline with five measured changes, each aimed at the actual metric and the actual hardware.
 
-## 7. 2nd and 3rd in depth
+## 7. Ranks 2 to 10, one solution at a time
+
+Each covers what the team did, why it fit, how they built it, and what it bought.
 
 ### 2nd: team ^^, clean labels and keep the GPUs busy
 
 Team ^^ (andyy12345, yaoqingjin, trudih, yfr999, hoatha) rose from public 6th to private 2nd, 0.00007 behind. They started from mks2192's public notebook showing a one-epoch Unsloth LoRA of Llama-3.1-8B fits in a Kaggle run, and unlike Xu built **local CV** (StratifiedKFold, 10% holdout, mean AUC over 3 seeds), because the public leaderboard swung and identical notebooks sometimes crashed.
 
-Their central step was **label cleaning by majority vote**: key on `body || rule`, ignoring subreddit, take the majority label, then deduplicate. Fewer, cleaner rows suit a one-epoch LoRA. Subreddit was dropped as a shortcut, since the same behaviour is judged differently in different subreddits.
+![Three conflicting duplicate rows collapse to one majority-vote row, beside two GPU lanes kept at 80 to 90 percent memory](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-9.webp)
 
-Models: phi-4 (14B), Qwen3-14B, Qwen3-8B and Qwen2.5-7B-Instruct, bitsandbytes 4-bit via Unsloth, LoRA with `trl.SFTTrainer`, one epoch, scored by the Yes/No logit difference and fused with weights. The engineering is worth copying: two model groups train on the two GPUs at once via `CUDA_VISIBLE_DEVICES`, 11 hours for the final submission, using only **80 to 90% of GPU memory** because reruns sometimes died with "Notebook Threw Exception". A run that crashes at hour 11 scores nothing.
+**What and why.** Their central step was **label cleaning by majority vote**: key on `body || rule`, ignoring subreddit, take the majority label, then deduplicate. A one-epoch LoRA sees each row once, so a row that contradicts its own duplicate is pure noise; fewer, cleaner rows suit that budget. Subreddit was dropped as a shortcut, since the same behaviour is judged differently in different subreddits.
+
+**How.** Models: phi-4 (14B), Qwen3-14B, Qwen3-8B and Qwen2.5-7B-Instruct, bitsandbytes 4-bit via Unsloth, LoRA with `trl.SFTTrainer`, one epoch as a fixed rule, scored by the Yes/No logit difference and fused with weights. The engineering is worth copying: two model groups train on the two GPUs at once via `CUDA_VISIBLE_DEVICES`, 11 hours for the final submission, using only **80 to 90% of GPU memory** because reruns sometimes died with "Notebook Threw Exception". A run that crashes at hour 11 scores nothing.
+
+**What it bought.** 0.92923 private, the largest climb inside the top 5, from a public baseline plus cleaner labels and bigger models.
 
 ### 3rd: Sergio Manuel Papadakis, a pretrained start and embeddings into trees
 
 Papadakis, solo, finished 3rd from public 5th. Before submission he trained LoRAs for one epoch on all public rules, bodies and examples with a zero-shot prompt ending in "Violation:", so test-time training starts from a LoRA that already knows the task.
 
+![The last Violation: token's hidden state feeds LightGBM, XGBoost and SVC heads, beside a fast tray of encoders, with private AUC per group](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-10.webp)
+
 **The slow ensemble:** two each of Qwen2.5-14B, Qwen2.5-7B, Qwen3-14B and Qwen3-8B, one per T4. vLLM returns not a token but the **embedding of the final "Violation:" token**, and LightGBM, XGBoost and SVC heads are fitted on those embeddings. The LLM becomes a feature extractor. The two LoRAs of each 7B/8B model were merged to save time.
 
 **The fast ensemble:** two bge-base-en-v1.5 models trained with triplet loss and the rule as anchor (one on *negated* rules), using distances to the positive and negative centroids as features; Qwen3-Embedding-0.6B with ArcFace and per-rule heads; DeBERTa-v3-small.
 
-Partial ensembles, public / private: 2x Qwen3-14B 0.92571 / 0.92049; 2x Qwen2.5-7B 0.91024 / 0.90637; 2x bge 0.90952 / 0.89714; DeBERTa-v3-small 0.89546 / 0.88946. The final 0.92871 private is 0.0082 above his best group.
+**Why it worked here.** A tree head on an embedding draws a different decision surface than one logit, so its errors decorrelate from the Yes/No models in the same blend. **What it bought**, public / private: 2x Qwen3-14B 0.92571 / 0.92049; 2x Qwen2.5-7B 0.91024 / 0.90637; 2x bge 0.90952 / 0.89714; DeBERTa-v3-small 0.89546 / 0.88946. The final 0.92871 private is 0.0082 above his best group.
 
-## 8. Ranks 4 to 20, grouped by approach
+### 4th: Dream Team, SALSA
 
-### Family A: one LLM stack, a different training signal (4th, 6th, 7th, 8th)
+Ruslan Berdichevsky, solo, wrote it up as a paper (arXiv 2510.22691). **What:** SALSA, Single-pass Autoregressive LLM Structured Classification. Constrain the answer to "0" or "1" and treat the next-token logits as the classifier, one forward pass, no decoding. **Why:** the stronger the zero-shot instruct model, the stronger that signal, so the work goes into feeding it clean targets.
 
-**4th, Dream Team (Ruslan Berdichevsky, solo): SALSA**, written up as a paper (arXiv 2510.22691). Constrain the answer to "0" or "1" and read the next-token logits as the classifier. Duplicates collapse into a **soft target**, the per-text violation ratio, trained with Generalized Cross-Entropy (q = 0.955), which barely beat plain cross-entropy on private (0.92313 vs 0.92309). Batches are grouped by rule so the rule prefix stays in the KV cache. Then two stages: an AWQ Qwen3-4B scores the test set, the ~8,000 *most uncertain* rows become soft pseudo-labels, and an AWQ Qwen3-14B trains on them; the blend puts 0.8 on Stage 1 and 0.2 on Stage 2. Final 0.9286 private versus 0.92469 for a plain 4B + 14B blend, about +0.004.
+![Illustrative Stage-1 score histogram with the 8,000 most uncertain rows sent to Stage 2, beside private AUC from 0.91874 to 0.9286](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-11.webp)
 
-**6th, ducnh279 (solo): Deep Mutual Learning.** No room for a bigger teacher, offline distillation would cover only 2 rules, and the teacher's softmax was nearly one-hot. So peers trained jointly, each with cross-entropy plus a KL term toward the others ([distillation background](/blog/machine-learning/edge-ai/knowledge-distillation-fundamentals)). Qwen3-14B went from 0.925 / 0.921 alone to 0.929 / 0.925. The final cohort was Qwen3-14B, Qwen3-8B and Qwen3Guard-Gen-4B, three because two peers learned correlated errors. He rose from public 12th to 6th.
+**How.** Duplicates collapse into a **soft target**, the per-text violation ratio, trained with Generalized Cross-Entropy (q = 0.955), which barely beat plain cross-entropy on private (0.92313 vs 0.92309). Models were AWQ Qwen3-4B and Qwen3-14B, AWQ chosen over GPTQ for capability per bit; 32B was judged infeasible. The prompt puts the rule first and the comment last, pre-fills the assistant turn with an empty `<think></think>` and `<ANSWER>`, and batches are grouped by rule so the rule prefix stays in the KV cache. Then two stages: the 4B scores the test set, the ~8,000 *most uncertain* rows become soft pseudo-labels, and the 14B trains on the original data plus those rows; Stage 1 and Stage 2 blend 0.8 : 0.2. The uncertain rows do not add knowledge; they anchor the relative order of exactly the comments AUC is most likely to mis-rank.
 
-**7th, ktr (kcotton21, solo): start from a moderator.** +0.007 from ignoring subreddit, and local CV with no correlation to the leaderboard. His move was backbone choice: **ShieldGemma-9B was the best single model** (0.927 / 0.922), ahead of Qwen3-14B (0.926 / 0.919); Qwen3-8B-Guard beat vanilla Qwen3-8B by 0.003 public. Safety-tuned models already know what a policy violation looks like. He also patched vLLM 0.10.0 with sed so it would run Gemma2 in fp16.
+**What it bought** (private): 4B alone 0.91874, 14B alone 0.92313, a plain 4B + 14B blend 0.92469, the two-stage final 0.9286, about +0.004.
 
-**8th, Reddit comment moderators.** Three Qwen3-14B seeds, Llama2-13B and bge-base inside 12 hours, with a standard `AutoModelForSequenceClassification` head instead of a generated token (they could not say which was better). Every submission was one configuration over 4 seeds, so a leaderboard change could be told from noise. Length grouping doubled training speed, and length-bucketed inference freed time for one more 8B model.
+### 5th: Flash, a paradigm-diverse ensemble
 
-### Family B: smaller LLMs plus encoders (9th, 11th, 13th, 15th)
+Flash (ivanisaev, benbla, raki21, cnumber, kishanvavdara) stacked *paradigms* rather than LLMs. They dropped subreddit and exact duplicates and trusted the public leaderboard.
 
-**9th, lllleeeo + mango** blended three parts 0.7 / 0.25 / 0.05: generative TTT (Qwen3-4B-2507, Llama3.2-3B, Phi-3.5-mini, Qwen2.5-7B), encoders (DeBERTa-v3-base, E5, MPNet), and BGE triplet retrieval. Unsloth cut a run from 7.5 hours on 2 GPUs to 2.5 on 1.
+![Public and private AUC for Flash's components by paradigm, Llama-3.1-8B best at 0.92618 private, blend at 0.92855](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-12.webp)
+
+**How.** Four families. TTT Llama-3.1-8B and Qwen3-8B on 2x T4 DDP in fp16, LoRA r = 256, alpha 32; inference in vLLM with tensor parallelism 2 and one output token constrained to Yes/No. Six embedders (E5, Qwen3-Embedding-0.6B, BGE, GTE) with per-rule logistic regression and kNN, blended 0.7 / 0.3. A DeBERTa-v3-large zero-shot NLI model with the hypothesis "This comment violates the rule: {rule}." plus 8 paraphrases, test-time trained per rule on biases, head and LayerNorms only. And an offline Qwen2.5-32B (GPTQ + LoRA, official data only) with **asymmetric example selection** (most similar positive, least similar negative), +0.006 over plain few-shot. The blend used per-rule rank normalisation, adding each model at a fixed ratio.
+
+**Why and what it bought.** Paradigm-different models make different mistakes. The weak members score 0.897 to 0.910 private, yet the blend reached 0.92855 against 0.92618 for the best single. The blend still slid from public 2nd to 5th, while its Llama-3.1-8B scored *higher* on private (0.92618) than public (0.92084).
+
+### 6th: ducnh279, Deep Mutual Learning
+
+**What.** Peers trained jointly, each with cross-entropy to the label plus a KL term toward the others ([distillation background](/blog/machine-learning/edge-ai/knowledge-distillation-fundamentals)). **Why:** no room on two T4s for a bigger teacher, offline distillation would cover only the 2 training rules, and the teacher's softmax was nearly one-hot even with temperature.
+
+![Three peers joined by cross-entropy and two-way KL arrows, beside Qwen3-14B rising from 0.921 to 0.925 private](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-13.webp)
+
+**How.** Training rows are the test examples with their rules only, in Qwen's chat template with an empty `<think>` block and "Answer:", no subreddit. The final cohort was Qwen3-14B, Qwen3-8B and Qwen3Guard-Gen-4B, three because two peers learned correlated errors. Joint training took about 5 hours and inference about 5, the test split into two length-balanced halves, one per GPU.
+
+**What it bought** (public / private): Qwen3-14B went from 0.925 / 0.921 alone to 0.929 / 0.925; Qwen2.5-14B from 0.923 / 0.919 to 0.929 / 0.924. Final 0.93237 / 0.92781, up from public 12th. After the deadline yangjiahua (of 13th-place ISE@JNU-1) added his data augmentation to this recipe and reported 0.92827 to 0.92894.
+
+### 7th: ktr, start from a moderator
+
+ktr (kcotton21, solo) ignored subreddit, which the host said annotators never used, for +0.007, and deduplicated on rule, body and label with majority-vote labels, ties discarded. His local CV had no correlation with the leaderboard, so it stayed a sanity check.
+
+![Backbone dot chart with safety-tuned ShieldGemma-9B and Qwen3-8B-Guard highlighted above Qwen3-14B on private](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-14.webp)
+
+**What and why.** His move was backbone choice. Safety-tuned models already know what a policy violation looks like, so a LoRA starts closer to the task. **ShieldGemma-9B was the best single model** (0.927 / 0.922), ahead of Qwen3-14B (0.926 / 0.919), phi-4 and gemma-2-9b-it (both 0.924 / 0.920); Qwen3-8B-Guard (0.923 / 0.921) beat vanilla Qwen3-8B by 0.003 public. **How:** QLoRA with Unsloth, two models trained at once on different GPU ids, four models in about 10 hours (phi-4 about 240 minutes, Gemma2 about 140). vLLM 0.10.0 refused Gemma2 in fp16, so he emptied its blocklist with `sed`.
+
+### 8th: Reddit comment moderators, seeds and buckets
+
+williamwu88, justforfun44 and muyouqian4 trained three Qwen3-14B seeds, Llama2-13B and bge-base inside 12 hours, with a standard `AutoModelForSequenceClassification` head instead of a generated token (they could not say which was better).
+
+![Illustrative comments sorted by length into three buckets across two GPUs, the saved time spent on one more 8B model](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-15.webp)
+
+**Why.** With the public leaderboard as the only validation, a 0.001 change means nothing unless you know the noise. So every submission was one configuration over 4 seeds. **How:** majority label per (body, rule), then deduplication; "absolute negatives" added from the official unlabelled corpus; guessed positives kept only when the leaderboard did not drop. Length grouping doubled training speed; sorting inference short to long made it about 4x faster, and three length buckets with different batch sizes freed time for one more 8B model. Global ranking beat within-rule ranking in their blend. **What it bought:** seeds 42 to 44 of Qwen3-14B plus Llama2-13B and bge scored 0.933 public / 0.927 private; a variant with two Llama3.1-8B instead of bge 0.932 / 0.926.
+
+### 9th: lllleeeo + mango, bringing it all together
+
+**What.** Three families blended 0.7 / 0.25 / 0.05 after rank-normalising within each part. **Part 1**, generative TTT, began from wasupandceacar's public Llama-3.2-3B pseudo-training notebook: switching to Qwen3-4B-Instruct-2507 with only 5% of test data took it from 0.916 to 0.919, Unsloth cut a run from 7.5 hours on 2 GPUs to 2.5 on 1 (0.920), and dropping subreddit gave 0.922 in 2.1 hours. **Part 2**: DeBERTa-v3-base, E5-base and MPNet-base with mean pooling and layer-wise learning-rate decay (about +0.003). **Part 3**: BGE triplet retrieval with FAISS.
+
+![Three parts at 0.924, 0.913 and 0.904 private, widths 0.7, 0.25 and 0.05, and the final at 0.927 private](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-16.webp)
+
+**Why and what it bought** (public / private): Part 1 0.930 / 0.924, Part 2 0.921 / 0.913, Part 3 0.909 / 0.904. Small models bought time for more of them, and the final submission with Qwen2.5-7B added scored 0.933 / 0.927 in 9 hours. They chose not to tune the amount of test data to the leaderboard and, in hindsight, called that stable choice suboptimal on private.
+
+### 10th: Nikita Babych, no writeup
+
+No solution post turned up in the forum or a web search. The method stays "?".
+
+## 8. Ranks 11 and below, grouped by approach
+
+### Smaller LLMs plus encoders (11th, 15th)
 
 **11th, takaito / Muj!rush! / yukko / miyaki** ran fully online: a gte-multilingual-base BERT, per-rule contrastive SentenceBERT (score = cosine of rule and comment), and Llama-3.2-3B plus Qwen3-4B with **TTA over different example combinations**. Hard pseudo-labels moved private from 0.92579 to 0.92734.
 
-**13th, ISE@JNU-1: cross-rule negatives.** A comment that violates "no advertising" is almost always fine under "no spoilers", so they moved 30% of rows to a random other rule with label 0. Qwen3-8B GPTQ-int4 went from 0.922 to 0.927 public (0.923 private).
-
 **15th, hasibirok0 / kfsky / Kinosuke** blended seven models, including 19,000 synthetic rows from gpt-oss-120b and two large Qwen3 models for DeBERTa pretraining (+0.003). Two contrarian choices: they **kept** subreddit, and asked Qwen3-4B whether the comment *complies*, reading P("No"), which lifted it from 0.918 to 0.920 for reasons they could not explain.
 
-### Family C: change the data, not the model (12th, 17th, 18th)
+### Change the data, not the model (12th, 13th, 17th, 18th)
+
+![One illustrative comment through four data tricks: cross-rule negative, paraphrase, source-corpus soft label, multiple-choice pre-task](/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-17.webp)
 
 **12th, losingself (solo): find the source.** Probing showed under 0.5% of test bodies are missing from a 2-million-comment unlabelled Reddit dataset he then published. He soft-labelled 800,000 rule-comment rows with the best public LLM ensemble and pretrained DeBERTa on them offline: DeBERTa-base went from 0.912 to about 0.924, and the final used DeBERTa-large in a submission under 6 hours. It is the only top-20 entry built around a distilled encoder.
+
+**13th, ISE@JNU-1: cross-rule negatives.** A comment that violates "no advertising" is almost always fine under "no spoilers", so they moved 30% of rows to a random other rule with label 0. Qwen3-8B GPTQ-int4 went from 0.922 to 0.927 public (0.923 private).
 
 **17th, Ebi (solo):** Qwen3-32B writes a label-preserving paraphrase of each training body with rule-specific instructions, inside the 12 hours, then QLoRA of phi-4, Qwen2.5-14B and Qwen3-14B. He fell from public 11th to 17th.
 
 **18th, YF:** stage 1 retrieves the 3 most similar negatives per positive with Qwen3-Embedding-8B and asks a 4-option "which one violates the rule?" question; stage 2 continues to Yes/No. A leak-free local split (train bodies that never appear as examples) chose the recipe: one Qwen3-4B seed went from 0.6537 to 0.7448 local AUC with the pre-task (not comparable to leaderboard values). They rose 11 places, the most in the top 20.
 
-### Family D: the contrasting entry, a diverse ensemble at 5th
+### The four in ranks 11 to 20 without writeups
 
-**5th, Flash (ivanisaev, benbla, raki21, cnumber, kishanvavdara)** stacked *paradigms* rather than LLMs: TTT Llama-3.1-8B (LoRA r = 256, alpha 32) and Qwen3-8B; six embedders with per-rule logistic regression and kNN; a DeBERTa NLI model test-time-trained on biases, head and LayerNorms only; and an offline Qwen2.5-32B (GPTQ + LoRA) with **asymmetric example selection** (most similar positive, least similar negative), +0.006 over plain few-shot. Blending used per-rule rank normalisation. Their best single, Llama-3.1-8B, scored 0.92084 public and 0.92618 private, yet the blend slid from public 2nd to 5th.
+next gen VNG warriors (14th), PPD (16th), Fidel Escalona (19th) and Artem Silevich (20th) published no solution post that a forum scan or web search found. (bibanh of next gen VNG warriors wrote the public Qwen2.5-32B notebook 12th used as its teacher.)
 
-### The five without writeups
+### Below the top 20: eleven more writeups
 
-Nikita Babych (10th), next gen VNG warriors (14th), PPD (16th), Fidel Escalona (19th) and Artem Silevich (20th) published no solution post that a forum scan or web search found. Their methods stay "?". bibanh of next gen VNG warriors wrote the public Qwen2.5-32B GPTQ notebook that 12th place used as its teacher; whether their own final built on it is not stated.
+Ranks are from the final leaderboard API; several post titles differ by a few places.
+
+- **TTT LLM plus encoders, the common silver and bronze recipe.** 37th, Mastercard AIG, ensembled triplet-trained bi-encoders, cross-encoders with cross-rule negatives, and a GPTQ Qwen2.5-7B LoRA scored by log P(Yes). 147th, ymdnoyk, blended Qwen2.5-7B, Llama3.2-1B, bge-base and DeBERTa-v3 and found larger LLMs better. 173rd, Athar Sayed, paired a few-shot Llama 3.2 3B with two DeBERTa-v3-base runs, DistilRoBERTa and a Qwen3 0.6B kNN, plus URL keywords. 188th, stefanoclss, rank-blended a DeBERTa-v3-large with supervised contrastive loss, a Llama-3.2-3B TTT LoRA and a kNN. 251st, WOOSUNG YOON, blended Qwen 4B, Llama 3B, Ettin 400M and mmBERT and concluded that model size beat model count.
+- **Retrieval at test time.** 122nd, Chris Deotte (titled 120th), retrieved the 2 most similar positive and negative examples per row, ran 4x TTA, and let Qwen2.5-32B re-rank the 20% most uncertain rows.
+- **External or synthetic data.** 144th, masspeaks, collected 65,000+ Reddit comments from 24 subreddits and pseudo-labelled them for a DeBERTa-Large-led ensemble. 182nd, kyotoman, pretrained Qwen3-1.7B on about 6,000 synthetic rows written by gpt-5-mini and filtered by gemini-2.5-flash. 189th, jiahaopengX, added synthetic datasets and example re-pairing to a public ensemble with a Qwen2.5-14B LoRA.
+- **No LLM at inference.** 1144th, bluebalam, fine-tuned multilingual-e5-base as a ranker and fed its embeddings to tree classifiers: 0.89437, 3.76% below the winner on CPU-friendly compute.
+- **Image only.** 159th, team 1024, posted a single diagram titled "Multi-LLMs Ranking Ensemble".
+
+With the 15 in the top 20, that is **26 solution writeups found, all covered** in sections 6 to 8, plus the one post-deadline follow-up on 6th place.
 
 ## 9. What the forum taught everyone
 
@@ -281,7 +343,7 @@ Nikita Babych (10th), next gen VNG warriors (14th), PPD (16th), Fidel Escalona (
 
 **The hidden rules did not stay hidden.** c-number proposed encoding characters of the hidden rule text into the score, shlomoron organised a joint probing effort (one submission per character), and "The rules are revealed" posted all six: no advertising and no legal advice (the two seen in train), and no financial advice, no medical advice, no promotion of illegal activity, no spoilers. For hosts, a hidden prompt behind a scored leaderboard is not hidden.
 
-**Is 0.931 a ceiling?** Chris Deotte's own entry finished 120th: retrieval of the most similar examples per row, 4x TTA, and Qwen2.5-32B reranking the 20% most uncertain rows. A sensible pipeline that did not train on the test examples deeply enough.
+**Is 0.931 a ceiling?** Chris Deotte's own retrieval-and-rerank entry finished 122nd: a sensible pipeline that did not train on the test examples deeply enough.
 
 **Contradictions, with sources.**
 
@@ -295,18 +357,15 @@ Nikita Babych (10th), next gen VNG warriors (14th), PPD (16th), Fidel Escalona (
 
 | Tried | Reported by |
 |---|---|
-| Pseudo-labelling | 8th, 17th (9th: two-stage training) |
 | Synthetic training data | 7th; 13th (all but one hidden rule); 15th (for TTT) |
 | Qwen3-32B trained on train data only | 7th |
 | Models above 4B in a small-model stack | 11th; 15th (rejected for time) |
 | Continued pretraining on about 38 GB of Reddit | 11th |
-| Local CV that tracks the leaderboard | 7th; 8th |
 | Semantic example matching, rule-specific prompts, label smoothing, layer freezing | 9th |
 | Rule-based ensemble weighting, within-rule ranking | 9th; 8th |
 | Weight optimisation, EMA, chain-of-thought prompts | 15th |
 | Muon optimizer | 17th |
 | ArcFace with per-rule classes | 3rd |
-| bf16 on T4 (about 6x slower) | 12th |
 
 Two patterns stand out. Chain-of-thought and longer prompts lost to a single answer token: the task needed a score, not reasoning. And almost every attempt to add *external* data failed, while every attempt to use the *test set's own* examples better worked. The one external-data success, 12th, found the exact corpus the test came from.
 
@@ -317,19 +376,14 @@ Two patterns stand out. Chain-of-thought and longer prompts lost to a single ans
 3. **Delete shortcut features and vote out conflicting labels.** Subreddit removal (+0.007 for 7th, "significant" for 1st) and majority voting (2nd) cost nothing.
 4. **Match the blend to the metric.** With per-rule AUC, test within-rule ranking against global ranking before averaging; 1st and 8th found opposite answers.
 5. **Engineer for the box.** Two models in parallel, length-sorted inference, 4-bit weights, memory headroom. Fitting a 14B model was the line between the top 8 and the rest.
-6. **Know your noise floor.** 4th measured 0.002 AUC of seed noise; 8th ran every config over 4 seeds.
 
 ### If you enter a competition like this
 
 - Read the test file's columns before the train file's: what labelled signal ships with the test rows?
 - Build the in-notebook training loop first, with a timer, and measure throughput per model size on the real hardware.
-- Mask the loss to the answer, read logits, sort by length, keep memory headroom.
-- Decide the deduplication key and the shortcut columns early.
 - Decide whether the public leaderboard is valid validation (random split, large test) or build a leak-free local split.
-- Run promising configs over several seeds before trusting a gain below the seed spread.
-- Blend model families plus one non-LLM model.
 
-Related: [LMSYS Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) (big models on the same two T4s), [MAP misconceptions](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions) (noisy labels, a narrow leaderboard), and in this wave [Make Data Count](/blog/machine-learning/learn-from-kaggle/kaggle-make-data-count-solutions) and [Drawing with LLMs](/blog/machine-learning/learn-from-kaggle/kaggle-drawing-with-llms-solutions).
+Related: [LMSYS Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) (big models on the same two T4s), [MAP misconceptions](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions) (noisy labels, a narrow leaderboard), [Make Data Count](/blog/machine-learning/learn-from-kaggle/kaggle-make-data-count-solutions).
 
 ## References
 
@@ -355,12 +409,26 @@ Related: [LMSYS Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-l
 - 17th, Ebi (titled 18th): [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/18th-solutionprivate-11th); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613071)
 - 18th, YF: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/18th-place-solution); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/617588)
 - No writeup found: 10th, 14th, 16th, 19th, 20th.
+- 37th, Mastercard AIG: [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/743184)
+- 122nd, Chris Deotte (titled 120th): [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613168)
+- 144th, masspeaks (titled 142th): [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613720)
+- 147th, ymdnoyk: [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/614143)
+- 159th, team 1024: [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/665704)
+- 173rd, Athar Sayed (titled 166th): [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613090)
+- 182nd, kyotoman (titled 175th): [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613129)
+- 188th, stefanoclss: [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613131)
+- 189th, jiahaopengX (titled 197th): [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613108)
+- 251st, WOOSUNG YOON: [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613320)
+- 1144th, bluebalam: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/fast-and-simple-ranker-embeddings-classifier); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/618866)
+- Follow-up on 6th place, yangjiahua: [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/614439)
 
 **Code**
 
 - 1st: [notebook](https://www.kaggle.com/code/wowfattie/notebookc4e4a9206d)
 - 3rd: [notebook](https://www.kaggle.com/code/socom20/t73t74-ens-7b-9b-unsloth-qwen14bx4-qwen8bx1-qwen7)
 - 12th: [level14taken/jigsaw-comp](https://github.com/level14taken/jigsaw-comp)
+- 37th: [arorashivam2015/Hackathons, Kaggle_Jigsaw](https://github.com/arorashivam2015/Hackathons/tree/main/Kaggle_Jigsaw)
+- 6th follow-up: [jigsaw-dml-no-subreddit-dataaugment](https://www.kaggle.com/code/yangjiahua/jigsaw-dml-no-subreddit-dataaugment)
 
 **Papers and other sources**
 
@@ -371,5 +439,4 @@ Related: [LMSYS Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-l
 - Forum thread: ["The rules are revealed"](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/607941)
 - Forum thread: [monnu baseline](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/591445)
 - Forum thread: [Chris Deotte ceiling](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/610635)
-- Forum thread: [Chris Deotte 120th place](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613168)
 - Forum thread: [Psi labelling](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613100)

@@ -180,3 +180,8 @@ Columns: E = EpiCast (1st), S = Sunny (2nd), F = FieldScreen (3rd), T = Tracer (
 - **EpiCast / CaseTwin:** time-saving and latency figures are team-measured; no accuracy reported.
 - Honorable mentions: summarised from a keyword skim only; their prize status (none) is inferred from absence in the tracks API.
 - All metrics are team-reported (writeup) and were not reproduced.
+
+## All published writeups (enumerated 2026-12-06)
+
+- `search.SearchContentService/ListSearchContent` with `{filters:{documentTypes:["TOPIC"], competitionIds:[118534], discussionFilters:{writeUpInclusionType:"WRITE_UP_INCLUSION_TYPE_ONLY", publishedOnly:true}}}`, order DATE_CREATED, pageSize 100: **866 unique published writeups** (competition reports 866 submissions). Every prize-winner URL in the post is in the list.
+- Over ~150, so the post groups non-winners by theme with counts (title-first keyword sort, then title + first 200 chars of summary; approximate, e.g. "firewall" needed a word boundary) and links the writeups tab: https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups

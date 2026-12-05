@@ -298,3 +298,8 @@ Columns: G4 = GEM-4 (1st), TR = Trido (2nd), PA = PenguinAgent (3rd), DE = DEMEN
 - CodeBuddy: whether the 55-example Unsloth fine-tune was ever served.
 - DEMENTOR: LoRA training data source and size; lr/epochs.
 - Honorable mentions: announced as forthcoming on social channels; none on Kaggle.
+
+## All published writeups (enumerated 2026-12-06)
+
+- `search.SearchContentService/ListSearchContent` with `{filters:{documentTypes:["TOPIC"], competitionIds:[134561], discussionFilters:{writeUpInclusionType:"WRITE_UP_INCLUSION_TYPE_ONLY", publishedOnly:true}}}`, order DATE_CREATED, pageSize 100: **1596 unique published writeups** (competition reports 1600 submissions). Every prize-winner URL in the post is in the list.
+- Over ~150, so the post groups non-winners by theme with counts (title-first keyword sort, then title + first 200 chars of summary; approximate, e.g. "firewall" needed a word boundary) and links the writeups tab: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups

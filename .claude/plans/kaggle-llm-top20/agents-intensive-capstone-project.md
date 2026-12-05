@@ -219,3 +219,12 @@ Columns (11 analysable winners; CarbonCalc excluded, no source): NP = NewsPulse,
 - All numbers are team-claimed (writeup): Chaos Playbook's 14,000-run table and p-value, CfoE's 22/22 and business-impact table, FIL's "88%" routing saving, AishIngAnalyzer's ">95% accuracy" (README, undefined), Stock Prediction's "65 to 70%" (model confidence, not accuracy), StoryLand's timings.
 - Chaos Playbook's data-source links point to a `chaos-playbook-lab` repo path that differs from the `chaos-playbook-engine` repo in 663531; not checked.
 - 663531 publishes no judge comments.
+
+## All published writeups (enumeration)
+
+Enumerated 2026-12-06 (raw JSON in `/private/tmp/claude-501/kaggle-top20/agents-intensive-capstone-project/`). Competition id 121144.
+
+- `competitions.HackathonService/ListHackathonWriteUps {competitionId:121144, pageSize:100}` paged to the end: **11,448 unique writeups, totalCount 11,448, all `contentState: PUBLISHED`**. This is the authoritative count.
+- `search.SearchContentService/ListSearchContent` (`filters:{documentTypes:["TOPIC"], competitionIds:[121144], discussionFilters:{writeUpInclusionType:"WRITE_UP_INCLUSION_TYPE_ONLY", publishedOnly:true}}`, DATE_CREATED order) reports `totalDocuments` 11,448 but **stops returning pages at 10,000**; all 10,000 it returns are in the HackathonService set (0 search-only). Unlike the BigQuery AI hackathon, here the search API is the one that undercounts.
+- Winners: 11 writeups carry `awardedHackathonTrackPrizeIds`; the 12th winner (CarbonCalc AI, Agents for Good 2nd) is **not among the published writeups** (403), consistent with its section above.
+- Non-winners by the track the team self-selected (`hackathonTrackIds`, names from `competitions.HackathonService/ListHackathonTracks`): **Enterprise Agents 4,452; Agents for Good 2,860; Concierge Agents 2,595; Freestyle 1,530** (sum 11,437 = 11,448 minus 11 winners). One of these is Kaggle's own sample submission ("Agent Shutton", `template: true`, Concierge).

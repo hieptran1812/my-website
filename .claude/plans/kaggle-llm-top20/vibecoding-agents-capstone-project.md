@@ -263,3 +263,11 @@ Columns in API award order: MB = MemoryBridge, CQ = CritiqAI, AP = AccessPilot, 
 - All performance numbers above are team-claimed (writeup): MemoryBridge's pass counts, ReviewOps's judge means, Palimpsest's ">90%", Chance Electro's "$90K/year" (self-labelled illustrative) and "10 minutes", Trajectory Auditor's injection A/B.
 - MemoryBridge video: 730944 and the writeup link two different YouTube IDs (4fKOBb5VRN4 vs 0lK34NS-7Uc).
 - No judge comments were published in 730944, so nothing is known about why any entry won.
+
+## All published writeups (enumeration)
+
+Enumerated 2026-12-06 (raw JSON in `/private/tmp/claude-501/kaggle-top20/vibecoding-agents-capstone-project/`). Competition id 147722.
+
+- `search.SearchContentService/ListSearchContent` (`filters:{documentTypes:["TOPIC"], competitionIds:[147722], discussionFilters:{writeUpInclusionType:"WRITE_UP_INCLUSION_TYPE_ONLY", publishedOnly:true}}`, DATE_CREATED order, pageSize 100) and `competitions.HackathonService/ListHackathonWriteUps` (totalCount 6,030) agree exactly: **6,030 unique published writeups**, 0 found by only one method.
+- Winners: 12, all carrying `awardedHackathonTrackPrizeIds` ("Award 1/2/3" per track), matching the winners table.
+- Non-winners by self-selected track (`hackathonTrackIds`, names from `ListHackathonTracks`): **Agents for Good 1,980; Agents for Business 1,806; Concierge Agents 1,464; Freestyle 768** (sum 6,018 = 6,030 minus 12). No template/sample submissions flagged.

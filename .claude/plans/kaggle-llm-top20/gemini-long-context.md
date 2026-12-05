@@ -253,3 +253,8 @@ Columns: FC = FrameCut, SP = Sports Sponsorship, KT = KeepTrack, PD = Process Do
 - Entry videos for HM3, HM4, HM5, HM8: not linked inside the pulled notebooks (the competition required one; links may be on the Kaggle page itself).
 - HM1 model version; HM8's printed Pro needle accuracy (chart alt text says perfect).
 - Gemini 1.5 get-started thread 541152 was not re-read (no winner content expected).
+
+## All published notebooks (enumerated 2026-12-06)
+
+- `kernels.KernelsService/ListKernels` with `{kernelFilterCriteria:{listRequest:{competitionId:83735, sortBy:"DATE_CREATED", pageSize:100, group:"EVERYONE", page:N}}, detailFilterCriteria:{...}, readMask:"pinnedKernels"}` (no writeups tab exists for this notebook-judged event; the Code tab is the set of published projects; it includes starters, class assignments and later forks). Themes by title keywords (post section 7).: **341 public notebooks**. 11 of the 12 named entries are in the list; PODcast PROfessor (HM) is not.
+- The other 330 grouped: other or placeholder 79; video and YouTube 34; papers/legal/medical/long documents 34; science and engineering 34; books, fiction, characters 33; assistants and business tools 32; data analysis and structured extraction 31; code and repositories 23; government, policy, markets 15; audio and music 9; learning and exam prep 6.

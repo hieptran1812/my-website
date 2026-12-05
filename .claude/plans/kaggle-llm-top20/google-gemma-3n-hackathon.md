@@ -139,3 +139,8 @@ Columns: GV = Gemma Vision (1st + AI Edge), VV = Vite Vere (2nd), 3VA (3rd), 6S 
 - LENTERA's "90% of queries served instantly"; quantisation level.
 - API tracks data orders Jetson as index 1 and LeRobot as index 0 within Special Technology Prizes; all special prizes are $10k and unranked, so the index is not a placing.
 - Judges' per-entry comments: the host thread gives none.
+
+## All published writeups (enumerated 2026-12-06)
+
+- `search.SearchContentService/ListSearchContent` with `{filters:{documentTypes:["TOPIC"], competitionIds:[105267], discussionFilters:{writeUpInclusionType:"WRITE_UP_INCLUSION_TYPE_ONLY", publishedOnly:true}}}`, order DATE_CREATED, pageSize 100: **598 unique published writeups** (competition reports 601 submissions). Every prize-winner URL in the post is in the list.
+- Over ~150, so the post groups non-winners by theme with counts (title-first keyword sort, then title + first 200 chars of summary; approximate, e.g. "firewall" needed a word boundary) and links the writeups tab: https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups

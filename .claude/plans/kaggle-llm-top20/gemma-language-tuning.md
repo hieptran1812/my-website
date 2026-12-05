@@ -130,3 +130,8 @@ Columns: 1 Swahili, 2 Kyara, 3 ArGemma, 4 Italian Neogenesis, 5 Ancient Chinese.
 - ArGemma: BLEU uses non-standard weights (0.7, 0.2, 0.1, 0); scores are not comparable to sacreBLEU. Exact training-set sizes per task not extracted.
 - Ancient Chinese: the notebook's in-cell demo hyperparameters differ from the reported A800 run; the reported run's values are used here.
 - Host reference notebook /discussion/541342 (Japanese) not on disk and not fetched; not needed to identify winners.
+
+## All published notebooks (enumerated 2026-12-06)
+
+- `kernels.KernelsService/ListKernels` with `{kernelFilterCriteria:{listRequest:{competitionId:85416, sortBy:"DATE_CREATED", pageSize:100, group:"EVERYONE", page:N}}, detailFilterCriteria:{...}, readMask:"pinnedKernels"}` (no writeups tab exists for this notebook-judged event; the Code tab is the set of published projects; it includes starters, class assignments and later forks). Themes by title keywords (post section 7).: **304 public notebooks**, including all 5 winners and the 1st-place co-author's companion notebook https://www.kaggle.com/code/mrinaeliseus/gemma-2-swahili ("Gemma 2 Swahili").
+- The other 298 grouped: generic fine-tuning guides and language-agnostic tools 111; South Asian 68; Chinese/Japanese/Korean 35; European 24; Arabic/Persian/Turkish/Central Asian 17; African 11; Southeast Asian 4; placeholder 10; other 18. No South Asian winner despite the largest family.

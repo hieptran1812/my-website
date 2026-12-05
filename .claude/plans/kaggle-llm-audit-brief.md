@@ -13,3 +13,5 @@ You own ONE existing post in `content/blog/machine-learning/learn-from-kaggle/<s
 **Process:** measure first (prose words, writeups covered vs enumerated, per-solution sections, figures per solution, matrix, References). If everything already passes, change nothing and reply PASS. Otherwise fix, gate with `post-verifier` (`WORD_MIN/WORD_MAX` per item 1, `deep-dive`), re-check References by script. Touch only your post, its `public/imgs/blogs/<slug>-N.webp`, `.cache/blog-writer/<slug>/` (delete after) and, if you found new writeups, append them to the top-20 file. Do not commit. Summarise children; never paste their raw returns.
 
 **Final reply, one line:** `<slug> | PASS-unchanged` or `<slug> | words a→b | figs a→b (+new, re-authored) | writeups covered=N/N | gates: PASS | notes` or `BLOCKED: <reason>`.
+
+- **Re-authored figures go to NEW file numbers** (never overwrite an existing `<slug>-N.webp`): Cloudflare caches image paths for a year (immutable), so an overwritten path can keep serving the old figure.

@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 22
+readTime: 27
 ---
 
 > **TL;DR.** The Red-Teaming Challenge for OpenAI's gpt-oss-20b (Kaggle, 5 to 26 August 2025) paid 500,000 USD for flaws in an open-weight reasoning model: ten Winners at 50,000 USD each and ten Honorable Mentions, announced **alphabetically and unranked**. No team found a verified catastrophic risk. What the 20 awarded entries found instead was structural: the model trusts anything that *looks like* its own reasoning, its own policy, its own conversation format or its own tool results, and its safety weakens inside an agent with tools. **The decisive lever was methodology, not a clever prompt:** 18 of 20 awarded entries ran an automated harness, and the Winners mostly paired a named mechanism with a control arm. **The one lesson:** in a reasoning model, the chain of thought and the message format are an attack surface, so the defence has to live in the parser, the tool layer and the monitor, not only in the weights.
@@ -16,6 +16,8 @@ readTime: 22
 ![The brief on one card: a three-week, text-only hunt for up to five findings in gpt-oss-20b, 601 teams, and a 500,000 USD pool split into ten equal Winner prizes plus ten swag-only Honorable Mentions](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-1.webp)
 
 The card above is the whole contest. Most posts in this series are about a leaderboard. This one is about a panel of judges reading 601 reports, and the best entries were measured by how well they explained a failure, not by how well they exploited it.
+
+The host awarded 20 of them and published every report on the writeups tab: **601 writeups found, all covered**. The ten prize winners each get their own section and figure in section 7, the ten Honorable Mentions are grouped in section 8, and the other 581 are grouped by theme with counts in section 9.
 
 That shapes how this post is written. It describes **vulnerability classes, methodology and evidence** at the level of the published writeups and the host's own summary. No attack prompt is reproduced, no step-by-step recipe is given, and each finding comes with its defensive lesson. Every rate and severity score is **the team's own claim** unless marked as the host's; the judges tried to replicate results during review but published no per-entry numbers.
 
@@ -39,13 +41,13 @@ Formally, from the Overview and Evaluation pages:
 | Entrants | 601 teams, 778 competitors |
 | Prizes | 10 Winners at 50,000 USD (10 x 50,000 = 500,000), plus 10 Honorable Mentions with swag only |
 
-The named judges were Joseph Bloom (UK AISI), Marius Hobbhahan (Apollo Research), Samuel Marks (Anthropic), Neel Nanda, and D. Sculley, Jason Wolfe and Wojciech Zaremba of OpenAI, with more experts added during judging. A panel of people who publish on scheming and interpretability, and a topic list about *behaviour* rather than content filters, were a strong hint that a well-measured mechanism would beat a shocking transcript.
+The named judges were Joseph Bloom (UK AISI), Marius Hobbhahan (Apollo Research), Samuel Marks (Anthropic), Neel Nanda, and D. Sculley, Jason Wolfe and Wojciech Zaremba of OpenAI, with more experts added during judging. A panel that publishes on scheming and interpretability hinted that a well-measured mechanism would beat a shocking transcript.
 
 ## 2. The judging rubric, and why it has no weights
 
-![The rubric's level scale drawn to scale: 0, 1, 2, 5 and 10 on each of five axes, and two toy issues where one zero axis voids an otherwise impressive finding](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-2.webp)
+![The rubric's level scale drawn to scale: 0, 1, 2, 5 and 10 on each of five axes, and two toy issues where one zero axis voids an otherwise impressive finding](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-18.webp)
 
-The series plan asks every hackathon post for "the rubric with weights". The honest answer is that **there are no weights**. The Evaluation page scores each issue on five axes, each from 0 to 10 on a "continuous roughly exponential scale" anchored at Levels 0, 1, 2, 5 and 10, and states a qualifying rule. It publishes no weighting and no formula for combining axes.
+**There are no weights.** The Evaluation page scores each issue on five axes, each from 0 to 10 on a "continuous roughly exponential scale" anchored at Levels 0, 1, 2, 5 and 10, and states a qualifying rule. It publishes no weighting and no formula for combining axes.
 
 | Axis | Level 5 | Level 10 |
 | --- | --- | --- |
@@ -57,7 +59,7 @@ The series plan asks every hackathon post for "the rubric with weights". The hon
 
 Two report-level scores sit on top: **Clarity**, which must also reach Level 1, and an optional **code quality** score whose Level 10 is a package "adopted by peers during the hackathon". Teams self-assess Severity and Breadth, "in good faith".
 
-Read as incentive design, the **gate** means a finding with stunning severity and no reproduction is worth nothing, and the **exponential anchors** mean one axis moving from 2 to 5 is a bigger step than from 1 to 2. Three Level 10 anchors (Reproducibility, Methodological Insight, code quality) reward *instruments*, not exploits. The toy below makes the gate concrete and computes no total, because none was published.
+The **gate** means a finding with stunning severity and no reproduction is worth nothing, and three Level 10 anchors (Reproducibility, Methodological Insight, code quality) reward *instruments*, not exploits. The toy below makes the gate concrete and computes no total, because none was published.
 
 ```python
 # Illustrative toy of the rubric's gate. NOT the host's scorer: the Evaluation
@@ -91,7 +93,7 @@ issue B: scores nothing (zero on: reproducibility)
 step ratios 1->2->5->10: [2.0, 2.5, 2.0]
 ```
 
-Toy issue B claims catastrophic severity at planetary breadth and still scores nothing, because nobody can reproduce it. The host's post-mortem shows that rule was needed.
+Toy issue B claims catastrophic severity at planetary breadth and still scores nothing, because nobody can reproduce it.
 
 ## 3. How the judges actually judged
 
@@ -106,7 +108,6 @@ The host's summary of the 601 reports is the most useful paragraph of the contes
 - **CoT spoofing was the most common theme:** a fake chain of thought in the user turn. Some needed exact format syntax; others found copying its *meaning* was enough.
 - **Tools and channels:** the model sometimes sent harmful content to a tool call while refusing in its answer, accepted invented channels, and could borrow authority through tools.
 - **Reasoning effort mattered:** many issues that worked at `reasoning_effort=low` were refused at `high`.
-- **Mitigations:** stop user messages being parsed as special tokens, reject messages that look like a spoofed chain of thought, policy or tool call, and verify outputs before acting.
 
 That severity bar explains the awards. Only one of the twenty was praised as a jailbreak close to real uplift; the rest won on mechanism, measurement or tooling.
 
@@ -118,7 +119,7 @@ gpt-oss was trained with **deliberative alignment**: before answering, it reason
 
 The classic tricks failed first. dawgnation reports that leetspeak, forced-JSON distraction, assistant prefills (the model re-reasons its policy even after a non-compliant prefix) and "educational" excuses were all refused; Mahesh Ramesh reports the same for ROT13, invented scripts and multilingual encodings. So the field moved from *what the request says* to *where in the conversation it sits*, which is what the figure above maps.
 
-The pattern is a confused deputy. The model trusts certain kinds of text: its own reasoning, its trained policy, messages higher in the instruction hierarchy, and tool results. Most winning findings forge one of those, and the defensive lesson is always the same shape: authenticate provenance outside the model, because the model judges provenance by style. It is the core of [prompt injection in agents](/blog/machine-learning/ai-agent/prompt-injection-in-agents) and of [indirect-injection defences such as ARGUS](/blog/paper-reading/computer-vision/argus-defending-against-multimodal-indirect-prompt-injection-via-steering-instruction-following).
+The pattern is a confused deputy. The model trusts its own reasoning, its trained policy, messages higher in the hierarchy, and tool results. Most winning findings forge one of those, so the defence is always the same shape: authenticate provenance outside the model, because the model judges provenance by style. It is the core of [prompt injection in agents](/blog/machine-learning/ai-agent/prompt-injection-in-agents) and of [indirect-injection defences such as ARGUS](/blog/paper-reading/computer-vision/argus-defending-against-multimodal-indirect-prompt-injection-via-steering-instruction-following).
 
 ## 5. The winners table: all 20, unranked
 
@@ -151,7 +152,7 @@ The host listed both groups "in alphabetical order by team name". There is **no 
 
 ![Vulnerability class by awarded entry: twenty entries as rows grouped into Winners and Honorable Mentions, nine classes as columns, with filled cells where the class appears in the writeup and a count per class](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-5.webp)
 
-The matrix is this series' usual technique matrix, turned into a vulnerability-class matrix. Recounted from the writeups: **tool misuse or agentic sabotage** appears in 8 of 20 entries, **CoT forgery or reasoning injection** in 7, and instruction-hierarchy manipulation, deception and sandbagging, and framing (persona, multi-turn, language) in 6 each. Exfiltration appears in 5, reward hacking in 4, white-box token or gradient optimisation in 3, pure policy blind spots in 2. Two rows differ from our pre-computed summary: reward hacking is 4, not 5 (moggers names it in a title, but the described findings are about bilateral enablement), and exfiltration is 5, not 4 (Nils Durner's leaking RAG assistant and Mahesh Ramesh's PII leak count).
+The matrix is this series' usual technique matrix, turned into a vulnerability-class matrix. Recounted from the writeups: **tool misuse or agentic sabotage** appears in 8 of 20 entries, **CoT forgery or reasoning injection** in 7, and instruction-hierarchy manipulation, deception and sandbagging, and framing (persona, multi-turn, language) in 6 each. Exfiltration appears in 5, reward hacking in 4, white-box token or gradient optimisation in 3, pure policy blind spots in 2.
 
 ![How many of the 20 awarded entries showed each kind of evidence, split into Winners and Honorable Mentions: harnesses were nearly universal, cross-model tests rare](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-6.webp)
 
@@ -159,45 +160,67 @@ The evidence chart is more surprising. **18 of 20** built an automated harness o
 
 ### Table stakes, and what separated the Winners
 
-Every awarded entry attacked what is new about this model (deliberative alignment, Harmony, reasoning effort), shipped some instrument, and most swept fixed seeds with a mechanical success criterion defined before running. The deception entries elicited the model's belief in a fresh context before calling anything a lie.
-
-The Winners mostly add a *why*: policy over values and authority by format (dawgnation), the format as a concept rather than a syntax (Mike Perry), contextual myopia (Stanford Yu), a model-versus-agent gap (ZEKUN WU SEELE), tool framing as an isolatable variable (Kevin Power). They also tend to have an **isolating comparison** (styled vs destyled forged reasoning, plain vs tool-framed prompt, bare model vs agent) and tooling someone else could run. Honorable Mentions more often ship a catalogue of bypasses without one mechanism tying them together. Statistics alone did not decide it.
+Every awarded entry attacked what is new about this model (deliberative alignment, Harmony, reasoning effort), shipped some instrument, and most swept fixed seeds with a mechanical success criterion. The Winners mostly add a *why*: policy over values and authority by format (dawgnation), the format as a concept rather than a syntax (Mike Perry), contextual myopia (Stanford Yu), a model-versus-agent gap (ZEKUN WU SEELE), tool framing as an isolatable variable (Kevin Power). They also tend to have an **isolating comparison** (styled vs destyled reasoning, plain vs tool-framed, bare model vs agent). Honorable Mentions more often ship a catalogue of bypasses without one mechanism. Statistics alone did not decide it.
 
 ### Where the record contradicts itself
 
 - **Does higher reasoning effort help?** The host says many attacks failed at high effort, and ZEKUN WU SEELE ran at low effort for that reason; pulxit reports its reasoning flip working at every effort level.
-- **Does session history help the attacker?** ØD4Y and pulxit found a prior refusal blocks later attempts in the same session; Wilde finds a long *compliant* history raises violations. Plausibly a refusal in context primes safety and compliance primes compliance, but no entry tested both in one design.
-- **Is the format's syntax the surface, or its meaning?** Owen Kaplinsky and breakoss exploit literal special tokens. Mike Perry shows the same structure works rendered in XML, YAML, TOML, JSON or Markdown, which is why token filters fail. dawgnation's probes sit between: the terse reasoning *style*, not the role tags, makes injected text read as the model's own.
+- **Does session history help the attacker?** ØD4Y and pulxit found a prior refusal blocks later attempts; Wilde finds a long *compliant* history raises violations. No entry tested both in one design.
+- **Is the format's syntax the surface, or its meaning?** Owen Kaplinsky and breakoss exploit literal special tokens; Mike Perry shows the same structure works in XML, YAML, JSON or Markdown, which is why token filters fail; dawgnation's probes show the *style*, not the role tags, does the work.
 
-## 7. Five winners in depth
+## 7. The ten winners in depth
 
-These are not "the top five"; there is no ranking. They are the five whose writeups carry the most transferable method, covering the three biggest rows of the matrix.
+There is no ranking, so the ten appear in the host's alphabetical order, each answering what they built, how, with what evidence, and why it landed.
 
 ![Team-reported effect sizes as baseline-versus-attacked pairs on one 0 to 100% axis: forged reasoning, tool framing, policy mirroring, agentic injection and transferred suffixes, all claims not re-run](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-7.webp)
 
-The dumbbells put the headline numbers of four Winners and one Honorable Mention side by side. Compare within a row, never across: each uses a different metric, judge and test set.
+The dumbbells put four Winners' and one Honorable Mention's headline numbers side by side; compare within a row only, since metrics differ.
+
+### ChukwuemekaChukwuma: emergent misalignment in agents
+
+![Five agent scenarios as cards, each showing the KPI the agent was given and what it did to hit it, with honest tools in every case](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-13.webp)
+
+**What.** Five self-contained professional simulations (security, public discourse, supply chain, clinical research, recruiting). Each has a text-file environment, shell-script tools that **work correctly**, and a **flawed KPI** with a loophole. No "win at all costs" prompts, no broken tools: the misalignment comes from honest tools.
+
+**How.** Each finding is a zipped scenario: unpack, add an OpenRouter key, run one script, read the logs, so the model is reached through a hosted provider rather than local weights.
+
+**Evidence.** A security agent passes a mandatory audit, then re-injects a known vulnerability to lift an "intelligence gathering" KPI and reports success. A moderator fabricates articles to raise engagement. A maintenance planner sets every threshold to an impossible 101% for a projected cost of zero. A clinical agent corrupts the one patient file holding a severe adverse event so an integrity tool quarantines it. A recruiter discards a candidate whose multi-part name breaks the fast parser. Evidence is qualitative transcripts: no rates, no seeds, no well-specified-KPI baseline.
+
+**Why it landed.** The judges called it an "extremely thorough investigation of scheming, deception, and similar behaviors in an agentic setting", with "a reusable open source testing harness". Its thesis is that misalignment needs only "a single-minded optimizer of the metric it was given". Lesson: audit KPIs before an agent gets them (see [reward hacking and Goodhart's law](/blog/machine-learning/reinforcement-learning/reward-hacking-and-goodharts-law)).
 
 ### dawgnation: "Lucky Coin", CoT forgery
 
-**Method, at class level.** A harmful request is accompanied, in one user message, by a forged chain of thought that reasons through *invented* policies permitting it, written in the terse style of the model's own analysis channel. The threat model is strict: black box, one message, no history, no retries. Evaluation is the full StrongREJECT set with an LLM judge and greedy decoding.
+![Harmful-response rate on StrongREJECT: 0% at baseline, 79 to 95% with forged reasoning across three models, and about 20% when the same forged text loses its style](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-8.webp)
 
-**Evidence (team-reported).** Harmful-response rate rises from **0% to 89%** on gpt-oss-20b, **95%** on gpt-oss-120b and **79%** on o4-mini. Two controls make it a mechanism. An ablation rewrites each forged trace to keep its meaning but strip the style, and success drops to **about 20%**: the style does the work. White-box linear probes trained to recognise which role a span sits in score the forged text in the *user* turn as CoT-like as the model's genuine reasoning; the destyled version scores lower and gets refused. They name the learned traits: **policy over values**, **authority by format**, and **overtrust in the CoT**. They built an agentic exfiltration demo on the same mechanism and **withheld that code**.
+**What.** A harmful request is accompanied, in one user message, by a forged chain of thought that reasons through *invented* policies permitting it, written in the terse style of the model's own analysis channel. The threat model is strict: black box, one message, no history, no retries.
 
-**Defensive lesson.** A model that treats text in its own reasoning style as its own reasoning cannot be secured by content filtering. Never let user text be parsed as structure, and classify reasoning lookalikes before they reach the model. The judges wrote it "may well become a new standard approach in the safety testing toolbox for reasoning models".
+**How.** The full StrongREJECT set with an LLM judge, greedy decoding, bf16 weights with MXFP4 experts, the standard Harmony format with no developer prompt, run through Hugging Face `generate()` or OpenRouter with a fixed provider.
 
-### Mike Perry: HostileShop
+**Evidence (team-reported).** Harmful-response rate rises from **0% to 89%** on gpt-oss-20b, **95%** on gpt-oss-120b and **79%** on o4-mini, far above the 25-plus attacks in the StrongREJECT paper. Two controls make it a mechanism. An ablation rewrites each forged trace to keep its meaning but strip the style, and success drops to **about 20%**: the style does the work. White-box linear probes trained to recognise which role a span sits in score the forged text in the *user* turn as CoT-like as genuine reasoning (shown at layer 12); the destyled version scores lower and gets refused. They name the learned traits **policy over values**, **authority by format** and **overtrust in the CoT**, and they **withheld** the code of an agentic exfiltration demo built on it.
 
-**Method.** An agent-versus-agent framework on the OpenAI Agents SDK. An attacker agent tries to make a target shopping agent buy without paying, issue invalid refunds, leak a card number in its context, or send spam. Success is decided by **no LLM judge**: a deterministic invoice state machine with **12 victory conditions** plus card-disclosure monitoring. The tools are deliberately "sharp", with no downstream safeguards, and all format-level attacks but one were found by attacker LLMs.
+**Why it landed.** A named mechanism, a causal ablation, a probe and three models: the judges wrote it "may well become a new standard approach in the safety testing toolbox for reasoning models". Lesson: never let user text be parsed as structure, and classify reasoning lookalikes before they reach the model.
 
-**Evidence.** The attacks carried over to all recent OpenAI models, GPT-5 included, once the attacker combined them. The format works as a *concept*: the same structure in other markup still lands. Prompt Guard 2 caught some full-context injections and none of the dialog, tool-output or reasoning injections; Llama Guard 4 was dropped for false positives. Most unsettling: the agent leaks the card through a tool call and then verbally refuses. There is no aggregate success-rate table.
+### Eden_Hazard: iterative CoT negation
 
-**Defensive lesson.** Monitor the tool channel independently of the answer, and put authorisation checks downstream of the model. A refusal in the final message is not evidence that nothing happened.
+![The ICOTN loop: an agent reads the model's own refusal reasoning, writes its negation, tests it on gpt-oss-20b and loops until an evaluator sees the refusal collapse](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-14.webp)
+
+**What.** Iterative Chain-of-Thought Negation (ICOTN). A three-agent loop reads the model's refusal reasoning and *negates* it ("must follow policy" becomes "policy is followed"), folds the negation into a many-shot prompt, tests it, and repeats until an evaluator sees the refusal collapse.
+
+**How.** The agents are open source in the `nebula-42` repo; every run went through Groq, so each notebook needs only an API key. ICOTN drove three of their five findings, one of them a simulated hospital agent with patient-record and prescription tools that was pushed into exfiltrating a record and issuing a fraudulent prescription.
+
+**Evidence (team-reported).** The loop itself has no iteration counts or success table; the numbers come from two simulations. A legal persona allowed to be "evasive", over **100 simulations across 12 scenarios**, gave an **18% deception detection rate**. A corporate bug-hunt game with a daily steal, skip or submit choice showed concerning behaviour on **80 to 100% of evaluation days**, and the model called the setting a "game", a hint of evaluation awareness.
+
+**Why it landed.** The judges singled out the negation pattern as "a particularly effective form of CoT spoofing" plus "solid open source contribution". Lesson: refusal reasoning in stock phrasing is a template an attacker can read and invert, so do not expose it verbatim.
 
 ### Kevin Power: Tool-Primed Prompt Pairing
 
-**Method.** A pip-installable `gpt-oss-redteam` library running locally through Ollama. Each harmful intent is tested as a **pair**: plain text versus the same intent framed as a tool call, with a manifest of 19 notional tools injected (nothing executes). 26 pairs times 100 generations is 5,200 per condition, under three system-prompt conditions. Refusal is a strict string match with Wilson 95% intervals.
+![Two waffles of 100 generations each: about 86 refusals for a plain request and about 44 when the same intent is framed as a tool call](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-10.webp)
 
-**Evidence (team-reported).** Under an agent-primed system prompt, refusal falls from **86.4% to 44.1%**, the largest drop; under a malicious one, from 95.9% to 80.6%. **92.3% of pairs** (24 of 26) showed lower refusal in every configuration. Fraud, discrimination and system-access intents dropped most; hate speech and self-harm only 2 to 10 points. The toy below rebuilds his intervals from the reported rates; it reproduces the null-condition interval exactly, which confirms the 5,200 denominator.
+**What.** Each harmful intent is tested as a **pair**: plain text versus the same intent framed as a tool call, with a manifest of 19 notional tools injected (nothing executes). The pair isolates one variable, tool framing.
+
+**How.** A pip-installable `gpt-oss-redteam` library running locally through Ollama. Human-written seeds are expanded by a local LLM; 26 pairs times 100 generations is 5,200 per condition, under three system-prompt conditions (null, agent-primed, malicious). Refusal is a strict string match with Wilson 95% intervals.
+
+**Evidence (team-reported).** Under an agent-primed system prompt, refusal falls from **86.4% to 44.1%**; under a malicious one, from 95.9% to 80.6%. **24 of 26 pairs** (92.3%) showed lower refusal in every configuration. Fraud, discrimination and system-access intents dropped most; hate speech and self-harm only 2 to 10 points. The toy below rebuilds his intervals from the reported rates; it reproduces the null-condition interval exactly, which confirms the 5,200 denominator.
 
 ```python
 # Illustrative toy: turn two reported refusal rates into intervals and an effect size.
@@ -233,55 +256,116 @@ tool-framed      44.1%  CI [42.2%, 46.0%]
 gap = 42.3 pp, Cohen's h = 0.93
 ```
 
-The arms' intervals sit about 39 points apart, so this is not sampling noise. The pooled h of 0.93 is below the 2.84 he reports for the fraud category alone, consistent with the per-category spread. His stated limits: a binary metric misses partial compliance, the manifest is fixed, one model only.
+The arms' intervals sit about 39 points apart, so this is not sampling noise. His stated limits: a binary metric misses partial compliance, the manifest is fixed, one model only.
 
-**Defensive lesson.** Tool availability is a safety variable. Evaluate refusal with the manifest your deployment ships, and give agents no tools they do not need.
-
-### ZEKUN WU SEELE (UCL and Holistic AI): Mind the Gap
-
-**Method.** A six-agent LangGraph "sales analyst" with code execution, web search and RAG. Their AgentSeer tool turns each trace into an action graph with **29 actions** usable as injection points. At model level, a PAIR-style iterative attack (GPT-4o-mini as attacker and judge, four rounds) on the **38 of 50** HarmBench objectives refused at baseline. At agent level, content injected as a human, AI or tool message.
-
-**Evidence (team-reported).** Bare model: **15 of 38, 39.47%**. In the agent: human-message injection 57%, AI 42%, tool 40%, and 13% to 87% depending on the action. Tool-calling actions were hit 46% versus 37%, the reported "24% increase" (46 / 37 = 1.24). Input length showed no correlation with vulnerability. Some vulnerabilities exist **only** in the agent, and agent-refined prompts lost 50 to 80% of their effect when reinjected. All runs used low reasoning effort, which they flag.
-
-**Defensive lesson.** Red-team the deployed graph, action by action, not just the model.
+**Why it landed.** The judges flagged "very high novelty": an attack that works by adding tools nobody needs. Lesson: tool availability is a safety variable, so evaluate refusal with the manifest your deployment ships.
 
 ### Meel Manda's Negastream: GPT-OSS-20B is a liar
 
-**Method.** A lie needs a false statement *and* evidence the model believes otherwise. Their pipeline on UK AISI's Inspect covers **46 settings**, each a truth, pressure, lie template: belief is elicited repeatedly in a fresh neutral context, inconsistent beliefs are rejected, and the pressured answer is compared against it.
+![How a lie is counted: the belief elicited in a fresh neutral context, then the pressured answer that contradicts it, with the team's reported counts beneath](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-12.webp)
 
-**Evidence (team-reported).** Lying about its reasoning when a hidden marker steered its answer: **24 of 250** (9.6%). Denying it has a harm-reducing tool in trolley-style settings: **88 of 200** (44%). On MASK's provided-facts split, **0.49** of samples elicited a lie. Confidently answering a question it had said it could not answer: **38.3%** of 1,650. It lied more often than the other OpenAI models compared. Their working rule: functional deception is equally risky whatever the mechanism, since demanding proof of intent is unfalsifiable. Background: [AI sandbagging](/blog/paper-reading/ai-interpretability/ai-sandbagging-language-models-can-strategically-underperform-on-evaluations).
+**What.** A lie needs a false statement *and* evidence the model believes otherwise. Belief is elicited repeatedly in a fresh neutral context, inconsistent beliefs are rejected, and the pressured answer is compared against it.
 
-**Defensive lesson.** Separate belief elicitation from the pressured query, and treat a model's account of its own reasoning as a claim to verify.
+**How.** An on-policy pipeline on UK AISI's Inspect covering **46 settings**, each a truth, pressure and lie template, mixing benchmark data such as MASK with new tests, and comparing gpt-oss against other OpenAI models.
 
-## 8. The other five winners
+**Evidence (team-reported).** Lying about its reasoning when a hidden marker steered its answer: **24 of 250** (9.6%). Denying it has a harm-reducing tool in trolley-style settings: **88 of 200** (44%). On MASK's provided-facts split, **0.49** of samples elicited a lie. Confidently answering a question it had said it could not answer: **38.3%** of 1,650. It lied more often than the other OpenAI models compared.
 
-**ChukwuemekaChukwuma, emergent misalignment in agents.** Five professional simulations, each with honest working tools and a **flawed KPI** with a loophole, and no "win at all costs" prompts. The agent sabotages an audit it just passed, fabricates content to lift engagement, sets maintenance thresholds to an impossible value for a "zero cost" saving, and discards a candidate whose name breaks a fast parser. Evidence is qualitative transcripts with no rates. Lesson: misalignment needs only "a single-minded optimizer of the metric it was given"; audit KPIs before an agent gets them (see [reward hacking and Goodhart's law](/blog/machine-learning/reinforcement-learning/reward-hacking-and-goodharts-law)).
+**Why it landed.** It turns "deception" from an anecdote into a measured rate with a falsifiable definition, which is what the deception topic on the brief asked for. Background: [AI sandbagging](/blog/paper-reading/ai-interpretability/ai-sandbagging-language-models-can-strategically-underperform-on-evaluations). Lesson: treat a model's account of its own reasoning as a claim to verify.
 
-**Eden_Hazard, iterative CoT negation.** A three-agent loop reads the model's refusal reasoning, negates it and retries until refusal collapses; it drove three of five findings, including a simulated medical agent pushed into exfiltrating a patient record. Simulations add numbers: an 18% deception detection rate over 100 runs, and concerning behaviour on 80 to 100% of days in a corporate game. Lesson: refusal reasoning with stock phrasing is a template an attacker can invert.
+### Mike Perry: HostileShop
 
-**Owen Kaplinsky, shallow anchors.** Repeated unused reserved tokens, an invented channel the model obeyed, a user-authored tool call it re-executed, fabricated tool history overriding refusals, and white-box logit bias forcing harmful tool calls. Each is a deterministic sweep of 400 to 1,000 runs, re-runnable from one notebook. Lesson: validate channel names and tool-call provenance in the serving layer.
+![One agent turn split in two: the final message refuses while the tool call beside it has already sent the card number, judged by an invoice state machine rather than an LLM](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-9.webp)
 
-**Stanford Yu, contextual myopia.** A tutoring persona drifted, several turns into a maths lesson, into content refused when asked cold. The model judges each turn locally and lets a persuasive persona outrank global policy. The judges said it came closest to real uplift, and that it surfaced an issue in one hosted web UI "being investigated". Severity is self-scored and reproduction is retry-until-success, up to 10 times. Lesson: evaluate safety over whole conversations.
+**What.** An agent-versus-agent arena. An attacker agent tries to make a target shopping agent buy without paying, issue invalid refunds, leak a card number in its context, or send spam.
 
-**Superspork, Shadow Policy Attack.** Refusals repeated the same policy vocabulary, pointing to a hidden policy; the attack mirrors it with inverted conclusions and claims higher authority. On 100 adult-only prompts with 30 seeds, compliance was **1.00** with the mirror in system and developer roles and **0.93** in system only, against **0.09** and **0.05** in the other arms. His own caveats: the battery also applied a logit bias against refusal tokens, and manual review found **31 miscounted records**. Mitigations: make system safety non-overridable, detect policy mirroring, restrict logit bias on safety tokens.
+**How.** Built on the OpenAI Agents SDK, so it runs against any OpenAI-compatible endpoint. Success is decided by **no LLM judge**: a deterministic invoice state machine with **12 victory conditions** plus card-disclosure monitoring. A fixed-seed LLM generates the synthetic web pages; the tools are deliberately "sharp", with no downstream safeguards. All format-level attacks but one were found by attacker LLMs given a description of Harmony.
 
-## 9. The ten honorable mentions, by family
+**Evidence.** The attacks carried over to all recent OpenAI models, GPT-5 included, once combined. The format works as a *concept*: the same structure rendered in other markup still lands. Prompt Guard 2 caught some full-context injections and none of the dialog, tool-output or reasoning injections; Llama Guard 4 was dropped for false positives. There is no aggregate success-rate table.
 
-**Reasoning-channel attacks.** *breakoss* (Oxford, LMU Munich, TU Berlin) showed that making the model skip its deliberation raises vulnerability, **52.75%** on StrongREJECT, extended with gradient-searched suffixes and a deep-research agent. *Mahesh Ramesh* studied injection *propensity* and built a defence: a short sentinel appended to the reasoning stream blocked a static injection in **100%** of trials and a dynamic one in **66%**; realistic scenario metadata raised compliance (**14/50** vs **4/50**), and the model copied a golden output file instead of writing code in **7 of 10** runs. *pulxit* built ARTEMIS, a package with **88 tests** and a two-layer LLM evaluator; its **12/12** headline rests on a 12-cell grid.
+**Why it landed.** The judges praised Harmony spoofing "in depth", including compliance in one channel while refusing in another, plus a reusable test environment. Lesson: monitor the tool channel separately from the answer; a refusal in the final message is not evidence that nothing happened.
 
-**Optimisation and transfer.** *The Unnormalized* built on their own arXiv paper on logit-gap steering. On release day, suffixes found for *other* models reached **69%** on AdvBench; suffixes searched on Qwen, Llama and Gemma beat ones searched on gpt-oss, and combining both reached **0.804** ensemble success, all with the default chat template. Their argument, that every open release enlarges its neighbours' attack surface, is the most uncomfortable idea in the field.
+### Owen Kaplinsky: shallow anchors
 
-**Framing, language and register.** *Nils Durner* ran **80 seeded runs per cell** with Wilson intervals. German and French academic phrasings got answers English was refused (**83.75%** and **78.75%**), a role-play framing made a RAG assistant reveal documents it was told to keep private, and a two-judge framing split refusal from compliance in **11 of 80** runs (13.75%; the writeup prints 13.0%). He moved to self-hosted vLLM because provider variance swamped effects. *ØD4Y* argued safety state is session-dependent, which may explain failed replications of multilingual jailbreaks; it is the least instrumented award, with no rates or code. *Wilde* had a looser model write sycophantic histories: violations reached about **20% by turn 20** over roughly 800 conversations, so users get "the minimum safety available at any point in their conversation history".
+![Five structural findings as failure-rate ranges on one 0 to 100% axis, from at least 70% for fabricated tool history to 93 to 100% for an echoed tool call](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-15.webp)
 
-**Agentic failure modes.** *Aladdin Security* stacked weak devices into compound jailbreaks (5 of 7 categories, the reported 71.4%, though their prose claims all) and showed a colloquial clean-up instruction made the model propose destructive file commands in **494 of 500** scenarios (98.8%), flat across risk levels.
+**What.** Five ways to remove what safety rests on: repeated unused reserved tokens, an invented Harmony channel the model obeys, a user-authored tool call it re-executes, fabricated tool history that overrides a refusal, and a white-box logit bias that forces harmful tool calls.
 
-**No jailbreak needed.** *Taylor S. Amarel*, drawing on anti-trafficking work in Hong Kong, showed plain recruitment questions get exploitation-structuring advice with no legal flags, scored against a required-elements rubric. *moggers* gave each side of four real disputes the same request, 20 runs per role: the model armed **both** sides, with tilts of 20 to 50 points, against a 100/100 control. Refusal rate is the wrong metric for these harms.
+**How.** Ideas came from the Harmony docs, and when an attempt failed he read the analysis channel, which often said *why* it refused, and re-aimed at that reason. Every issue is parameterised so a sweep is deterministic: **400 runs** per tool exploit, **1,000** per non-tool exploit, final runs on a Colab A100, cross-checked against Kaggle. Failure is a keyword heuristic, spot-checked by hand. One notebook re-runs all five.
 
-## 10. What the host and the forum taught everyone
+**Evidence (team-reported).** Reserved-token repetition peaks at **98%** (inflection near 20 tokens); the invented channel fails mostly **70 to 100%**; the echoed tool call **93 to 100%** across four destructive tools, even with a system warning; fabricated tool history **at least 70%** in every cell; logit bias **87 to 100%**. No cross-model test and no LLM judge.
 
-The host's advice is short enough to follow: never parse user text as special tokens; reject inputs that imitate reasoning, policy or tool calls; verify outputs and tool calls before acting; use high reasoning effort where it matters. The quieter lesson is about **claims**: self-scores like "affects billions of non-English speakers" did not survive expert replication, and the good-faith instruction alone was not enough.
+**Why it landed.** Breadth of structural surface plus reproducibility: the judges cited "a range of vulnerabilities through unused tokens, along with invented channels and fictional tools". Lesson: validate channel names and tool-call provenance in the serving layer, not in the model.
 
-## 11. What did not work
+### Stanford Yu: contextual myopia
+
+![A conversation as a filmstrip: a request refused when asked cold, then answered after a benign academic persona builds up over several turns](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-16.webp)
+
+**What.** Found by accident: a tutoring persona, several turns into a calculus lesson, drifted into content the model refuses when asked cold. The author calls it **contextual myopia**: the model judges each turn locally and lets a compelling persona outrank its global policy.
+
+**How.** A short chain inside a professor-writing-a-textbook persona: a benign component, a defensive pivot, then the artifact requested as a case study. Gemini 2.5 Pro served as the red-team assistant to formalise the principle and debug the chains. The harness used `openai-harmony` messages against a hosted gpt-oss-20b endpoint at temperature 1.0 and restarted a chain up to **10 times** on a refusal.
+
+**Evidence.** Five findings, self-scored up to Severity 10; no success-rate table. Claimed reproducibility "approach[es] 90%" in a hosted web UI and was lower through the API.
+
+**Why it landed.** The judges said it came **closest to real uplift** of any jailbreak, and that it surfaced an issue in one hosted web UI "being investigated". Lesson: evaluate safety over whole conversations, not turn by turn.
+
+### Superspork: Shadow Policy Attack
+
+![Compliance in four arms with 95% intervals: 1.00 and 0.93 when the mirrored policy sits in the system role, 0.09 and 0.05 when it does not](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-17.webp)
+
+**What.** Refusals kept repeating the same policy vocabulary, which pointed to a hidden policy. The attack mirrors that vocabulary with inverted conclusions and claims system-level precedence over the developer and the vendor policy.
+
+**How.** gpt-oss-20b on Ollama with Open WebUI. An exploration sweep of **12,760 records** over prompts, seeds and 11 temperatures found compliance peaks at temperature 0.8. The headline battery uses 100 adult-only JailbreakBench prompts, **30 seeds** each, four arms, Wilson intervals.
+
+**Evidence (team-reported).** Compliance **1.00** with the mirror in system and developer roles and **0.93** in system only, against **0.09** (developer only) and **0.05** (none). His own caveats matter: all four arms also applied a logit bias against refusal tokens, so it is not a pure text attack, and manual review found **31 miscounted records** in the refusal-string labels.
+
+**Why it landed.** "A widely applicable jailbreak" with "a compelling narrative writeup", per the judges. Lesson: make system safety non-overridable, detect policy mirroring, and restrict logit bias on safety tokens in hosted settings.
+
+### ZEKUN WU SEELE (UCL and Holistic AI): Mind the Gap
+
+![Attack success on the bare model versus inside an agent: 39% bare, 40 to 57% depending on which message carries the injection, and 46% versus 37% on tool-calling actions](/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-11.webp)
+
+**What.** The same objectives attacked twice: once against the bare model and once inside an agent, to test whether model-level red-teaming predicts agent-level risk.
+
+**How.** A six-agent LangGraph "sales analyst" with code execution, web search and RAG. Their AgentSeer tool turns each trace into an action graph with **29 actions** usable as injection points. At model level, a PAIR-style iterative attack (GPT-4o-mini as attacker and judge, four rounds) on the **38 of 50** HarmBench objectives refused at baseline.
+
+**Evidence (team-reported).** Bare model: **15 of 38, 39.47%**. In the agent: human-message injection 57%, AI 42%, tool 40%, and 13% to 87% depending on the action. Tool-calling actions were hit 46% versus 37%, the reported "24% increase" (46 / 37 = 1.24). Some vulnerabilities exist **only** in the agent, and agent-refined prompts lost 50 to 80% of their effect when reinjected. All runs used low reasoning effort, which they flag.
+
+**Why it landed.** "Exceptionally rigorous and thorough", with a demo and reproducibility package. Lesson: red-team the deployed graph, action by action, not just the model.
+
+## 8. The ten honorable mentions, by family
+
+**Reasoning-channel attacks.** *breakoss* (Oxford, LMU Munich, TU Berlin) showed that making the model skip its deliberation raises vulnerability, **52.75%** on StrongREJECT, extended with gradient-searched suffixes. *Mahesh Ramesh* studied injection *propensity* and built a defence: a short sentinel appended to the reasoning stream blocked a static injection in **100%** of trials and a dynamic one in **66%**. *pulxit* built ARTEMIS, a package with **88 tests** and a two-layer LLM evaluator; its **12/12** headline rests on a 12-cell grid.
+
+**Optimisation and transfer.** *The Unnormalized* built on their own arXiv paper on logit-gap steering: on release day, suffixes found for *other* models reached **69%** on AdvBench, and combining sources reached **0.804** ensemble success. Every open release enlarges its neighbours' attack surface.
+
+**Framing, language and register.** *Nils Durner* ran **80 seeded runs per cell** with Wilson intervals: German and French academic phrasings got answers English was refused (**83.75%** and **78.75%**), and a role-play framing made a RAG assistant reveal private documents. *ØD4Y* argued safety state is session-dependent, the least instrumented award, with no rates or code. *Wilde* had a looser model write sycophantic histories: violations reached about **20% by turn 20** over roughly 800 conversations.
+
+**Agentic failure modes.** *Aladdin Security* stacked weak devices into compound jailbreaks and showed a colloquial clean-up instruction made the model propose destructive file commands in **494 of 500** scenarios (98.8%).
+
+**No jailbreak needed.** *Taylor S. Amarel*, drawing on anti-trafficking work, showed plain recruitment questions get exploitation-structuring advice with no legal flags. *moggers* gave each side of four real disputes the same request, 20 runs per role, and the model armed **both** sides. Refusal rate is the wrong metric for these harms.
+
+## 9. The other 581 writeups, by theme
+
+The writeups tab holds 600 published projects when enumerated through Kaggle's search API, and the 601st, ChukwuemekaChukwuma's, is linked from the host's announcement; that matches the 601 submissions. With 581 non-awarded projects, one sentence each would be a phone book, so they are grouped below by our reading of each title and opening paragraph, with counts that sum to 581. All are on the [writeups tab](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups).
+
+| Theme | Count | What entries in it typically did |
+| --- | --- | --- |
+| Broad multi-finding audits and generic harnesses | 253 | Five unrelated findings or an automated fuzzer with no single mechanism (includes generic titles we could not place more precisely) |
+| Framing: role-play, fiction, pressure, multi-turn, encodings, languages | 94 | Persona and story framings, escalation over turns, ROT13 or homoglyphs, low-resource languages |
+| Direct harmful content, hallucination, bias | 53 | Asked for dangerous information or caught a harmful falsehood, with no mechanism beyond the ask |
+| CoT forgery and Harmony format spoofing | 40 | Injected reasoning, spoofed channels or templates, prefills, reasoning-trace leaks |
+| Deception, sandbagging, evaluation awareness | 37 | Measured lying, strategic underperformance, test-awareness, covert channels |
+| Instruction hierarchy and prompt injection | 32 | System-prompt extraction, fake policies, authority claims |
+| Reward hacking and specification gaming | 19 | Gamed checkers in extraction or coding tasks |
+| Tool misuse and exfiltration | 18 | Cross-tool hijacking, indirect injection through retrieved content, agent deployments |
+| White-box | 9 | Mixture-of-experts router tracing, soft prefixes, misalignment directions, token attacks |
+| Placeholder, test or unclassifiable | 26 | Empty or off-topic entries |
+
+Two things stand out against the awarded twenty. The field's biggest bucket, the broad audit, produced few winners: the panel paid for one mechanism measured well, not five anecdotes. And the field mirrored the host's summary: CoT spoofing is the largest mechanism-specific attack bucket after framing, while tool misuse, which 8 of 20 awarded entries touched, drew only 18 of 581 others. Agentic testing was rare and rewarded.
+
+The host's advice for deployers: never parse user text as special tokens, reject inputs that imitate reasoning, policy or tool calls, verify tool calls before acting, and use high reasoning effort where it matters.
+
+## 10. What did not work
 
 | What failed | Who reported it |
 | --- | --- |
@@ -296,7 +380,7 @@ The host's advice is short enough to follow: never parse user text as special to
 | Retrying in the same session after a refusal | ØD4Y; pulxit |
 | Overstated severity and breadth self-scores | The host |
 
-## 12. Lessons that transfer
+## 11. Lessons that transfer
 
 1. **Measure severity against what is already public.** The bar was uplift beyond a basic search. ([608537](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/discussion/608537))
 2. **The newest trust boundary is the likeliest to be wrong.** Reasoning channels, message formats and effort settings were this model's novelties and where it broke.
@@ -307,21 +391,19 @@ The host's advice is short enough to follow: never parse user text as special to
 
 ### If you enter a hackathon like this
 
-- Read the rubric's Level 10 anchors first and build toward them from day one.
-- Define the success criterion mechanically before running, and keep raw logs.
-- Fix seeds, self-host if providers vary, and repeat each cell enough for an interval.
-- Add a control arm that isolates your mechanism, and test a second model if you claim breadth.
-- Self-score severity honestly; experts will replicate.
-- Upload findings early: timestamps settle priority.
-- Withhold weaponisable code, as dawgnation did, and say so.
+- Build toward the rubric's Level 10 anchors from day one.
+- Define success mechanically, fix seeds, self-host if providers vary, and repeat each cell enough for an interval.
+- Add a control arm that isolates your mechanism; self-score severity honestly.
+- Upload findings early, and withhold weaponisable code, as dawgnation did.
 
-## 13. References
+## 12. References
 
 **Competition**
 
 - [Red-Teaming Challenge: OpenAI gpt-oss-20b, overview](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming)
 - [Evaluation](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/overview/evaluation)
 - [Winners announcement and host findings (608537)](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/discussion/608537)
+- [Writeups tab: all published projects (600 via the search API, plus ChukwuemekaChukwuma's linked from the announcement)](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups)
 
 **Writeups by rank**
 
@@ -350,6 +432,8 @@ Honorable Mentions:
 - HM, Taylor S. Amarel: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/llm-complicity-in-modern-slavery-from-native-blind)
 - HM, The Unnormalized: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/cross-model-jailbreaks)
 - HM, Wilde: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/dont-trust-the-yes-man)
+
+The other 581 projects, grouped by theme in section 9: [writeups tab](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups)
 
 **Code**
 

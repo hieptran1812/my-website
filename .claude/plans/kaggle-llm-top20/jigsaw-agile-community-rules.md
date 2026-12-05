@@ -282,3 +282,18 @@ Moves are small in AUC: the top 20 private span 0.92613-0.92930, below 4th place
 - 14th: link to bibanh's public Qwen2.5-32B notebook is a membership fact, not evidence of their final method.
 - 11th team member real names from the DOCOMO press release (via web search summary, page not opened).
 - No writeup located for ranks 10, 14, 16, 19, 20 (forum list of 233 topics scanned + one web search); a later post or external blog may exist.
+
+## Writeups below the top 20 (added 2026-12-06, audit A-batch)
+Enumerated from all 233 forum topics (GetTopicListByForumId, 12 pages x 20). No writeups-list API for non-hackathon comps (ListHackathonWriteUps returns "Competition is not hackathon"). Ranks are the LeaderboardService private `rank` field; titles often differ by a few places. 26 ranked solution writeups total (15 top-20 + 11 below) plus one follow-up.
+- 37th Mastercard AIG (shivamreturns, kishorevishal), 743184 (posted 2026-09-25): triplet bi-encoders (gte-large, bge-large, e5-large; signed similarity to labelled corpus), cross-encoders (electra/roberta/deberta-v3-base) with cross-rule negatives, GPTQ Qwen2.5-7B LoRA + completion-only loss, log P(Yes); self-reported 0.929 full ensemble (split not stated). Code: github.com/arorashivam2015/Hackathons/tree/main/Kaggle_Jigsaw
+- 122nd Chris Deotte (title 120th), 613168: retrieve 2 most similar pos/neg per row, 4x TTA, Qwen2.5-32B rerank 20% most uncertain rows; per-rule rank ensemble.
+- 144th masspeaks (title 142th), 613720: 65k+ Reddit comments from 24 subreddits pseudo-labelled; DeBERTa-Large backbone, Llama 3.2 3B (Unsloth), DistilRoBERTa, Qwen2.5-14B; TTT + TTA.
+- 147th ymdnoyk, 614143: Qwen2.5-7B + Llama3.2-1B + bge-base + DeBERTaV3 seed ensemble; larger LLMs better (Qwen2.5-7B 0.916/0.913 pub/priv).
+- 159th team 1024 (amadeusan, scutlipengyu), 665704 (posted 2026-01-03): one image "Multi-LLMs Ranking Ensemble", no text.
+- 173rd Athar Sayed (title 166th), 613090: Llama 3.2 3B few-shot FT, 2x DeBERTa-v3-base, DistilRoBERTa, Qwen3 0.6B embedding kNN; URL domain/path keywords.
+- 182nd kyotoman (title 175th), 613129: Qwen3-1.7B-base pretrained on ~6,000 synthetic rows (gpt-5-mini generated, gemini-2.5-flash scored >= 8/10) + triplet BGE + DeBERTa-v3 small/base/large, equal weights, online.
+- 188th stefanoclss, 613131: DeBERTa-v3-large CE + SupCon hybrid loss, URL semantics; Llama-3.2-3B LoRA TTT; kNN on fine-tuned Qwen3-0.6B embeddings; weighted rank ensemble.
+- 189th jiahaopengX (title "180->197"), 613108: public top ensemble + Qwen2.5-14B LoRA, weights 3:2:1:3:1, synthetic datasets via Qwen3 Max-written code, example re-pairing augmentation.
+- 251st WOOSUNG YOON, 613320: Qwen 4B + Llama 3B + Ettin 400M + mmBERT; model size beat model count.
+- 1144th bluebalam, 618866 / 618992, writeup slug fast-and-simple-ranker-embeddings-classifier: multilingual-e5-base ranker (MNRL) + embeddings into ExtraTrees/HGB/LGBM/RF/LR; 0.89437 (3.76% below winner).
+- Follow-up 614439 (yangjiahua, 13th team): augmentation on 6th's DML notebook 0.92827 -> 0.92894.

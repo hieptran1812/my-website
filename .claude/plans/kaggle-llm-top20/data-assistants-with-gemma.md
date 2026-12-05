@@ -130,3 +130,8 @@ Columns: SB = sitaberete (DS winner), PG = PyGEM (Python winner), TK = toshik (s
 - PyGEM exact ROUGE numbers per stage (only "+0.02 to 0.03" and "almost doubled to ~0.4" stated in text; exact values are in plots/screenshots); whether 10 epochs or 3 (code shows `epochs=3` in a commented cell, text says ten).
 - Code cells were truncated to 800 characters by `pullnb.py`, so some hyperparameters (e.g. tarique7's LoRA rank and LR, sitaberete's exact SFT steps) may be incomplete.
 - Mid-point prize amounts (487380 does not state them); total entrant/submission counts.
+
+## All published notebooks (enumerated 2026-12-06)
+
+- `kernels.KernelsService/ListKernels` with `{kernelFilterCriteria:{listRequest:{competitionId:64148, sortBy:"DATE_CREATED", pageSize:100, group:"EVERYONE", page:N}}, detailFilterCriteria:{...}, readMask:"pinnedKernels"}` (no writeups tab exists for this notebook-judged event; the Code tab is the set of published projects; it includes starters, class assignments and later forks). Themes by title keywords (post section 7).: **426 public notebooks**. 15 host-named entries are in the list; abireltaief (HM) is not (403).
+- The other 411 grouped: generic RAG/fine-tuning/chat assistants 135; Python and coding Q&A, text-to-SQL 87; Kaggle platform and writeup assistants 53; placeholder or class-assignment titles 50; DS concept tutors 49; starter/model-loading 30; other 7.

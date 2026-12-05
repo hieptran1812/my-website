@@ -390,4 +390,127 @@ Column key: 1 Banana Board, 2 Surgical Vis., 3 RealityFlux, 4 Post Compose, 5 Si
 - #16 AI3D: whether a public live demo exists, and where MoGe runs.
 - #20 AI Font: the glyph-to-font method and output format.
 - Prize-value conversions (ElevenLabs credits to USD) are the host's approximations.
-- Winners #21 to #50: table rows only. Their writeups were not read, by design.
+- Winners #21 to #50: synthesised from writeups only (section below); linked apps and videos were not mined. #35's "fine-tuned Stable Diffusion" line and #28's Imagen vs Flash Image conflict are unresolved.
+
+## Per-winner synthesis (#21 to #50 in host order)
+
+Source: each writeup's full markdown via `discussions.DiscussionsService/GetForumTopicById` (field `forumTopic.writeUp.message.rawMarkdown`), fetched 2026-12-06; raw JSON in `/private/tmp/claude-501/kaggle-top20/banana/t/`. All 30 pages were live. GitHub READMEs were pulled only for thin writeups (#33, #42; #45's repo returns 404). Numbers are team claims, never measured by the host. No judge one-liners are quoted for this block.
+
+### #21 2D-to-3D CAD Converter with Nano Banana (yo_michi22)
+Upload a 2D mechanical blueprint (PNG/JPG) and get an interactive 3D model, downloadable as STL. Nano Banana reads dimensions from the drawing (no DXF), renders a non-precise reference image, and takes chat edits such as "Add a 20mm hole"; the writeup says fusion "integrates multiple views" for consistent geometry. Built in AI Studio on Cloud Run with a Three.js viewer (rotate, zoom, wireframe); chat logs are kept for later prompt tuning. Claim: prototyping "from hours to minutes". The author admits only simple models work; a precision version was not ready. **Trick:** dimension-pinned prompts ("exact 100mm length, 50mm width") from a former mechanical designer.
+
+### #22 AIR (Architectural AI Render) (kalmsong)
+A light conversational renderer for architects. You upload a sketch, click a point or draw a polygon mask, and add a short instruction. The app builds a multimodal prompt (image + mask + text) for point-level edits and inpainting that keep the structure. Tabs follow an architect's workflow: Upload (with screen capture and crop), Edit, Reference (style fusion from a moodboard or one image, with an **influence slider**), Moodboard, Gallery, and Ask (the AI suggests next steps). Runs on Cloud Run. No numbers. **Trick:** masked, structure-preserving local edits plus slider-weighted reference fusion stand in for heavy rendering software.
+
+### #23 Easy Nano Banana (Sangrak Choi)
+Writes the prompts for the user. Mode 1: a chat asks about missing details, builds a detailed prompt, generates with `gemini-2.5-flash-image-preview`, then **`gemini-2.5-pro` checks the image against the request**, diagnoses failures and retries with a better prompt until it passes. Mode 2: cut an object from one photo and place it in another, with the same verify loop checking lighting, shadows and angles. Live at easy-nanobanana.kargn.as. No numbers. **Trick:** a generator/judge pair (Flash Image makes, 2.5 Pro critiques), the same self-correcting loop as #7 ForgeOne.
+
+### #24 BananaForge (Franz Haberfellner)
+Text to a matched front/back figure pair for 3D printing. Prompting separate front and back views gives mismatched details in most models, so BananaForge asks Gemini for **one 1024x1024 image with the front on the left 512 px and the back on the right**, then splits it automatically down the middle. The writeup says other models failed this test in its comparison images. STL conversion is still manual (upload to a separate 2D-to-3D tool, then rescale); a full text-to-STL pipeline is future work. Open code (GitHub hapheus/BananaForge). **Trick:** consistency through a single side-by-side canvas, the same idea as #5 SingleShot3D's 2x2 grid.
+
+### #25 Sketch Star (R2theD)
+A puzzle game: a stick man must reach a star, and the player draws the solution (ladder, trampoline, wings). Gemini reads the scene and the drawing together, decides whether the idea works or fails in a funny way, then makes a **6-frame animation, one frame at a time** to keep it consistent. Built in Python with Answer.AI tools: Gaspard (Gemini wrapper), FastHTML and Plash hosting. Live at you-are-sketch-star.pla.sh with 3 free credits. No numbers. **Trick:** the model is both the physics judge and the animator, with frame-by-frame chaining for consistency.
+
+### #26 LifeTrace Timeline (Chris Tang)
+A feature of the DeerGo app (iOS, in Apple review at writeup time). It turns a day's location log into one hand-drawn diary timeline image. A processing step drops trivial events ("waiting at stations"), merges consecutive transport legs and anonymises locations, then Nano Banana draws activity stickers along a curved timeline with the **same protagonist in every sticker**. Named capabilities: character consistency, compositional layout, world knowledge. No stack details or numbers. **Trick:** data cleaning before generation, so one image tells the day's story instead of one image per event.
+
+### #27 Nano Infograph (codebird17)
+YouTube transcript to infographic. Pipeline: transcript extraction (Python serverless with fallbacks), **Gemini 1.5 Flash** summarises and writes the prompt, `gemini-2.5-flash-image-preview` renders it in one of six style presets (Modern, Minimal, Corporate, Creative, Dark, Colorful), and the image returns as base64 with no storage. Users can refine prompts and keep versions. Stack: Next.js 14, React 19, Vercel; open code (codebird17/nano-infograph). No numbers. The writeup ends with a stray chatbot line ("Do you want me to also remove the code block formatting..."), a visible LLM-drafting artifact. **Trick:** a text model as the prompt writer in front of the image model.
+
+### #28 Scientific Illustration AI (LogicLab)
+Paper abstract to graphical abstract in four steps: (1) `gemini-2.5-flash`, prompted as a scientific illustrator, writes the design prompt; (2) **`imagen-4.0-generate-001`** draws a first draft; (3) `gemini-2.5-flash` compares that draft with the paper text for accuracy and clarity and writes a revision prompt; (4) **`gemini-2.5-flash-image-preview` edits the draft** with that prompt. Stack: React, TypeScript, Tailwind; demo is an AI Studio app. The tech-stack list says generation is also Flash Image, which conflicts with step 2. No numbers. **Trick:** Imagen draws and Nano Banana revises, with a multimodal critic between them.
+
+### #29 AdAPT (ajinkya1372)
+Rebuilds a "winning" ad for your brand. One API call sends a product image, an optional logo, the reference ad and a text instruction as ordered `contents.parts`; Nano Banana matches the scene's lighting, perspective and style. Claims (team): a 4 to 8 hour Photoshop job and 1 to 2 day turnaround become a "high-fidelity, campaign-ready creative" in about 30 seconds. Cloud Run demo. **Trick:** **image order matters**: the model treats the last image as the canvas, so putting the reference ad last keeps its size and layout (no unwanted crop or resize).
+
+### #30 Prompt Party (Ryan Gardner)
+Multiplayer image editing: players take turns of **45 characters or fewer** to edit a shared image, each building on the last result. Gemini 2.5 Flash Image is called server-side and Firebase Realtime Database syncs the room. Capabilities named: multi-turn editing with context kept, subject consistency, readable text (an automatic prompt boost fires when text is detected). Deployed on Vercel; open code (NeoLudditeAI/PromptPartyNano). No numbers. **Trick:** the iterative-edit chain becomes a social game, and the character cap forces small, compounding edits.
+
+### #31 DiagramBot (DiagramBot)
+Feeds the raw Markdown of a developer blog post to `gemini-2.5-flash-image-preview`, prompted as a "technical illustrator" with a 5-step recipe: find entities and relations, pick a diagram type, use labels, icons and one palette, **draw inside a supplied blank image**, follow 1 of 3 styles. One call yields three draft diagrams; the author cites his Two Scoops of Django illustration experience. Two builds: an AI Studio prototype and a Python app on the Air framework at diagrambot.com. Claims (author's estimate, not measured): 90% less time to a draft, 3x reader dwell time. It admits slight misspellings. **Trick:** a blank canvas image as input to pin the output frame.
+
+### #32 Neighborly (Ethan Torbenson)
+Shows proposed buildings on Google Maps imagery. It edits **Street View first, then uses that result as context for the satellite edit**, so both views agree. Users draw a bounding box to mark where to edit; the model makes the change and removes the box from the output, leaving the rest untouched. That stability allows before/after sliders where only the building changes. Live at neighborlybanana.com. No numbers or stack details. **Trick:** a drawn box as a visual instruction instead of a pixel mask, plus cross-view sequential editing.
+
+### #33 PlantAI (Karthik V K)
+Plant disease detection in English, Hindi, Tamil and Malayalam. **It uses Gemini 2.5 Flash for image understanding only; the writeup describes no Nano Banana image generation or editing.** A Cloudflare Worker (Hono) sends the leaf photo with a plant-pathologist prompt, asks for a fixed JSON schema in the chosen language (temperature 0.1, per the README), and clamps the confidence. A color-heuristic fallback runs when the AI is down. Frontend React 18, Vite, Tailwind on Cloudflare Pages; open code (sudo-kk/plant-ai-detection). Claims: "sub-3-second" responses; cites $220B in annual crop losses. **Trick:** the answer is generated in the user's language, not translated in the UI.
+
+### #34 MagicSpin 360° (Abu Bakar)
+One image to a draggable 360-degree view. Input by upload, text-to-image, or a canvas sketch that Nano Banana enhances. `gemini-2.5-flash` writes an immutable **"Master Prompt"** (subject, style, lighting and background locked; only the camera turns). Each frame N is made from frame N-1 plus "rotate by 360/numFrames degrees" (4 to 12 frames), with exponential-backoff retries. An optional "Smooth" pass asks Gemini for the **halfway frame between each pair**, doubling 8 frames to 16. React Viewer360 component; AI Studio app. **Trick:** a fixed master prompt plus previous-frame chaining against drift, and model-made in-between frames.
+
+### #35 AI Nail Art Studio (JooHeeKim94)
+Virtual nail try-on: a hand photo plus an inspiration image (and an optional prompt such as "use blue tones") become your own hand wearing the design. The "Preservation Principle" keeps skin tone, lighting and background and paints only the nails; it may adjust the pose slightly so all five nails show. Follow-up edits ("Add gems to my thumb") refine the result. Cloud Run demo. The "Technical Excellence" section lists "Stable diffusion models fine-tuned for nail art" and mobile-optimised processing, which the Gemini-centred text does not explain. Claim: a $15B annual nail-services market. **Trick:** a two-image fusion that reinterprets the reference style instead of copying it.
+
+### #36 StoryMagic (Nishant Shreshth)
+A parent uploads one photo, and the child becomes a consistent illustrated hero across every page of a generated story. Gemini 2.5 Flash Image Preview keeps the character; Gemini's world knowledge writes age-appropriate, educational text; **ElevenLabs TTS narrates using its continuity parameters**, so voice, pace and tone carry from page to page. Live on Vercel. No numbers or model-call details. **Trick:** "dual consistency": visual identity from Nano Banana and audio continuity from ElevenLabs.
+
+### #37 Edison Plus: Power to Every Creator (LouisChanhooPark)
+A thin, pitch-style writeup (the URL slug is still "popshop-ondemand-goods-shop-for-creators"). Creators and IP holders open on-demand merch shops without inventory. Nano Banana makes product mockups (keycaps, hoodies, merch sets) that stay consistent across variations, down to small accessories, so the preview matches the manufactured item. Shop setup takes four steps (add product, shop details, admin setup, go live) with direct payments. No model calls, stack or numbers. Live at edison.plus. **Trick:** consistent mockups used as the product spec for print-on-demand.
+
+### #38 RoomRecast (Romain)
+Real-estate staging and redecorating with Gemini 2.5 Flash Image **called through the Fal.ai API**. Three capabilities: reference-guided consistency (the same sofa or lamp across every photo of a property), fusion of a room photo with several furniture/finish references and a short brief ("mid-century walnut + cream textiles"), and mask-aware editing. Declutter is a **two-step localised edit**: the user brushes regions and Gemini inpaints only inside them, because large one-pass removals hallucinated artifacts. Live at hackathon.roomrecast.com. No numbers. **Trick:** brushed masks for removal, references for adding.
+
+### #39 See Before You Eat (Muhammad Saad)
+Menu photo to photorealistic dish previews. Gemini 2.5 Flash OCRs and normalises the menu; a second call with `responseSchema` JSON extracts dish names; if a restaurant name is given, **Gemini's `googleSearch` tool** finds context, and grounding metadata supplies source links; another structured pass makes JSON with the restaurant's style and per-dish reference URLs. Each dish is then generated **image-to-image from a found reference photo** to match plating and ambience, falling back to text-only generation. Cloud Run demo; open code (msaadg). No numbers. **Trick:** search-grounded reference images as conditioning.
+
+### #40 ArtLens: See What the Painter Saw (Mark Greenfield)
+Turns a famous painting into a photo of the real scene the artist likely saw (Starry Night to Saint-Remy, Water Lilies to the Giverny pond, Dali to the Catalan coast). Python `google-genai` SDK: Pillow preprocessing, then one `generate_content` with `contents=[prompt, input_img]` and a strict photorealism prompt. To beat the painting's style pull (for example Monet's impressionism), it requests **`candidate_count=3`** and keeps the most photoreal. Outputs decoded from `inline_data` and saved. Open code; Cloud Run demo. No numbers. **Trick:** inverse style transfer (art to photo), with multiple candidates as a cheap fix.
+
+### #41 The Crystal Within (Shankar Gangwani)
+The thinnest writeup in this block (about 100 words). Users describe their feelings or surroundings; the system identifies the underlying emotion and generates a unique crystal image with Nano Banana. Users can save it, share it, or "break" it to symbolically let the emotion go. Positioned as emotional well-being. Demo hosted on Replit; no model calls, stack, prompts or numbers given. **Trick:** a ritual interaction (break the crystal) around a single generation.
+
+### #42 Comic Book AI (Cheick Diakite)
+"Canva for comics with a built-in Story Brain" (the writeup calls it Nerrame; the app is narrame.replit.app). A **Story Bible** stores characters, settings, tone and art style once; each panel request merges the Bible, the panel prompt and context from earlier panels, so characters stay consistent through prompt engineering. Panel-by-panel or one-click page generation, a reusable Character Library, context-aware panel editing, public sharing, 250 credits/month. The GitHub README (since renamed "Kumayiri") now lists Veo3 animation and "Gemini 2.0 Flash" for images: post-hackathon drift, not the submission. **Trick:** persistent structured world state injected into every panel prompt.
+
+### #43 Time Travel Map (Igor Diachuk #2)
+Drop a pin, pick a year (past or future, e.g. Times Square 1920 or "2080"), and see and hear the place then. Gemini works out the historical context and Gemini 2.5 Flash Image generates the era's architecture, transport and street life; the **ElevenLabs Sound Effects API** adds matching ambient sound (markets, farms, wind). Short writeup (about 200 words), distributed as a downloadable app; the video is a YouTube Short because the Kaggle upload failed. No stack or numbers. **Trick:** world knowledge as the content source, with generated sound for immersion.
+
+### #44 Smart Garage (Smart Garage Africa)
+Photo plus note gives a 3-step visual report: the original, an **AI-annotated image marking damaged parts**, and a **photorealistic "repaired" preview**. Also an itemised cost estimate in USD and Rwandan francs with repair/replace advice based on OEM parts and regional labour rates, part names linking to Google Shopping, and an **ElevenLabs voice report in English and Swahili**. Built with Gemini via AI Studio (Cloud Run). No accuracy numbers. **Trick:** using image editing for both diagnosis (annotation) and outcome (repair preview), localised for East African garages.
+
+### #45 Maxie AI Product Image Automation (Osita Miles)
+A thin, marketing-style writeup. An e-commerce SaaS plugin that turns one product photo into every colour, size and style variant a store needs, "built on Google's Nano Banana", with integrations claimed for Shopify, WooCommerce and custom stores. Screenshots show a dashboard, analytics and settings. No model calls, prompts or numbers. The linked GitHub repo (mylife-as-miles/Maxie) returns 404 as of 2026-12-06; the Vercel app link is in the writeup. **Trick:** variant generation from one reference image as a catalogue pipeline.
+
+### #46 PBR Texture Generator (Nikhil Joson)
+Describe a material and get a seamless, tileable PBR set: Albedo, Normal, Height, Roughness, Metallic, Specular. Two paths: chat to design and refine the Albedo, or upload an Albedo. Gemini 2.5 Flash Image makes Albedo, Height, Roughness, Metallic and Specular (the last four **in parallel**). The **Normal map is deliberately not AI-made**: a client-side Sobel filter derives it from the AI Height map, with a strength slider. Any single map can be regenerated; jszip exports the set. React, TypeScript, Vite on Cloud Run. Admits complex materials may be inaccurate. **Trick:** hybrid AI plus deterministic maths where precision matters.
+
+### #47 Nano Banana Monster Studio (Dorien Van den Abbeele)
+A browser photo editor built largely by prompting in AI Studio (React 19, TypeScript, Vite) and deployed on Cloud Run, using `gemini-2.5-flash-image-preview` for everything. Features: **click a "hotspot" and describe the change**, object erasing by selection or description, described filters ("golden hour"), a Product Studio that places products into scenes, photo restoration and colourisation, and a **batch mode** applying one operation to dozens of images. Undo/redo history, before/after view, session saving. Main challenge: getting the model to follow a "no annotations" rule took heavy prompt iteration. No numbers. **Trick:** batch application of one prompt across many images.
+
+### #48 Storybook (OGAmanJaiswal)
+Script or outline to an illustrated picture book. The app splits the script into scenes, improves the text with Gemini, and generates each page and the cover with Gemini 2.5 Flash Image. The backend **passes previous page images and prompts as references** (plus optional user reference images) to keep characters, style and palette consistent. Open code (JAmanOG/StoryGen-nano_banana_hackathon) with a Vercel front end; the author recommends running it locally because the backend may be down for cost reasons. No numbers. **Trick:** rolling previous-page references, plus a global story context (shown in a screenshot).
+
+### #49 BeastBlend (Megan Hsu)
+Children's stories about invented animal hybrids. **Image fusion blends two animals** into one creature (e.g. "Barrachilla"), then that **first image is the reference for every later panel**, keeping it identical across 4 to 10 scenes while pose and expression change with the story. Built by a special-education administrator for one student who loves drawing blended animals; first built in about 4 hours on 5 September for a "10 Micro Education Apps in 10 Days" challenge. AI Studio app plus a live site. No numbers. **Trick:** fusion to create the character, then reference anchoring to keep it.
+
+### #50 Echo - The AI Storyteller (Tejaswini Ray)
+An interactive voice story app for children. **Gemini 2.5 Flash** writes the story as JSON with narration and character dialogue separated; **Imagen 4.0** draws the first illustration in a fixed whimsical style; then **Nano Banana edits the previous image with each new story beat** instead of drawing from scratch. The child can interrupt by voice (browser Web Speech API), and browser speech synthesis gives each character its own persistent voice. React, TypeScript, Tailwind on Cloud Run. No numbers. **Trick:** Imagen for the first frame, Nano Banana for continuity edits, all audio in the browser for free.
+
+### Counted summary (#21 to #50, M = 30)
+- **Nano Banana generates or edits images in 29 of 30.** The exception is #33 PlantAI (Gemini 2.5 Flash vision only).
+- **Other models chained:** Gemini text models in #23 (2.5 Pro judge), #27 (1.5 Flash), #28, #34, #39 (with googleSearch grounding), #42, #43, #48, #50; **Imagen 4** in #28 and #50 (both "Imagen draws, Nano Banana revises"); **ElevenLabs** in #36 (TTS), #43 (sound effects), #44 (voice); **Fal** in #38. Deterministic code as a deliberate partner in #24 (image split) and #46 (Sobel normals).
+- **Single-canvas consistency trick** reappears: #24's side-by-side front/back, like #5's 2x2 grid.
+- **Thin writeups (no model calls or stack):** #37, #41, #45; #26 and #43 are short. Open GitHub: #24, #27, #30, #31, #33, #39, #40, #42, #48 (#45's is 404).
+
+## All published writeups (enumeration)
+
+**Method.** `search.SearchContentService/ListSearchContent` with `{filters:{documentTypes:["TOPIC"], competitionIds:[113664], discussionFilters:{writeUpInclusionType:"WRITE_UP_INCLUSION_TYPE_ONLY", publishedOnly:true}}, canonicalOrderBy: DATE_CREATED, pageSize:100}`, 9 pages, run 2026-12-06. It returned 825 documents (`totalDocuments` 825), **825 unique after deduplicating by topic id** (no duplicates). All 50 host-listed winners are among them, and exactly 50 carry `isHackathonWinner: true`. Cross-check: `competitions.HackathonService/ListHackathonWriteUps` reports `totalCount` 826 but its pagination stops after 299 items (all 299 are in the search set), so it cannot be used alone. Competition metadata says 826 submissions; one is not visible as a published writeup.
+
+- **Total published writeups: 825** = 50 winners + **775 non-winners**. Writeups tab: https://www.kaggle.com/competitions/banana/writeups
+- **Theme grouping of the 775 non-winners**: keyword regex over lower-cased `title + " | " + writeUpMetadata.subtitle`, first match wins in this priority order (accessibility/health, education, storytelling, games, e-commerce, fashion, places, photo editing, art/design), else "other". Script: `/private/tmp/claude-501/kaggle-top20/banana/scripts/classify.py`. Spot checks of 15 random titles per large bucket put precision at roughly 80%; misfires come from shared words ("product", "photo", "scene"). Treat counts as approximate.
+
+| Theme (non-winners) | Count |
+|---|---|
+| Storytelling, comics, animation & video | 172 |
+| E-commerce, marketing, ads & product shots (incl. food/menus, real-estate listings) | 116 |
+| Photo editing, restoration, headshots & avatars | 104 |
+| Places: interior design, architecture, travel, environment & 3D/AR | 82 |
+| Education & learning | 81 |
+| Fashion, beauty & virtual try-on | 64 |
+| Other / general creative tools (incl. placeholder titles such as "Project submitted", "Project Submission") | 53 |
+| Games & interactive play | 41 |
+| Accessibility, health & well-being | 33 |
+| Art, design assets & sketch-to-image (stickers, icons, memes, poses, fonts) | 29 |
+| **Total** | **775** |
+
+- **Read across:** the non-winning field is dominated by storytelling and commerce (37% together), which is also where many winners sit (#36, #42, #48, #49, #50; #29, #37, #45). Accessibility/health is the smallest real theme in the field (33, about 4%) yet supplied winners #2, #18 and #41, matching the host's emphasis on "so what and for whom".
