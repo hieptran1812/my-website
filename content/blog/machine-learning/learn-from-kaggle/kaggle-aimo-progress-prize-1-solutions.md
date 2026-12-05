@@ -2,13 +2,13 @@
 title: "AIMO Progress Prize 1: how Numina won with tool-integrated reasoning on two T4s"
 date: "2026-10-31"
 publishDate: "2026-10-31"
-description: "A synthesis of every published top-20 writeup from Kaggle's first AI Mathematical Olympiad prize: why all of them sampled, ran Python and voted, how Numina's two-stage fine-tuning and SC-TIR reached 29 of 50, how CMU's reward model and two inference-only teams got to 22 and 21, and why 16 of the top 20 published nothing."
+description: "A synthesis of all 12 published solution writeups from Kaggle's first AI Mathematical Olympiad prize: why all of them sampled, ran Python and voted, how Numina's two-stage fine-tuning and SC-TIR reached 29 of 50, how CMU's reward model and two inference-only teams got to 22 and 21, and why 16 of the top 20 published nothing."
 tags: ["kaggle", "llm", "learn-from-kaggle", "competition", "math-reasoning", "tool-integrated-reasoning", "self-consistency", "test-time-compute", "reward-model", "deepseekmath", "vllm", "gptq"]
 category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 22
+readTime: 27
 ---
 
 > **TL;DR.** Kaggle's first AI Mathematical Olympiad Progress Prize (April to June 2024, 1,161 teams, a prize fund of USD 1,048,576) asked an offline notebook on two T4 GPUs to answer 50 new olympiad-style problems in nine hours, each answer an integer from 0 to 999. Team **Numina** won with 29 of 50 by fine-tuning DeepSeekMath-7B-Base in two stages, ending on tool-integrated reasoning traces, and then sampling 48 copies of each problem that write Python, execute it, read the output and vote. Every one of the four top-20 teams that published a writeup used the same backbone family, the same Python-in-the-loop and the same vote; the two that fine-tuned took first and second. **The lesson:** test-time compute was the price of entry. Training data was the difference.
@@ -21,7 +21,7 @@ The strip above is the mental model for this series, set up in [how Kaggle LLM c
 
 The host released 110 new problems written by an international team, pitched "a bit easier than AIME, between AIME and AMC 12". They were text only, in LaTeX, and every answer was a non-negative integer reported modulo 1000. Ten problems were public training examples, 50 formed the public leaderboard and 50 the private one, with no overlap. During the competition your notebook only ever saw the public 50; the private 50 were served once, at the final rerun. Problems arrived **one at a time, in random order**, through a Python evaluation API, so you could not look ahead, sort by difficulty or batch them.
 
-![The notebook budget: two T4 GPUs or one P100, at most nine hours, internet off, 50 problems served one at a time in random order, about 10.8 minutes per problem on average](/imgs/blogs/kaggle-aimo-progress-prize-1-solutions-2.webp)
+![The notebook budget: two T4s or one P100, nine hours cut into 50 slices of 10.8 minutes, uneven real costs (illustrative), and a queue that shows only the current problem](/imgs/blogs/kaggle-aimo-progress-prize-1-solutions-2.webp)
 
 The budget card above is the whole constraint. Two T4s (or one P100), nine hours per rerun with up to 30 minutes of deliberate runtime obfuscation, no internet, and open pre-trained models allowed. Nine hours over 50 problems is 540 minutes divided by 50, or **10.8 minutes per problem on average**, and that average hides the problem: you do not know in advance which problems are cheap. Teams got two submissions a day. Places 1 to 5 paid USD 131,072, 65,536, 32,768, 16,384 and 8,192. An Overall Progress Prize of at least USD 794,624 waited for the first team to reach 47 of 50 on both sets; nobody came close, and it rolled over. An Early Sharing Prize of USD 10,000 went to the first public notebook to reach 20 of 50 before 22 April 2024; the community credits Abdur Rafae's "Improved Code Interpretation" notebook with it, and that notebook matters more than any other artifact in this post.
 
@@ -82,7 +82,7 @@ Public scores were wiped from the Kaggle API after the competition finalized (ev
 | 19 | Dileep Jayamal | 19 | unavailable | unknown | no writeup |
 | 20 | aha | 18 | unavailable | unknown | no writeup |
 
-The 18-point tie continues past the cut to ranks 21 and 22. The sweep behind this table paged all 388 discussion topics by title and by every top-22 member's username and found writeups for ranks 1 to 4 only. A few exist further down (36th, 41st, 50th, 53rd, 56th, 96th) and are not used here.
+The 18-point tie continues past the cut to ranks 21 and 22. The sweep behind this table paged all 388 discussion topics by title and by every top-22 member's username, and cross-checked the leaderboard's writeup links. **12 writeups found, all covered**: ranks 1 to 4 in depth below, and eight more from 36th place down to 755th, each summarised in [the long tail](#the-long-tail-eight-writeups-below-the-top-20). Rank 5 left a forum comment, not a writeup.
 
 ## The top-20 landscape
 
@@ -124,6 +124,10 @@ Numina also tried RL. On-policy KTO (4 completions per Stage-2 prompt, labelled 
 ### Fitting it on two T4s
 
 A 7B model in 16-bit is a tight fit on a pair of 16 GB T4s once you add a KV cache for dozens of parallel samples. Numina quantised to **8-bit with GPTQ** (AutoGPTQ, calibrated on their training data; background in the [weight-only quantization post](/blog/machine-learning/edge-ai/llm-quantization-weight-only-gptq-awq)). The writeup reports a small accuracy drop that was more than paid back by fitting more samples, and a practical bonus: uploading the model to Kaggle was twice as fast. Generation ran in [vLLM](/blog/machine-learning/inference-frameworks/vllm-deep-dive).
+
+![Weights-only memory on a 32 GB ruler: 16-bit 7B weights take about 14 GB, 8-bit GPTQ about 7 GB, freeing room in the KV cache for 48 parallel samples](/imgs/blogs/kaggle-aimo-progress-prize-1-solutions-12.webp)
+
+The arithmetic is weights only and approximate: 7 billion parameters at 2 bytes is about 14 GB, at 1 byte about 7 GB, out of 32 GB across the pair. Everything not spent on weights is KV cache, which caps how many of the 48 samples run at once: a slightly worse model that samples 48 times in parallel beats a slightly better one that cannot.
 
 ### SC-TIR: self-consistency with tool-integrated reasoning
 
@@ -209,6 +213,10 @@ The policy was fine-tuned on AMC, AIME and Odyssey-Math problems with integer an
 
 The [reward model](/blog/machine-learning/reinforcement-learning/reward-modeling-from-human-preferences)'s data is the clever part. It needs, for each problem, both right and wrong solutions, roughly balanced. To get a spread of skill levels they **interpolated weights**, $M_\alpha = \alpha M_{\text{RL}} + (1 - \alpha) M_{\text{Base}}$, for 8 values of $\alpha$ from 0.3 to 1.0, drawing 2 MATH samples from each. For AMC, AIME and Odyssey they sampled 12 times from each of the policy's checkpoints after 0, 1, 2 and 3 epochs. Wrong non-integer answers were dropped and positives and negatives held at 1:1 per problem.
 
+![CMU_MATH's skill ladder: eight weight blends from alpha 0.3 to 1.0 feed right and wrong solutions into a 1:1 pile; base, policy and policy plus ORM solve 1, 2 and 4 of 10 training problems](/imgs/blogs/kaggle-aimo-progress-prize-1-solutions-9.webp)
+
+Why a ladder? A judge learns nothing from a pile that is all right or all wrong. Blending the RL model with its base gives cheap models at every skill level in between, so each problem collects both correct solutions and plausible mistakes, the contrast the ORM must learn. Which cards are right in the figure is illustrative; the ladder, the counts and the 1:1 balance are from the writeup.
+
 At inference the policy drew 42 samples per problem at temperature 0.9 over 2 rounds, with feedback ("The code output is not an integer...") appended when a code output was not an integer. The ORM scored the problem plus the code (not the prose), and an answer $a$ with $N_a$ samples got weight
 
 $$
@@ -277,6 +285,10 @@ after exams (David Dinucu-Jianu, Cătălin Grîu, Catalin Brita and mirceatlx) i
 
 Two small rules did the rest. First, a **forced answer**: if a generation ended without a `\boxed{}`, they appended "The final answer is \boxed{" and generated a few more tokens, so an unfinished trace still voted. Second, a **penalty**, applied as a percentage of the total generations, on answers that were small (below 10, often the residue of a code error) and on numbers that appear in the problem statement. The writeup calls it "a significant boost", and the comments quantify it: a submission that penalised only 0 plus in-statement numbers scored 20 private against 21 for the full rule, so the small-number penalty was worth one problem. Geremie Yeo, outside the top 20, found that 25 of 61 AIME 2022 to 2024 problems had a single-digit modal answer under the baseline, the failure this rule targets.
 
+![after exams: an appended final-answer phrase lets a cut-off trace vote, small and in-statement answers are down-weighted, and the full penalty scores 21 private versus 20](/imgs/blogs/kaggle-aimo-progress-prize-1-solutions-10.webp)
+
+Both rules fix the vote, not the model: the forced answer rescues samples that ran out of tokens before the box, and the penalty distrusts the answer shapes a broken program tends to produce. The trace text and the bar heights in the middle panel are illustrative; the 20 versus 21 is the team's reported ablation.
+
 What they left out is as telling. They patched vLLM to run bf16 weights on a T4 by computing in fp32 and casting back; it gave their best validation score but was unstable and never beat 25 on public. A logits-processor trick that injected code output tokens straight into generation was not selected either. They chose an older version for the final because of tie risk, an honest note about how much luck sits in a 50-problem score.
 
 ## Ranks 4 to 20, by approach family
@@ -286,6 +298,10 @@ What they left out is as telling. They patched vLLM to run bf16 weights on a T4 
 codeinter (Zonglin Han et al.) also built on Abdur Rafae's notebook, via another user's reorganisation with one chain-of-thought prompt and one write-code prompt. Their distinguishing idea was to treat the two T4s as **two independent samplers**: one copy of DeepSeekMath-7B-RL per GPU, run in parallel with a `ThreadPoolExecutor`, which raised repetitions per problem from 21 to 30 to 40 at temperature 0.9 and 2,048 max new tokens. If the first GPU already had enough candidates, the slower one was cut off and the two pools merged.
 
 They also built the adaptive `TimeManager` that Numina avoided: when the running average time per problem exceeded the remaining budget per problem, the next problem's attempts shrank to 0.8 times the default times budget over average. Problems containing `[asy]` (geometry with a drawn figure) got only 3 attempts, since any local success looked like memorisation. Code revision was capped at 3 rounds, small integers 0 to 5 got weight 0.25 in the vote, and when the code output was not a valid answer the text answer was ignored as "almost always incorrect". Validation was the latest 50 AMC 12A problems from a 71k Art of Problem Solving dump, which they report correlated well with the public board.
+
+![codeinter: one model per T4 fills its own bucket of answers, a TimeManager shrinks attempts by 0.8 when behind, [asy] problems get 3 attempts, small integers vote at 0.25](/imgs/blogs/kaggle-aimo-progress-prize-1-solutions-11.webp)
+
+The design reads as one bet: on hardware this slow, independent parallel sampling is the only free lunch, so take all of it, and then stop spending it where it cannot pay (geometry with a picture the model cannot see, problems that arrive when the clock is already behind). Bucket fill levels and the example answers are illustrative. It directly contradicts Numina's fixed N and M, and both finished in the money.
 
 ### The control experiment: Conor #2 (5th, 20)
 
@@ -300,13 +316,35 @@ Fifteen teams, no published method. Here is everything that is known:
 - **Rank 17** is Abdur Rafae himself, author of the baseline notebook. His final configuration is not documented.
 - **Ranks 6, 8, 9, 11 to 16, and 18 to 20**: nothing posted.
 
+## The long tail: eight writeups below the top 20
+
+Eight more teams published, all from 36th place down, all on the same public DeepSeekMath-7B-RL notebook line as ranks 3 to 5. They group into three families.
+
+**Spend the clock better.** Four writeups are about time, not models.
+
+- **36th, The AI of Pi (18).** Started from Abdur Rafae's notebook, tightened answer parsing, stopped a problem early once the top answer led the runner-up, and banked the saved round for the next problem; validation showed easy problems settle in 10 or 11 samples, so they gave the second half of the private run about 21 and the first half about 11. A multiple-choice re-ask and a student-teacher check were dropped as unstable. ([writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/the-ai-of-pi-aimo-36th-place-solution))
+- **41st, HayatoFujihara (18).** Two prompts (a sympy plan-then-code prompt and a chain-of-thought prompt), each repeating "Be skeptical of your answers." three times, which he found most effective on the public board; temperature 0.7; and a per-problem time budget with a shared reserve for hard problems that stops early once an answer has 4 votes after 12 minutes or 2 votes after 15. ([writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/hayatofujihara-41st-place-solution))
+- **96th, Ichigo_E (17).** Found inference faster on one P100 than on two T4s, raised repetitions to 27 and changed nothing else; it scored 23 on public. ([writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/517137))
+- **565th, ISAKA Tsuyoshi (14).** A strict parser that rejects negative, float, out-of-range and unevaluable answers took his public score from 14 to 19 with nothing else changed; he also compared Thompson sampling with a simple sequential selection and kept the latter for stability. The selected public-20 submission then failed on the private rerun. ([writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/isaka-tsuyoshi-public-lb20-private-fail-write-up))
+
+**Re-implement the sampler.** Two writeups rebuilt the generation loop for throughput.
+
+- **53rd, MoriBob (18).** Asynchronous vLLM inference (about 1.5 times faster than Transformers, and nearly 6 times with `AsyncLLMEngine`, in their rough benchmark), a re-ask that turns the top 5 answers into a multiple-choice question, and validation on AIME 1983 to 1986, which correlated best with the public board. ([writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/moribob-53rd-place-solution))
+- **56th, Mccocoful (18).** Rebuilt DeepSeek's own tool-integrated evaluation loop in vLLM with `pebble` for parallel code execution: 50 solutions to a depth of 3 in about 4 minutes. A last-minute three-shot prompt reached 23 on public; a change from 2,048 to 4,096 maximum tokens moved private by 2 with no public change. ([writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/516856))
+
+**Judge the candidates.** Two writeups tried to replace the head count.
+
+- **50th, LeiZhou (18).** The scored notebook was plain vLLM with 60 samples and a majority vote. His unscored second approach, which missed the deadline by hours, sampled 8,000 problems 64 times, kept those with accuracy between 0.05 and 0.95, auto-labelled the solutions by answer and trained a token-level binary reward model to pick among high-scoring candidates, the same idea as CMU_MATH's. ([writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/516909))
+- **755th, Yasser (13).** "Interactive coding", which runs partial code and writes each variable's true value back as a comment, and pairwise "solution comparison" by the model itself instead of a vote; both were too late to test properly. ([writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/517303))
+
+The long tail confirms the top-4 story from below. All eight scored between 13 and 18 with tweaks to time, parsing and sampling, and the two public scores of 23 they report (96th, 56th) landed at 17 and 18 on private. The only long-tail idea that matches what separated the top 2, a learned judge trained on self-generated right and wrong solutions, is the one that never got scored.
+
 ## What the forum taught everyone
 
 - **Abdur Rafae, "Improved Code Interpretation".** DeepSeekMath-7B-RL plus code execution plus majority vote, public early. Ranks 1, 3 and 4 credit it, rank 5 forked it unchanged, and its author finished 17th.
 - **Chan Kha Vu, "Solutions to 10 samples in train set".** Solved every training problem by hand and found a wrong label, which the organisers fixed.
 - **Tong Hui Kang** predicted code-tool plus voting designs well before the end, and was right.
 - **Khoi Nguyen** asked whether a team at 47 of 50 would really hand over its solution for about USD 800,000. Moot: the best score was 29.
-- **ISAKA Tsuyoshi, "Public LB20 / Private FAIL".** A strict answer parser alone moved his public score from 14 to 19; then the private rerun failed. Robustness on unseen problems is part of the score.
 
 On the **shake-up**: it cannot be measured, because public scores are gone from the API. The indirect evidence (3 problems of seed variance, a 23-public fork landing at 20 private, eight teams tied at 20, a final-scores comment reading "Yikes talk about shakeup! Random seed not in my favour") points one way, but any public-versus-private chart would be fabricated, so this post has none.
 
@@ -344,9 +382,7 @@ Most failed ideas squeezed inference; the one large idea that worked late (Numin
 - Submit the strongest public notebook unchanged first: that is your noise floor, and rank 5 shows it can be 20 of 50.
 - Build offline sets that match the hidden test's difficulty and answer format; run every change with at least 5 seeds.
 - Generate tool-integrated training traces with the strongest model allowed and filter them by answer correctness.
-- Quantise if it buys more samples.
 - Prune traces whose code failed, force an answer on unfinished ones, down-weight 0, small and in-statement numbers.
-- Leave margin under the time limit; a private rerun that times out scores nothing.
 
 The sequel raised every number: [AIMO Progress Prize 2](/blog/machine-learning/learn-from-kaggle/aimo-progress-prize-2-published-solutions) moved to harder problems and bigger hardware, and the [AIMO Progress Prize 3 post](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-3-solutions) follows the same stack onto H100s. The math thread continues with [Eedi's misconception retrieval](/blog/machine-learning/learn-from-kaggle/kaggle-eedi-mining-misconceptions-solutions) and the [MAP student-misunderstanding classifiers](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions).
 
@@ -364,8 +400,15 @@ The sequel raised every number: [AIMO Progress Prize 2](/blog/machine-learning/l
 - 3rd, after exams: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/after-exams-3rd-place-solution)
 - 4th, codeinter: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/codeinter-4th-place-solution)
 - 5th, Conor #2: [comment](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/523125)
+- 36th, The AI of Pi: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/the-ai-of-pi-aimo-36th-place-solution)
+- 41st, HayatoFujihara: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/hayatofujihara-41st-place-solution)
+- 50th, LeiZhou: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/516909)
+- 53rd, MoriBob: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/moribob-53rd-place-solution)
+- 56th, Mccocoful: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/516856)
+- 96th, Ichigo_E: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/517137)
+- 755th, Yasser: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/517303)
 - 21st (forum posts): [discussion 492578](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/492578), [discussion 493345](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/493345)
-- ISAKA Tsuyoshi: [public LB 20, private fail writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/isaka-tsuyoshi-public-lb20-private-fail-write-up)
+- 565th, ISAKA Tsuyoshi: [public LB 20, private fail writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/isaka-tsuyoshi-public-lb20-private-fail-write-up)
 - Forum: [Chan Kha Vu](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/490640), [Tong Hui Kang](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/490691), [Khoi Nguyen](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/488441), [Geremie Yeo](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/511414), [discussion 515519](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/515519), [Abdullah Meda](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/507796)
 - Baseline forum posts (Abdur Rafae): [discussion 495362](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/495362), [discussion 499464](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/499464)
 
@@ -379,6 +422,10 @@ The sequel raised every number: [AIMO Progress Prize 2](/blog/machine-learning/l
 - [after exams bf16 vLLM patch](https://github.com/RD211/vllm-bf16)
 - [codeinter 4th place notebook](https://www.kaggle.com/code/winter2003/4th-dual-gpu-reasoning-and-comparing-answers)
 - [Conor #2 notebook](https://www.kaggle.com/code/conormacamhlaoibh/aimo-fork-of-23-public-score/notebook)
+- [36th place notebook](https://www.kaggle.com/code/indranilbhattacharya/aimo-2024-private-36th-place-solution/notebook)
+- [50th place notebooks: majority vote](https://www.kaggle.com/code/zgzjnbzl/aimo-submit2-majorvote) and [reward-selected](https://www.kaggle.com/code/zgzjnbzl/aimo-submit1-rewardselected)
+- [53rd place notebook](https://www.kaggle.com/code/takeshimorimura/53th-place-solution-aimo-progress-prize-1)
+- [96th place notebook](https://www.kaggle.com/code/ichigoe/aimo-96th-place-solution)
 - [Abdur Rafae baseline notebook](https://www.kaggle.com/code/abdurrafae/improved-code-interpretation)
 
 **Papers and other sources**

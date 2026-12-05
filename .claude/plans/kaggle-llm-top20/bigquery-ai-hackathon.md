@@ -269,3 +269,9 @@ Columns: TL = TriLink (GenAI 1), PA = AI Patent Analyst (GenAI 2), ESG = ESG Ins
 - Grid Incident RAG: generation model name; 3,334 vs 3,229 chunk count discrepancy.
 - Embedding model for TriLink and Causal RAG not named.
 - Video links for ReDrugAI, Grid RAG, Patent Intelligence, CLARIS: none in the writeup attachments (may exist elsewhere).
+
+## All published writeups (enumerated 2026-12-05)
+
+- `search.SearchContentService/ListSearchContent` with `{documentTypes:["TOPIC"], competitionIds:[110281], discussionFilters:{writeUpInclusionType:"WRITE_UP_INCLUSION_TYPE_ONLY", publishedOnly:true}}`, order DATE_CREATED, pageSize 100: **273 unique published writeups** (competition reports 276 submissions). `competitions.HackathonService/ListHackathonWriteUps` returns only 197 (totalCount 197) and misses e.g. Patent Intelligence (HM) and QualityNexus: do not trust it alone.
+- 11 winners + 262 others. Theme grouping by title/subtitle keywords (post section 10): marketing/retail/e-commerce/recsys/HR 53; document Q&A/RAG/enterprise knowledge 35; research/patents/media/culture 29; forecasting/classifiers/classic-ML framings 28; finance/legal/insurance/compliance 24; climate/disaster/cities/public sector 24; healthcare/life sciences 22; analytics copilots/text-to-SQL/data/DevOps 22; customer support/helpdesk 20; other/placeholder 5 (two titled "New Writeup").
+- Commendable (unpaid): QualityNexus `/writeups/qualitynexusmultimodal-devops-quality`, Semantic Song Finder `/writeups/semantic-song-finder`.

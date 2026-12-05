@@ -118,3 +118,14 @@ Public scores are not retrievable, so movement cannot be measured. Indirect evid
 - Approaches of ranks 6 to 20; whether rank 17 (Abdur Rafae) used his own public notebook unchanged.
 - Whether the deleted rank-7 account is the vanished account discussed in discussion/511414.
 - codeinter's "pass1@ 32, pass2@ 23" figures are copied as written; their exact meaning is unclear.
+
+## 8. Writeups below the top 20 (read 2026-12-05, all 12 covered in the post)
+- 36th The AI of Pi (18): writeups/the-ai-of-pi-aimo-36th-place-solution; parsing fix, early stop when top answer leads, ~11 then ~21 repetitions; MCQ re-ask + student-teacher dropped (unstable).
+- 41st HayatoFujihara (18): writeups/hayatofujihara-41st-place-solution; "Be skeptical of your answers." x3, temp 0.7, time budget with hard-problem reserve, stop at 4 votes after 720 s / 2 votes after 900 s.
+- 50th LeiZhou (18): discussion/516909; vLLM 60 samples + majority. Unscored (missed deadline): 8000 problems x64, accuracy 0.05-0.95 filter, token-level binary reward model.
+- 53rd MoriBob (18): writeups/moribob-53rd-place-solution; async vLLM (1.5x / ~6x), top-5 MCQ re-ask, AIME83-86 validation; LightGBM problem-type (~80%) dropped.
+- 56th Mccocoful (18): discussion/516856; DeepSeek TIR eval loop in vLLM + pebble, 50 sols depth 3 in ~4 min; 3-shot prompt 23 public; 2048->4096 tokens = +2 private.
+- 96th Ichigo_E (17): discussion/517137; P100 faster than 2xT4, n_repetitions 27, public 23.
+- 565th ISAKA Tsuyoshi (14): writeups/isaka-tsuyoshi-public-lb20-private-fail-write-up; strict parser LB14->19; selected sub failed private.
+- 755th Yasser (13): discussion/517303; interactive coding (variable values as comments), pairwise solution comparison.
+- discussion/518363 "Open source solutions" is a question, not a writeup.

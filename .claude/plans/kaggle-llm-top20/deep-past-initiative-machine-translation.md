@@ -245,3 +245,27 @@ Explanations offered:
 - 6th's "LB/PB" columns are read as public/private.
 - 9th's per-model data table was truncated in extraction; the model-level details (LRs, encoder freeze, soups) are as quoted, the exact data sizes per model are not.
 - No writeup located for ranks 16, 17, 18 (forum titles, comment authors; GitHub/Zenn not searched).
+
+## Writeups beyond the top 20 (enumerated 2026-12-05)
+38 writeups total: 36 on the writeups tab (LeaderboardService teams[].solutionWriteUpUrl) + 2 forum-only posts matching no API team. API ranks; forum ids.
+- 22 epikt (684206): CPT on ~1M DeepSeek-augmented pairs, then GRPO, no SFT.
+- 24 Logistic A = Geremie Yeo + andrevma18 (684189): Qwen2.5 32B/72B LoRA on ~55k Gemini pairs + ByT5-Base; experiments run by their agent Qgentic-AI.
+- 25 FX-6300 (684368): contextual ByT5-large, chi-square chunker, closed-model pseudo-label distillation.
+- 26 No regrets. (684213): ByT5-base on one RTX 4090, Gemini-3.0 data, ensemble.
+- 28 nawta (684537; dup 684514): ByT5-XL CPT on eSAD/CAD/onomasticon, KL-anchored LoRA; CV and LB inversely correlated.
+- 31 Luke Li (684419): ByT5-large word-level DAPT, ~510k pairs, DeepSeek-OCR 2, FP32.
+- 33 Neural Scribes (684910): no LLMs; ~69k Akkademia pairs then iterative FT.
+- 48 Giovanny Rodríguez (684203): 7-source curriculum ByT5-base.
+- 50 Musa Peker (684246): CPT + 2-stage CV + MBR.
+- 51 Aaron Bornstein team (684243, titled 50th): TAPT + 4 ByT5-base + MBR.
+- 60 ikgm (686304): ByT5-base, ~10,700 pairs, 3-model cross-family MBR.
+- 69 kyotoman (684274): hand-curated train.csv 1,561 -> 2,600.
+- 73 less submissions (684235): own ByT5 + 3 public models, metric-as-MBR-utility.
+- 90 xavier fernando (684278): span-masking pre-training.
+- 105 Meta Learners (684422): 4 Helsinki-NLP + 4 ByT5-base, ensemble <33 min.
+- 106 perpetual motion machine (684187): experiment log; most data additions lowered a 33.1 baseline.
+- 161 Taimo (685251): Gemini Vision ~1,500 -> ~36,750 rows; mT5-large 4-fold MBR; public 382 -> private ~160.
+- 450 Jeki Wan Taufik #2 (704840): 2 ByT5 + MBR over mixed-decoding pool.
+- 1879 Amritha Sudheer (699983): NLLB-200 1.3B LoRA, 24.41; <gap> deleted at decode.
+- Forum-only, no API team: kirito1sasa "17th" (684332), guoyihao "36th" (684265; byt5 base+large MBR, ~80k HF samples).
+- Correction from the primary 2nd-place post: Fixer 1,416 docs -> 11,302 pairs; Generator HURT and was dropped; ~60,654 external pairs from 149 sources.

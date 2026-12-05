@@ -137,3 +137,11 @@ No public/private shake-up by design: every top-20 team has the same public and 
 - How much of Nikola Hu's 30/31 came from his transformer vs the ensembled public notebook.
 - David Hartmann's absence from the Kaggle team roster (paper lists him; API does not).
 - Content of PoohAI's Google Drive paper (not read).
+
+## Writeups below the top 20 (added 2026-12-05, audit A)
+
+Writeups tab = 9 entries (team `solutionWriteUpUrl` in GetLeaderboard) + the ARChitects paper = 10 writeups total. Beyond ranks 2, 3, 4, 5, 13 and 21:
+- 34th (27.00) C R Suthikshn Kumar, https://www.kaggle.com/competitions/arc-prize-2024/writeups/c-r-suthikshn-kumar-arc-prize-2024-silver-medal-so (topic 545886, title says 37th): prompted Llama 3.1 8B from public notebooks, temperature tuned over iterations, merged with 2020 solutions via fallback rules on prediction-list length; final 27.
+- 61st (27.00) ivan, https://www.kaggle.com/competitions/arc-prize-2024/writeups/ivan-enhance-400k-barc-models-with-850k-vlm (topic 545917): Qwen2-VL-2B with 11-entry patch embedding, describes grids as objects in Python; ~850k synthetic grids from 42 training + 31 eval task styles; reconstruction 54.62% eval; induction (VLM + Llama-3.2-3B, 350k BARC, 3k samples) 29.00% eval; 8 hidden alone, 27 merged with 26 notebook.
+- 1055th (1.00) Simon Ouellette, https://www.kaggle.com/competitions/arc-prize-2024/writeups/simon-ouellette-code-submission-for-paper-award (topic 547571): GridCoder model for the paper award, arXiv 2411.17708.
+- 21st Lyrialtus also has a writeups-tab URL: https://www.kaggle.com/competitions/arc-prize-2024/writeups/lyrialtus-21st-place-a-short-report

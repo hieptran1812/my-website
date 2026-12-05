@@ -8,16 +8,16 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 23
+readTime: 27
 ---
 
 > **TL;DR.** BigQuery AI: Building the Future of Data (Kaggle, 12 August to 22 September 2025) paid 100,000 USD for projects that solve a real business problem with large language models called from inside SQL. Three categories (Generative AI, Vector Search, Multimodal) each paid 15k, 9k and 6k USD, plus two 5k Honorable Mentions: 11 awarded entries out of 276 teams. **Nobody fine-tuned anything**: all 11 used hosted Gemini or an embedding model through BigQuery, and the edge was **breadth of the sponsor's toolbox wired to one believable user**, with a dollar number attached. The three 1st places are the broadest builds and report no quality metric; the two most rigorous evaluations finished 2nd. **The one lesson:** in a sponsor hackathon the rubric is the leaderboard, and 30 of its 110 points need no model at all.
 
 ![The hackathon on one card: 41 days, 276 teams, three categories with their SQL functions, and a 100,000 USD pool drawn as coin stacks to scale](/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-1.webp)
 
-The card above is the whole contest. There is no hidden test set and no score: a panel read every submission, re-ran every winner, and paid for the project that best showed a data warehouse with Gemini living inside it. The host awarded exactly 11 entries and published no rubric scores, so this post covers **every prize winner** and invents nothing beyond them. Every row count, hour saved, ROI and recall figure below is **the team's own claim** from its writeup unless marked as the host's.
+The card above is the whole contest. There is no hidden test set and no score: a panel read every submission, re-ran every winner, and paid for the project that best showed a data warehouse with Gemini living inside it. The host awarded exactly 11 entries and published no rubric scores, so this post covers **every prize winner** in depth and invents nothing beyond them. **273 writeups found on the writeups tab, all covered**: the 11 winners each get their own section and figure, and the other 262 are grouped by theme with counts in section 10. Every row count, hour saved, ROI and recall figure below is **the team's own claim** from its writeup unless marked as the host's.
 
-The [gpt-oss red-teaming post](/blog/machine-learning/learn-from-kaggle/kaggle-gpt-oss-red-teaming-challenge-findings) shows the other face of a judged Kaggle event, where the panel rewarded explaining a failure; here it rewarded a working product story. Siblings in this wave cover the [Gemma impact hackathons](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-impact-hackathons-winners), [OpenAI to Z](/blog/machine-learning/learn-from-kaggle/kaggle-openai-to-z-challenge-winners), the [Tunix hack](/blog/machine-learning/learn-from-kaggle/kaggle-tunix-hack-reasoning-winners), the [early Gemma and Gemini hackathons](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-gemini-early-hackathons-winners) and [Measuring AGI](/blog/machine-learning/learn-from-kaggle/kaggle-measuring-agi-cognitive-abilities-winners).
+Siblings: the [gpt-oss red-teaming post](/blog/machine-learning/learn-from-kaggle/kaggle-gpt-oss-red-teaming-challenge-findings), the [Gemma impact hackathons](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-impact-hackathons-winners), [OpenAI to Z](/blog/machine-learning/learn-from-kaggle/kaggle-openai-to-z-challenge-winners), the [Tunix hack](/blog/machine-learning/learn-from-kaggle/kaggle-tunix-hack-reasoning-winners), the [early Gemma and Gemini hackathons](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-gemini-early-hackathons-winners) and [Measuring AGI](/blog/machine-learning/learn-from-kaggle/kaggle-measuring-agi-cognitive-abilities-winners).
 
 ## 1. The brief in 60 seconds
 
@@ -72,18 +72,16 @@ The host's announcement ([612730](https://www.kaggle.com/competitions/bigquery-a
 - **Every submission was read by a human**, some several times, and vetted by more than one judge.
 - **Submissions missing artifacts were filtered** after checking, as was anything without BigQuery AI and anything not publicly accessible.
 - **Every winning submission was replicated by the judges**, "sometimes making fixes or making the necessary DDL". Entries with "too many glaring holes" were passed over.
-- Some strong entries were **dropped over responsible-AI concerns**.
-- Two unpaid "Commendable Noteworthy Submissions" (QualityNexus, Semantic Song Finder) took no prize and are not covered here.
+- Some strong entries were **dropped over responsible-AI concerns**, and replication took long enough that a separate thread announced a judging delay ([610964](https://www.kaggle.com/competitions/bigquery-ai-hackathon/discussion/610964)).
+- Two unpaid "Commendable Noteworthy Submissions" (QualityNexus, Semantic Song Finder) took no prize; section 10 places them in the long tail.
 
 Replication turns "clean, working code" from a style point into a gate: if a judge cannot rebuild your tables, the other 90 points never get counted.
 
 ## 3. BigQuery AI in five SQL shapes
 
-Every winner combines a handful of SQL shapes; learn these five and the feature matrix in section 6 reads itself. The snippets are **illustrative toys**: names are invented, they were **not run against BigQuery** for this post, and the syntax follows Google's documentation at contest time, which keeps moving. They are a map of the shapes, never any team's code.
+Every winner combines a handful of these five SQL shapes. The snippets are **illustrative toys** with invented names, **not run against BigQuery**, following Google's documentation at contest time; never any team's code.
 
 ![Toy rows invented for illustration, modeled on TriLink's follow-up workflow: a calls table where each SQL function appends one new column per row](/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-3.webp)
-
-A table goes in, each function call adds a column, and the output is still a table you can join, filter and chart. Nothing leaves SQL.
 
 **Shape 1, a yes/no question per row.** `AI.GENERATE_BOOL` sends one prompt per row and returns a boolean, which is exactly what a triage `WHERE` clause wants. TriLink used it to flag calls that need a follow-up; CLARIS used it to raise insurance alerts.
 
@@ -147,13 +145,7 @@ OPTIONS (object_metadata = 'SIMPLE', uris = ['gs://demo-bucket/patents/*.pdf']);
 
 ## 4. What made it hard
 
-Three things, none of them a modelling problem.
-
-**Replication by strangers.** A private bucket or an undocumented setup step is a project the panel cannot score. TriLink shipped all its datasets in the repository "so judges need not re-simulate", plus three setup notebooks: a design decision driven entirely by the judging.
-
-**No data.** Enterprise data is private. Winners built synthetic data (TriLink's telco), collected public documents (wildfire reports, 10-K filings, ESG PDFs), or used a BigQuery public dataset (Google Patents, Open Targets, NOAA storms, Labeled Patents).
-
-**Proving impact without users.** A six-week project has no production traffic. Most winners answered the 15-point metric line with a back-of-envelope ROI model; the few who measured quality were, as section 6 shows, not rewarded as much as you might expect.
+Three things, none of them a modelling problem. **Replication by strangers:** a private bucket or an undocumented setup step is a project the panel cannot score, so TriLink shipped all its datasets in the repository "so judges need not re-simulate", plus three setup notebooks. **No data:** enterprise data is private, so winners built synthetic data (TriLink's telco), collected public documents (wildfire reports, 10-K filings, ESG PDFs) or used a BigQuery public dataset (Google Patents, Open Targets, NOAA storms, Labeled Patents). **Impact without users:** most winners answered the 15-point metric line with a back-of-envelope ROI model.
 
 ## 5. The winners table: all 11
 
@@ -191,7 +183,7 @@ Nearly every winner shared four things: a public repo plus an architecture diagr
 
 The three category winners are the **broadest builds**: TriLink wires five workflows, six or more functions, a BigQuery ML model and an agent; SpeakAura runs six functions behind a deployed app; OncOmix claims all three approaches. And none of the three reports a quality metric. The two most rigorous evaluations, ReDrugAI's leave-one-out recall and Grid Incident RAG's 358-question judged test, both finished 2nd. Causal RAG, which compared against two baselines, finished 3rd.
 
-That is what the rubric says: "impact on a metric" means hours saved, not recall, and breadth scores on core use and novelty at once. The honorable mentions are the narrowest users of BigQuery AI.
+That is what the rubric says: "impact on a metric" means hours saved, not recall, and breadth scores on core use and novelty at once.
 
 ### Where the winners contradict each other
 
@@ -207,7 +199,7 @@ That is what the rubric says: "impact on a metric" means hours saved, not recall
 
 **Problem.** Call-centre agents, managers and field technicians whose useful data (transcripts, tickets, device photos) is unstructured; the warehouse as the "central nervous system" of an AI-native company.
 
-**Data.** Entirely synthetic: a fictional Ontario telco with 100,000 customers across mobile (about 75k), internet (about 75k) and home security (about 42k) tables. Gemini 2.5 Flash generated thousands of call transcripts from customer profiles and Flash-Lite rated them. Two knowledge bases hold 175 business problems and 100 technical issues with their fixes.
+**Data.** Entirely synthetic: a fictional Ontario telco with 100,000 customers; Gemini 2.5 Flash generated call transcripts from customer profiles and Flash-Lite rated them. Two knowledge bases hold 175 business problems and 100 technical issues with their fixes.
 
 **Five actions, all SQL in one notebook**, as the lanes in the figure show:
 
@@ -217,13 +209,19 @@ That is what the rubric says: "impact on a metric" means hours saved, not recall
 4. *Ticket triage:* an `ObjectRef` over the customer's device photo plus the text description goes into `AI.GENERATE_TABLE` with a schema (device, hardware or software, urgency, `need_on_site_visit`, technician report, do-it-yourself steps). On 100 sample tickets, the team reports 62% needed no visit.
 5. *Agent:* a Google Agent Development Kit root agent routes to a call-centre assistant and a technician assistant, each with function tools wrapping the workflows above.
 
-**Evaluation.** None on output quality; impact is an assumption-driven ROI per action (6.4M USD a year in avoided truck rolls, 420k USD in retention, 2,600 to 5,200 manager hours). The judges cited "a very clear impact for each one of the processes". The lesson is that each function is attached to a named person doing a named job, so breadth reads as a product rather than a feature tour.
+**Evaluation.** None on output quality; impact is an assumption-driven ROI per action (6.4M USD a year in avoided truck rolls, 420k USD in retention, 2,600 to 5,200 manager hours). The judges cited "a very clear impact for each one of the processes": each function is attached to a named person doing a named job, so breadth reads as a product, not a feature tour.
 
 ### SpeakAura AI (Vector Search 1st, shafi5110 and biddahari)
 
 **Problem.** People who stammer (the writeup cites about 70M worldwide, 11 to 12M in India) and their therapists, for whom therapy is costly and progress is hard to measure.
 
 **Pipeline.** Audio goes to Cloud Storage and an Object Table, then `ML.TRANSCRIBE` with the Chirp model produces word-level transcripts. Disfluency markers (pauses, repetitions, prolongations, fillers, severity) are computed in SQL and Python, and `VECTOR_SEARCH` over transcript embeddings returns similar past sessions with their therapy plans. `AI.GENERATE` with an output schema writes therapy plans and read-aloud scripts. Therapy PDFs go through `ML.PROCESS_DOCUMENT` to ground a chat assistant, and `AI.FORECAST` projects a fluency score (100 minus 100 times severity) for a progress dashboard on Cloud Run.
+
+![SpeakAura on one sentence: disfluencies marked in a word-level transcript, severity turned into a fluency score, and a forecast across sessions (illustrative values)](/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-11.webp)
+
+**Why it fit.** The judges singled out the Vector Search core: a therapist sees past sessions whose transcripts look like today's, with their plans, a job a keyword filter cannot do. The fluency score turns an impression into one number a dashboard can trend.
+
+**How it was built.** Four BigQuery remote models: Chirp for speech, `gemini_2_5_flash` for plans and scripts, `gemini_embedding_001` for vectors, and a Document AI layout parser for the therapy PDFs. Everything sits behind a Cloud Run app, which is why judges could click through it rather than rebuild it.
 
 **Evaluation.** None: no detection accuracy, no retrieval metric, no user study; the headline is "reduces therapist prep time by 40%+". SpeakAura is the clearest case of a sympathetic user plus six functions plus a live URL carrying a category.
 
@@ -233,7 +231,11 @@ That is what the rubric says: "impact on a metric" means hours saved, not recall
 
 **Data.** The TCGA breast-cancer cohort of 500 patients (clinical, RNA expression, mutation, copy number, protein, methylation, treatment) plus "thousands" of PubMed paper summaries, cleaned and joined with BigFrames. "Multimodal" here means structured omics plus unstructured text, not images or audio.
 
-**Pipeline.** Abstracts are embedded with BigFrames' `TextEmbeddingGenerator`. Each patient's profile becomes a query such as "breast cancer, ER positive, HER2 negative, PIK3CA mutation" and runs through `VECTOR_SEARCH`; hits are tagged strong at 75% similarity or more and moderate from 60 to 74%. Gemini, via `GeminiTextGenerator`, writes a structured summary with verbatim cited evidence. A Literature Validation Score crosses cohort biomarker frequency with literature footprint, separating "ready now" markers (ERBB2, ESR1, BRCA1/2) from a watch list (TP53, PTEN) and under-explored ones (PD-L1, LAG3, CTLA4). Model versions are not named.
+**Pipeline.** Abstracts are embedded with BigFrames' `TextEmbeddingGenerator`. Each patient's profile becomes a query such as "breast cancer, ER positive, HER2 negative, PIK3CA mutation" and runs through `VECTOR_SEARCH`; hits are tagged strong at 75% similarity or more and moderate from 60 to 74%. Gemini, via `GeminiTextGenerator`, writes a structured summary with verbatim cited evidence. A Literature Validation Score crosses cohort biomarker frequency with literature footprint, separating "ready now" markers (ERBB2, ESR1, BRCA1/2) from a watch list (TP53, MAP3K1, PTEN) and under-explored ones (PD-L1, LAG3, CTLA4). Model versions are not named.
+
+![OncOmix's two scales: abstracts tagged moderate (60 to 74%) or strong (75% and up), and biomarkers mapped as ready now, watch list or under-explored](/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-14.webp)
+
+**Why it fit, and what it bought.** The judges praised the problem statement: a clinician cannot read the literature for every patient, and an ungrounded summary is worse than none. Retrieval with verbatim citations answers both. The Literature Validation Score is the research half: it turns "how common is this marker in our cohort" and "how much has been written about it" into a map, so the gaps become a reading list rather than a vibe.
 
 **Evaluation.** Qualitative: three illustrative patient summaries. The authors call it a research prototype and caveat that the immune-checkpoint "gap" may be an artefact of their limited literature slice, honesty that makes a medical demo credible.
 
@@ -276,6 +278,8 @@ for name, vec in sorted(components.items(), key=lambda kv: -float(kv[1] @ query)
 0.902  hinge in a car door
 0.133  battery in a phone
 ```
+
+![The dual-embedding blend: 0.7 function plus 0.3 context puts a car-door hinge beside a phone hinge (toy scores, illustrative)](/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-9.webp)
 
 The car-door hinge lands next to the phone hinge because 70% of each vector describes what the part does, and the battery, which shares the phone hinge's patent context, falls far behind. That is the behaviour an engineer hunting for prior art across industries wants. (The math of why a weighted sum of unit vectors behaves this way is in the [geometry of embeddings post](/blog/machine-learning/mathematics/vectors-dot-products-and-the-geometry-of-embeddings).)
 
@@ -325,11 +329,19 @@ Drug C has the weakest raw similarity (0.18) and ends first: the x5 tier lifts i
 
 **Evaluation, the strongest of the 11.** A leave-one-out test on 100 randomly sampled diseases: hide the known drugs, recommend, and check exact drug-ID overlap. Recall is 21.55% for the overall top 10, 23.90% for the similar-disease top 5, and 45.44% combined; the two parts sum to 45.45, so the combined figure is their sum within rounding. The team argues the other 54.56% are candidates rather than failures, which is an interpretation, not a validated claim. Whether any generative step exists is unclear from the writeup.
 
+![ReDrugAI: tier multipliers reorder a toy ranking (illustrative), and the team's leave-one-out recall on 100 diseases](/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-12.webp)
+
+**What it bought.** The judges cited the drug-discovery cost impact, but the reusable part is the test: hiding known answers and checking they come back is the cheapest honest retrieval evaluation, and only one winner ran it.
+
 ### Grid Incident RAG (Multimodal 2nd, Reza Madani)
 
 **Problem.** Cross-incident patterns hidden in 153 California Public Utilities Commission wildfire reports of 20 to 200 pages each.
 
 **Pipeline, "everything in SQL":** an Object Table over the PDFs; Document AI layout parsing (tables, multi-column text, reading order), which succeeded on 130 of 153 PDFs (85%) and produced 3,334 chunks (the cost table counts 3,229 embedded, and the writeup gives both); `textembedding-gecko` vectors; `VECTOR_SEARCH` with metadata pre-filters on utility, year and fire-threat tier; RAG answers through `ML.GENERATE_TEXT` with citations; and `AI.GENERATE_TABLE` with a dynamic schema that extracted 126 incident records with 40-plus fields into six tables. A BigQuery ML K-Means model yields four risk profiles.
+
+![Grid Incident RAG as a funnel from 153 PDFs to 126 incident records, with the judged test on 358 questions](/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-15.webp)
+
+**Why it fit.** Engineers and regulators do not want one report summarised; they want patterns across all of them. Pre-filtering by utility, year and fire-threat tier before the vector search (the writeup claims up to 93% less search space) is what makes a question like "conductor failures in high-threat zones" (our example, not the team's) a one-query question. The extracted tables let the team report findings such as conductors in 67% of equipment failures, which are claims a reader can check against the source PDFs.
 
 **Evaluation.** An LLM judge over 358 questions auto-generated from the extracted tables: correctness 3.76 out of 5, faithfulness 100%, citation recall 58.9%. There is no baseline, and questions generated from the system's own extraction test consistency more than truth, but nothing else in the field was evaluated at that scale. (The [LLM-as-a-judge failure modes post](/blog/paper-reading/ai-interpretability/one-token-to-fool-llm-as-a-judge) is a good companion on how far to trust such a judge.)
 
@@ -339,29 +351,80 @@ Drug C has the weakest raw similarity (0.18) and ends first: the x5 tier lifts i
 
 ## 9. The 3rd places and the honorable mentions
 
-**ESG and Financial Reports Insights Agent (Generative AI 3rd, intellitrend).** Annual and sustainability PDFs go through an Object Table into `ML.GENERATE_TEXT` with Gemini 2.5 Pro at temperature 0, then `AI.GENERATE` answers a block of 50-plus predefined questions, and `AI.GENERATE_TABLE` extracts a 50-plus field schema (revenue, net income, EPS, Scope 1 to 3 emissions, diversity). `AI.FORECAST` with TimesFM 2.0 gives five-year revenue forecasts; BigFrames and Looker Studio handle views. The writeup contradicts itself on its corpus (52 pharma files in one section, 32 bank reports in another), measures no extraction accuracy, and its "Agent" uses no tools.
+### ESG and Financial Reports Insights Agent (Generative AI 3rd, intellitrend)
 
-**Causal RAG (Vector Search 3rd, laoyu84).** The target is 10-K "why" questions plain RAG fails, such as what drove Salesforce's FY2025 net-margin rise. The author hand-built, offline, a causal graph among accounting variables plus a CSV of FY2018 to FY2025 statement figures. At query time Gemini 2.5 Flash, through `ML.GENERATE_TEXT`, extracts company and year, then writes Python that prints facts only ("DO NOT make up any data"), which runs locally; Flash then acts as a "consultant" turning facts into insights, and finally writes a `VECTOR_SEARCH` query pre-filtered by company and year to fetch evidence chunks. There is no ReAct loop: the whole program is regenerated on failure. The evaluation compares against plain BigQuery RAG and Gemini 2.5 Pro with thinking on a small hand-built set, shown only as an image, so set size and scores are unverified. It pairs well with the [advanced RAG for financial documents post](/blog/machine-learning/ai-agent/advanced-rag-financial-documents) and the [graph RAG guide](/blog/machine-learning/large-language-model/graph-rag-complete-guide-with-case-studies).
+![ESG Insights: one annual PDF becomes a typed row (the team's BMO 2021 example), then a five-year forecast (illustrative curve)](/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-10.webp)
 
-**Auto-Updating Documentation (Multimodal 3rd, Illya Moskvin and Jacob Bridges).** The problem is documentation divergence: decisions made in chat never reach the docs. The design takes the last verified document and its timestamp, collects "ephemera" newer than it (Slack JSON, Zoom transcripts, change requests, PR summaries) from an Object Table, and asks `AI.GENERATE` on `gemini-2.0-flash-lite`, with a fixed seed of 12345 for run-to-run consistency, to write the next version for human review. Prompts are themselves objects joined by type, one per (document type, ephemera type) pair, so a chat can change a spec but only a PR summary changes the docs. One function and a toy dataset partly generated with Claude Sonnet 4: it won on a crisp problem statement, not breadth.
+**What.** Analysts and ESG researchers hand-copy metrics out of 200-page annual and sustainability reports whose formats never match. Annual and sustainability PDFs go through an Object Table into `ML.GENERATE_TEXT` with Gemini 2.5 Pro at temperature 0, then `AI.GENERATE` answers a block of 50-plus predefined questions, and `AI.GENERATE_TABLE` extracts a 50-plus field schema (revenue, net income, EPS, Scope 1 to 3 emissions, diversity); CASE logic keeps financial fields for annual reports and ESG fields for sustainability ones. `AI.FORECAST` with TimesFM 2.0 gives five-year revenue forecasts at 95% confidence, and BigFrames plus Looker Studio handle the views.
 
-**Patent Intelligence (Honorable Mention, sl02).** The largest data in the field: 49,184,081 Google Patents rows profiled, filtered to 2.9M English patents from January to June 2024 (14.4 GB). The author tried `ML.GENERATE_EMBEDDING`, measured 48,000 rows in 6 hours (0.45 s a row), and projected about 15 days for 2.9M; the left panel of the last figure draws that against 6.5 hours for `all-MiniLM-L6-v2` on a Kaggle GPU. Recomputed: 2.9M x 0.45 s is 362.5 hours, 15.1 days, and 362.5 / 6.5 is 55.8, matching the claimed "56x faster". BigQuery then does `VECTOR_SEARCH` only. On 10 queries, semantic search returned 300 results and keyword 180 with 5 in common, and the author says plainly that without ground truth this measures difference, not quality.
+**Why it worked here.** The judges' note is about workload: one pipeline turns a folder of reports into a comparable table, and time saved for analysts is exactly the 15-point metric line. The team's speed claim is 52 documents of about 200 pages in under 3 minutes.
 
-**CLARIS (Honorable Mention, Tiyab K.).** County-level storm risk for insurers from two NOAA datasets in BigQuery. `ML.GENERATE_TEXT` on gemini-2.5-flash writes risk narratives; `AI.GENERATE_BOOL` raises three alerts, with a prompt trick of counting digits to judge damage magnitude (10 digits means billions) and explicit FALSE conditions to avoid alert fatigue; `AI.GENERATE_TABLE` classifies risk; embeddings and `VECTOR_SEARCH` find analogous counties. The notebook runs generation on a 100-row sample. The writeup reports no results.
+**What to discount.** The writeup contradicts itself on its corpus (52 pharma files in one section, 32 bank reports in another), measures no extraction accuracy against the PDFs, and its "Agent" uses no tools. A schema guarantees the right columns, not the right numbers.
 
-## 10. What the host and the forum taught everyone
+### Causal RAG (Vector Search 3rd, laoyu84)
 
-The host thread (section 2) is the most useful document in the competition; a separate thread announced a judging delay ([610964](https://www.kaggle.com/competitions/bigquery-ai-hackathon/discussion/610964)), unsurprising when every winner needs its own cloud setup to replicate. The friction-feedback bonus made teams write down what hurt, and those notes are the most reusable engineering content of the event.
+![Causal RAG: a hand-built causal graph, generated code that prints facts, and a filtered vector search for evidence](/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-13.webp)
+
+**What.** The target is 10-K "why" questions plain RAG fails, such as what drove Salesforce's FY2025 net-margin rise. The author hand-built, offline, a causal graph among accounting variables plus a CSV of FY2018 to FY2025 statement figures.
+
+**How.** At query time Gemini 2.5 Flash, through `ML.GENERATE_TEXT`, extracts company and year, then writes Python that prints facts only ("DO NOT make up any data"), which runs locally; Flash then acts as a "consultant" turning facts into insights, and finally writes a `VECTOR_SEARCH` query pre-filtered by company and year to fetch evidence chunks. There is no ReAct loop: the whole program is regenerated on failure. Flash over Pro was a deliberate choice for cost and coding strength.
+
+**Why it worked here.** Arithmetic over eight years of statements is exactly what retrieval cannot do and code can; the causal graph tells the code which variables to compare. The judges noticed the less obvious trick, Gemini writing the SQL for its own vector search. The evaluation compares against plain BigQuery RAG and Gemini 2.5 Pro with thinking on a small hand-built set, shown only as an image, so set size and scores are unverified. It pairs well with the [advanced RAG for financial documents post](/blog/machine-learning/ai-agent/advanced-rag-financial-documents) and the [graph RAG guide](/blog/machine-learning/large-language-model/graph-rag-complete-guide-with-case-studies).
+
+### Auto-Updating Documentation (Multimodal 3rd, Illya Moskvin and Jacob Bridges)
+
+![Auto-Updating Documentation: only ephemera newer than the last verified document feed the next version, which a human approves](/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-16.webp)
+
+**What.** The problem is documentation divergence: decisions made in chat never reach the docs. The design takes the last verified document and its timestamp, collects "ephemera" newer than it (Slack JSON, Zoom transcripts, change requests, PR summaries) from an Object Table, and asks `AI.GENERATE` on `gemini-2.0-flash-lite`, with a fixed seed of 12345 for run-to-run consistency, to write the next version for human review.
+
+**How.** The writeup builds it up in four tutorial stages. SQL picks the latest document and only newer ephemera, so a pre-dated conversation is ignored. Prompts are themselves objects in their own Object Table, joined by type, one per (document type, ephemera type) pair: a change request "is the decision", chat needs consensus extracted, and a chat can change a spec while only a PR summary changes the docs. One document is updated per query to keep cost down.
+
+**What it bought.** One function and a toy dataset partly generated with Claude Sonnet 4: it won on a crisp problem statement, which the judges named, not on breadth. The timestamp cut is the idea worth stealing for any incremental-update pipeline.
+
+### Patent Intelligence (Honorable Mention, sl02)
+
+**What.** The largest data in the field: 49,184,081 Google Patents rows profiled, filtered to 2.9M English patents from January to June 2024 (14.4 GB), for prior-art researchers whom keyword search fails.
+
+**How.** The author tried `ML.GENERATE_EMBEDDING`, measured 48,000 rows in 6 hours (0.45 s a row), and projected about 15 days for 2.9M; the left panel of figure 7 draws that against 6.5 hours for `all-MiniLM-L6-v2` on a Kaggle GPU. Recomputed: 2.9M x 0.45 s is 362.5 hours, 15.1 days, and 362.5 / 6.5 is 55.8, matching the claimed "56x faster". BigQuery then does `VECTOR_SEARCH` only, with relevance bands and sentence-level explanations of each match.
+
+**What it bought.** On 10 queries, semantic search returned 300 results and keyword 180 with 5 in common, and the author says plainly that without ground truth this measures difference, not quality. The judges' note cites the time cost of each step, so the measured scaling lesson was part of what they paid for.
+
+### CLARIS (Honorable Mention, Tiyab K.)
+
+![CLARIS's digit-count trick: 5, 7 and 10 digits read as tens of thousands, millions and billions, feeding three alerts (illustrative)](/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-17.webp)
+
+**What.** County-level storm risk for property and casualty insurers from two NOAA datasets in BigQuery, aggregated into county-month tables with 75-year baselines.
+
+**How.** `ML.GENERATE_TEXT` on gemini-2.5-flash writes underwriting, monitoring and comparative narratives; `AI.GENERATE_BOOL` raises three alerts (abnormal 30-day activity against the 75-year average, customer notification, worsening 5-year trend), with a prompt trick of counting digits to judge damage magnitude (10 digits means billions) and explicit FALSE conditions to avoid alert fatigue; `AI.GENERATE_TABLE` classifies risk; embeddings and `VECTOR_SEARCH` find analogous counties. Every output is labelled "PRELIMINARY" for human review.
+
+**What to discount.** The notebook runs generation on a 100-row sample and the writeup reports no results. The digit trick is the transferable bit: LLMs misread large numbers, and a rule they can apply to the string is more reliable than asking for a comparison.
+
+## 10. The other 262 projects, grouped
+
+![The long tail: 273 published writeups, 11 paid, the other 262 grouped by theme](/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-8.webp)
+
+The writeups tab holds 273 published projects (enumerated through Kaggle's search API; the competition counts 276 submissions). With 262 non-winners, one sentence each would be a phone book, so here they are grouped by our reading of each title and subtitle, with counts that sum to 262; all are on the [writeups tab](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups).
+
+- **Marketing, retail, e-commerce, recommendations and HR (53).** Personalised emails, product search, review mining, CV-to-job matching.
+- **Document question answering and enterprise knowledge search (35).** PDF and knowledge-base RAG in SQL, Grid Incident RAG's shape.
+- **Research, patents, media and culture (29).** ArXiv and literature assistants, three more patent search tools, news and lyrics search; the unpaid Semantic Song Finder sits here.
+- **Forecasting, classifiers and other classic-ML framings (28).** House prices, sales forecasts, income classifiers: framings where, judging by the titles, the brief's LLM functions play a small part.
+- **Finance, legal, insurance and compliance (24)** and **climate, disaster, cities and public sector (24).** Contract and SEC-filing analysis, fraud flags, NYC 311 hotspots, wildfire and storm alerts.
+- **Healthcare and life sciences (22).** Clinical-note search, trial matching, medical summarisation.
+- **Analytics copilots, text-to-SQL, data and DevOps tooling (22).** Natural-language-to-SQL and dashboard bots; the unpaid QualityNexus (multimodal DevOps quality) sits here.
+- **Customer support and helpdesk (20).** Ticket triage and similar-case search, TriLink's first lane without the other four.
+- **Other or placeholder titles (5).** Two are untitled "New Writeup" entries.
+
+The winners' themes were crowded; what lifted an entry out of the crowd was the rubric work of section 2, not the theme.
 
 ## 11. What did not work
 
-Aggregated across the 11 writeups, with who reported it:
+Across the 11 writeups, with who reported it:
 
-- **In-warehouse embedding at millions of rows** (Patent Intelligence): 0.45 s a row, about 15 days projected for 2.9M rows. Offline embedding on a GPU took 6.5 hours.
+- **In-warehouse embedding at millions of rows** (Patent Intelligence): about 15 days projected, against 6.5 GPU hours offline.
 - **Vector index on Standard edition** (Patent Intelligence): the index was built but query-time use needs Enterprise Plus, so search fell back to brute force.
 - **`LIMIT`/`OFFSET` paging without `ORDER BY`** (Patent Intelligence): duplicated rows; fixed with `ROW_NUMBER()`.
 - **Mixing embedding models of the same dimension** (Grid Incident RAG): "nonsensical results". It also reports 20% chunk overlap plus dropping low-quality chunks raised citation recall by 33%.
-- **Document parsing coverage** (Grid Incident RAG): layout parsing failed on 23 of 153 PDFs.
 - **Long context as a substitute for retrieval** (Causal RAG): Gemini 2.5 Pro returned internal errors when fed eight annual reports at once, which motivated the code-generation design.
 - **`AI.GENERATE_TABLE` for free-form aggregation** (TriLink): plain prompts gave more control over coaching summaries.
 
@@ -370,18 +433,9 @@ Aggregated across the 11 writeups, with who reported it:
 1. **The rubric is the leaderboard; read it literally.** 30 of 110 points are artifacts and forms. The host named missing artifacts as the most common reason good entries lost ([612730](https://www.kaggle.com/competitions/bigquery-ai-hackathon/discussion/612730)).
 2. **Design for replication.** Every winner was re-run. Ship the data, the DDL and setup notebooks, as TriLink did, so a stranger can rebuild your tables.
 3. **Breadth, attached to people, beats depth on one function.** The three 1st places were the broadest builds in their categories, and each tied its functions to a named user and job.
-4. **Put a number on impact, and label it as an estimate.** Nearly every judges' note mentions ROI, time or cost; the 15-point metric line pays for it. The best writeups say which numbers are assumptions.
+4. **Put a number on impact, and label it as an estimate.** Nearly every judges' note mentions ROI, time or cost.
 5. **Measure quality anyway.** ReDrugAI's recall and Grid Incident RAG's judged test did not win their categories, but they are the claims a reader can check.
-6. **Know the product's scaling edges.** In-warehouse embedding speed and index editions decided one architecture outright.
-
-### If you enter a hackathon like this
-
-- Map every rubric line to an artifact before writing code.
-- Pick one user with a job and a cost; add functions only where they serve that user.
-- Keep the pipeline in the sponsor's product; move work out only with numbers showing it does not scale.
-- Make setup one command, data included; assume the judge has a clean project.
-- Report one quality metric with a baseline, and say what it does not measure.
-- Write the friction feedback as you go.
+6. **Know the product's scaling edges.** In-warehouse embedding speed decided one architecture outright.
 
 The next post in this track, on the Gemini vibe-coding sprints and course capstones, shrinks the build window to 48 hours. The [vector database post](/blog/machine-learning/ai-agent/vector-database) covers the indexes these teams reached for.
 
@@ -393,6 +447,7 @@ The next post in this track, on the Gemini vibe-coding sprints and course capsto
 - [Evaluation](https://www.kaggle.com/competitions/bigquery-ai-hackathon/overview/evaluation)
 - [Host thread: winners and judging process (612730)](https://www.kaggle.com/competitions/bigquery-ai-hackathon/discussion/612730)
 - [Host thread: judging delay (610964)](https://www.kaggle.com/competitions/bigquery-ai-hackathon/discussion/610964)
+- [Writeups tab: all 273 published projects](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups)
 
 **Writeups by rank**
 
@@ -407,6 +462,9 @@ The next post in this track, on the Gemini vibe-coding sprints and course capsto
 - Multimodal 3rd, Illya Moskvin and Jacob Bridges (Auto-Updating Documentation): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/auto-updating-documentation)
 - Honorable Mention, sl02 (Patent Intelligence): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/patent-intelligence-semantic-search-for-innovation)
 - Honorable Mention, Tiyab K. (CLARIS): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/county-level-augmented-risk-intelligence-system-cl)
+- Commendable, unpaid (QualityNexus): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/qualitynexusmultimodal-devops-quality)
+- Commendable, unpaid (Semantic Song Finder): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/semantic-song-finder)
+- The other 260 projects, grouped by theme in section 10: [writeups tab](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups)
 
 **Code**
 

@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 23
+readTime: 27
 ---
 
 > **TL;DR.** ARC Prize 2025 ran the 2024 format (predict an exact output grid, two attempts) on a new, harder benchmark, ARC-AGI-2, with twice the compute: four L4 GPUs for 12 hours. NVARC (Ivan Sorokin and Jean-François Puget of NVIDIA) won with 24.03% private, ahead of the ARChitects (16.53%) and MindsAI & Tufa Labs (12.64%). Those three were the only teams that pretrained their own model, and they were the only teams above 7%. Ranks 4 to 20 all scored between 5.00 and 6.67, a band two tasks wide, and every documented one of them is a lightly tuned fork of the ARChitects' 2024 public notebook. **Decisive lever: data, specifically off-Kaggle pretraining on synthetic puzzles.** **The one lesson:** when a benchmark gets harder, the recipe that won last year still runs, but it becomes the floor, and the rank order above that floor is mostly seed noise.
@@ -108,7 +108,7 @@ Off Kaggle, the host called 2025 "the Year of the Refinement Loop": Gemini 3 Pro
 
 ## 4. The top-20 scorecard
 
-Private percentages from the Kaggle API (2026-10-28). Seven of the 20 published a writeup (rxe's lives in his notebook); ranks 18 and 20 left public notebooks with change logs.
+Private percentages from the Kaggle API (2026-10-28). Seven of the 20 published a writeup (rxe's lives in his notebook); ranks 18 and 20 left public notebooks with change logs. Four more writeups came from teams outside the top 20; section 7 covers all 11.
 
 | Rank | Team | Private | Public rank (score) | Key idea | Source |
 |---|---|---|---|---|---|
@@ -256,7 +256,7 @@ In the last ten days NVARC also trained a Tiny Recursive Model (TRM, about 7M pa
 
 The final submission was not the one the team wanted: their preferred version was stuck 10 hours in the queue, and the selected one ran out of time on the last ~5% of tasks. A post-deadline late submission by Ivan scored 29.72 public. NVARC still won by 7.5 points.
 
-## 7. 2nd and 3rd in depth, then the rest of the top 20
+## 7. Ranks 2 to 10 in depth, then everyone else
 
 ### 2nd: the ARChitects (16.53)
 
@@ -270,30 +270,73 @@ Pretraining took about 175k steps at batch 8 on eight H100s over ReARC, ARC-GEN-
 
 ### 3rd: MindsAI & Tufa Labs (12.64)
 
+![Left, the AIRV loop on a toy grid: augment, infer, reverse, vote; right, bars of gain over zero-shot: TTT and AIRV about 410 to 430% each, about 812% together](/imgs/blogs/kaggle-arc-prize-2025-solutions-9.webp)
+
 Jack Cole's team (with Dries Smit, Isaiah Pressman, Mohamed Osman and Michael Hodel, who built RE-ARC) went the other way on model size. They pruned Salesforce's CodeT5-Large encoder-decoder to 660M parameters, keeping all 24 encoder layers and cutting the decoder to 16, and trained it on more than 100M examples (about 70M ARC-style) on TPUs over many months. Training used span corruption, prompt and answer reversals, and BPE dropout.
 
 At test time: about 45k steps of TTT, then AIRV (augment, infer, reverse, vote) with 10k augmented inferences per task, two checkpoints ensembled, about 11 hours on the four L4s.
 
 Their ablations are the most transferable numbers of the competition. TTT and AIRV compose almost perfectly: about 812% gain over zero-shot combined, against roughly 410 to 430% each. At equal compute, ensembling seeds beat doubling the TTT and AIRV samples by 6.2%. New mixup and combine augmentations added 6.3% top-2 on their ARC 1.5 set. Encoder depth mattered far more than decoder depth. A simplified recipe keeps 90 to 95% of the gain on one consumer GPU.
 
-### Ranks 4 to 20, by approach family
+### 4th: Lonnie (6.67), the seed as a hyperparameter
+
+![Two rows of 120 private tasks: one seed lights 4 of them (3.33%), seed 19920627 lights 8 (6.67%); one task is 0.83 points](/imgs/blogs/kaggle-arc-prize-2025-solutions-10.webp)
+
+**What.** Lonnie ran a fork of a fork: the ARChitects' 2024 notebook, extended to four GPUs by boristown, then trimmed by sanyul. The model is the ARChitects' 2024 Mistral-NeMo-Minitron checkpoint loaded in 4-bit, with LoRA rank 32 and only the first 32 layers trainable "to reduce overfitting". Each hidden task gets a short "priming" run on its own augmented demonstrations (transposes, rotations, colour permutations, shuffled example order), then Turbo DFS and augmented scoring pick two answers. His one change was the random seed, set to 19920627.
+
+**Why it worked here.** It did not make the model better. He reports the same notebook scoring from 3.33% to 6.67% across seeds, which is 4 versus 8 tasks out of 120. On a board where one task is 0.83 points, a lucky seed is worth as much as most engineering. His argument is that the seed is a first-class hyperparameter when 120 tasks decide ranks.
+
+**What it bought.** 343rd public (4.17) to 4th private (6.67) and USD 5k. The writeup is titled "5th place"; the final API board says 4th. The lesson is uncomfortable but real: below the podium, the leaderboard measured the draw.
+
+### 5th: Guillermo Barbadillo (6.53), search and learn
+
+![Bars at a fixed 512-prediction budget on ARC-AGI-1 evaluation: pure search 23.3%, one relabel round 26.0%, four rounds of 128 28.3%; inset shows a wrong program output relabelled as a correct training pair](/imgs/blogs/kaggle-arc-prize-2025-solutions-11.webp)
+
+**What was scored.** The 2024 runner-up submitted ARChitects-2024 with three changes: TTT per task instead of over a group of tasks, efficient use of all four GPUs, and hyperparameter tuning. It was the first entry over 10% (11.94 in April), and it lost 5.41 points to the private split.
+
+**What he researched.** His real project was "search and learn": sample Python programs for a task, take the ones that fail, and relabel each with the output it actually produced (hindsight relabelling). A wrong program for the task is a correct program for that (input, produced output) pair, so every failure becomes a training example. Fine-tune on those at test time and sample again. At a fixed 512-prediction budget on ARC-AGI-1 evaluation, pure search scored 23.3%, 256 samples plus one relabel epoch 26.0%, and four rounds of 128 scored 28.3%, about +5 points. On a toy drawing DSL, a model trained on up to five drawing calls solved tasks with over 100 drawn elements after relabel TTT.
+
+**Why it did not score.** On ARC-AGI-2 the base program models were too weak to have anything to relabel: his BARC induction replication reached about 22% on ARC-AGI-1 evaluation but 0.8% on ARC-AGI-2, and RL raised ARC-AGI-1 from 22.3% to 27% before training repeatedly collapsed. None of it solved a private ARC-AGI-2 task. His [solution site](https://ironbar.github.io/arc25/05_Solution_Summary/) is the best negative-results document of the competition.
+
+### 6th: ippeiogawa (6.25), pick for consistency
+
+![Two candidate submissions run several times on a score axis, illustrative values: one has the single best run but a wide spread, the other a tight cluster; ippeiogawa picked consistency and moved from 7th to 6th](/imgs/blogs/kaggle-arc-prize-2025-solutions-12.webp)
+
+**What.** A lightly modified ARChitects-2024 notebook; "none of my other experiments managed to beat it." Training is per-task TTT with 24 epochs, three training examples, batch 4 and gradient accumulation 2; one of his two finals removed background lines to train faster. Inference runs two subprocesses with DFS top_k of 4 to cut search time.
+
+**Why it worked here.** The clock was the binding constraint. With these settings not every task finishes in 12 hours, yet lowering the epoch count to fit "dropped a lot", so he kept 24 and accepted the tail loss. Then he chose his two final submissions not by best public score but by which behaved most consistently across runs.
+
+**What it bought.** 10.28 public (7th) to 6.25 private (6th). The three forks that led the public board (Barbadillo, rxe, ippeiogawa) all fell to about 6 points; ippeiogawa alone gained a place. Set beside Lonnie, it is the other half of the same lesson: on a noisy split, either pick for stability or accept that you are picking a draw.
+
+### 7th, 9th and 10th: no writeup
+
+Ggmam1 (a four-person team that climbed from 55th public to 7th), Abdelmoneim Desouki (9th, 5.83) and Boiled-Sweet-Potato (10th, 5.69) published no writeup, notebook or forum post that we could find. Their methods are unknown and the matrix leaves them blank.
+
+### 8th: rxe, Richard Emslie (6.11), a task queue instead of a split
+
+![Four L4 lanes pull tasks of different lengths from one queue, each running TTT then inference; inset shows a DFS token tree where the tweak skips one or two low-probability tokens on long grids](/imgs/blogs/kaggle-arc-prize-2025-solutions-13.webp)
+
+**What.** rxe restructured the 2024 notebook as a master and workers: the master hands tasks out one at a time, and each worker on an L4 runs TTT and inference for that task alone. Settings: 10 training epochs, one inference epoch, LoRA rank 32 and alpha 32, a DFS probability cutoff (`min_prob`) of 0.17, training length 6,144 tokens. Inference ran directly on the LoRA adapters rather than merged weights, slower than the ARChitects' merge path.
+
+**Why it worked here.** ARC tasks vary wildly in size, so a fixed split leaves one GPU grinding a giant task while the others idle; a queue packs them. Two smaller tweaks did the rest: a collator that skipped examples in training ("not sure that was even working") and a DFS change that may skip one or two low-probability tokens and extends the probability budget for longer grids, aimed at ambiguous tasks. Those two took him from 8 to 10.4 public.
+
+**What it bought.** 10.42 public (6th) and 6.11 private (8th). A later full rewrite dropped him to 6 to 7 public ("I obviously broke something"), so the final is the restored mid-May notebook.
+
+### Ranks 11 to 20: the public roots of the lineage
 
 ![Six documented top-20 entries descend from one 2024 notebook; plotted on private score, the whole family fits inside the run-to-run noise of a single fork](/imgs/blogs/kaggle-arc-prize-2025-solutions-8.webp)
 
-**Family A: the ARChitects-2024 lineage (ranks 4, 5, 6, 8, 18, 20).** The root is the ARChitects' 2024 public notebook (Mistral-NeMo-Minitron-8B, LoRA TTT, DFS, augmented scoring). Every documented team below the podium descends from it.
+Two entries further down wrote no writeup but published the notebooks everyone else forked. **暗黑AGI, the boristown team (20th, 5.00)** built the root public baseline of 2025: the 2024 notebook on four GPUs instead of two (twice the throughput), global seed 42 and deterministic per-GPU seeding. **sanyul (18th, 5.00)** forked it and added `num_active_layers`, training only the first N layers. His notebook records five runs on the semi-private set of 4.17, 5, 5, 5.42 and 5.83, and says "the reason for this significant discrepancy remains unknown." Lonnie forked sanyul.
 
-- **暗黑AGI, the boristown team (20th, 5.00).** Built the root public baseline of 2025: the 2024 notebook on four GPUs instead of two (twice the throughput), global seed 42, deterministic per-GPU seeding.
-- **sanyul (18th, 5.00).** Forked boristown's notebook and added `num_active_layers`, training only the first N layers and freezing the rest, with LoRA settings tuned to fit 12 hours. The notebook records five runs on the semi-private set of 4.17, 5, 5, 5.42 and 5.83, and says "the reason for this significant discrepancy remains unknown."
-- **Lonnie (4th, 6.67).** Forked sanyul's notebook. The model is the ARChitects' 2024 checkpoint in 4-bit, LoRA rank 32, only the first 32 layers trainable. His only change was the random seed, set to 19920627. He reports the same notebook scores from 3.33% to 6.67% across seeds, four tasks of 120, and argues the seed is a legitimate hyperparameter when 120 tasks decide ranks. He went from 343rd public to 4th private and USD 5k.
-- **Guillermo Barbadillo (5th, 6.53).** The 2024 runner-up's scored submission was ARChitects-2024 with per-task TTT, efficient use of four GPUs, and tuning. It was the first entry over 10% (11.94 in April) and lost 5.41 points to the private split.
-- **ippeiogawa (6th, 6.25).** Per-task TTT for 24 epochs and DFS top_k of 4 to cut search time. Not every task finished in 12 hours, but fewer epochs "dropped a lot". He chose his two final submissions for consistency across runs rather than best public score, and moved from 7th to 6th.
-- **rxe, Richard Emslie (8th, 6.11).** Restructured the notebook as a master handing tasks to per-GPU workers that each run TTT and inference; LoRA rank 32, 10 epochs. A training collator that skipped examples and a DFS tweak that may skip one or two low-probability tokens on long grids moved him from 8 to 10.4 public.
+Plotted on private score, the family (ranks 4, 5, 6, 8, 18, 20) occupies one band from 5.00 to 6.67, while one fork's own runs span 4.17 to 5.83 and Lonnie's seeds 3.33 to 6.67. The noise inside a single fork is as wide as the differences between all of them. Ranks 11 to 17 and 19 (MenghaoZhao, Ttkuma, yarkhom, Hira Norm, PoerMP, vldmrc, The Unforgiven7, Hestu) published nothing; it is plausible, not verified, that they belong to the same lineage.
 
-Plotted on private score, the family occupies one band from 5.00 to 6.67. sanyul's five identical runs span 4.17 to 5.83, and Lonnie's seeds span 3.33 to 6.67. The noise inside a single fork is as wide as the differences between all of them.
+### Every other writeup, by approach
 
-**Family B: program synthesis as research, not as a score.** Barbadillo's year-long project was "search and learn": sample programs, relabel the failed ones with the outputs they actually produced (hindsight relabelling), fine-tune on those at test time, sample again. At a fixed 512-prediction budget on ARC-AGI-1 evaluation, pure search scored 23.3%, one relabel round 26.0%, and four rounds of 128 scored 28.3%, about +5 points. None of it solved a private ARC-AGI-2 task. His [solution site](https://ironbar.github.io/arc25/05_Solution_Summary/) is the best negative-results document of the competition.
+The writeups tab holds 10 writeups; with rxe's notebook write-up that is **11 writeups found, all covered**. Seven are above; the other four, all outside the top 200 private, group by approach:
 
-**Family C: no writeup (ranks 7, 9 to 17, 19).** Ggmam1 (four people, 55th to 7th), Abdelmoneim Desouki, Boiled-Sweet-Potato, MenghaoZhao, Ttkuma, yarkhom, Hira Norm, PoerMP, vldmrc, The Unforgiven7 and Hestu published nothing we could find. Their scores sit in the same 5.00 to 6.25 band as the documented forks, so it is plausible they belong to the same lineage, but that is an inference, unverified, and the matrix leaves them blank.
+- **Smaller model, same recipe.** Amelia Pastry Shop (jojobagel's team, 13th public at 8.33, 250th private at 1.94) fine-tuned Qwen2.5-0.5B with the ARChitects' open scripts on ARC-AGI-2 data, then ran per-task TTT (560 augmented samples, 140 steps) and greedy decoding over 16 augmentations, finishing in about 5 hours; TTT over 60 tasks together never beat 4.
+- **Program search without a learned prior.** VishnuDharma (1,201st, 0.00) cascaded heuristic detectors, an optional local LLM guessing the transformation type, and beam search over a DSL, with fallbacks so no task is left blank. Lyubomir Klyambarski (1,427th, 0.00) ran MAP-Elites-style evolutionary search over chains of 15 grid primitives, with a fine-tuned LLM proposing new programs.
+- **Code plus RL.** Tong Hui Kang (1,026th, 0.00) wrote "golden" Python solutions to guide RL fine-tuning of an LLM, betting that ARC programs are LeetCode-easy; he reports it was "much harder than expected".
 
 ### The best contrasting entry: the paper track
 
@@ -372,7 +415,7 @@ Almost every negative result spends test-time compute on reasoning (code generat
 - Budget wall-clock per task with a margin for the slowest 5%; a timeout loses the tail tasks entirely.
 - Submit final candidates days before the deadline; a queue can decide which version counts.
 
-Sibling posts cover the other ARC-shaped competitions: [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions) (shortest program per ARC task) and [NeuroGolf 2026](/blog/machine-learning/learn-from-kaggle/kaggle-neurogolf-2026-solutions) (smallest network). ARC Prize 2026 gets its own post once it closes.
+Sibling posts cover the other ARC-shaped competitions: [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions) (shortest program per ARC task) and [NeuroGolf 2026](/blog/machine-learning/learn-from-kaggle/kaggle-neurogolf-2026-solutions) (smallest network). [ARC Prize 2026](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2026-solutions) continues the story on ARC-AGI-2 and the interactive ARC-AGI-3.
 
 ## References
 
@@ -390,7 +433,13 @@ Sibling posts cover the other ARC-shaped competitions: [Google Code Golf 2025](/
 - 4th, Lonnie: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/arc-prize-2025-competition-writeup-5th-place)
 - 5th, Guillermo Barbadillo: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/exploring-the-combination-of-search-and-learn-for); [solution summary](https://ironbar.github.io/arc25/05_Solution_Summary/)
 - 6th, ippeiogawa: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/lb10-00-with-small-change-to-2024architects)
-- Ranks 7 to 20: no writeup found (8th, 18th and 20th published notebooks, listed under Code).
+- 8th, rxe: write-up in the [notebook](https://www.kaggle.com/code/albartrose/10-4-notebook-arcitects-tweaked); forum topic [614586](https://www.kaggle.com/competitions/arc-prize-2025/discussion/614586)
+- Ranks 7, 9 to 20: no writeup found (18th and 20th published notebooks, listed under Code).
+- 250th private (13th public), Amelia Pastry Shop: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/lb-8-33-with-architects-approach-and-a-0-5b-model)
+- 1,026th, Tong Hui Kang: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/my-attempt-at-arc-agi-2); [blog post](https://blog.huikang.dev/2025/11/04/arc-agi-2-attempt.html)
+- 1,201st, VishnuDharma: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/vishnudharma-arc-solver-a-hybrid-ai-framework)
+- 1,427th, Lyubomir Klyambarski: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/llm-guided-evolutionary-visual-transformation-0-s)
+- [All writeups tab](https://www.kaggle.com/competitions/arc-prize-2025/writeups) (10 writeups; 11 with rxe's notebook)
 
 **Code**
 

@@ -144,3 +144,11 @@ Large, and mostly noise given 120 tasks per split. Biggest movers into the top 2
 - sanyul's "about 115 on the public ARC-AGI-2 evaluation set" units.
 - Whether NVARC's 29.72 late-submission change is the same as the "stable" unpicked version.
 - Lonnie's public rank (writeup 344th vs API 343rd); API value used.
+
+## Writeups outside the top 20 (added 2026-12-05)
+
+Writeups tab enumerated via `search.SearchContentService/ListSearchContent` (competitionIds [91496], WRITE_UP_INCLUSION_TYPE_ONLY, publishedOnly): 10 writeups total (ranks 1, 2, 3, 4, 5, 6 + the four below); plus rxe's notebook write-up = 11. Ranks from the API board (1,456 teams).
+- 250th private 1.94 (13th public 8.33), Amelia Pastry Shop (jojobagel): https://www.kaggle.com/competitions/arc-prize-2025/writeups/lb-8-33-with-architects-approach-and-a-0-5b-model . Qwen2.5-0.5B fine-tuned with ARChitects scripts on ARC-AGI-2 (90 eval tasks, 30 held out); per-task TTT, 560 augmented samples, 140 steps, embeddings/output head frozen; greedy over 16 augmentations; ~5 h private runtime; TTT on 60 tasks together never > 4 LB; observed double descent in TTT steps. Lambda compute credit.
+- 1,026th 0.00, Tong Hui Kang (huikang): https://www.kaggle.com/competitions/arc-prize-2025/writeups/my-attempt-at-arc-agi-2 ; full post https://blog.huikang.dev/2025/11/04/arc-agi-2-attempt.html . Hand-written "golden" code solutions guide RL of an LLM; zero eval score.
+- 1,201st 0.00, VishnuDharma (Pranjul Tiwari, Ankit Tiwari): https://www.kaggle.com/competitions/arc-prize-2025/writeups/vishnudharma-arc-solver-a-hybrid-ai-framework . Heuristic solver -> optional local LLM transformation-type guess -> DSL beam search -> fallback.
+- 1,427th 0.00, Lyubomir Klyambarski: https://www.kaggle.com/competitions/arc-prize-2025/writeups/llm-guided-evolutionary-visual-transformation-0-s . QD/MAP-Elites evolutionary search over chains of 15 grid primitives + fine-tuned LLM proposer (TinyGridCNN features).

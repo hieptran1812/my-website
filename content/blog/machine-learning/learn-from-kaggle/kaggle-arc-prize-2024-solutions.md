@@ -2,13 +2,13 @@
 title: "ARC Prize 2024: how the ARChitects won by training on every test task"
 date: "2026-10-31"
 publishDate: "2026-10-31"
-description: "A synthesis of every published top-20 writeup from Kaggle's ARC Prize 2024: why an 8B model fine-tuned on each hidden task's own demonstrations reached 53.5%, how a 0.5B model and a hand-pruned solver library tied for second at 40, why the 2020 icecuber notebook sat under almost every entry, and what a public-equals-private leaderboard did to the game."
+description: "A synthesis of every published writeup from Kaggle's ARC Prize 2024 (10 found, all covered): why an 8B model fine-tuned on each hidden task's own demonstrations reached 53.5%, how a 0.5B model and a hand-pruned solver library tied for second at 40, why the 2020 icecuber notebook sat under almost every entry, and what a public-equals-private leaderboard did to the game."
 tags: ["kaggle", "llm", "learn-from-kaggle", "competition", "arc-agi", "test-time-training", "abstract-reasoning", "data-augmentation", "lora", "program-synthesis", "test-time-compute"]
 category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 22
+readTime: 27
 ---
 
 > **TL;DR.** ARC Prize 2024 (June to November 2024, 1,427 teams) asked an offline Kaggle notebook to solve 100 hidden ARC-AGI-1 puzzles in 12 hours: look at two to five input/output grid pairs, infer the rule, and draw the exact output grid for a new input, with two attempts. **The ARChitects** won with 53.5% by taking Mistral-NeMo-Minitron-8B, shrinking its vocabulary to 64 tokens so each grid cell is one token, pretraining on hundreds of thousands of synthetic tasks, then **fine-tuning a LoRA on the hidden tasks' own demonstrations at test time**, enumerating every answer above a probability cutoff and keeping the two that stayed most probable across eight rotated and flipped views of the task. Second and third tied at 40: a 0.5B model with the same test-time training idea, and a solver library with no ML at all, pruned against the leaderboard. **The lesson:** on genuinely new tasks, the model has to learn at inference time. A frozen model, however large, was not enough.
@@ -17,7 +17,7 @@ readTime: 22
 
 The strip above is this series' mental model, introduced in [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work): five levers, one lit per competition. In [AIMO Progress Prize 1](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-1-solutions) test-time compute meant sampling more and voting. In ARC Prize 2024 it meant something stronger: changing the model's weights for every task, inside the scoring notebook. That one idea separated first place from everyone else by 13.5 points.
 
-It is also a thin top-20 synthesis: **only 6 of the top 20 published anything** (ranks 1 to 5 and 13). We go deep on those six, say plainly what is unknown about the other fourteen, and borrow context from the ARC Prize technical report and the paper-award winners.
+It is also a thin field of sources. Enumerating the competition's writeups tab (9 entries), the 241 forum topics and the winners' papers gives **10 published writeups, all covered here**: ranks 1 to 5 in depth, rank 13 in depth because its method is distinct, and the four below the top 20 (ranks 21, 34, 61 and 1,055) one paragraph each. Ranks 6 to 10 published nothing, so the "top 10" analysis is really a top 5.
 
 ## 1. The task in 60 seconds
 
@@ -25,13 +25,11 @@ ARC, the Abstraction and Reasoning Corpus, is François Chollet's benchmark for 
 
 ![The notebook budget: 12 hours, internet off, two T4s or one P100, 100 hidden tasks with two attempts each, a leaderboard that is the whole hidden set, three submissions a day, about 7.2 minutes per task](/imgs/blogs/kaggle-arc-prize-2024-solutions-2.webp)
 
-The budget card above is the box everyone worked in: at most 12 hours, no internet, public data and models allowed. On accelerators the sources differ: the technical report says "a single P100 GPU" while the ARChitects say they were "constrained by Kaggle's 2 Nvidia T4 GPUs". Both options existed, so this post reports whatever each team reports. 720 minutes over 100 tasks is about **7.2 minutes per task**, and the report puts each entry at roughly USD 10 of compute: intelligence per dollar, not per data centre.
+The budget card above is the box everyone worked in: at most 12 hours, no internet, public data and models allowed. The technical report says "a single P100 GPU", the ARChitects "2 Nvidia T4 GPUs"; both options existed. 720 minutes over 100 tasks is about **7.2 minutes per task**, and the report puts each entry at roughly USD 10 of compute: intelligence per dollar, not per data centre.
 
 The public data was 400 training tasks and 400 evaluation tasks, all with solutions. The hidden test set was 100 new tasks, and here is the design decision that shaped the whole competition: **the leaderboard was 100% of the hidden set.** The public score was the private score. Hosts cut daily submissions from 5 to 3 on 27 June 2024 to make probing that board harder.
 
 Prizes: USD 25,000, 10,000, 5,000, 5,000 and 5,000 for places 1 to 5, a USD 75,000 paper-award track, and a USD 600,000 grand prize for 85% that nobody came near. One more rule matters later: only teams that open-sourced their solution could be ranked for prizes.
-
-The data is not ours to reproduce, so here is an illustrative task in the same style.
 
 ![An illustrative ARC-style task: three demonstration pairs where a coloured shape is mirrored left-right and painted red, a test input, and a lower band showing the 3rd-place trick of solving the geometry on a colour-blind binary mask before searching for the colour](/imgs/blogs/kaggle-arc-prize-2024-solutions-3.webp)
 
@@ -65,11 +63,11 @@ Three constraints turned that into an engineering problem.
 | Exact match, two attempts | Candidates must be enumerated and ranked; sampling noise is fatal |
 | Public = private, 3 submissions a day | The leaderboard leaked the hidden tasks; some used it, some refused |
 
-The first constraint decided the winner. Test-time training means backward passes over every task's demonstrations inside the 12 hours; the ARChitects chose their model to fit 16 GB, one T4, for training and inference with at least 8,000 tokens of context. Barbadillo, 2nd, found 1.5B and 7B models more data-efficient than his 0.5B one but too slow to fine-tune 100 times in 12 hours.
+The first constraint decided the winner: test-time training means backward passes over every task's demonstrations inside the 12 hours, so model size was chosen to fit one 16 GB T4.
 
 ## 4. The top-20 scorecard
 
-Scores are % of the 100 hidden tasks. Public-rank move is "none" for every row because the public board was the private board; the only movements came from teams withdrawing or being removed at the end, covered in section 9.
+Scores are % of the 100 hidden tasks. Public-rank move is "none" everywhere because the public board was the private board (section 9).
 
 | Rank | Team | Private | Public-rank move | Key idea | Source |
 |---|---|---|---|---|---|
@@ -101,24 +99,25 @@ The gap from 1st (53.5) to 2nd (40) is 13.5 points; the whole span from 2nd to 2
 
 ## 5. The top-20 landscape
 
-![Technique matrix for the top 20: rows are techniques, columns are private ranks; only ranks 1 to 5 and 13 have sources, every other column is unknown, and the right-hand column counts how many of the 6 sourced teams used each technique](/imgs/blogs/kaggle-arc-prize-2024-solutions-6.webp)
+![Technique matrix over the 10 published writeups: columns are the teams by final rank, the five prize teams set apart on the left; rows are techniques; filled cells mean used, empty means the writeup implies not used, a question mark means not stated, and the right-hand column counts filled cells out of 10](/imgs/blogs/kaggle-arc-prize-2024-solutions-6.webp)
 
-Counted from the matrix cells, across the 6 teams with a source:
+Read the matrix by rows. Counted from its cells, across all 10 writeups:
 
-- **5 of 6 used the 2020 DSL lineage** (icecuber and other 2020 winners): ranks 2, 3, 4, 5 and 13. Only the winner had no classical component.
-- **3 of 6 used a neural transducer with test-time training** (1, 2, 13); all three also used augmentation voting or rescoring and synthetic data.
-- **4 of 6 used geometric or colour augmentation** (1, 2, 4, 13); PoohAI's writeup does not say.
-- **2 of 6 tuned or probed against the leaderboard** (3, 5); rank 2 used extra submissions only as compute.
-- **2 of 6 shrank the vocabulary** to fit the grid: 64 tokens for rank 1, 19 for rank 13.
+- **8 of 10 ensembled with the 2020 DSL lineage** (icecuber and other 2020 winners): ranks 2, 3, 4, 5, 13, 21, 34 and 61. Only the winner had no classical component; Ouellette's writeup does not say.
+- **5 of 10 had a transformer or LLM in the final pipeline** (1, 2, 13, 34, 61), but only **3 of 10 trained it at test time** (1, 2, 13), and those three are also the only ones with augmentation voting or stability scoring.
+- **4 of 10 trained on synthetic or generated tasks** (1, 2, 13, 61).
+- **3 of 10 built a custom grid vocabulary**: 64 symbols for rank 1, 19 for rank 13, an 11-entry patch embedding for rank 61.
+- **2 of 10 tuned or probed against the leaderboard** (3, 5); rank 2 used extra submissions only as compute.
+- **2 of 10 had a model write programs** (61, 1055), and neither came near the top 20 on the board.
 
-**Table stakes** was not a model but a public notebook, Gholami and Kazeminia's "3-arc24-developed-2020-winning-solutions": icecuber's 2020 C++ program search plus other 2020 solvers, 26 on the hidden set on CPU. Every team that wrote up, except the winner, ensembled with it or its components. The 29-point cluster is plausibly that notebook plus tweaks (Lyrialtus, 21st with 28, documented a recolouring preprocessor on top of icecuber), but for the 14 silent teams that is a guess.
+**Table stakes** was not a model but a public notebook, Gholami and Kazeminia's "3-arc24-developed-2020-winning-solutions": icecuber's 2020 C++ program search plus other 2020 solvers, 26 on the hidden set on CPU. Every team that wrote up, except the winner and the paper-award entry, ensembled with it or its components. Three of the writeups below the top 20 make the floor visible: all three ensembled with that notebook and finished at 28, 27 and 27, one or two tasks above it. The 29-point cluster is plausibly the same pattern, but for the 14 silent teams in the top 20 that is a guess.
 
 **What separated rank 1 from 2 to 20** is one row: test-time training on an 8B pretrained model, with enumeration and stability scoring, and no DSL. Whether anything separates the top 5 from 6 to 20 is unknowable: ranks 3 to 11 span five tasks, and nobody from 6 to 12 wrote up.
 
-**Contradictory findings.** Three disagreements run through the six sources:
+**Contradictory findings.** Three disagreements run through the writeups:
 
 1. **Use the leaderboard or not.** alijs (3rd) pruned against it and PoohAI (5th) probed it; Barbadillo (2nd) called probing "totally against the spirit of the competition".
-2. **Do LLMs help a classical ensemble?** William Wu (4th) placed with zero LLMs yet concluded test-time training is the state of the art; PoohAI thought an LLM would need fine-tuning to help; Barbadillo gained by pairing his LLM's first attempt with the DSL's.
+2. **Do LLMs help a classical ensemble?** Wu (4th) placed with zero LLMs; PoohAI thought an LLM would need fine-tuning; Barbadillo gained by pairing his LLM with the DSL; Kumar (34th) added a prompted, untrained LLM and gained one task.
 3. **Pretrained or from scratch?** Ranks 1 and 2 fine-tuned pretrained LLMs; Nikola Hu (13th) reached 30 with a 162M model trained from scratch in a month.
 
 ## 6. The winning solution: the ARChitects (53.5)
@@ -145,7 +144,7 @@ Preliminary training used LoRA rank 256 on all layers including the input and ou
 
 On Kaggle, a **second LoRA of rank 64** is trained on the hidden tasks' demonstration pairs, augmented, time-boxed, with the loss computed on all outputs. This turns "a model that knows ARC" into "a model that has practised this task". A separate fine-tune per task helped slightly but cost too much runtime, so they trained on the test set's demonstrations jointly and split the test set across the two T4s, running the whole pipeline in parallel on each half. Each GPU then has 720 minutes for 50 tasks, about 14.4 minutes per task.
 
-There is no leakage: the demonstrations are part of the task's input, and training on them is what a human does when studying examples. The [LoRA debugging post](/blog/machine-learning/debugging-training/debugging-lora-and-peft) lists what to check before trusting a per-task adapter.
+There is no leakage: the demonstrations are part of the task's input, and training on them is what a human does when studying examples ([LoRA debugging checklist](/blog/machine-learning/debugging-training/debugging-lora-and-peft)).
 
 ### Generation: enumerate, do not sample
 
@@ -237,7 +236,13 @@ Training: **Qwen2.5-0.5B-Instruct**, LoRA rank 128, learning rate 5e-5 with warm
 
 The decisive part is **test-time fine-tuning, one model per test task**: 100 separate fine-tunes per submission. For a task with $n$ demonstrations he trains leave-one-out, using $n-1$ pairs as examples and the remaining one as the target, with augmentation, batch size 1, about 300 steps at learning rate 8e-5, continuing from the trained LoRA. That single change took one model **from 11 to 33 solved tasks**, a 3x gain, and it is the cleanest ablation of test-time training in any 2024 writeup.
 
-Inference uses **AIRV** (augment, infer, reverse, vote), the scheme MindsAI described publicly: 96 predictions per task at temperature 0 in vLLM, each made on an augmented view and mapped back, then a vote. The final submission took the first attempt from his model and the first attempt from the public 2020 DSL solution running on CPU in parallel. Here is AIRV as a toy, with a stub "model" that knows the rule but garbles two views:
+![Two bars for the same Qwen2.5-0.5B model: 11 hidden tasks solved without per-task test-time fine-tuning and 33 with it, a 3x gain; an inset shows leave-one-out on a task with three demonstrations, each pair taking a turn as the target while the others serve as examples](/imgs/blogs/kaggle-arc-prize-2024-solutions-9.webp)
+
+Why it worked here: a 0.5B model cannot hold every ARC concept, but it does not have to. It only has to be good at one task for a few minutes, and the demonstrations are exactly the training signal for that. Why one model per task rather than one for the whole test set, as the ARChitects did: a 0.5B model is cheap enough to fine-tune 100 times inside 12 hours, and a per-task adapter never has to compromise between two tasks' rules. The size trade-off is the mirror image of the winner's: the ARChitects bought capacity and shared the adaptation; Barbadillo bought adaptation and gave up capacity, and landed 13.5 points lower.
+
+Inference uses **AIRV** (augment, infer, reverse, vote), the scheme MindsAI described publicly: 96 predictions per task at temperature 0 in vLLM, each made on an augmented view and mapped back, then a vote. The final submission took the first attempt from his model and the first attempt from the public 2020 DSL solution running on CPU in parallel. ![An illustrative toy of augment, infer, reverse, vote: one 3 by 3 test grid is shown in eight symmetric views, the model predicts in each view, every prediction is mapped back to the original orientation, six agree on the correct grid and two wrong grids differ in one cell each, so the vote is 6, 1, 1 and the majority becomes attempt 1](/imgs/blogs/kaggle-arc-prize-2024-solutions-10.webp)
+
+Here is AIRV as a toy, with a stub "model" that knows the rule but garbles two views:
 
 ```python
 # Illustrative toy of augment-infer-reverse-vote (AIRV). Not Barbadillo's code:
@@ -283,7 +288,7 @@ attempt 1 correct: True
 
 The two errors land on different cells once mapped back, so they split their votes while the six correct views agree: correct answers are invariant across views, mistakes usually are not.
 
-His negative results (section 10) are as useful as his method; the sharpest is that a trained verifier beat voting offline and gave nothing on the leaderboard, likely because test-time-trained models already vote well. One practical trick: he treated the three daily submissions as extra compute, which his writeup counts as 36 hours a week against the 30-hour weekly notebook GPU quota.
+His sharpest negative result (section 10): a trained verifier beat voting offline and gave nothing on the leaderboard. One practical trick: he treated the three daily submissions as extra compute, which his writeup counts as 36 hours a week against the 30-hour weekly notebook GPU quota.
 
 ### 3rd: alijs (40.00), no machine learning at all
 
@@ -338,33 +343,66 @@ mirror_lr then paint colour 2
  [0 0 0 0]]
 ```
 
-Splitting the search turns a product (4 geometries times 9 colours) into a sum: geometry is checked once on the mask, and colour is searched only for geometries that pass. With a real library of hundreds of functions, that factorisation is the difference between fitting in 12 hours and not.
+Splitting the search turns a product (4 geometries times 9 colours) into a sum: geometry is checked once on the mask, and colour is searched only for geometries that pass.
 
 The ARC technical report credits this as the best single-submission brute-force or DSL score, 40%. But fourteen points were bought partly with leaderboard feedback on the very tasks being scored: legal as written, and one reason the 2025 edition split its leaderboard (see the [ARC Prize 2025 post](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions)).
 
-## 8. Ranks 4 to 20, by approach family
+## 8. Ranks 4 and 5, rank 13, and every other writeup
 
-### Classical ensembles, no LLM: William Wu (4th) and PoohAI (5th), both 37.00
+### 4th: William Wu (37.00), a classical ensemble with a privileged member
 
-**William Wu** ranked his components: DSL search over a DAG of transformations, decision trees, CNNs, then augmentation (diagonal flips, colour switching, symmetry). Solvers came from 2020 winners (icecuber, golubev, szabo7zoltan, ilialar, mehrankazeminia, somayyehgholami) plus Hodel's arc-dsl. Why he beat 2020: the bigger box, 30 GB RAM and 12 hours instead of 9. Ensembling was a majority vote with icecuber prioritised and exempt, plus "probabilistic trials" that pick a model roughly in proportion to how many new problems it solves. He was 7th at the deadline, 4th after withdrawals.
+**What he did.** William Wu's [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/william-wu-4th-place-solution) lists his components "roughly in order of importance": DSL search over a directed acyclic graph of transformations, decision trees, CNNs, then augmentation and preprocessing (diagonal flips, colour switching, symmetry). There is no LLM anywhere. The solvers are adapted from the 2020 winners (icecuber, golubev, szabo7zoltan, ilialar, mehrankazeminia, somayyehgholami) plus Hodel's [arc-dsl](https://github.com/michaelhodel/arc-dsl).
 
-**PoohAI** (four members) ensembled solvers, added filters for each solver's typical mistakes (the genetic-algorithm solver draws redundant lines; others produce the wrong shape), and **probed the leaderboard**: tasks ran in the same ID-sorted order every time, so within 100 submissions they identified which 26 tasks the public notebook solves, then located each new solve by binary search. Their lesson generalises: "removing wrong attempts is easier" than picking the right one.
+**How the ensemble decides.** Three rules: a majority vote across models; custom logic, chiefly that icecuber's answers are "manually prioritised and exempt from majority vote"; and "probabilistic trials", where the chance of including a model is roughly proportional to how many new problems it solves.
 
-### From-scratch transduction: Nikola Hu (13th, 30.00)
+![An illustrative ensemble for one task: candidate grids from icecuber's 2020 search, a DSL search over a DAG, decision trees and CNNs; icecuber's grid takes the first attempt without a vote while the other three vote for the second slot, with a side note that 30 GB RAM and 12 hours in 2024 against 9 hours in 2020 allowed a deeper search](/imgs/blogs/kaggle-arc-prize-2024-solutions-11.webp)
 
-The only from-scratch model in the top 20: a 162M-parameter decoder, 18 layers, 4 heads, built in the final month on 3x RTX 4090. The vocabulary has 19 tokens (10 colours plus structural markers such as ROW_SEPARATOR), and each token carries a **2D positional encoding**: row, column, a topology index and a sample index from learned tables, concatenated, which he reports beat 1D encoding. Data was Re-ARC and BARC.
+**Why it worked here.** Icecuber's search is the most precise member: when it finds a program consistent with every demonstration, it is usually right, so letting a noisier vote overrule it would lose tasks. The vote then fills the second attempt, where a wrong answer costs nothing. **What it bought:** he credits the gain over 2020 mostly to the bigger box, 30 GB of RAM and 12 hours instead of 9, which allowed deeper search, longer training and more ensemble members ([notebook](https://www.kaggle.com/code/williamwu88/fork-of-small-sample-arc24-7d97ca)). He was 7th at the deadline and 4th after withdrawals, and his own conclusion is that the test-time-training approaches above him are the state of the art.
 
-Test-time training ("active inference", adopted from a public MindsAI interview) was the "game-changer" when he was stuck at 4 points; he also arrived independently at AIRV-style reverse augmentation. His 31 in the writeup (30 on the board) is an ensemble with the public notebook, split unstated.
+### 5th: PoohAI (37.00), filters and a leaking leaderboard
 
-### No writeup: ranks 6 to 12 and 14 to 20
+**What they did.** PoohAI's four-member team describes [three ideas](https://www.kaggle.com/competitions/arc-prize-2024/writeups/poohai-5th-place-solution): ensemble different solvers, apply post-processing filters, and brute force against the leaderboard.
 
-Fourteen teams, including a deleted account at 6th, the company team Giotto.ai at 11th and OuterloopAI at 14th, published nothing in the forum, in the writeup list or on arcprize.org. We do not know their methods. One weak hint: rank 20, yuanzhe zhou, asked in a forum thread whether C++ solvers were "the only valid way", noting that the best public notebook is icecuber-based, and a reply estimated that tree models solve only 3 to 5 hidden tasks. That is indicative of the field's mood, not of anyone's final submission.
+**The filters.** Each solver has habitual mistakes. Their genetic-algorithm solver "tends to produce redundant vertical or horizontal lines", and other members output the wrong shape. A filter that deletes candidates with those signatures frees an attempt slot for something better. Their summary line is the most transferable sentence in the competition: "Selecting the right attempt is difficult, while removing wrong attempts is easier."
+
+**The probe.** Tasks run in the same ID-sorted order every time, and the board is the hidden set. So, they write, "no more than 100 submissions" identify which 26 tasks the public notebook solves. Then each new algorithm is tried on the other 74; if the score rises, binary search locates the newly solved task, and every other task is left to the strongest algorithm.
+
+![A strip of 100 hidden tasks in fixed ID order with 26 cells shaded as solved by the public notebook at illustrative positions; a new algorithm adds one solve, and halving the range per submission narrows 100 to 50, 25, 13, 7, 4, 2 and 1, at most 7 submissions; a small panel shows a filter deleting a candidate grid with a redundant full-row line](/imgs/blogs/kaggle-arc-prize-2024-solutions-12.webp)
+
+**Why it worked here, and what it cost.** Halving 100 tasks needs at most $\lceil \log_2 100 \rceil = 7$ submissions per located solve, a bit over two days at three a day. That turns the leaderboard into a per-task oracle: the ensemble can route each hidden task to the one solver known to get it. **What it bought:** 37 on a solver set whose public base was 26, a score that cannot transfer to new tasks, which is why Barbadillo called it "totally against the spirit of the competition" and why the [2025 edition](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions) split its board.
+
+### Ranks 6 to 12: no writeup
+
+Seven teams, including a deleted account at 6th and the company team Giotto.ai at 11th, published nothing in the forum, the writeups tab or on arcprize.org. Their methods are unknown.
+
+### 13th: Nikola Hu (30.00), a transformer trained from scratch
+
+**What he did.** The only from-scratch model in the top 20: a 162M-parameter decoder, 18 layers, 4 heads, built in the final month on 3x RTX 4090, trained on Re-ARC and BARC data with the loss on output tokens only ([writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/nikola-hu-sharing-my-arc-prize-2024-code-31-points), [code](https://github.com/zoenguyenramirez/arc-prize-2024)). The vocabulary has 19 tokens: 10 colours and 9 structural markers (the writeup names eight of the markers; the ninth label in the figure below is ours).
+
+![One highlighted cell of a grid becomes one token whose embedding concatenates four learned lookups: row, column, a topology index and a grid index; beside it the 19-token vocabulary of 10 colours plus 9 structural markers, under the model card of a 162M-parameter, 18-layer, 4-head decoder trained from scratch](/imgs/blogs/kaggle-arc-prize-2024-solutions-13.webp)
+
+**Why the encoding matters.** A 1D position says "token 147"; it does not say "row 4, column 9 of the second output grid". His custom positional encoding gives each token exactly those coordinates, from learned tables, scaled and concatenated, and he reports it beat standard 1D encoding. Test-time training ("active inference", adopted from a public MindsAI interview) was the "game-changer" when he was stuck at 4 points, and he arrived independently at AIRV-style reverse augmentation. **What it bought:** 31 in his writeup, 30 on the board, as an ensemble with the public notebook, split unstated. A month-old model from scratch reaching that level hints that the grid representation, not pretrained knowledge, did much of the work.
+
+### Ranks 14 to 20: no writeup
+
+OuterloopAI, Ahmed El Fazouani, h309 = o1411, LIGHT, 暗黑AGI, Benjamin Kovacs and linear regression published nothing. Rank 20 only asked, in a [forum thread](https://www.kaggle.com/competitions/arc-prize-2024/discussion/542428), whether C++ solvers were "the only valid way".
+
+### Below the top 20: the other four writeups
+
+Grouped by approach, one paragraph each.
+
+- **Classical preprocessing.** Lyrialtus (21st, 28) wrote [a short report](https://www.kaggle.com/competitions/arc-prize-2024/writeups/lyrialtus-21st-place-a-short-report): a recolouring step that remaps the demonstrations' colours, ranked by pixel count, onto the test input's colours before icecuber's solver sees them, worth +2 over the 26 baseline, though "it ruins some tasks". He tried graph-based approaches and neural cellular automata (under 1%) and deliberately avoided LLMs.
+- **LLM plus the 2020 solvers.** C R Suthikshn Kumar (34th, 27; his title says 37th) [prompted Llama 3.1 8B](https://www.kaggle.com/competitions/arc-prize-2024/writeups/c-r-suthikshn-kumar-arc-prize-2024-silver-medal-so) from public notebooks, tuned temperature over several iterations, and merged its answers with the 2020 solutions through fallback rules keyed on how many predictions each produced. Final score 27, one task above the floor.
+- **Perception with a vision-language model.** ivan (61st, 27) [fine-tuned Qwen2-VL-2B](https://www.kaggle.com/competitions/arc-prize-2024/writeups/ivan-enhance-400k-barc-models-with-850k-vlm) to describe a grid as objects (pixels, lines, boxes, frames, polygons) in Python, replacing its visual patch embedding with 11 entries (10 colours plus padding), trained on about 850k synthetic grids drawn from 73 hand-picked task styles. It reconstructs 54.62% of evaluation grids. Feeding that representation to induction and transduction models on the BARC data gave 29.00% offline for an induction model with 3k samples per task, but only 8 on the hidden set alone, and 27 when merged with the 26 notebook.
+- **Program induction for a paper.** Simon Ouellette (1,055th, 1.00) posted [code for the paper award](https://www.kaggle.com/competitions/arc-prize-2024/writeups/simon-ouellette-code-submission-for-paper-award): the [GridCoder model](https://www.kaggle.com/models/simonouellette/gridcoder-2024) behind "[Towards Efficient Neurally-Guided Program Induction for ARC-AGI](https://arxiv.org/abs/2411.17708)". Its board score is not the point of the entry.
+
+That is 10 writeups found and 10 covered: the winners' paper, 9 on the writeups tab, and no "Nth place" forum topic without a matching writeup.
 
 ### The contrasting entries: off Kaggle
 
-The paper awards show what the Kaggle box hid. First prize went to **BARC** (Li et al.): 100 hand-written seed programs remixed by GPT-4o-mini into about 200k (ARC-Heavy) and 400k synthetic tasks, then Llama3.1-8B trained two ways. **Induction** (write a Python program, sample up to 20k, vote by execution) reached 38.0% of the 400 public evaluation tasks; **transduction** (predict the grid directly, with test-time training) 43.0%; the ensemble 56.75%. Induction wins on precise composition, transduction on fuzzy perceptual concepts. A scaled-down Kaggle version scored only 19% private.
+The paper awards show what the Kaggle box hid. First prize went to **BARC** (Li et al.): 100 hand-written seed programs remixed by GPT-4o-mini into about 200k (ARC-Heavy) and 400k synthetic tasks, then Llama3.1-8B trained two ways. **Induction** (write a Python program, sample up to 20k, vote by execution) reached 38.0% of the 400 public evaluation tasks; **transduction** (predict the grid directly, with test-time training) 43.0%; the ensemble 56.75%. Induction wins on precise composition, transduction on fuzzy perception; a scaled-down Kaggle version scored 19%.
 
-Second prize, Akyürek et al., measured test-time training directly: up to 6x over fine-tuned baselines and 53.0% on public evaluation with an 8B model. On the off-Kaggle ARC-AGI-Pub board, with up to USD 10,000 of API compute, frontier models used as-is scored 18% (o1-preview) and 5% (GPT-4o) on the semi-private set.
+Second prize, Akyürek et al., measured test-time training directly: up to 6x over fine-tuned baselines and 53.0% on public evaluation with an 8B model. Frontier models used as-is scored 18% (o1-preview) and 5% (GPT-4o) on the off-Kaggle ARC-AGI-Pub board.
 
 ## 9. What the forum taught everyone
 
@@ -372,8 +410,7 @@ Second prize, Akyürek et al., measured test-time training directly: up to 6x ov
 - **The public 26-task notebook** ([mehrankazeminia](https://www.kaggle.com/code/mehrankazeminia/3-arc24-developed-2020-winning-solutions)) became the classical floor.
 - **"What happened to first place?"** ([discussion/550442](https://www.kaggle.com/competitions/arc-prize-2024/discussion/550442)): MindsAI's 55.5 was removed from the prize ranking for not open-sourcing.
 - **The torino disappearance** ([discussion/545733](https://www.kaggle.com/competitions/arc-prize-2024/discussion/545733)): a top-3 team vanished the day before the deadline. CPMP suspected multiple accounts used to beat the 3-a-day cap; the host never confirmed a cause, so treat it as suspected only.
-- **The shake-up that was not**: public and private ranks are identical for all 20. Only withdrawals moved anyone: William Wu went from 7th to 4th, PoohAI from about 8th to 5th.
-- **Probing as ethics**: Barbadillo suggested an API that releases one task only after the previous answer, the design [AIMO 1](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-1-solutions) used.
+- **The shake-up that was not**: public and private ranks are identical for all 20; only withdrawals moved anyone (Wu 7th to 4th, PoohAI about 8th to 5th). Barbadillo's fix for probing: an API that releases one task only after the previous answer, as [AIMO 1](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-1-solutions) did.
 
 ## 10. What did not work
 
@@ -388,13 +425,14 @@ Second prize, Akyürek et al., measured test-time training directly: up to 6x ov
 | Full attention among input tokens ("mask hack") | No gain, disabled | Nikola Hu (13th) |
 | High public-eval accuracy without test-time training | 30 to 40% public eval, about 4 hidden | Nikola Hu (13th) |
 | Recolouring preprocessing for icecuber | Helps some tasks, "ruins some tasks" | Lyrialtus (21st) |
+| VLM object representation alone | 8 on the hidden set | ivan (61st) |
 | Graph-based and neural-cellular-automata approaches | Under 1% | Lyrialtus (21st) |
 
-The pattern: making a frozen model smarter (verifiers, more data, bigger models) lost to letting it briefly specialise on the task in front of it.
+The pattern: making a frozen model smarter lost to letting it briefly specialise on the task in front of it.
 
 ## 11. Lessons that transfer
 
-1. **When the test distribution is new by construction, train at test time.** 11 to 33 tasks in Barbadillo's ablation; up to 6x in the TTT paper. It is [test-time compute](/blog/machine-learning/scaling-laws/test-time-compute-scaling) spent on gradients instead of samples.
+1. **When the test distribution is new by construction, train at test time.** 11 to 33 tasks in Barbadillo's ablation. It is [test-time compute](/blog/machine-learning/scaling-laws/test-time-compute-scaling) spent on gradients instead of samples.
 2. **Exploit the task's symmetry group everywhere**, including scoring: rank candidates by stability across views (ARChitects; Barbadillo's AIRV).
 3. **Fit the tokenizer to the domain.** One token per cell, 64 symbols (rank 1) or 19 (rank 13), makes grids dense and unambiguous.
 4. **Enumerate, then rank, when the metric is exact match.** DFS above a cutoff found answers greedy decoding never reaches (ARChitects paper).
@@ -404,13 +442,11 @@ The pattern: making a frozen model smarter (verifiers, more data, bigger models)
 ### If you enter a competition like this
 
 - Hold out real evaluation tasks; public-eval accuracy without test-time adaptation did not predict hidden scores (Nikola Hu).
-- Budget the 12 hours per task first: test-time training steps, candidates per task, and scoring passes must fit.
-- Write a custom tokenizer or grid format before choosing a model size.
-- Make the second attempt count: always produce a ranked candidate list.
+- Budget the 12 hours per task first: test-time training steps, candidates and scoring passes must fit.
 - Ensemble a symbolic solver's first attempt with your model's; the methods fail on different tasks.
 - Keep a probe-free validation loop. The [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions) and [NeuroGolf 2026](/blog/machine-learning/learn-from-kaggle/kaggle-neurogolf-2026-solutions) posts attack the same tasks from the program side; ARC Prize 2026 gets its own post after it closes.
 
-## 12. References
+## References
 
 **Competition**
 
@@ -425,7 +461,10 @@ The pattern: making a frozen model smarter (verifiers, more data, bigger models)
 - 4th, William Wu: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/william-wu-4th-place-solution)
 - 5th, PoohAI: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/poohai-5th-place-solution)
 - 13th, Nikola Hu: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/nikola-hu-sharing-my-arc-prize-2024-code-31-points), [discussion](https://www.kaggle.com/competitions/arc-prize-2024/discussion/545747)
-- 21st, Lyrialtus: [discussion](https://www.kaggle.com/competitions/arc-prize-2024/discussion/550209)
+- 21st, Lyrialtus: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/lyrialtus-21st-place-a-short-report), [discussion](https://www.kaggle.com/competitions/arc-prize-2024/discussion/550209)
+- 34th, C R Suthikshn Kumar: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/c-r-suthikshn-kumar-arc-prize-2024-silver-medal-so)
+- 61st, ivan: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/ivan-enhance-400k-barc-models-with-850k-vlm)
+- 1,055th, Simon Ouellette: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/simon-ouellette-code-submission-for-paper-award)
 - Competition threads: [515322](https://www.kaggle.com/competitions/arc-prize-2024/discussion/515322), [534826](https://www.kaggle.com/competitions/arc-prize-2024/discussion/534826), [550442](https://www.kaggle.com/competitions/arc-prize-2024/discussion/550442), [545733](https://www.kaggle.com/competitions/arc-prize-2024/discussion/545733), [542428](https://www.kaggle.com/competitions/arc-prize-2024/discussion/542428)
 
 **Code**
@@ -436,6 +475,9 @@ The pattern: making a frozen model smarter (verifiers, more data, bigger models)
 - 4th, William Wu: [notebook](https://www.kaggle.com/code/williamwu88/fork-of-small-sample-arc24-7d97ca)
 - 5th, PoohAI: [notebook](https://www.kaggle.com/code/gromml/arc-prize-2024-poohai-solution)
 - 13th, Nikola Hu: [GitHub repo](https://github.com/zoenguyenramirez/arc-prize-2024)
+- 61st, ivan: [VLM-only notebook](https://www.kaggle.com/code/sorokin/barc-vlm-itlms), [ensemble notebook](https://www.kaggle.com/code/sorokin/arc-ensemble-v3)
+- 1,055th, Simon Ouellette: [GridCoder model](https://www.kaggle.com/models/simonouellette/gridcoder-2024)
+- Michael Hodel: [arc-dsl](https://github.com/michaelhodel/arc-dsl)
 - Public baseline: [3-arc24 developed 2020 winning solutions](https://www.kaggle.com/code/mehrankazeminia/3-arc24-developed-2020-winning-solutions)
 
 **Papers and other sources**
@@ -443,3 +485,4 @@ The pattern: making a frozen model smarter (verifiers, more data, bigger models)
 - [ARC Prize 2024: Technical Report, arXiv 2412.04604](https://arxiv.org/abs/2412.04604)
 - [BARC, arXiv 2411.02272](https://arxiv.org/abs/2411.02272)
 - [Test-Time Training, arXiv 2411.07279](https://arxiv.org/abs/2411.07279)
+- [Towards Efficient Neurally-Guided Program Induction for ARC-AGI, arXiv 2411.17708](https://arxiv.org/abs/2411.17708)

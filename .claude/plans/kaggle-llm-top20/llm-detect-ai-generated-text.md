@@ -252,3 +252,14 @@ From the API (public -> private), top 20:
 - 18th's exact models, LoRA ranks and selector model are not stated.
 - 9th's deobfuscation notebook ("will be published") was not located.
 - Matrix cells for ranks 1-5 come from the bank summaries; "?" means not stated there.
+
+## Writeups below the top 20 (added 2026-12-05, audit A)
+
+Sources: LB API `solutionWriteUpUrl` (32 teams incl. top 20) + all 614 forum topics (sortBy TOP, paged). 41 team writeups total
+(14 top-20 + 27 below). Discussion ids (rank as stated): 21 Secret Sauce 470148; 23 SprAut23333 470153; 24 470077; 25 Junrui Wang
+470134; 29 ACEs 470256; 34 ML@Berkeley 470353; 40 Kelvin (1st efficiency) 471898; 42 Jie Wu 470290; 47 SuperFei (4th eff.)
+471788; 55 Kirderf 470208; 74 Vignesh 470237; 98 crayola 470178; 113 by title / 107 API rei endo 470460; 121 Zhecheng Li 471050;
+130 detect or correct 470086; 191 Murat Cihan Sorkun 470306; 283 compleX 470449; 316 Beat TFIDF (3rd eff.) 471216 + 471309;
+327 Neko (5th eff.) 471980; 364 batprem 470122; 373 Yuekai Xu 470075; 1597 yellowleaf (7th eff.) 479428; 1620 Rushali Grandhe
+470197; 1940 rho-guy 470219; 2254 stefanoclss 470198; 2797 Dylan Liu 470135; 2nd efficiency Zaakcii Ru 471201.
+Not writeups (links/demos/reactions): 470872, 478301, 470059, 470622, 470057.

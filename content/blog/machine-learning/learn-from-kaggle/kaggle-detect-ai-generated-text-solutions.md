@@ -2,24 +2,24 @@
 title: "LLM Detect AI Generated Text: how the top 20 teams won by building the right data"
 date: "2026-10-28"
 publishDate: "2026-10-28"
-description: "A synthesis of the top 20 DAIGT finishers on Kaggle: why a diverse synthetic corpus beat every clever model, how typo noise flipped from signal to attack, and why the public leaderboard leaders collapsed in the shake-up."
+description: "All 41 DAIGT solution writeups on Kaggle, the top 10 in depth: why a diverse synthetic corpus beat every clever model, how typo noise flipped from signal to attack, and why the public leaderboard leaders collapsed in the shake-up."
 tags: ["kaggle", "llm", "learn-from-kaggle", "competition", "ai-text-detection", "synthetic-data", "deberta", "tf-idf", "data-augmentation", "domain-adaptation", "roc-auc"]
 category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 23
+readTime: 27
 ---
 
 > **TL;DR.** In LLM Detect AI Generated Text (DAIGT, 2023 to 2024), 4,358 teams had to tell student essays from LLM essays with almost no generated training data. The winners (Udbhav Bamba, Raja Biswas and Nicholas Broad, private AUC 0.987824) said it plainly: "the modeling approach was less important", because a 160k-row training mix built for diversity made several single models score above 0.970. The decisive lever was **data**. The one lesson: when the hidden test comes from generators you cannot see, the winning move is to cover the space of generators, decoding settings and noise, not to fit the leaderboard you can see.
 
 ![The lever strip with Data lit: DAIGT was decided by a training set that matched the hidden essays](/imgs/blogs/kaggle-detect-ai-generated-text-solutions-1.webp)
 
-The strip above is the frame for every post in this series: five levers (data, retrieval, model fit, test-time compute, metric insight), with the decisive one lit. DAIGT is the cleanest example of the first. The winners' best single model was a 7B LLM, but 2nd place used only DeBERTa models, and 6th and 8th used no fine-tuned neural network at all. What they shared was a training set that looked more like the hidden test than anyone else's.
+The strip above is this series' frame: five levers (data, retrieval, model fit, test-time compute, metric insight), the decisive one lit. The winners' best single model was a 7B LLM, but 2nd place used only DeBERTa, and 6th and 8th fine-tuned no neural network at all. What they shared was a training set that looked more like the hidden test than anyone else's.
 
-It also had one of the biggest shake-ups in Kaggle NLP. The public leader finished 9th, and a forensics researcher who spent four or five days on the problem jumped from public rank 2,995 to private rank 6. Understanding why is most of what this competition teaches.
+It also had one of the biggest shake-ups in Kaggle NLP: the public leader finished 9th, and a forensics researcher who spent four or five days on it jumped from public rank 2,995 to private 6.
 
-This post synthesises the writeups of the top 20 private finishers: 14 of them published one, six did not, and the six are named as such below. If you are new to the series, start with [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work).
+This post covers all 41 published team writeups: ranks 1 to 9 in depth (10th published none), the rest of the top 20 in a paragraph each, and the 27 below it in one sentence each. If you are new to the series, start with [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work).
 
 ## 1. The task in 60 seconds
 
@@ -29,13 +29,13 @@ Vanderbilt University and The Learning Agency Lab asked: was this middle or high
 
 The data is the trap. Roughly 10,000 essays were written in response to 7 prompts. The training set covered only 2 of them, and it was "nearly all" human: a handful of generated examples and a line telling you that "you may wish to generate more essays". The hidden test of about 9,000 essays came from the other prompts and from "multiple, unknown generative models". The public leaderboard scored 46% of the test; the private leaderboard, which paid out, scored the rest.
 
-The budget was generous by later standards: a CPU or GPU notebook, up to 9 hours, internet off, external data allowed, and 3 final submissions you could select. Prize money totalled USD 110,000 across two tracks. The leaderboard track paid USD 20k, 10k, 8k and 7k for 1st to 4th and USD 5k each for 5th to 7th. A separate **efficiency track** for CPU-only notebooks paid USD 20k, 10k, 8k, 7k and 5k, scored by a formula that trades AUC against runtime:
+The budget: a CPU or GPU notebook, up to 9 hours, internet off, external data allowed, 3 final submissions. Prize money totalled USD 110,000 across two tracks. The leaderboard track paid USD 20k, 10k, 8k and 7k for 1st to 4th and USD 5k each for 5th to 7th. A separate **efficiency track** for CPU-only notebooks paid USD 20k, 10k, 8k, 7k and 5k, scored by a formula that trades AUC against runtime:
 
 $$
 \text{Efficiency} = \frac{\text{AUC}}{\text{Benchmark} - \max\text{AUC}} + \frac{\text{RuntimeSeconds}}{32400}
 $$
 
-Lower is better (Benchmark is the sample submission's AUC, so the first term is negative). The leaderboard API lists Kelvin, rank 40 on the main board, as the efficiency winner; the rest of that ranking was not verified for this post.
+Lower is better (Benchmark is the sample submission's AUC, so the first term is negative). The efficiency writeups, ranks as their authors state them, are in section 9.
 
 Two early discoveries reshaped the problem. Nicholas Broad showed the training essays were exact matches for essays in the public **PERSUADE 2.0** corpus (also behind the Feedback Prize competitions) and listed its 15 prompts ([452172](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/452172)); Carl McBride Ellis then identified which 7 the test used. The human side was public. The generated side, which models the hosts used and how they sampled them, was the unknown.
 
@@ -53,26 +53,26 @@ Here $G$ is the set of generated essays, $H$ the set of human essays, $s(\cdot)$
 
 Take four generated essays scored 0.90, 0.80, 0.55, 0.30 and four human essays scored 0.60, 0.40, 0.20, 0.10. There are ${4 \times 4 = 16}$ pairs. The two top generated scores beat all four humans (8 pairs). The essay at 0.55 beats three humans but loses to the one at 0.60. The essay at 0.30 beats two and loses to two. That is ${8 + 3 + 2 = 13}$ correct pairs, so AUC $= 13/16 = 0.8125$.
 
-Notice what is missing from that calculation: the actual values. Replace every score by its rank and nothing changes. Two consequences shaped the competition:
+The actual values never enter: replace every score by its rank and nothing changes. Two consequences:
 
 - **Calibration is irrelevant.** Output 0.51 for every generated essay and 0.49 for every human one, and you score a perfect 1.0.
 - **Rank averaging is the natural ensemble.** Models with very different score scales (an SVM margin, a softmax, a log-probability statistic) blend cleanly once converted to ranks. The winners did exactly that.
 
-The leaderboard was also extremely compressed at the top: the 1st place's 0.987824 and the 20th's 0.932606 are 0.055 apart, In pair terms, 0.988 means roughly 1 mis-ordered pair in 80.
+The leaderboard was also extremely compressed at the top: the 1st place's 0.987824 and the 20th's 0.932606 are 0.055 apart. In pair terms, 0.988 means roughly 1 mis-ordered pair in 80.
 
 ## 3. What made it hard
 
 Three things, each of which ended up defining a family of solutions.
 
-**No labelled positives, and an unknown generator distribution.** Radek Osmulski's 500 shared essays were the first positives, and Darek Kłeczek's DAIGT V2 and V4 datasets became the base most teams (1st, 2nd and 4th among them) built on. But any dataset you generate encodes your choice of models, prompts and sampling, while the hidden test encoded the hosts'. Fit your own generator too well and you learn to detect *your* LLM, not *theirs*.
+**No labelled positives, and an unknown generator distribution.** Radek Osmulski's 500 shared essays were the first positives, and Darek Kłeczek's DAIGT V2 and V4 datasets became most teams' base. But any dataset you generate encodes your models, prompts and sampling; fit it too well and you detect *your* LLM, not the hosts'.
 
-**No trustworthy validation.** Writeup after writeup says the same thing. 4th place: the models "all had perfect CV scores". 8th place: CV was "always close to 1", useless. 13th: CV was "practically none". 19th never found a correlation between CV and leaderboard. When your validation set is generated by the same pipeline as your training set, it measures nothing about the hosts' generators.
+**No trustworthy validation.** 4th: the models "all had perfect CV scores". 8th: CV "always close to 1". 13th: "practically none". A validation set generated by your own pipeline measures nothing about the hosts' generators.
 
-**Injected character noise.** The test essays contained artificial character-level obfuscations: inserted, deleted and replaced characters that do not appear in PERSUADE. Some characters present in PERSUADE never appear in `train.csv` at all. 4th place concluded the obfuscations were "completely random" character insertions and replacements; the hosts never published the exact process.
+**Injected character noise.** The test essays contained artificial character-level obfuscations that do not appear in PERSUADE; 4th place concluded they were "completely random" insertions and replacements. The hosts never published the process.
 
 ![Typo noise as signal, then as attack: human typos separate classes in train, injected noise erases that in test, and the fix injects typos into 30 percent of generated essays and lets a BPE tokenizer turn them into features](/imgs/blogs/kaggle-detect-ai-generated-text-solutions-4.webp)
 
-Typos were the easiest signal in the data: students make them, LLMs do not. A "Find Typos" thread scored 0.714 in 14 lines of code by counting them. Then the obfuscation put typos into generated essays too, and any model that had learned "typo means human" was wrong in a systematic direction. The field split two ways: **remove** the noise (spell checkers, a T5 deobfuscator, Levenshtein correction) or **train through** it (inject typos into generated training essays so they stop carrying the label). Removing it was the riskier bet.
+Typos were the easiest signal: students make them, LLMs do not, and a "Find Typos" thread scored 0.714 by counting them. The obfuscation put typos into generated essays too, so "typo means human" became systematically wrong. The field split two ways: **remove** the noise (spell checkers, a T5 deobfuscator, Levenshtein correction) or **train through** it (inject typos into generated training essays so they stop carrying the label). Removing it was the riskier bet.
 
 ## 4. Top-20 scorecard
 
@@ -107,25 +107,24 @@ Gold went to the top 18. Of the top 20, only ranks 1 to 5, 9, 15 and 17 started 
 
 ![Technique matrix for the top 20: 14 teams with writeups, which techniques each used, unknowns shown as question marks for the 6 teams without a writeup](/imgs/blogs/kaggle-detect-ai-generated-text-solutions-5.webp)
 
-The matrix counts each technique across the 14 teams with writeups; the 6 columns without one stay unknown rather than guessed. A few rows carry the story.
+The matrix counts techniques across the 14 top-20 writeups; the 6 teams without one stay unknown, not guessed.
 
-**Table stakes.** A DeBERTa-family classifier (10 of 14 writeups), DAIGT V2/V4 as the starting data, and no CV anyone trusted, so robustness decisions were made by reasoning. 4th set its final weights by "common sense", deliberately not by public leaderboard.
+**Table stakes.** A DeBERTa-family classifier (10 of 14), DAIGT V2/V4 as starting data, and no CV anyone trusted, so robustness was decided by reasoning.
 
-**What separated the top 5 from 6 to 20.** First, scale and diversity of *their own* generated data: 7 of 14 generated more than 100k rows, including four of the top five (4th instead merged about 700k public rows). The same 7 used out-of-domain web text (Pile, SlimPajama, RefinedWeb) as human/AI pairs, popularised by James Day's thread ["0.963 with BERT: Transformers love diverse data"](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/465882), which moved a DeBERTa from roughly 0.75 to 0.80 on the leaderboard to 0.958 to 0.963 with about 500k Pile continuations from 12 LLMs. Second, an explicit **domain-adaptation** step that pulled the general detector back toward student essays: student-mimicking generators (2nd), test-time distillation (5th), or confident pseudo-labels on the test set (1st, 3rd, 4th).
+**What separated the top 5 from 6 to 20.** First, scale and diversity of *their own* generated data: 7 of 14 generated more than 100k rows, including four of the top five (4th instead merged about 700k public rows). The same 7 used web text (Pile, SlimPajama, RefinedWeb) as human/AI pairs, popularised by James Day's thread ["0.963 with BERT"](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/465882), where about 500k Pile continuations from 12 LLMs lifted a DeBERTa from roughly 0.75 to 0.80 to 0.958 to 0.963. Second, an explicit **domain-adaptation** step that pulled the general detector back toward student essays: student-mimicking generators (2nd), test-time distillation (5th), or confident pseudo-labels on the test set (1st, 3rd, 4th).
 
-**A different road to gold.** Ranks 6 and 8 fine-tuned no neural model: they fed cheap statistics from a frozen language model (entropy, surprisal, perplexity, GLTR ranks) to a classical classifier, and 14th used an off-the-shelf detector the same way. Nothing test-specific to overfit, so they climbed.
+**A different road to gold.** Ranks 6 and 8 fine-tuned no neural model, feeding frozen-LM statistics to a classical classifier; 14th used an off-the-shelf detector the same way.
 
-**Where the leaderboard misled.** Test-vocabulary TF-IDF, a vectoriser whose vocabulary is fit on the test essays themselves, appears in 8 of 14 finals (7th only as a small tie-breaker), but only 3rd and 4th among the top five kept it, and both had large transformer components beside it. The teams that leaned hardest on TF-IDF (9th at about 60% weight, 12th at 85%) finished 9th and 12th, behind every top-8 team that relied on generated data or frozen-LM statistics.
+**Where the leaderboard misled.** Test-vocabulary TF-IDF, a vectoriser fit on the test essays themselves, appears in 8 of 14 finals (7th only as a tie-breaker), but only 3rd and 4th among the top five kept it, both beside large transformers. The heaviest TF-IDF users (9th at about 60% weight, 12th at 85%) finished behind every top-8 team built on generated data or frozen-LM statistics.
 
-**Contradictory findings.** The writeups disagree on five things:
+**Contradictory findings.** The writeups disagree on four things:
 
 | Question | Said yes | Said no | Context from the writeups |
 |---|---|---|---|
-| Fine-tune an LLM on PERSUADE to generate student-like essays? | 1st, 2nd | 12th (quality dropped), 13th | 13th's own diagnosis: she used Mistral-7B-*Instruct*; 2nd used base models |
-| Fine-tune a 7B LLM as the classifier? | 1st (best single model, 0.984) | 12th (0.642 LB), 13th (0.69 private) | 1st had the 160k diverse mix; 12th trained on 82k at over 10 hours per epoch |
-| Correct the typos before classifying? | 3rd (only above 15 errors), 9th, 19th | 8th, 12th (hurt) | 9th's David Austin: fix *systematic* errors, but random noise may be distributed differently in train and test |
-| MLM pretraining on test text? | 1st (from-scratch DeBERTa-small) | 7th (0.689), 13th | 1st used it with Mistral pseudo-labels on a tiny model as one ensemble member |
-| Longer context? | 4th trained at 1024 tokens | 7th, 13th: 512 beat 1024 | No writeup explains it; 5th pushed short context to 128 *characters* |
+| Fine-tune an LLM on PERSUADE to generate student-like essays? | 1st, 2nd | 12th (quality dropped), 13th | 13th used an *Instruct* model; 2nd used base models |
+| Fine-tune a 7B LLM as the classifier? | 1st (best single model, 0.984) | 12th (0.642 LB), 13th (0.69 private) | 1st had the 160k diverse mix; 12th had 82k rows |
+| Correct the typos before classifying? | 3rd (only above 15 errors), 9th, 19th | 8th, 12th (hurt) | 9th: fix *systematic* errors, inject random ones |
+| MLM pretraining on test text? | 1st (from-scratch DeBERTa-small) | 7th (0.689), 13th | 1st only for one tiny ensemble member |
 
 ## 6. The winning solution, explained
 
@@ -135,7 +134,7 @@ The 1st-place team published two writeups: a short one by Raja Biswas ([470121](
 
 ### The intuition: cover the space, then plug the holes
 
-Think of the hosts' generators as an unknown region in "text space". You cannot sample from it, but you can surround it: with many model families, sampling settings and kinds of noise, wherever the hosts' region sits is probably close to something you trained on. The team built the mix incrementally, each round plugging the previous model's blind spots.
+The hosts' generators are an unknown region of text space. You cannot sample it, but you can surround it with many model families, samplers and kinds of noise, so wherever it sits is close to something you trained on. The team built the mix incrementally, each round plugging the previous model's blind spots.
 
 ### The mechanism: the datamix
 
@@ -158,7 +157,7 @@ The last bullet is the answer to section 3's dilemma. The team did not try to re
 | DeBERTa-v3-large, classification or pairwise ranking loss | 0.963 | 0.961 | Continuous labels: essays from instruction-tuned LLMs get a label below 1 |
 | DeBERTa-v3-small trained from scratch at inference | 0.943 | 0.942 | Tokenizer and MLM pretraining on train + test, then 1 epoch on datamix + Mistral pseudo-labels |
 
-The **Ghostbuster** re-implementation swaps the paper's OpenAI models for Llama-7B and TinyLlama-1.1B (same tokenizer) plus Brown-trained unigram and trigram models, then takes 10 aggregations over 4 probability sequences and 6 ratios: 100 features. The **from-scratch DeBERTa-small** is transductive: its tokenizer and pretraining see the test essays, so the injected noise becomes part of its vocabulary.
+The **from-scratch DeBERTa-small** is transductive: its tokenizer and pretraining see the test essays, so the injected noise becomes part of its vocabulary.
 
 ### The ensemble
 
@@ -208,111 +207,156 @@ print(roc_auc_score(y, llm_logits), roc_auc_score(y, svm_margin), roc_auc_score(
 # 0.875 0.9375 0.96875: each model misorders a different pair, so the rank blend beats both
 ```
 
-The `frac=0.30` default mirrors 4th place's choice of injecting typos into 30% of generated essays; 1st place applied its attacks to an unstated "random subset".
+The `frac=0.30` default mirrors 4th place's choice; 1st applied its attacks to an unstated "random subset". **What it bought:** public 9 to private 1, 0.987824, with the best single model (Mistral-7B, 0.984) still beaten by the rank blend.
 
-## 7. Second and third in depth
+## 7. Ranks 2 to 10 in depth
+
+Each solution: what the team built, how, why it suited this test, and what it bought.
 
 ### 2nd: Guanshuo Xu, pretrain broad, adapt narrow
 
-Guanshuo Xu ([470395](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470395)) started late, solo. DeBERTa on the shared datasets gave "nearly perfect CV but much lower and unstable public LB". Following James Day, he generated about 500k human/AI pairs from SlimPajama with various LLMs and trained DeBERTa-v3-large: 0.916 public, 0.967 private. This **pretraining** step makes a general human-versus-AI classifier.
+**What.** Guanshuo Xu ([470395](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470395)) started late and worked solo. After DeBERTa on shared data gave "nearly perfect CV but much lower and unstable public LB", he split the problem: machine text in general, then machine text imitating a student.
 
-Then **domain adaptation**. The test prompts reference source articles he could not find, so generated essays could look very student-like. He fine-tuned LLMs on student essays with the no-code H2O LLM Studio so they mimicked students down to citations and typos, generated essays, and fine-tuned the classifier on them: about 0.94 public, 0.98 private. The final submission averaged 2 DeBERTa-v3-large and 1 DeBERTa-large, plus the same three fine-tuned on DAIGT V4: **0.967 public, 0.983 private**.
+**How.** Following James Day, he generated about 500k human/AI pairs from SlimPajama with various LLMs and trained DeBERTa-v3-large on them. That **pretraining** step alone scored 0.916 public and 0.967 private. For the **adaptation** step he fine-tuned LLMs on student essays with the no-code H2O LLM Studio, so they mimicked students down to citations and typos, generated essays with them, and fine-tuned the classifier on those: about 0.94 public, 0.98 private. The final submission averaged 2 DeBERTa-v3-large and 1 DeBERTa-large, plus the same three fine-tuned on DAIGT V4.
 
-The telling detail: blending with a 0.961 public TF-IDF kernel gave his best public score and a lower private one. He did not select it.
+![Second place in three steps: SlimPajama pretraining at 0.916 public and 0.967 private, student-mimicking adaptation at about 0.94 and 0.98, final ensemble at 0.967 and 0.983](/imgs/blogs/kaggle-detect-ai-generated-text-solutions-9.webp)
+
+**Why it fit.** The test prompts reference source articles he could not find, so the hosts' essays could look very student-like. Web text alone is general but out of domain; essays alone teach your own generators. Pretraining gave generality, adaptation the domain.
+
+**What it bought.** Public rank 17 to private rank 2, **0.983412**, with nothing but DeBERTa models. The telling detail: blending with a 0.961-public TF-IDF kernel gave his best public score and a lower private one, and he did not select it.
 
 ### 3rd: nlp team, scale plus a careful blend
 
-Yevhenii Maslov's writeup ([470333](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470333)) reports a failure honestly. The team began with **hard-example mining**: each iteration added the 500 human and 500 generated samples the previous model got most wrong, stopping when the leaderboard stopped improving. The best of these 11k-row models scored 0.927 public and **0.845 private**: the stopping rule had fit the public split.
+**What.** Yevhenii Maslov's writeup ([470333](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470333)) reports two routes, one that failed and one that worked, which makes it the closest thing this competition has to a controlled experiment.
 
-What worked was the opposite: **continuations of Pile and SlimPajama text by about 35 open-source LLMs**, filtered and sampled under three temperature scenarios. Three DeBERTa-v3-large models trained on 500k, 1M and 1.2M rows; the best, at about 1M, scored **0.956 public, 0.967 private**.
+**How.** The first route was **hard-example mining**: each iteration added the 500 human and 500 generated samples the previous model got most wrong, checked the leaderboard every fourth iteration, and stopped when it stopped improving. The second was **continuations of Pile and SlimPajama text by about 35 open-source LLMs**, filtered and sampled under three temperature scenarios. Three DeBERTa-v3-large models trained on 500k, 1M and 1.2M rows, at 256 tokens for training and 1,512 for inference. A TF-IDF pipeline added 1k confident test pseudo-labels ($p \lt 0.01$ or $p > 0.99$). The blend used TF-IDF only where the transformers were uncertain (scores between 0.1 and 0.9), and a UMAP nearest-neighbour step rescaled scores within $[0.9, 1.1]$. A T5 deobfuscator ran only on texts with more than 15 errors.
 
-The TF-IDF side added 1k confident test pseudo-labels ($p \lt 0.01$ or $p > 0.99$): public flat, private 0.893 to 0.927. The blend used TF-IDF only where transformers were uncertain (0.1 to 0.9), and a UMAP nearest-neighbour step rescaled scores within $[0.9, 1.1]$. A T5 deobfuscator ran only on texts with more than 15 errors.
+![Third place as a slope chart: hard-example mining went from 0.927 public to 0.845 private, while DeBERTa on a million web-text continuations went from 0.956 to 0.967](/imgs/blogs/kaggle-detect-ai-generated-text-solutions-10.webp)
 
-## 8. Ranks 4 to 20, by approach family
+**Why it fit.** The miner stopped on the public leaderboard, so every iteration selected for the public split; the continuations route bet that 35 generators would cover the hosts'.
 
-### Family A: big diverse data plus a domain step (4, 5, 7, 12)
+**What it bought.** The best mined model: 0.927 public, **0.845 private**. The best continuation model, at about 1M rows: **0.956 public, 0.967 private**. The pseudo-labels left public flat and lifted the TF-IDF side's private score from 0.893 to 0.927. Together: public 15 to private 3, 0.974994.
 
-- **4th, Ertugrul & Chase** ([470179](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470179)) called it "combined arms": TF-IDF n-grams (3 to 7) over a [BPE tokenizer](/blog/machine-learning/large-language-model/bpe-tokenizer) trained on the data, with random typos injected into 30% of generated essays; Mistral-7B token-probability features (such as the 10th percentile of log-probabilities) re-trained on TF-IDF pseudo-labels; a Longformer predicting the *source dataset*; and DeBERTa-v3 on about 700k public rows for uncertain cases.
-- **5th, Linguistic Ninjas** ([470093](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470093), code [jday96314/AiContentDetection](https://github.com/jday96314/AiContentDetection)) trained on 1.7M examples, mostly Pile and SlimPajama completions with randomised sampling per request. Their **test-time domain adaptation** is the most original idea in the top 20: a teacher (1 DeBERTa + 2 Mamba) soft-labels the test set, then students reading only 128 and 256 *characters* are fine-tuned on test chunks to imitate it. The students without Mamba scored 0.977 private, enough for 3rd, but were not selected.
-- **7th, Hao Mei** ([470643](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470643)), in his first competition, generated only with **base** Falcon-7B, Mistral-7B and Llama-2-7B, arguing the hosts' samples lacked chat formatting and RLHF causes mode collapse. His prompt was a fake exam sheet with a real PERSUADE essay and a new header to continue. One DeBERTa-v3-large at 512 tokens scored 0.965 private (0.957 at 1024).
-- **12th, Uesugi Erii** ([470396](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470396)) built 820k RefinedWeb rows (410k pairs): a random prefix as the prompt, the true remainder as human, Mistral and Llama-2 continuations as generated, both truncated to the same random length so length could not leak the label. His blend leaned TF-IDF 0.85 : DeBERTa 0.15, deliberately using what he called "feature leakage".
+### 4th: Ertugrul & Chase, combined arms
 
-### Family B: frozen language-model statistics, no fine-tuning (6, 8, 14)
+**What.** Four detectors, each reading the essay a different way, blended by hand ([470179](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470179), Chase Bowers' part in [471934](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471934)).
 
-- **6th, Davide Cozzolino** ([471831](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471831)), a multimedia-forensics professor, spent "only four or five days". He reduced Phi-2 token entropy and surprisal to 5 statistics and fit an RBF **One-Class SVM on the human essays in `train.csv` only**; no generated text was used. His forensics prior: a model of authentic data generalises to forgeries it has never seen. The pipeline ran in about 20 minutes on a P100. By his own submission log, going from 3 features to 5 left public unchanged at 0.873 and lifted private from 0.902 to 0.968 (his document prints 0.968132; the API records 0.969132), a reminder of how little the public split could tell you.
-- **8th, Abdullah Meda** ([470224](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470224)) used GPT-2 perplexity and GLTR rank counts (how many tokens fall in the model's top 10, 100, 1000) in a VotingClassifier, about 10 minutes per submission. His ablation is a lesson in its own right: GPT-2 small perplexity features scored 0.506 private on DAIGT V2 (44k rows) and 0.656 on an 800k-row dataset, about 18 times the data; adding GLTR and moving to GPT-2 large reached 0.956.
-- **14th, takaito** ([470193](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470193)) added `roberta-large-openai-detector`, **untuned** (tuning overfit), as a feature beside public TF-IDF features in LightGBM and XGBoost, plus per-prompt pseudo-labels (top 10% most confident as generated, top 7.5% as human).
+**How.** (1) TF-IDF n-grams of length 3 to 7 over a [BPE tokenizer](/blog/machine-learning/large-language-model/bpe-tokenizer) trained on the data, a trick Ertugrul Demir had shared in the forum, over DAIGT V2, with random typos injected into 30% of generated essays. (2) Mistral-7B softmax statistics, for example the 10th percentile of token log-probabilities, each scored by AUC on a DAIGT V2 sample, then classifiers retrained on the TF-IDF model's pseudo-labels of the test. (3) A Longformer that predicts which *source dataset* an essay came from. (4) DeBERTa-v3 on about 700k public rows: 1 epoch at 1,024 tokens, early layers frozen, batch 4, about 30 hours on a consumer GPU (LoRA "didn't go well"), used to settle rows where the others were uncertain.
 
-### Family C: TF-IDF-heavy blends (9, 18, 19)
+![Fourth place as four lenses on one essay: BPE TF-IDF with typo injection, Mistral-7B log-probability percentiles, a Longformer predicting the source dataset, and DeBERTa-v3 on 700k rows for uncertain rows](/imgs/blogs/kaggle-detect-ai-generated-text-solutions-11.webp)
 
-- **9th, LLMLab** ([470255](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470255)) was public #1 with about 60% of the weight on TF-IDF and the rest on DeBERTa and RoBERTa over 200k to 700k rows. Their deobfuscation gave +0.006 public and -0.001 private. David Austin's nuance is worth keeping: remove *systematic* mistakes but *inject* random ones.
-- **18th, ai galvatron** ([470061](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470061)) selected training data adversarially: train a small model on 10% of the pooled public sets, keep the hardest of the other 90%, mix 50/50 with PERSUADE. Final blend 0.4 TF-IDF, 0.6 Mistral/Llama-7B models. Exact models and LoRA ranks are not stated.
-- **19th, Darek Kłeczek** ([470181](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470181)), author of the DAIGT datasets, built a robustness-first blend: five TF-IDF learners, a readability ranking, DeBERTa-v3-large and Mistral-7B QLoRA, plus last-day Levenshtein spelling correction.
+**Why it fit.** No validation existed: the models "all had perfect CV scores". When you cannot measure which model is right, the defence is several models whose errors are unlikely to coincide. The typo injection, meanwhile, neutralised the hosts' noise in the TF-IDF arm. Final weights were set by "common sense", deliberately not by public leaderboard.
 
-### Family D: transformers only, small data (13)
+**What it bought.** Public 3 to private 4, **0.973915**: the only public top-5 team that held. It is also the only top-5 finisher that generated no large dataset of its own, which shows how far careful use of public data and diverse views could go.
 
-- **13th, RB** ([470593](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470593)) trained DeBERTa-xlarge, DeBERTa-v3-large and RoBERTa-large at 512 tokens on about 45k rows (DAIGT V4 plus her own GPT essays prompted to sound like a grade 6 to 12 student). 0.957 public, 0.938 private; her TF-IDF blend scored 0.97 public but 0.927 private, and she chose the transformers.
+### 5th: Linguistic Ninjas, distil the teacher on the test set
 
-### No writeup: 10, 11, 15, 16, 17, 20
+**What.** The most original idea in the top 20 ([470093](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470093), code [jday96314/AiContentDetection](https://github.com/jday96314/AiContentDetection)): a strong detector labels the unlabelled test essays, and small students learn from those labels on the test text itself.
 
-IC2, Data Driven Poets, FakeDetectLab, 冲冲冲！, Magus and Shimataro published no solution (all 32 forum pages scanned); their methods are unknown. Three of them climbed from public 1,880, 1,033 and 2,635, like 6th to 8th, which is suggestive but proves nothing.
+**How.** The data pools included PERSUADE (26k human, 327k generated), Pile completions (512k a side), SlimPajama completions (233k a side) and 125k human "Tricky Crawl" texts, generated with vLLM on consumer GPUs with sampling randomised per request (temperature 0 to 2, top-p 0.5 to 1). The teacher (1 DeBERTa and 2 Mamba-790m models at 1,024 tokens, trained on 1.7M examples) soft-labels the test set. Two students that read only 128 and 256 *characters* are fine-tuned on random test chunks to imitate it, then predict overlapping chunks with a stride of half a chunk.
 
-### The best contrasting entry
+![Fifth place as a four-frame strip: a 1.7M-row teacher soft-labels test essays, essays are cut into 128 and 256 character chunks, students learn the teacher's scores on those chunks, overlapping chunk predictions are averaged](/imgs/blogs/kaggle-detect-ai-generated-text-solutions-12.webp)
 
-6th place is the contrast worth remembering. Everyone else asked "what does AI text look like?" and chased the hosts' generators. Cozzolino asked "what does *human* text look like?", which has a stable answer: the human side of this competition was a public corpus. His model never saw a generated essay, so it could not overfit one.
+**Why it fit.** The teacher knows web text; the test is noisy student essays. Distilling on test text adapts the detector to that vocabulary and noise without a label, and short chunks force local cues that survive the shift.
 
-## 9. What the forum taught everyone
+**What it bought.** The full-context DeBERTa scored 0.970 private; the students reached **0.977** with a teacher without Mamba, enough for 3rd, but the team selected the version with Mamba (0.972) and finished 5th from public 22.
+
+### 6th: Davide Cozzolino, model only the human side
+
+**What.** A multimedia-forensics professor who spent "only four or five days" ([471831](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471831), code [davin11/entropy-based-text-detector](https://github.com/davin11/entropy-based-text-detector)) built an anomaly detector for *human* text and never trained on a generated essay.
+
+**How.** Microsoft's Phi-2, which beat the other LLMs he tried, gives every token an entropy (how uncertain the model was) and a surprisal (how unexpected the actual token was). From 38 candidate statistics, chosen by single-feature AUC on DAIGT V2, he kept five: median entropy, median surprisal, mean characters per word, standard deviation of surprisal and 5th percentile of entropy. An RBF One-Class SVM (`nu=0.05`) was fit **on the human essays in `train.csv` only**. Feature extraction took 18 minutes for 1,378 essays on a P100; the whole pipeline about 20.
+
+![Sixth place on a feature plane: human essays cluster inside a One-Class SVM boundary drawn only from human text, generated essays fall outside; 3 features scored 0.902 private, 5 features 0.968](/imgs/blogs/kaggle-detect-ai-generated-text-solutions-13.webp)
+
+**Why it fit.** His forensics prior: a model of authentic data generalises to forgeries it has never seen. The human side was a stable public corpus; the generated side was what nobody could see, and a one-class model cannot overfit a generator it never met.
+
+**What it bought.** Public 2,995 to private 6, **0.969132**, the largest climb in the gold zone. His submission log is a lesson in public-split blindness: going from 3 to 5 features left public unchanged at 0.873 and lifted private from 0.902 to 0.968 (his document prints 0.968132; the API records 0.969132).
+
+### 7th: Hao Mei, generate with base models
+
+**What.** In his first competition, Hao Mei ([470643](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470643), code [Tailen/Kaggle-Detect-AI-Generated-Text-7th-Solution](https://github.com/Tailen/Kaggle-Detect-AI-Generated-Text-7th-Solution)) distrusted TF-IDF from the start and called his "magic sauce" generating only with **non-instruction-tuned** models.
+
+**How.** About 400k SlimPajama continuations plus 25k PERSUADE-style essays from base Falcon-7B, Mistral-7B and Llama-2-7B, at temperature 0.8 to 1.2, top_p 0.8 to 0.98 and frequency penalty 0 to 0.3. The essay prompt was a fake exam sheet: "(100 points) [instruction] ... around 500 words", a header with name, grade and date, one real PERSUADE essay, then a fresh header with a same-gender name and the same grade for the base model to continue. Ten generations per seed essay, filtered by embedding similarity and Levenshtein distance to the seed, length and repetition. One DeBERTa-v3-large trained at 512 tokens and inferred at 1,024, about 8 hours per run on a 3090.
+
+![Seventh place's fake exam sheet: a real student essay under a header, then a new header with an illustrative name that a base model continues as if it were the next student](/imgs/blogs/kaggle-detect-ai-generated-text-solutions-14.webp)
+
+**Why it fit.** The few host-provided generated essays lacked the ChatGPT answer format, and RLHF tends to collapse output styles. A base model continuing an exam sheet writes like the next student, not like an assistant.
+
+**What it bought.** His ablation: DeBERTa-v3-base on PERSUADE-style data only 0.869 public / 0.875 private; adding SlimPajama 0.921 / 0.920; v3-large at 512 tokens **0.942 / 0.965** (at 1,024: 0.922 / 0.957). Public 2,357 to private 7, 0.965133.
+
+### 8th: Abdullah Meda, perplexity and GLTR, no fine-tuning
+
+**What.** Abdullah Meda ([470224](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470224)) used classic detection-paper features from a frozen GPT-2 and a scikit-learn VotingClassifier, about 10 minutes per submission.
+
+**How.** Text- and sentence-level **perplexity** from GPT-2 small, medium and large, plus **GLTR** counts: how many of an essay's tokens fall in the model's top 10, top 100, top 1,000 or beyond. Machine text sits mostly in the top ranks; human text wanders.
+
+![Eighth place: tokens coloured by GPT-2 rank bucket (illustrative), and the private AUC staircase from 0.506 on 44k rows to 0.956 with 800k rows, GLTR features and GPT-2 large](/imgs/blogs/kaggle-detect-ai-generated-text-solutions-15.webp)
+
+**Why it fit.** These features describe text under a fixed language model, not anyone's training generator, so there was little to overfit.
+
+**What it bought.** The ablation is the lesson: perplexity from GPT-2 small scored 0.506 private on DAIGT V2 (44k rows) and 0.656 on an 800k-row public dataset; GLTR on 800k rows jumped to 0.918; both together 0.926; GPT-2 medium 0.953; large **0.956**. Fine-tuning RoBERTa detectors on the same 800k rows reached CV 0.98 but only 0.674 private. Public 1,031 to private 8, 0.956501.
+
+### 9th: LLMLab, public first, private ninth
+
+**What.** Darragh, David Austin and Dieter ([470255](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470255)) led the public board with a TF-IDF-heavy blend plus transformers trained on 200k to 700k diverse rows from open 7B to 70B models and commercial APIs.
+
+**How.** Final weights, per darraghdog: 20% DeBERTa-v3-large on 160k/110k LLM/human rows, 10% RoBERTa-large on the same, 10% DeBERTa-v3-large on that plus about 500k SlimPajama continuations, and **about 60% on TF-IDF models**. Two extras: statistical and reverse-engineered **deobfuscation**, and a cluster post-process (pairs of highly similar essays are almost always both generated).
+
+![Ninth place's blend as one bar: about 60 percent TF-IDF, 40 percent transformers; deobfuscation gave plus 0.006 public and minus 0.001 private](/imgs/blogs/kaggle-detect-ai-generated-text-solutions-16.webp)
+
+**Why it fit, and where it did not.** Test-fit TF-IDF is strong on essays it has seen; their 0.99 public came from blending it with DeBERTa "and magic happened". David Austin's nuance is worth keeping: remove *systematic* mistakes, but *inject* random ones, because random noise may be distributed differently in train and test.
+
+**What it bought.** Deobfuscation: +0.006 public, -0.001 private; cluster post-process about +0.001. The best single BERT-type model scored 0.96 public but 0.915 private. Public 1 to private 9, 0.947710; their selected submission used their own data rather than public-script data ("Just as well we did that").
+
+### 10th: IC2, no writeup
+
+IC2 climbed from public 1,880 to private 10 (0.947353) and published nothing; the method is unknown.
+
+## 8. Ranks 11 to 20
+
+- **12th, Uesugi Erii** ([470396](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470396)) built 820k RefinedWeb rows: a random prefix as prompt, the true remainder as human, Mistral and Llama-2 continuations as generated, both cut to the same random length so length could not leak the label. His blend was TF-IDF 0.85 : DeBERTa 0.15, knowingly using what he called "feature leakage".
+- **13th, RB** ([470593](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470593)) used transformers only (DeBERTa-xlarge, DeBERTa-v3-large, RoBERTa-large) on about 45k rows: 0.957 public, 0.938 private. Her TF-IDF blend scored 0.97 public but 0.927 private, and she chose the transformers.
+- **14th, takaito** ([470193](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470193)) fed an **untuned** `roberta-large-openai-detector` (tuning overfit) as a feature beside public TF-IDF features into LightGBM and XGBoost, plus per-prompt pseudo-labels.
+- **18th, ai galvatron** ([470061](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470061)) selected training data adversarially (a small model trained on 10% of the public sets keeps the hardest of the other 90%), then blended 0.4 TF-IDF with 0.6 Mistral/Llama-7B models.
+- **19th, Darek Kłeczek** ([470181](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470181)), author of the DAIGT datasets, built a robustness-first blend: TF-IDF learners, a readability ranking, DeBERTa-v3-large and Mistral-7B QLoRA.
+- **No writeup:** 11th Data Driven Poets, 15th FakeDetectLab, 16th 冲冲冲！, 17th Magus and 20th Shimataro (all forum pages scanned). Data Driven Poets and 冲冲冲！ climbed from public 1,033 and 2,635, like 6th to 8th, which is suggestive but proves nothing.
+
+## 9. Every other writeup
+
+The writeups tab plus a scan of all 614 forum topics turned up **41 team writeups: 14 in the top 20 and 27 below it, all covered** (one sentence each here, every link in References). Five more "solution" posts were only links, demos or reactions.
+
+**Public TF-IDF notebooks, tweaked.** [21st Secret Sauce](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470148): BPE TF-IDF, DistilRoBERTa and iterative pseudo-labels, 0.986 public, selected 0.932 private (best unselected 0.957). [23rd SprAut23333](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470153): SentencePiece TF-IDF into five learners plus DistilRoBERTa, 0.927 private. [25th Junrui Wang](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470134): typo correction, BPE TF-IDF, LoRA Mistral-7B on hard samples, 0.927. [34th ML@Berkeley](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470353): public voting ensemble plus a random forest and external abstracts, 0.92. [42nd Jie Wu](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470290): public 0.963 TF-IDF blended with an LSTM-Transformer-CNN, DistilRoBERTa and the unsupervised baseline, 0.918. [98th crayola](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470178): about 75% TF-IDF plus fastText and DistilBERT, 0.970 public, 0.909 private. [113th by its title (107th on the API), rei endo](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470460) re-ranked TF-IDF within predicted prompts, 0.907 to 0.909. [121st Zhecheng Li](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471050): TF-IDF only, best private 0.929. [55th Kirderf](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470208), [74th Vignesh](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470237) and [373rd Yuekai Xu](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470075) reweighted public notebooks (74th added Levenshtein correction and climbed from public 1,130).
+
+**Transformers in the blend.** [24th](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470077): DeBERTa-v3-large on over 600k essays at 0.35 weight beside TF-IDF, 0.927 private. [29th ACEs](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470256): DeBERTa-v3-large on 900k rows at 1,024 tokens plus TF-IDF, DistilRoBERTa and an LSTM-Transformer-CNN. [191st Murat Cihan Sorkun](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470306): a 15-model rank-and-probability blend whose final submission landed one minute late. [283rd](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470449): an unselected run with nlpaug keyboard typos on generated essays scored 0.935 private, gold-zone level.
+
+**Efficiency track (CPU only).** All five efficiency writeups trimmed the public BPE TF-IDF notebook: [1st Kelvin](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471898) gained from curated student essays, [2nd Zaakcii Ru](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471201) dropped CatBoost (0.917 private), [3rd Beat TFIDF](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471216) (team overview [here](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471309)) ran in 8 minutes, [4th SuperFei](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471788) cut 2 hours to 15 minutes, [5th Neko](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471980) kept 10 DAIGT V2 sources, and [7th yellowleaf](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/479428) lost private score by removing the boosted trees.
+
+**Post-mortems of the fall.** [Public 16th to 2,254th](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470198): character n-grams up to 29 pushed public from 0.956 to 0.974, then collapsed. [Public 11th to 2,797th](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470135): training data tuned to the public board. [Public 21st to 1,940th](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470219) logged each hypothesis's public and private delta. [364th, batprem](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470122), author of the most-forked TF-IDF notebooks, overfit to 0.963 public. [130th](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470086) found CatBoost the least overfit learner; [1620th Rushali Grandhe](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470197) added DeBERTa predictions and readability features to TF-IDF.
+
+
+## 10. What the forum taught everyone
 
 ![Public rank against private rank on a log scale: TF-IDF leaders fell from the public top 10, while general detectors climbed from public ranks above 1,000 into the top 20](/imgs/blogs/kaggle-detect-ai-generated-text-solutions-7.webp)
 
-Shared work moved the whole field: Radek's essays, Darek's DAIGT datasets, James Day's diverse continuations, Ertugrul Demir's custom-tokenizer thread, Ahmet Erdem's 0.91 unsupervised baseline (adopted by 1st), sorokin's T5 deobfuscator (used by 3rd). Alejandro Mosquera asked early whether TF-IDF's "unreasonable" strength was an artefact of this test set. The shake-up answered yes.
-
-The chart above is that answer. Public leaders fell (LLMLab 1 to 9, Secret Sauce 2 to 21, CPMP 4 to 163, J.M 5 to 105) while 6th, 7th and 8th climbed from public 2,995, 2,357 and 1,031. CPMP's post-mortem, ["The curse of early success"](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470154), is the clearest diagnosis: 0.970 public with n-grams over a vocabulary fit on test and a LinearSVC, so the public score never asked him to build general data or models. A thread suspected "a leak or secret sauce" behind the climbers; the writeups show only generalisation.
-
-Why did a 46% public split mislead? Test-vocabulary TF-IDF and leaderboard-driven choices fit the *specific* essays in the public portion, and every probe chosen by public score added more of that fit. 3rd place's hard-example miner (0.927 public, 0.845 private) is the controlled experiment.
+Shared work moved the field: Radek's essays, Darek's DAIGT datasets, James Day's continuations, Ertugrul Demir's tokenizer thread, Ahmet Erdem's unsupervised baseline (adopted by 1st). Alejandro Mosquera asked early whether TF-IDF's "unreasonable" strength was an artefact of this test set. The shake-up said yes: LLMLab fell from 1 to 9, Secret Sauce 2 to 21, CPMP 4 to 163 and J.M 5 to 105, while 6th, 7th and 8th climbed from public 2,995, 2,357 and 1,031. CPMP's post-mortem, ["The curse of early success"](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470154): 0.970 public from a test-fit vocabulary meant the score never asked him to build general data or models.
 
 ![Training-data scale against private AUC: beyond about 100k rows more rows did not buy rank, and first place had the most diverse mix rather than the largest](/imgs/blogs/kaggle-detect-ai-generated-text-solutions-8.webp)
 
 Scale mattered up to a point (8th's 44k-to-800k jump), then stopped: 5th trained on 1.7M rows, 1st on 160k. Past roughly 100k rows, what you generated beat how much.
 
-## 10. What did not work
+## 11. What did not work
 
-Aggregated across the 14 top-20 writeups, with who reported it:
+Across the writeups, every idea that fit the public test or the training generator more tightly tended to fail: hard-example mining with leaderboard stopping (3rd, 0.845 private), test-vocabulary tokenizers tuned to public (8th, CPMP), spelling correction and deobfuscation (8th and 12th found it hurt), fine-tuned 7B classifiers on small data (12th at 0.642, 13th at 0.69 private), instruct models fine-tuned to mimic PERSUADE (12th, 13th), MLM pretraining on test (7th at 0.689, 13th), 1,024-token training (7th, 13th), and a reward model, pairwise ranking and a token-level NER detector (19th). Whatever made the detector more general held.
 
-| Idea | Reported by | Outcome |
-|---|---|---|
-| Hard-example mining with public-LB stopping | 3rd | 0.927 public, 0.845 private |
-| Test-vocabulary tokenizer or TF-IDF tuned to public LB | 8th; CPMP (public 4, private 163) | Hurt; 12th left TF-IDF untouched to avoid local overfit |
-| Spelling correction or deobfuscation (T5, PySpellChecker, distance- and NN-based) | 8th, 12th | Hurt (3rd, 9th, 19th used limited forms) |
-| Fine-tuning RoBERTa or ChatGPT detectors on large data | 8th; 14th (tuning the OpenAI detector) | 8th: 0.674 private; 14th: overfit |
-| Fine-tuned 7B LLM classifier | 12th, 13th | 0.642 LB; 0.69 private |
-| LoRA on DeBERTa | 4th | "didn't go well" |
-| Instruct LLMs fine-tuned to mimic PERSUADE | 12th, 13th | Quality dropped; use the base model |
-| MLM pretraining on test or train | 7th (0.689), 13th | Failed |
-| 1024-token training, sliding-window inference | 7th, 13th | 512 was better |
-| Log-likelihood and readability features | 8th | Hurt (19th still used readability as one blend member) |
-| Mistral reward model on pairs; Ghostbuster; pairwise ranking + Bradley-Terry; token-level NER detector | 19th | Failed (1st made Ghostbuster work) |
+## 12. Lessons that transfer
 
-The pattern: whatever fit the public test or the training generator more tightly tended to fail; whatever made the detector more general held.
-
-## 11. Lessons that transfer
-
-1. **Build the training set; the model is secondary.** 1st had several single models above 0.970 "due to the quality of the dataset" ([473295](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/473295)). See [synthetic data generation](/blog/machine-learning/training-data/synthetic-data-generation): coverage beats volume.
-2. **Diversity of generators and decoding settings generalises.** Many families, samplers and student-mimicking fine-tunes ([473295](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/473295), [470395](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470395), [470093](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470093)). Deduplicate against your eval data, as 12th and 13th did with embedding similarity (see [deduplication at scale](/blog/machine-learning/training-data/deduplication-at-scale)).
-3. **Pretrain broad, then adapt narrow.** 2nd went from SlimPajama pairs to student-like essays; 5th distilled a teacher into short-context students on the test set ([470395](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470395), [470093](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470093)). [Knowledge distillation fundamentals](/blog/machine-learning/edge-ai/knowledge-distillation-fundamentals) covers the teacher-student half.
-4. **Anticipate adversarial noise by training through it.** Put typos and obfuscation on generated training text so the noise stops carrying the label ([473295](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/473295), [470179](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470179)).
-5. **For AUC, ensemble ranks.** The metric only sees order ([473295](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/473295)).
-6. **A public leaderboard that rewards test-fitting is a trap.** Pick the submissions you would trust on prompts you have never seen ([470154](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470154)).
-
-### If you enter a competition like this
-
-- Find the source corpus of the human side first; it is often public.
-- Generate from many base and instruct models and samplers; track each row's source.
-- Put noise augmentations on the generated class so noise stops meaning human.
-- Build at least one model that never sees your generated data (a one-class or frozen-LM-statistics model) as a robustness anchor.
-- Treat CV as a smoke test; decide final weights by a written argument.
-- Select one submission that you would defend on unseen prompts, even if it is not your public best.
-- If you want a 7B classifier, see [LoRA and QLoRA](/blog/machine-learning/reinforcement-learning/lora-qlora-for-rlhf) for the adapter mechanics, but only after the data is right.
+1. **Build the training set; the model is secondary.** Coverage beats volume ([synthetic data generation](/blog/machine-learning/training-data/synthetic-data-generation)); deduplicate against your eval data ([deduplication at scale](/blog/machine-learning/training-data/deduplication-at-scale)).
+2. **Pretrain broad, then adapt narrow.** 2nd adapted with student-mimicking generators, 5th by distilling on the test set ([knowledge distillation fundamentals](/blog/machine-learning/edge-ai/knowledge-distillation-fundamentals)).
+3. **Train through adversarial noise.** Put typos on generated training text so noise stops carrying the label (1st, 4th).
+4. **Keep one model that never sees your generated data**, a one-class or frozen-LM-statistics detector, as a robustness anchor (6th, 8th).
+5. **For AUC, ensemble ranks**, and decide final weights by a written argument when CV is meaningless (1st, 4th).
+6. **Select a submission you would defend on unseen prompts**, not your public best (2nd, 13th). A 7B classifier ([LoRA and QLoRA](/blog/machine-learning/reinforcement-learning/lora-qlora-for-rlhf)) comes only after the data is right.
 
 Other levers, same lens: [LLM Science Exam](/blog/machine-learning/learn-from-kaggle/kaggle-llm-science-exam-solutions) (retrieval), [LLM Prompt Recovery](/blog/machine-learning/learn-from-kaggle/kaggle-llm-prompt-recovery-solutions) (metric insight), [LMSYS Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) and the [WSDM Cup multilingual arena](/blog/machine-learning/learn-from-kaggle/kaggle-wsdm-cup-multilingual-arena-solutions) (model fit).
 
@@ -321,7 +365,8 @@ Other levers, same lens: [LLM Science Exam](/blog/machine-learning/learn-from-ka
 **Competition**
 
 - [LLM - Detect AI Generated Text competition page](https://www.kaggle.com/competitions/llm-detect-ai-generated-text)
-- Ranks and scores: Kaggle leaderboard API, pulled 2026-10-28
+- Ranks and scores: Kaggle leaderboard API, pulled 2026-10-28; writeups list re-checked 2026-12-05
+- [Writeups tab](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/writeups)
 
 **Writeups by rank**
 
@@ -340,6 +385,36 @@ Other levers, same lens: [LLM Science Exam](/blog/machine-learning/learn-from-ka
 - 18th, ai galvatron: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470061)
 - 19th, Darek Kłeczek: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470181)
 - 10th, 11th, 15th to 17th, 20th: no writeup
+
+**Writeups below the top 20**
+
+- 21st, Secret Sauce: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470148)
+- 23rd, SprAut23333: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470153)
+- 24th, KimSeungHee and danielchae: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470077)
+- 25th, Junrui Wang: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470134)
+- 29th, ACEs: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470256)
+- 34th, ML@Berkeley NMEP: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470353)
+- 40th, Kelvin (1st efficiency prize): [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471898)
+- 42nd, Jie Wu: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470290)
+- 47th, SuperFei (4th efficiency): [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471788)
+- 55th, Kirderf: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470208)
+- 74th, Vignesh: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470237)
+- 98th, crayola: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470178)
+- 113th by title (107th on the API), rei endo: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470460)
+- 121st, Zhecheng Li: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471050)
+- 130th, detect or correct: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470086)
+- 191st, Murat Cihan Sorkun: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470306)
+- 283rd, compleX: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470449)
+- 316th, Beat TFIDF (3rd efficiency): [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471216), [team overview](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471309)
+- 364th, batprem: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470122)
+- 373rd, Yuekai Xu: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470075)
+- 327th, Neko (5th efficiency): [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471980)
+- 1597th, yellowleaf (7th efficiency): [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/479428)
+- 1620th, Rushali Grandhe: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470197)
+- 1940th, rho-guy: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470219)
+- 2254th, stefanoclss: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470198)
+- 2797th, Dylan Liu: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470135)
+- 2nd efficiency, Zaakcii Ru: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471201)
 
 **Code**
 
