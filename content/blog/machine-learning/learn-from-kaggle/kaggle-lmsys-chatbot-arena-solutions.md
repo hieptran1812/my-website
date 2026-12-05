@@ -283,21 +283,39 @@ Eltayeb's number deserves a sentence: replacing every row whose out-of-fold loss
 
 The next competition in this track, the [WSDM Cup multilingual arena](/blog/machine-learning/learn-from-kaggle/kaggle-wsdm-cup-multilingual-arena-solutions), reran the question with a binary, multilingual target; its winners built directly on the LMSYS 1st and 2nd place recipes, and both sayoulala and Raja Biswas came back. Background on notebook budgets: [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work). A contest decided by retrieval instead: the [LLM Science Exam solutions](/blog/machine-learning/learn-from-kaggle/kaggle-llm-science-exam-solutions).
 
-## Sources
+## 12. References
 
-- Competition: https://www.kaggle.com/competitions/lmsys-chatbot-arena
-- 1st, BlackPearl: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527629 · code https://github.com/shyoulala/LMSYS_BlackPearl
-- 2nd, [Rist] pref: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527685 · code https://github.com/tascj/kaggle-lmsys-chatbot-arena
-- 3rd, In The Arena: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527766 · code https://github.com/mtenenholtz/lmsys-chatbot-arena-solution and https://github.com/rbiswasfc/lmsys-arena
-- 4th, CAST: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/529067
-- 5th, Team Danube: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527669 · inference https://www.kaggle.com/code/philippsinger/cool-crab-v44-rev-ff-sub/
-- 9th, Ebi: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527704
-- 13th, gpt2-chatbot-which-trusted-cv: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/540876
-- 16th, Chris Deotte: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527596 · notebooks https://www.kaggle.com/code/cdeotte/16th-place-train-1-of-3
-- 18th, Shelton: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527595 · inference https://www.kaggle.com/code/faykudbq/18th-inference-gemma2-max-length-2100-tta
-- 19th, MRIC: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/528288 · failed experiments https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527651 · weights https://huggingface.co/RoschildRui/LMSYS_Gemma2_QLoRA_ft
-- Leak: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/524079 · https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/524374 · https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/524356
-- External data thread: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/499756
-- 17th member's threads: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/523527
-- whak's request: https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/524181
-- Secondary (unverified hardware claim): https://nebius.com/blog/posts/chatbot-arena-competition-review
+**Competition**
+
+- [LMSYS Chatbot Arena Human Preference Predictions competition page](https://www.kaggle.com/competitions/lmsys-chatbot-arena)
+
+**Writeups by rank**
+
+- 1st, BlackPearl: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527629)
+- 2nd, [Rist] pref: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527685)
+- 3rd, In The Arena: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527766)
+- 4th, CAST: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/529067)
+- 5th, Team Danube: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527669)
+- 9th, Ebi: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527704)
+- 13th, gpt2-chatbot-which-trusted-cv: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/540876)
+- 16th, Chris Deotte: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527596)
+- 18th, Shelton: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527595)
+- 19th, MRIC: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/528288), [failed experiments](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527651)
+- 17th member's threads: [discussion 523527](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/523527)
+- Leak threads: [524079](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/524079), [524374](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/524374), [524356](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/524356)
+- [External data thread](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/499756)
+- [whak's request](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/524181)
+
+**Code**
+
+- 1st, BlackPearl: [GitHub repo](https://github.com/shyoulala/LMSYS_BlackPearl)
+- 2nd, [Rist] pref: [GitHub repo](https://github.com/tascj/kaggle-lmsys-chatbot-arena)
+- 3rd, In The Arena: [GitHub repo (mtenenholtz)](https://github.com/mtenenholtz/lmsys-chatbot-arena-solution), [GitHub repo (rbiswasfc)](https://github.com/rbiswasfc/lmsys-arena)
+- 5th, Team Danube: [inference notebook](https://www.kaggle.com/code/philippsinger/cool-crab-v44-rev-ff-sub/)
+- 16th, Chris Deotte: [training notebook 1 of 3](https://www.kaggle.com/code/cdeotte/16th-place-train-1-of-3)
+- 18th, Shelton: [inference notebook](https://www.kaggle.com/code/faykudbq/18th-inference-gemma2-max-length-2100-tta)
+- 19th, MRIC: [weights on Hugging Face](https://huggingface.co/RoschildRui/LMSYS_Gemma2_QLoRA_ft)
+
+**Papers and other sources**
+
+- Secondary (unverified hardware claim): [Nebius competition review](https://nebius.com/blog/posts/chatbot-arena-competition-review)

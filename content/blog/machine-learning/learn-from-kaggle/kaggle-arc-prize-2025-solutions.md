@@ -119,7 +119,7 @@ Private percentages from the Kaggle API (2026-10-28). Seven of the 20 published 
 | 5 | Guillermo Barbadillo @ Veridas | 6.53 | 5 (11.94) | ARChitects-2024 with per-task TTT on 4 GPUs; research on search-and-learn | [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/exploring-the-combination-of-search-and-learn-for) |
 | 6 | ippeiogawa | 6.25 | 7 (10.28) | ARChitects-2024, 24 TTT epochs, DFS top_k 4, picked consistent subs | [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/lb10-00-with-small-change-to-2024architects) |
 | 7 | Ggmam1 | 6.25 | 55 (7.08) | unknown | no writeup |
-| 8 | rxe | 6.11 | 6 (10.42) | ARChitects-2024 as master/worker per-task TTT, tweaked DFS | [notebook](https://www.kaggle.com/code/albartrose/10-4-notebook-arcitects-tweaked) |
+| 8 | rxe | 6.11 | 6 (10.42) | ARChitects-2024 as master/worker per-task TTT, tweaked DFS | no writeup; [notebook](https://www.kaggle.com/code/albartrose/10-4-notebook-arcitects-tweaked) |
 | 9 | Abdelmoneim Desouki | 5.83 | 33 (7.50) | unknown | no writeup |
 | 10 | Boiled-Sweet-Potato | 5.69 | 48 (7.08) | unknown | no writeup |
 | 11 | MenghaoZhao | 5.42 | 18 (7.92) | unknown | no writeup |
@@ -374,19 +374,36 @@ Almost every negative result spends test-time compute on reasoning (code generat
 
 Sibling posts cover the other ARC-shaped competitions: [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions) (shortest program per ARC task) and [NeuroGolf 2026](/blog/machine-learning/learn-from-kaggle/kaggle-neurogolf-2026-solutions) (smallest network). ARC Prize 2026 gets its own post once it closes.
 
-## Sources
+## References
 
-- Competition page: https://www.kaggle.com/competitions/arc-prize-2025
-- Host results analysis: https://arcprize.org/blog/arc-prize-2025-results-analysis ; technical report arXiv 2601.10904
-- 1st, NVARC: https://www.kaggle.com/competitions/arc-prize-2025/writeups/nvarc ; code https://github.com/1ytic/NVARC ; forum topics https://www.kaggle.com/competitions/arc-prize-2025/discussion/614436 , https://www.kaggle.com/competitions/arc-prize-2025/discussion/615018 , https://www.kaggle.com/competitions/arc-prize-2025/discussion/652927
-- 2nd, the ARChitects: https://www.kaggle.com/competitions/arc-prize-2025/writeups/the-architects-solution-2025 ; report https://lambdalabsml.github.io/ARC2025_Solution_by_the_ARChitects/
-- 3rd, MindsAI & Tufa Labs: https://www.kaggle.com/competitions/arc-prize-2025/writeups/mindsai-and-tufa-labs-arc-prize-2025-solution ; PDF https://github.com/jcole75/arc_2025_mindsai/blob/main/MindsAI_Tufa_Labs_2025_Solution.pdf ; dataset https://huggingface.co/datasets/mindware/arc-agi-mega ; arXiv 2506.14276
-- 4th, Lonnie: https://www.kaggle.com/competitions/arc-prize-2025/writeups/arc-prize-2025-competition-writeup-5th-place ; notebook https://www.kaggle.com/code/lonnieqin/lb-5-83-baseline-from-1st-place-of-2024
-- 5th, Guillermo Barbadillo: https://www.kaggle.com/competitions/arc-prize-2025/writeups/exploring-the-combination-of-search-and-learn-for ; https://ironbar.github.io/arc25/05_Solution_Summary/
-- 6th, ippeiogawa: https://www.kaggle.com/competitions/arc-prize-2025/writeups/lb10-00-with-small-change-to-2024architects
-- 8th, rxe: https://www.kaggle.com/code/albartrose/10-4-notebook-arcitects-tweaked
-- 18th, sanyul (notebook): https://www.kaggle.com/code/sanyul/lb-5-83-baseline-from-1st-place-of-2024
-- 20th, boristown team (notebook): https://www.kaggle.com/code/boristown/baseline-from-1st-place-of-2024
-- Root public notebook, the ARChitects 2024: https://www.kaggle.com/code/dfranzen/arc-prize-2024-solution-by-the-architects
-- Test set edits: https://www.kaggle.com/competitions/arc-prize-2025/discussion/573301 ; changelog https://github.com/arcprize/ARC-AGI-2/blob/main/changelog.md
-- Ranks 7, 9 to 17 and 19: no writeup found.
+**Competition**
+
+- [ARC Prize 2025 competition page](https://www.kaggle.com/competitions/arc-prize-2025)
+- [Test set edits announcement](https://www.kaggle.com/competitions/arc-prize-2025/discussion/573301)
+- [ARC-AGI-2 changelog](https://github.com/arcprize/ARC-AGI-2/blob/main/changelog.md)
+
+**Writeups by rank**
+
+- 1st, NVARC: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/nvarc); forum topics [614436](https://www.kaggle.com/competitions/arc-prize-2025/discussion/614436), [615018](https://www.kaggle.com/competitions/arc-prize-2025/discussion/615018), [652927](https://www.kaggle.com/competitions/arc-prize-2025/discussion/652927)
+- 2nd, the ARChitects: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/the-architects-solution-2025); [report](https://lambdalabsml.github.io/ARC2025_Solution_by_the_ARChitects/)
+- 3rd, MindsAI & Tufa Labs: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/mindsai-and-tufa-labs-arc-prize-2025-solution); [solution PDF](https://github.com/jcole75/arc_2025_mindsai/blob/main/MindsAI_Tufa_Labs_2025_Solution.pdf)
+- 4th, Lonnie: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/arc-prize-2025-competition-writeup-5th-place)
+- 5th, Guillermo Barbadillo: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/exploring-the-combination-of-search-and-learn-for); [solution summary](https://ironbar.github.io/arc25/05_Solution_Summary/)
+- 6th, ippeiogawa: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/lb10-00-with-small-change-to-2024architects)
+- Ranks 7 to 20: no writeup found (8th, 18th and 20th published notebooks, listed under Code).
+
+**Code**
+
+- 1st, NVARC: [1ytic/NVARC](https://github.com/1ytic/NVARC)
+- 4th, Lonnie: [notebook](https://www.kaggle.com/code/lonnieqin/lb-5-83-baseline-from-1st-place-of-2024)
+- 8th, rxe: [notebook](https://www.kaggle.com/code/albartrose/10-4-notebook-arcitects-tweaked)
+- 18th, sanyul: [notebook](https://www.kaggle.com/code/sanyul/lb-5-83-baseline-from-1st-place-of-2024)
+- 20th, boristown team: [notebook](https://www.kaggle.com/code/boristown/baseline-from-1st-place-of-2024)
+- Root public notebook, the ARChitects 2024: [notebook](https://www.kaggle.com/code/dfranzen/arc-prize-2024-solution-by-the-architects)
+
+**Papers and other sources**
+
+- [ARC Prize 2025 results analysis](https://arcprize.org/blog/arc-prize-2025-results-analysis), host blog
+- [ARC Prize 2025 technical report, arXiv 2601.10904](https://arxiv.org/abs/2601.10904)
+- [MindsAI ARC paper, arXiv 2506.14276](https://arxiv.org/abs/2506.14276)
+- [mindware/arc-agi-mega](https://huggingface.co/datasets/mindware/arc-agi-mega), MindsAI dataset

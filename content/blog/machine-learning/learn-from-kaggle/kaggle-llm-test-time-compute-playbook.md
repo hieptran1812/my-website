@@ -325,17 +325,72 @@ A checklist for the next one:
 6. Evaluate time policies under several question orders.
 7. Submit the same notebook twice before trusting a half-point difference.
 
-## Sources
+## References
 
 Published competition posts in this series: [AIMO 1](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-1-solutions), [AIMO 2](/blog/machine-learning/learn-from-kaggle/aimo-progress-prize-2-published-solutions), [AIMO 3](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-3-solutions), [ARC 2024](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2024-solutions), [ARC 2025](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions), [Jigsaw Rules](/blog/machine-learning/learn-from-kaggle/kaggle-jigsaw-agile-community-rules-solutions), [Nemotron](/blog/machine-learning/learn-from-kaggle/kaggle-nvidia-nemotron-reasoning-challenge-solutions), [Drawing with LLMs](/blog/machine-learning/learn-from-kaggle/kaggle-drawing-with-llms-solutions).
 
-Writeups cited:
+**Competition**
 
-- AIMO 1: [Numina](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/numina-numina-1st-place-solution), [CMU_MATH](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/cmu-math-2nd-place-solution-all-code-and-datasets-), [after exams](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/after-exams-3rd-place-solution), [codeinter](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/codeinter-4th-place-solution)
-- AIMO 2: [NemoSkills](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/nemoskills-1st-place-solution-nemoskills), [imagination-research](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/572948), [Aliev](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573314), [sravn](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573671), [farsail](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573086), [arek-paterek](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/arek-paterek-20th-place-solution-generate-lots-of-)
-- AIMO 3: [Exalted Joseph](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/1st-place-solution-for-the-aimo3-competition), [varianceofx](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/2nd-place-solution-ai-mathematical-olympiad-prog), [SKobayak](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/3rd-place-solution-for-the-aimo3-competition), [TAMU-TACO](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/aimo3-tamu-taco-solution), [yemao ye](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/7th-place-solution-for-the-aimo3-competition)
-- ARC 2024: [the ARChitects paper](https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf), [Guillermo Barbadillo](https://www.kaggle.com/competitions/arc-prize-2024/writeups/guillermo-barbadillo-2nd-place-solution-for-the-ar), [William Wu](https://www.kaggle.com/competitions/arc-prize-2024/writeups/william-wu-4th-place-solution), [Nikola Hu](https://www.kaggle.com/competitions/arc-prize-2024/writeups/nikola-hu-sharing-my-arc-prize-2024-code-31-points)
-- ARC 2025: [NVARC](https://www.kaggle.com/competitions/arc-prize-2025/writeups/nvarc), [the ARChitects](https://www.kaggle.com/competitions/arc-prize-2025/writeups/the-architects-solution-2025), [MindsAI and Tufa Labs](https://www.kaggle.com/competitions/arc-prize-2025/writeups/mindsai-and-tufa-labs-arc-prize-2025-solution), [Lonnie](https://www.kaggle.com/competitions/arc-prize-2025/writeups/arc-prize-2025-competition-writeup-5th-place)
-- Jigsaw: [Guanshuo Xu](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613305), [Sergio Manuel Papadakis](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613324), [takaito / Muj!rush! / yukko / miyaki](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613506)
-- Nemotron: [NullSira](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/1st-place-solution)
-- Drawing with LLMs: [new team name](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581027), [WXYZ123](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581012)
+- [AI Mathematical Olympiad Progress Prize 1](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize)
+- [AI Mathematical Olympiad Progress Prize 2](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2)
+- [AI Mathematical Olympiad Progress Prize 3](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3)
+- [ARC Prize 2024](https://www.kaggle.com/competitions/arc-prize-2024)
+- [ARC Prize 2025](https://www.kaggle.com/competitions/arc-prize-2025)
+- [Jigsaw Agile Community Rules](https://www.kaggle.com/competitions/jigsaw-agile-community-rules)
+- [NVIDIA Nemotron Model Reasoning Challenge](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge)
+- [Drawing with LLMs](https://www.kaggle.com/competitions/drawing-with-llms)
+
+**Writeups by rank**
+
+AIMO 1:
+
+- 1st, Numina: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/numina-numina-1st-place-solution)
+- 2nd, CMU_MATH: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/cmu-math-2nd-place-solution-all-code-and-datasets-)
+- 3rd, after exams: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/after-exams-3rd-place-solution)
+- 4th, codeinter: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/codeinter-4th-place-solution)
+
+AIMO 2:
+
+- 1st, NemoSkills: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/nemoskills-1st-place-solution-nemoskills)
+- 2nd, imagination-research: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/572948)
+- 3rd, Aliev: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573314)
+- 4th, sravn: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573671)
+- 11th, farsail: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573086)
+- 20th, arek-paterek: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/arek-paterek-20th-place-solution-generate-lots-of-)
+
+AIMO 3:
+
+- 1st, Exalted Joseph: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/1st-place-solution-for-the-aimo3-competition)
+- 2nd, varianceofx: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/2nd-place-solution-ai-mathematical-olympiad-prog)
+- 3rd, SKobayak: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/3rd-place-solution-for-the-aimo3-competition)
+- 5th, TAMU-TACO: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/aimo3-tamu-taco-solution)
+- 7th, yemao ye: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/7th-place-solution-for-the-aimo3-competition)
+
+ARC Prize 2024:
+
+- 1st, the ARChitects: [paper](https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf)
+- 2nd, Guillermo Barbadillo: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/guillermo-barbadillo-2nd-place-solution-for-the-ar)
+- 4th, William Wu: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/william-wu-4th-place-solution)
+- 13th, Nikola Hu: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/nikola-hu-sharing-my-arc-prize-2024-code-31-points)
+
+ARC Prize 2025:
+
+- 1st, NVARC: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/nvarc)
+- 2nd, the ARChitects: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/the-architects-solution-2025)
+- 3rd, MindsAI and Tufa Labs: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/mindsai-and-tufa-labs-arc-prize-2025-solution)
+- 4th, Lonnie: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/arc-prize-2025-competition-writeup-5th-place)
+
+Jigsaw Agile Community Rules:
+
+- 1st, Guanshuo Xu: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613305)
+- 3rd, Sergio Manuel Papadakis: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613324)
+- 11th, takaito / Muj!rush! / yukko / miyaki: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613506)
+
+NVIDIA Nemotron Model Reasoning Challenge:
+
+- 1st, NullSira: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/1st-place-solution)
+
+Drawing with LLMs:
+
+- 1st, new team name: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581027)
+- 19th, WXYZ123: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581012)

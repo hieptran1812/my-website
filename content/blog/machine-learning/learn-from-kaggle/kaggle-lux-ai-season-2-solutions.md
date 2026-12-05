@@ -63,10 +63,10 @@ Ratings are the final leaderboard via Kaggle's API; families come from each writ
 | 3 | SiestaGuru | 2382.6 | Rules | C++ logic with ~1,500 parameters tuned by randomising them in self-play and following correlations | [writeup](https://www.kaggle.com/competitions/lux-ai-season-2/writeups/siestaguru-final-notes-and-parameter-tweaking) |
 | 4 | flg | 2342.5 | RL self-play | Seven actor heads, architecture picked by imitation, V-trace self-play, tiny net to fill the queue | [writeup](https://www.kaggle.com/competitions/lux-ai-season-2/writeups/flg-flg-s-approach-deep-reinforcement-learning-wit) |
 | 5 | Harm Buisman | 2272.6 | Unknown | No writeup found | no writeup |
-| 6 | Philipp Kostuch | 2180.3 | Rules | "Pure logic approach" | title only |
-| 7 | skyramp | 2115.4 | Imitation | "IL-based solution" | title only |
-| 8 | loh-maa | 2072.2 | Unknown | Not stated in the title | title only |
-| 10 | Deimos | 1930.1 | RL self-play | "Deimos's RL approach" | title only |
+| 6 | Philipp Kostuch | 2180.3 | Rules | "Pure logic approach" | no writeup (title only) |
+| 7 | skyramp | 2115.4 | Imitation | "IL-based solution" | no writeup (title only) |
+| 8 | loh-maa | 2072.2 | Unknown | Not stated in the title | no writeup (title only) |
+| 10 | Deimos | 1930.1 | RL self-play | "Deimos's RL approach" | no writeup (title only) |
 
 Rank 9 (MhalTeddy) is left out: no writeup was checked.
 
@@ -286,16 +286,34 @@ Side by side: ry_andy_'s planner yields 5 to 50+ steps in 2.9 seconds; flg's yie
 
 Season 2 is the high-water mark of the rules era in this series. In Season 3 the result flipped and deep RL took 1st and 2nd (the upcoming *Lux AI Season 3* post); flg reappears as 4th in the Pokémon TCG competition and 6th in Orbit Wars, both RL. For why games became RL's proving ground, see [RL for game playing, from Atari to AlphaGo](/blog/machine-learning/reinforcement-learning/rl-for-game-playing-atari-to-alphago) and [multi-agent RL fundamentals](/blog/machine-learning/reinforcement-learning/multi-agent-rl-fundamentals). Earlier, [Halite IV](/blog/machine-learning/learn-from-kaggle/kaggle-halite-iv-solutions) also went to rules after its winner tried RL first.
 
-## Sources
+## References
 
-- Competition: https://www.kaggle.com/competitions/lux-ai-season-2/overview and https://www.kaggle.com/competitions/lux-ai-season-2/leaderboard (final ratings via Kaggle's API)
-- Game specification: https://www.kaggle.com/competitions/lux-ai-season-2/overview/lux-ai-specifications
-- 1st, ry_andy_: https://www.kaggle.com/competitions/lux-ai-season-2/writeups/ry-andy-1st-place-solution, code https://github.com/ryandy/Lux-S2-public (Python) and https://github.com/ryandy/Lux-S2-neurips-public (NeurIPS edition, C++)
-- 2nd, Tigga: https://www.kaggle.com/competitions/lux-ai-season-2/writeups/tigga-yet-another-logic-bot
-- 3rd, SiestaGuru: https://www.kaggle.com/competitions/lux-ai-season-2/writeups/siestaguru-final-notes-and-parameter-tweaking
-- 4th, flg: https://www.kaggle.com/competitions/lux-ai-season-2/writeups/flg-flg-s-approach-deep-reinforcement-learning-wit
-- NeurIPS Stage 2: https://www.kaggle.com/competitions/lux-ai-season-2-neurips-stage-2/overview and https://www.kaggle.com/competitions/lux-ai-season-2-neurips-stage-2/leaderboard
-- NeurIPS Stage 2, 31st, Scott Goodfriend: https://www.kaggle.com/competitions/lux-ai-season-2-neurips-stage-2/writeups/scott-goodfriend-ppo-using-jux-lux-ai-season-2-neu, code https://github.com/sgoodfriend/rl-algo-impls and https://github.com/sgoodfriend/jux
-- NeurIPS 2023 presentation page (no speakers named): https://neurips.cc/virtual/2023/83972
-- Lux AI 2022 Beta: https://www.kaggle.com/competitions/lux-ai-2022-beta/leaderboard
-- Not found: writeups for the NeurIPS Stage 2 top three, and any writeup for 5th place (Harm Buisman).
+Final ratings come from Kaggle's API. Not found: writeups for the NeurIPS Stage 2 top three, and any writeup for 5th place (Harm Buisman).
+
+**Competition**
+
+- [Lux AI Season 2, overview](https://www.kaggle.com/competitions/lux-ai-season-2/overview)
+- [Lux AI Season 2, leaderboard](https://www.kaggle.com/competitions/lux-ai-season-2/leaderboard)
+- [Lux AI Season 2 game specification](https://www.kaggle.com/competitions/lux-ai-season-2/overview/lux-ai-specifications)
+- [Lux AI Season 2 NeurIPS Stage 2, overview](https://www.kaggle.com/competitions/lux-ai-season-2-neurips-stage-2/overview)
+- [Lux AI Season 2 NeurIPS Stage 2, leaderboard](https://www.kaggle.com/competitions/lux-ai-season-2-neurips-stage-2/leaderboard)
+- [Lux AI 2022 Beta, leaderboard](https://www.kaggle.com/competitions/lux-ai-2022-beta/leaderboard)
+
+**Writeups by rank**
+
+- 1st, ry_andy_: [writeup](https://www.kaggle.com/competitions/lux-ai-season-2/writeups/ry-andy-1st-place-solution)
+- 2nd, Tigga: [writeup](https://www.kaggle.com/competitions/lux-ai-season-2/writeups/tigga-yet-another-logic-bot)
+- 3rd, SiestaGuru: [writeup](https://www.kaggle.com/competitions/lux-ai-season-2/writeups/siestaguru-final-notes-and-parameter-tweaking)
+- 4th, flg: [writeup](https://www.kaggle.com/competitions/lux-ai-season-2/writeups/flg-flg-s-approach-deep-reinforcement-learning-wit)
+- NeurIPS Stage 2, 31st, Scott Goodfriend: [writeup](https://www.kaggle.com/competitions/lux-ai-season-2-neurips-stage-2/writeups/scott-goodfriend-ppo-using-jux-lux-ai-season-2-neu)
+
+**Code**
+
+- [ry_andy_ Lux S2 bot, Python (GitHub)](https://github.com/ryandy/Lux-S2-public)
+- [ry_andy_ Lux S2 NeurIPS edition, C++ (GitHub)](https://github.com/ryandy/Lux-S2-neurips-public)
+- [Scott Goodfriend rl-algo-impls (GitHub)](https://github.com/sgoodfriend/rl-algo-impls)
+- [Scott Goodfriend jux fork (GitHub)](https://github.com/sgoodfriend/jux)
+
+**Papers and other sources**
+
+- [NeurIPS 2023 presentation page (no speakers named)](https://neurips.cc/virtual/2023/83972)

@@ -213,13 +213,72 @@ Reach for a decoder classifier when the label needs reasoning over long, varied 
 
 Skip it for span tagging (PII) or surface-statistics signals (DAIGT), where encoders won. The sibling posts *Fitting big models in small GPUs*, *The test-time compute playbook* and *Metric exploits and shake-ups* go deeper on quantisation, TTA and leaderboard risk.
 
-## Sources
+## References
 
-- **LMSYS Chatbot Arena** (`kaggle.com/competitions/lmsys-chatbot-arena/discussion/<id>`): 1st 527629, 2nd 527685, 3rd 527766, 4th 529067, 5th 527669, 9th 527704, 13th 540876, 16th 527596, 18th 527595, 19th 528288 and 527651.
-- **WSDM Cup Multilingual Chatbot Arena** (`kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/<id>`): 1st 569902, 2nd 567948, 3rd 567584, 4th 568522, 5th 567856, 6th 567600, 7th 567589, 12th 567614.
-- **Kaggle LLM Science Exam** (`kaggle.com/competitions/kaggle-llm-science-exam/discussion/<id>`): 1st 446422 and 446240, 2nd 448256, 5th 446293, 6th 447647, 7th 447155, 13th 446231.
-- **LLM Detect AI Generated Text** (`kaggle.com/competitions/llm-detect-ai-generated-text/discussion/<id>`): 1st 473295 and 470121, 3rd 470333, 4th 470179, 12th 470396, 13th 470593.
-- **PII Data Detection** (`kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/<id>`): 5th 497306.
-- **Eedi Mining Misconceptions**: [1st](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/mth-101-1st-place-detailed-solution), [2nd](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/cqyr-2nd-place-solution), [5th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/ebi-ktr-5th-place-solution), [6th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/nikita-babich-6th-place-solution), [7th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/terekaerumasahmet-private-7th-public-2nd-place-sol), [8th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/yannan-chen-8th-place-solution), [9th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/study-hard-private-9th-public-7th-place-solution), [10th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/sayoulala-10st-place-solution-summary), [14th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/eeee-rsi-14th-place-solution).
-- **MAP Charting Student Math Misunderstandings**: [1st](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/1st-place-solution), [2nd](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map2025-private-and-public-2nd), [5th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/5th-place-solution), [7th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-7th-public-10th-place-solution), [8th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/8th-place-solution), [9th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/9th-place-solution), [10th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/10th-place-solution), [12th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/12th-place-solution).
-- **Jigsaw Agile Community Rules** (`kaggle.com/competitions/jigsaw-agile-community-rules/discussion/<id>`): 1st 613305, 5th 613421, 6th 613150, 8th 613195, 11th 613506, 15th 613611, 17th 613071.
+**Competition**
+
+- [LMSYS Chatbot Arena](https://www.kaggle.com/competitions/lmsys-chatbot-arena)
+- [WSDM Cup Multilingual Chatbot Arena](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena)
+- [Kaggle LLM Science Exam](https://www.kaggle.com/competitions/kaggle-llm-science-exam)
+- [LLM Detect AI Generated Text](https://www.kaggle.com/competitions/llm-detect-ai-generated-text)
+- [PII Data Detection](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data)
+- [Eedi Mining Misconceptions](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics)
+- [MAP Charting Student Math Misunderstandings](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings)
+- [Jigsaw Agile Community Rules](https://www.kaggle.com/competitions/jigsaw-agile-community-rules)
+
+**Writeups by rank**
+
+- LMSYS Chatbot Arena, 1st, BlackPearl: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527629)
+- LMSYS Chatbot Arena, 2nd, [Rist] pref: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527685)
+- LMSYS Chatbot Arena, 3rd, In The Arena: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527766)
+- LMSYS Chatbot Arena, 4th, CAST: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/529067)
+- LMSYS Chatbot Arena, 5th, Team Danube: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527669)
+- LMSYS Chatbot Arena, 9th, Ebi: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527704)
+- LMSYS Chatbot Arena, 13th, gpt2-chatbot-which-trusted-cv: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/540876)
+- LMSYS Chatbot Arena, 16th, Chris Deotte: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527596)
+- LMSYS Chatbot Arena, 18th, Shelton: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527595)
+- LMSYS Chatbot Arena, 19th, MRIC: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/528288), [part 2](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527651)
+- WSDM Cup Multilingual Chatbot Arena, 1st, whitefebruary: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/569902)
+- WSDM Cup Multilingual Chatbot Arena, 2nd, zhudong1949: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567948)
+- WSDM Cup Multilingual Chatbot Arena, 3rd, PLaMo 1000000B: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567584)
+- WSDM Cup Multilingual Chatbot Arena, 4th, HKUST-GZ DSA KiMi Lab: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/568522)
+- WSDM Cup Multilingual Chatbot Arena, 5th, Just doing: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567856)
+- WSDM Cup Multilingual Chatbot Arena, 6th, Oh Your Mercy Never Fails: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567600)
+- WSDM Cup Multilingual Chatbot Arena, 7th, Team Turing: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567589)
+- WSDM Cup Multilingual Chatbot Arena, 12th, monsaraida: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567614)
+- Kaggle LLM Science Exam, 1st, Team H2O LLM Studio: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446422), [part 2](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446240)
+- Kaggle LLM Science Exam, 2nd, lytic: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/448256)
+- Kaggle LLM Science Exam, 5th, Preferred ChattyKids: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446293)
+- Kaggle LLM Science Exam, 6th, RAG to riches: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/447647)
+- Kaggle LLM Science Exam, 7th, days: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/447155)
+- Kaggle LLM Science Exam, 13th, kurupical: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446231)
+- LLM Detect AI Generated Text, 1st, Udbhav Bamba, Raja Biswas, Nicholas Broad: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/473295), [part 2](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470121)
+- LLM Detect AI Generated Text, 3rd, nlp team: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470333)
+- LLM Detect AI Generated Text, 4th, Ertugrul & Chase: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470179)
+- LLM Detect AI Generated Text, 12th, Uesugi Erii: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470396)
+- LLM Detect AI Generated Text, 13th, RB: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470593)
+- PII Data Detection, 5th, R & T & M: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497306)
+- Eedi Mining Misconceptions, 1st, MTH 101: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/mth-101-1st-place-detailed-solution)
+- Eedi Mining Misconceptions, 2nd, CQYR: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/cqyr-2nd-place-solution)
+- Eedi Mining Misconceptions, 5th, Ebi & ktr: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/ebi-ktr-5th-place-solution)
+- Eedi Mining Misconceptions, 6th, Nikita Babich: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/nikita-babich-6th-place-solution)
+- Eedi Mining Misconceptions, 7th, terekaerumasahmet: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/terekaerumasahmet-private-7th-public-2nd-place-sol)
+- Eedi Mining Misconceptions, 8th, Yannan Chen: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/yannan-chen-8th-place-solution)
+- Eedi Mining Misconceptions, 9th, Study Hard: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/study-hard-private-9th-public-7th-place-solution)
+- Eedi Mining Misconceptions, 10th, sayoulala: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/sayoulala-10st-place-solution-summary)
+- Eedi Mining Misconceptions, 14th, eeee: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/eeee-rsi-14th-place-solution)
+- MAP Charting Student Math Misunderstandings, 1st, tascj: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/1st-place-solution)
+- MAP Charting Student Math Misunderstandings, 2nd, looking for remote job: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map2025-private-and-public-2nd)
+- MAP Charting Student Math Misunderstandings, 5th, Naoism: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/5th-place-solution)
+- MAP Charting Student Math Misunderstandings, 7th, S T I T Y: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-7th-public-10th-place-solution)
+- MAP Charting Student Math Misunderstandings, 8th, Takashi Someya: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/8th-place-solution)
+- MAP Charting Student Math Misunderstandings, 9th, kanto-kaggler: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/9th-place-solution)
+- MAP Charting Student Math Misunderstandings, 10th, Liwen Zheng: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/10th-place-solution)
+- MAP Charting Student Math Misunderstandings, 12th, Eisuke Okuda: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/12th-place-solution)
+- Jigsaw Agile Community Rules, 1st, Guanshuo Xu: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613305)
+- Jigsaw Agile Community Rules, 5th, Flash: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613421)
+- Jigsaw Agile Community Rules, 6th, ducnh279: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613150)
+- Jigsaw Agile Community Rules, 8th, Reddit comment moderators: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613195)
+- Jigsaw Agile Community Rules, 11th, takaito/Muj!rush!/yukko/miyaki: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613506)
+- Jigsaw Agile Community Rules, 15th, hasibirok0 / kfsky / Kinosuke: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613611)
+- Jigsaw Agile Community Rules, 17th, Ebi: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613071)

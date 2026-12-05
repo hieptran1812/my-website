@@ -395,22 +395,42 @@ No shake-up: with a 100% public board, final rank equals public rank for every t
 - Run an LLM loop for breadth, with a memory of failed ideas and fresh sandboxes.
 - Spend human hours on reformulations where the gap to the public best is largest. The [NeuroGolf 2026 post](/blog/machine-learning/learn-from-kaggle/kaggle-neurogolf-2026-solutions) covers the sequel, where what is minimised is a neural network.
 
-## Sources
+## References
 
-- Competition: https://www.kaggle.com/competitions/google-code-golf-2025 ; repository index (c-number): https://www.kaggle.com/competitions/google-code-golf-2025/discussion/613968
-- 1st, Code Golf International: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/cgi), [topic 614092](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/614092), [code](https://github.com/Seek64/NeurIPS-Code-Golf-2025)
-- 2nd, jailctf merger: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/solution), [topic 618673](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/618673), [repositories](https://github.com/orgs/jailctf-merger-goog-golf/repositories)
-- 3rd, ox jam!: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/3rd-place-submission-ox-jam), [code](https://github.com/xsot/google-code-golf-2025), [pysearch](https://github.com/lynn/pysearch)
-- 4th, FuunAgent: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/parallel-sampling-rule-based-prompt-generation), [dashboard](https://gcgc.pages.dev/)
-- 5th, HIMAGINE THE FUTURE.: [writeup (topic 614225)](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/614225), [code](https://github.com/key-moon/golf)
-- 6th, Theoretical Syntax Golfers: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/6th-place-solution-for-google-code-golf-championsh), [visualiser](https://github.com/Yosshi999/ARCGolfVisualizer)
-- 7th, LogicLynx: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/7th-place-write-up-logiclynx), [code](https://github.com/shunsuke-toba/kaggle-google-code-golf-2025/)
-- 8th, import itertools: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/8th-place-write-up-import-itertools), [summary](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/614376), [code](https://github.com/Natanaelel/GoogleCodeGolf2025)
-- 9th, Santa Golf Club 2500: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/9th-place-write-up), [code](https://github.com/4eta/google-code-golf-2025)
-- 10th, lv1.dev: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/solution-for-arc-golf-lv1-dev), [code](https://github.com/lv1-dev/google-code-golf-2025)
-- 13th (boristown), hints notebook: https://www.kaggle.com/code/boristown/agi-chinese-hints-for-all-400-tasks
-- 14th, ALE-Agent: [code](https://github.com/SakanaAI/google-code-golf-2025)
-- 15th, santa2024: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/15th-place-solution), [compression notebook](https://www.kaggle.com/code/denden12/golf-compress-all)
-- 16th, mystery+bono+Lucien: [README](https://github.com/m5t0/google-code-golf-2025)
+**Competition**
+
+- [Google Code Golf Championship 2025 competition page](https://www.kaggle.com/competitions/google-code-golf-2025)
+- [Repository index (c-number)](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/613968)
+
+**Writeups by rank**
+
+- 1st, Code Golf International: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/cgi), [topic 614092](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/614092)
+- 2nd, jailctf merger: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/solution), [topic 618673](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/618673)
+- 3rd, ox jam!: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/3rd-place-submission-ox-jam)
+- 4th, FuunAgent: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/parallel-sampling-rule-based-prompt-generation)
+- 5th, HIMAGINE THE FUTURE.: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/himagine-the-future-5th-place-writeup), [topic 614225](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/614225)
+- 6th, Theoretical Syntax Golfers: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/6th-place-solution-for-google-code-golf-championsh)
+- 7th, LogicLynx: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/7th-place-write-up-logiclynx)
+- 8th, import itertools: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/8th-place-write-up-import-itertools), [summary](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/614376)
+- 9th, Santa Golf Club 2500: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/9th-place-write-up)
+- 10th, lv1.dev: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/solution-for-arc-golf-lv1-dev)
+- 15th, santa2024: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/15th-place-solution)
 - 19th, Team (Yuchen20 part): [post](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/614729), [blog](https://yuchen-mao.vercel.app/blog/google-code-golf)
 - Threads: [by hand or by LLM?](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/608310), [task scores](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/596679), [scoring exploit](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/597956), [patch](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/599368), [pause releases](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/613583), [TOP 78 Tricks](https://www.kaggle.com/competitions/google-code-golf-2025/discussion/614082)
+
+**Code**
+
+- 1st, Code Golf International: [GitHub repo](https://github.com/Seek64/NeurIPS-Code-Golf-2025)
+- 2nd, jailctf merger: [GitHub repositories](https://github.com/orgs/jailctf-merger-goog-golf/repositories)
+- 3rd, ox jam!: [GitHub repo](https://github.com/xsot/google-code-golf-2025), [pysearch](https://github.com/lynn/pysearch)
+- 4th, FuunAgent: [dashboard](https://gcgc.pages.dev/)
+- 5th, HIMAGINE THE FUTURE.: [GitHub repo](https://github.com/key-moon/golf)
+- 6th, Theoretical Syntax Golfers: [ARCGolfVisualizer](https://github.com/Yosshi999/ARCGolfVisualizer)
+- 7th, LogicLynx: [GitHub repo](https://github.com/shunsuke-toba/kaggle-google-code-golf-2025/)
+- 8th, import itertools: [GitHub repo](https://github.com/Natanaelel/GoogleCodeGolf2025)
+- 9th, Santa Golf Club 2500: [GitHub repo](https://github.com/4eta/google-code-golf-2025)
+- 10th, lv1.dev: [GitHub repo](https://github.com/lv1-dev/google-code-golf-2025)
+- 13th, 暗黑AGI (boristown): [hints for all 400 tasks notebook](https://www.kaggle.com/code/boristown/agi-chinese-hints-for-all-400-tasks)
+- 14th, ALE-Agent: [GitHub repo](https://github.com/SakanaAI/google-code-golf-2025)
+- 15th, santa2024: [compression notebook](https://www.kaggle.com/code/denden12/golf-compress-all)
+- 16th, mystery+bono+Lucien: [README](https://github.com/m5t0/google-code-golf-2025)

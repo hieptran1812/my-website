@@ -313,27 +313,35 @@ The first row is the strangest and most consistent: a reader trained on clean co
 
 Same lens, other levers: [Detect AI Generated Text](/blog/machine-learning/learn-from-kaggle/kaggle-detect-ai-generated-text-solutions), [Prompt Recovery](/blog/machine-learning/learn-from-kaggle/kaggle-llm-prompt-recovery-solutions), [LMSYS Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) and [WSDM Cup Multilingual Arena](/blog/machine-learning/learn-from-kaggle/kaggle-wsdm-cup-multilingual-arena-solutions).
 
-## Sources
+## References
 
-Competition: https://www.kaggle.com/competitions/kaggle-llm-science-exam (ranks and scores from Kaggle's leaderboard API). Top-20 writeups:
+**Competition**
 
-- 1st Team H2O LLM Studio: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446422 and https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446240 (code: h2oai/h2o-llmstudio PR #449)
-- 2nd lytic: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/448256
-- 3rd Podpall: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446358
-- 4th Preferred Scantron: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446307
-- 5th Preferred ChattyKids: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446293
-- 6th RAG to riches: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/447647 and https://github.com/rbiswasfc/llm-science-exam
-- 7th days: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/447155
-- 10th kami: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446248
-- 11th ScienceGPT: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446660
-- 12th kaggle is few shot learner: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446301
-- 13th kurupical: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446231
-- 14th Maxim Tsygankov: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446484
-- 15th Life is full of surprise: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446816
-- 17th Sadge: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446242
-- 18th Chan Kha Vu: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446261
-- 19th steubk: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446395
-- 20th SkyFish Up Up: https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/448114
+- [Kaggle - LLM Science Exam competition page](https://www.kaggle.com/competitions/kaggle-llm-science-exam) (ranks and scores from Kaggle's leaderboard API)
+
+**Writeups by rank**
+
+- 1st, Team H2O LLM Studio: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446422), [second post](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446240)
+- 2nd, lytic: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/448256)
+- 3rd, Podpall: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446358)
+- 4th, Preferred Scantron: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446307)
+- 5th, Preferred ChattyKids: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446293)
+- 6th, RAG to riches: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/447647)
+- 7th, days: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/447155)
+- 10th, kami: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446248)
+- 11th, ScienceGPT: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446660)
+- 12th, kaggle is few shot learner: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446301)
+- 13th, kurupical: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446231)
+- 14th, Maxim Tsygankov: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446484)
+- 15th, Life is full of surprise: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446816)
+- 17th, Sadge: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446242)
+- 18th, Chan Kha Vu: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446261)
+- 19th, steubk: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446395)
+- 20th, SkyFish Up Up: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/448114)
 - 8th TT, 9th SUSTech BDI, 16th CSP: no writeup found
+- Other threads: [CPMP](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446232), [disqualification](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446797), [Radek Osmulski](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/426174), [Chris Deotte](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/436383), [simjeg](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/440620), [Mohammadreza Banaei](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/442595)
 
-Other threads: CPMP https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446232; disqualification https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446797; Radek Osmulski https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/426174; Chris Deotte https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/436383; simjeg https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/440620; Mohammadreza Banaei https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/442595.
+**Code**
+
+- 1st, Team H2O LLM Studio: [h2oai/h2o-llmstudio PR #449](https://github.com/h2oai/h2o-llmstudio/pull/449)
+- 6th, RAG to riches: [GitHub repo](https://github.com/rbiswasfc/llm-science-exam)

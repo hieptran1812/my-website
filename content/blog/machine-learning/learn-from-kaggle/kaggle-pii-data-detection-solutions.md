@@ -331,23 +331,43 @@ Read the Faker row next to 4th and 6th, whose data recipes depend on Faker. One 
 
 Related posts in this series: [Eedi: mining misconceptions](/blog/machine-learning/learn-from-kaggle/kaggle-eedi-mining-misconceptions-solutions) and [MAP: student math misunderstandings](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions) cover two more education-data competitions where synthetic data mattered, and [LMSYS Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) shows the opposite regime, where fitting a bigger model into the notebook was the lever.
 
-## Sources
+## References
 
-- Competition page: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data
-- 1st: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497374; code https://github.com/bogoconic1/pii-detection-1st-place
-- 2nd: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497352
-- 3rd: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497482; code https://github.com/srai9/pii-data-detection-3rd-place-solution
-- 4th: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497367
-- 5th: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497306
-- 6th: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/498304
-- 7th: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497310
-- 8th: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497323
-- 9th: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497177; code https://github.com/nbroad1881/pii-data-detection
-- 11th (trick only): https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497184
-- 12th: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/498130
-- 13th: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497371; code https://github.com/okumura2997/kaggle-pii-solution
-- 14th: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497968
-- 18th (titled "19th"): https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497266
-- "20th" post by jarvisai7, not on the final board: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497405
+**Competition**
+
+- [The Learning Agency Lab: PII Data Detection competition page](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data)
+
+**Writeups by rank**
+
+- 1st, Fold Zero: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497374)
+- 2nd, dott: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497352)
+- 3rd, Rai: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497482)
+- 4th, Luca Massaron and team: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497367)
+- 5th, R & T & M: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497306)
+- 6th, Yusuke Nakayama: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/498304)
+- 7th, Mike & Wasjaip: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497310)
+- 8th, Amed: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497323)
+- 9th, Nicholas Broad: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497177)
+- 11th, I, C, S, J (trick only): [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497184)
+- 12th, GoGo: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/498130)
+- 13th, Yuki Okumura: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497371)
+- 14th, M & Y & K: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497968)
+- 18th, Dileep Jayamal (titled "19th"): [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497266)
+- "20th" post by jarvisai7, not on the final board: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497405)
 - No writeup found: 10th DarioAr, 15th Team Espresso, 16th Falcon&takaito, 17th bird, 19th Gleb Anferov, 20th JungleBeastDS
-- Forum threads: external datasets https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/473139; Mixtral essays https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/472221; 4,400 generated texts https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/469493; truncation https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/473011; no PHONE_NUM on public https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/480067; metric fix https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/483538
+
+**Code**
+
+- 1st: [bogoconic1/pii-detection-1st-place](https://github.com/bogoconic1/pii-detection-1st-place)
+- 3rd: [srai9/pii-data-detection-3rd-place-solution](https://github.com/srai9/pii-data-detection-3rd-place-solution)
+- 9th: [nbroad1881/pii-data-detection](https://github.com/nbroad1881/pii-data-detection)
+- 13th: [okumura2997/kaggle-pii-solution](https://github.com/okumura2997/kaggle-pii-solution)
+
+**Papers and other sources**
+
+- Forum thread: [external datasets](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/473139)
+- Forum thread: [Mixtral essays](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/472221)
+- Forum thread: [4,400 generated texts](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/469493)
+- Forum thread: [truncation](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/473011)
+- Forum thread: [no PHONE_NUM on public](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/480067)
+- Forum thread: [metric fix](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/483538)

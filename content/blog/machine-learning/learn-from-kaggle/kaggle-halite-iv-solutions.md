@@ -293,15 +293,34 @@ Because late submissions were not possible, Kaggle opened a knowledge-only Playg
 
 Halite set the pattern for the first era: when units multiply and reward is shared, rules and imitation win. The Toad Brigade team (upcoming *Lux AI Season 1* post) started that competition with rules because rules had won Halite, and within a month a single network commanding every unit beat them: the direct answer to the wall Tom hit. Background: [RL for game playing, from Atari to AlphaGo](/blog/machine-learning/reinforcement-learning/rl-for-game-playing-atari-to-alphago).
 
-## Sources
+## References
 
-- Competition: https://www.kaggle.com/competitions/halite (dates, team counts, prize and rules pages, final leaderboard via Kaggle's API)
-- Playground Edition: https://www.kaggle.com/competitions/halite-iv-playground-edition
-- Organiser recap and curated writeup list: https://www.kaggle.com/competitions/halite/discussion/186290
-- Community compilation: https://www.kaggle.com/competitions/halite/discussion/184028
-- 1st, Tom Van de Wiele: https://www.kaggle.com/competitions/halite/discussion/183543 and https://github.com/ttvand/Halite
-- 2nd, Raine Force: https://www.kaggle.com/competitions/halite/writeups/raine-force-raine-force-writeup-2nd-place-solution (originally discussion/186032) and https://github.com/viewlagoon/HaliteRaineForce
-- 4th, Uninstall LoL: https://www.kaggle.com/competitions/halite/discussion/183727 and https://github.com/0Zeta/HaliteIV-Bot
-- 5th, Leukocyte: https://www.kaggle.com/competitions/halite/discussion/183704 and https://github.com/panpanzhouhouston/HaliteIV
-- 6th, mzotkiew: https://www.kaggle.com/competitions/halite/discussion/185865 and https://github.com/mzotkiew/Halite-IV
-- 8th, KhaVo Dan Gilles Robga Tung: https://www.kaggle.com/competitions/halite/discussion/183312 and https://github.com/digitalspecialists/halite4
+**Competition**
+
+- [Halite IV: competition page](https://www.kaggle.com/competitions/halite) (dates, team counts, prize and rules pages, final leaderboard via Kaggle's API)
+- [Halite IV Playground Edition](https://www.kaggle.com/competitions/halite-iv-playground-edition)
+- [Organiser recap and curated writeup list](https://www.kaggle.com/competitions/halite/discussion/186290)
+- [Community compilation of writeups](https://www.kaggle.com/competitions/halite/discussion/184028)
+
+**Writeups by rank**
+
+- 1st, Tom Van de Wiele: [writeup](https://www.kaggle.com/competitions/halite/discussion/183543)
+- 2nd, Raine Force: [writeup](https://www.kaggle.com/competitions/halite/writeups/raine-force-raine-force-writeup-2nd-place-solution) (originally discussion/186032)
+- 3rd, convexOptimization: no writeup
+- 4th, Uninstall LoL: [writeup](https://www.kaggle.com/competitions/halite/discussion/183727)
+- 5th, Leukocyte: [writeup](https://www.kaggle.com/competitions/halite/discussion/183704)
+- 6th, mzotkiew: [writeup](https://www.kaggle.com/competitions/halite/discussion/185865)
+- 8th, KhaVo Dan Gilles Robga Tung: [writeup](https://www.kaggle.com/competitions/halite/discussion/183312)
+
+**Code**
+
+- 1st, Tom Van de Wiele: [ttvand/Halite](https://github.com/ttvand/Halite)
+- 2nd, Raine Force: [viewlagoon/HaliteRaineForce](https://github.com/viewlagoon/HaliteRaineForce)
+- 4th, Uninstall LoL: [0Zeta/HaliteIV-Bot](https://github.com/0Zeta/HaliteIV-Bot)
+- 5th, Leukocyte: [panpanzhouhouston/HaliteIV](https://github.com/panpanzhouhouston/HaliteIV)
+- 6th, mzotkiew: [mzotkiew/Halite-IV](https://github.com/mzotkiew/Halite-IV)
+- 8th, KhaVo Dan Gilles Robga Tung: [digitalspecialists/halite4](https://github.com/digitalspecialists/halite4)
+
+**Papers and other sources**
+
+- No papers or outside sources are cited beyond the writeups and repositories above.

@@ -259,15 +259,30 @@ Straight from the writeups:
 
 LiamK and IsaiahP had just finished 2nd in Hungry Geese with behaviour cloning plus MCTS; here they won with pure RL. The upcoming *Kore 2022* and *Lux AI Season 2* posts show the light swinging back to rules for a while, so this result is a first proof, not the end of the argument. Background for the bigger picture: [RL for game playing, from Atari to AlphaGo](/blog/machine-learning/reinforcement-learning/rl-for-game-playing-atari-to-alphago).
 
-## Sources
+## References
 
-- Competition: https://www.kaggle.com/competitions/lux-ai-2021 (dates, team counts, prize, rules and final leaderboard via Kaggle's API)
-- Organiser recap: https://www.kaggle.com/competitions/lux-ai-2021/discussion/296519
-- Community writeup summary: https://www.kaggle.com/competitions/lux-ai-2021/discussion/294459
-- Best rules-based agent thread: https://www.kaggle.com/competitions/lux-ai-2021/discussion/293953
-- 1st, Toad Brigade: https://www.kaggle.com/competitions/lux-ai-2021/writeups/toad-brigade-toad-brigade-s-approach-deep-reinforc (originally discussion/294993) and https://github.com/IsaiahPressman/Kaggle_Lux_AI_2021
-- 2nd, RL is all you need: https://www.kaggle.com/competitions/lux-ai-2021/writeups/rl-is-all-you-need-rliayn-s-approach-online-deep-r (originally discussion/300844)
-- 4th, Team Durrett: https://www.kaggle.com/competitions/lux-ai-2021/writeups/team-durrett-4th-solution-team-durrett-il-from-mul (originally discussion/296938) and https://github.com/takuwwwo/LuxAI
-- 5th, ironbar: https://www.kaggle.com/competitions/lux-ai-2021/discussion/293911 and https://github.com/ironbar/luxai
-- 6th, nosound: https://www.kaggle.com/competitions/lux-ai-2021/discussion/293776
-- 8th, A.Saito: https://www.kaggle.com/competitions/lux-ai-2021/discussion/294603
+**Competition**
+
+- [Lux AI Season 1 competition page](https://www.kaggle.com/competitions/lux-ai-2021) (dates, team counts, prize, rules and final leaderboard via Kaggle's API)
+- [Organiser recap](https://www.kaggle.com/competitions/lux-ai-2021/discussion/296519)
+
+**Writeups by rank**
+
+- 1st, Toad Brigade: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/writeups/toad-brigade-toad-brigade-s-approach-deep-reinforc) ([original thread](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294993))
+- 2nd, RL is all you need: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/writeups/rl-is-all-you-need-rliayn-s-approach-online-deep-r) ([original thread](https://www.kaggle.com/competitions/lux-ai-2021/discussion/300844))
+- 3rd, skyramp: no writeup
+- 4th, Team Durrett: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/writeups/team-durrett-4th-solution-team-durrett-il-from-mul) ([original thread](https://www.kaggle.com/competitions/lux-ai-2021/discussion/296938))
+- 5th, ironbar: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293911)
+- 6th, nosound: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293776)
+- 8th, A.Saito: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294603)
+
+**Code**
+
+- 1st, Toad Brigade: [IsaiahPressman/Kaggle_Lux_AI_2021](https://github.com/IsaiahPressman/Kaggle_Lux_AI_2021)
+- 4th, Team Durrett: [takuwwwo/LuxAI](https://github.com/takuwwwo/LuxAI)
+- 5th, ironbar: [ironbar/luxai](https://github.com/ironbar/luxai)
+
+**Papers and other sources**
+
+- [Community writeup summary](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294459)
+- [Best rules-based agent thread](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293953)

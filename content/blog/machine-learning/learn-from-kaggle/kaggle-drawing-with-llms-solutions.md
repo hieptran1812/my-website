@@ -292,25 +292,45 @@ Aggregated across the top-20 sources, with who reported it:
 - Put a short decoy where OCR will read it, and verify its effect on aesthetic.
 - Decide early whether you will exploit the metric or optimise honestly, and know that a rescore can erase the first.
 
-## 11. Sources
+## 11. References
 
-- Competition and metric: [Drawing with LLMs](https://www.kaggle.com/competitions/drawing-with-llms), [SVG Image Fidelity metric notebook](https://www.kaggle.com/code/metric/svg-image-fidelity), metric updates [566429](https://www.kaggle.com/competitions/drawing-with-llms/discussion/566429), [566981](https://www.kaggle.com/competitions/drawing-with-llms/discussion/566981), [567872](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567872)
-- 1st: [writeup 581027](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581027), [notebook](https://www.kaggle.com/code/conormacamhlaoibh/new-team-name-1st-place-solution)
-- 2nd: [writeup 581023](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581023), [notebook](https://www.kaggle.com/code/takuji/2nd-place-solution-ocr-attack)
-- 3rd: [writeup 581024](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581024)
-- 4th: [writeup 581108](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581108), [repo](https://github.com/clarkkev/svg-diffusion)
-- 5th: [writeup 581128](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581128), [repo](https://github.com/matheuspf/draw)
-- 6th (unverified): [Rist Inc. slide deck](https://speakerdeck.com/rist/drawing-with-llms)
-- 8th: [581095](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581095)
-- 9th: [581061](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581061), [notebook](https://www.kaggle.com/code/linrock/9th-place-sdxl-lora-vqa-boost-aesthetics)
-- 10th: [581213](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581213)
-- 12th: [581034](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581034), [repo](https://github.com/yanyanhuang/12th-Place-Solution-for-Kaggle-Drawing-with-LLMs)
-- 13th: [581032](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581032), [notebook](https://www.kaggle.com/code/howarudo/13th-place-solution-flux-svg-scoring)
-- 14th: [581063](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581063)
-- 15th: [581051](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581051)
-- 16th: [581094](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581094), [repo](https://github.com/bogoconic1/16th-place-kaggle-drawing-with-llms)
-- 18th: [582286](https://www.kaggle.com/competitions/drawing-with-llms/discussion/582286)
-- 19th: [581012](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581012)
-- Forum: [OCR exploit 565396](https://www.kaggle.com/competitions/drawing-with-llms/discussion/565396), [inversion attack 566160](https://www.kaggle.com/competitions/drawing-with-llms/discussion/566160), [text not present 567449](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567449), [edge pixel v15 569825](https://www.kaggle.com/competitions/drawing-with-llms/discussion/569825), [edge pixel aesthetic 567487](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567487), [Rich Olson baseline 567633](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567633), [OCR decoy notebook](https://www.kaggle.com/code/richolson/let-s-defeat-ocr-easy-lb-boost), [LLM SVG comparison 569847](https://www.kaggle.com/competitions/drawing-with-llms/discussion/569847), [GRPO notebook thread 565980](https://www.kaggle.com/competitions/drawing-with-llms/discussion/565980), [leaderboard dynamics 581017](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581017)
+**Competition**
+
+- [Drawing with LLMs, overview](https://www.kaggle.com/competitions/drawing-with-llms)
+- [SVG Image Fidelity metric notebook](https://www.kaggle.com/code/metric/svg-image-fidelity)
+- Metric updates: [566429](https://www.kaggle.com/competitions/drawing-with-llms/discussion/566429), [566981](https://www.kaggle.com/competitions/drawing-with-llms/discussion/566981), [567872](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567872)
+- [Leaderboard dynamics (581017)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581017)
+
+**Writeups by rank**
+
+- 1st, new team name: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581027)
+- 2nd, move on: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581023)
+- 3rd, CP GMs: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581024)
+- 4th, Kevin Clark: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581108)
+- 5th, tomirol: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581128)
+- 6th, Grand Painting Artists (unverified): [Rist Inc. slide deck](https://speakerdeck.com/rist/drawing-with-llms)
+- 8th, Psiilu: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581095)
+- 9th, linrock: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581061)
+- 10th, BERA: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581213)
+- 12th, Rock: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581034)
+- 13th, Howard: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581032)
+- 14th, phoenix^2: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581063)
+- 15th, Mikhail Golubchik: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581051)
+- 16th, Coconut Tree on an Island: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581094)
+- 18th, chsh2: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/582286)
+- 19th, WXYZ123: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581012)
+- Forum: [OCR exploit (565396)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/565396), [inversion attack (566160)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/566160), [text not present (567449)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567449), [edge pixel v15 (569825)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/569825), [edge pixel aesthetic (567487)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567487), [Rich Olson baseline (567633)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567633), [LLM SVG comparison (569847)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/569847), [GRPO notebook thread (565980)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/565980)
+
+**Code**
+
+- [1st place notebook](https://www.kaggle.com/code/conormacamhlaoibh/new-team-name-1st-place-solution)
+- [2nd place notebook: OCR attack](https://www.kaggle.com/code/takuji/2nd-place-solution-ocr-attack)
+- [4th place repo: svg-diffusion](https://github.com/clarkkev/svg-diffusion)
+- [5th place repo: draw](https://github.com/matheuspf/draw)
+- [9th place notebook: SDXL LoRA, VQA boost, aesthetics](https://www.kaggle.com/code/linrock/9th-place-sdxl-lora-vqa-boost-aesthetics)
+- [12th place repo](https://github.com/yanyanhuang/12th-Place-Solution-for-Kaggle-Drawing-with-LLMs)
+- [13th place notebook: FLUX SVG scoring](https://www.kaggle.com/code/howarudo/13th-place-solution-flux-svg-scoring)
+- [16th place repo](https://github.com/bogoconic1/16th-place-kaggle-drawing-with-llms)
+- [Rich Olson OCR decoy notebook](https://www.kaggle.com/code/richolson/let-s-defeat-ocr-easy-lb-boost)
 
 Same-wave posts: [Santa 2024](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2024-perplexity-puzzle-solutions); [Jigsaw Agile Community Rules](/blog/machine-learning/learn-from-kaggle/kaggle-jigsaw-agile-community-rules-solutions); [Make Data Count](/blog/machine-learning/learn-from-kaggle/kaggle-make-data-count-solutions); [Deep Past](/blog/machine-learning/learn-from-kaggle/kaggle-deep-past-akkadian-translation-solutions); and the [gpt-oss red-teaming findings](/blog/machine-learning/learn-from-kaggle/kaggle-gpt-oss-red-teaming-challenge-findings). The [FLUX deep-dive](/blog/machine-learning/image-generation/flux-architecture-deep-dive) explains the generator six of these teams chose.

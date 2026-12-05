@@ -367,23 +367,27 @@ Aggregated across the five writeups:
 
 Other judged hackathons in this series: [Gemma impact hackathons](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-impact-hackathons-winners), [Tunix Hack](/blog/machine-learning/learn-from-kaggle/kaggle-tunix-hack-reasoning-winners), [early Gemma and Gemini hackathons](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-gemini-early-hackathons-winners), [BigQuery AI](/blog/machine-learning/learn-from-kaggle/kaggle-bigquery-ai-hackathon-winners) and [Measuring Progress Toward AGI](/blog/machine-learning/learn-from-kaggle/kaggle-measuring-agi-cognitive-abilities-winners).
 
-## 15. Sources
+## 15. References
 
-- Competition overview: https://www.kaggle.com/competitions/openai-to-z-challenge
-- Winners post: https://www.kaggle.com/competitions/openai-to-z-challenge/discussion/602618
-- Thank-you and next steps: https://www.kaggle.com/competitions/openai-to-z-challenge/discussion/587178
-- Checkpoints and early-sharing prizes: https://www.kaggle.com/competitions/openai-to-z-challenge/discussion/578996
-- 1st, Black Bean writeup: https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/amazon-archeological-site-discovery-a-deep-learnin
-  - Code: https://github.com/tianmiao11/amazon-archaeology-explorer/
-  - Explorer: https://tianmiao11.github.io/amazon-archaeology-explorer/
-  - Video: https://www.youtube.com/watch?v=evNM9eyw0-k
-- 2nd, GlyphTrack writeup: https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/glyphtrack-detection-of-anomalies-under-canopy
-  - Notebook: https://kaggle.com/code/ceeluna/glyphtrack-detection-of-anomalies-under-canopy
-- 3rd, mxsx writeup: https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/amazonian-archaeology-discovery
-  - Repo (returned HTTP 404 on 2026-10-28): https://github.com/tuajlajt/amazon_archaeology/
-- 4th, Archaios writeup: https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/archaios-explore-hidden-world-with-open-ai
-  - Code (MIT): https://github.com/Cloud-Jas/Archaios
-  - Live app: https://archaios-fphhghfjdbf8dmbz.centralindia-01.azurewebsites.net/
-- 5th, TerraReveal writeup: https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/terrareveal
-  - Live app (bundle read 2026-10-28): https://www.terrareveal.com/
-  - Video: https://www.youtube.com/watch?v=0V7lpPIOAe0
+**Competition**
+
+- [OpenAI to Z Challenge competition overview](https://www.kaggle.com/competitions/openai-to-z-challenge)
+- [Winners post](https://www.kaggle.com/competitions/openai-to-z-challenge/discussion/602618)
+- [Thank-you and next steps](https://www.kaggle.com/competitions/openai-to-z-challenge/discussion/587178)
+- [Checkpoints and early-sharing prizes](https://www.kaggle.com/competitions/openai-to-z-challenge/discussion/578996)
+
+**Writeups by rank**
+
+- 1st, Black Bean: [writeup](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/amazon-archeological-site-discovery-a-deep-learnin)
+- 2nd, GlyphTrack: [writeup](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/glyphtrack-detection-of-anomalies-under-canopy)
+- 3rd, mxsx: [writeup](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/amazonian-archaeology-discovery)
+- 4th, Archaios: [writeup](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/archaios-explore-hidden-world-with-open-ai)
+- 5th, TerraReveal: [writeup](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/terrareveal)
+
+**Code**
+
+- 1st, Black Bean: [GitHub repo](https://github.com/tianmiao11/amazon-archaeology-explorer/), [explorer](https://tianmiao11.github.io/amazon-archaeology-explorer/), [video](https://www.youtube.com/watch?v=evNM9eyw0-k)
+- 2nd, GlyphTrack: [notebook](https://kaggle.com/code/ceeluna/glyphtrack-detection-of-anomalies-under-canopy)
+- 3rd, mxsx: [GitHub repo](https://github.com/tuajlajt/amazon_archaeology/) (returned HTTP 404 on 2026-10-28)
+- 4th, Archaios: [GitHub repo (MIT)](https://github.com/Cloud-Jas/Archaios), [live app](https://archaios-fphhghfjdbf8dmbz.centralindia-01.azurewebsites.net/)
+- 5th, TerraReveal: [live app](https://www.terrareveal.com/) (bundle read 2026-10-28), [video](https://www.youtube.com/watch?v=0V7lpPIOAe0)

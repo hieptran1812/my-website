@@ -274,15 +274,27 @@ Identical code ends 135 points apart, the same order as Peter Cnudde's real 120.
 
 Next in the series is Halite IV, where the eventual winner spent a month on RL before winning with rules, and the reason was credit assignment across dozens of units.
 
-## Sources
+## References
 
-- ConnectX competition page and API metadata (dates, teams, reward type, size limit): https://www.kaggle.com/competitions/connectx
-- Rolling leaderboards announcement, Addison Howard, 2020-01-03: https://www.kaggle.com/competitions/connectx/discussion/124405
-- "Connect4 is solved, first player wins", CPMP, with Kaggle staff replies, 2020-01-03: https://www.kaggle.com/competitions/connectx/discussion/124397
-- Taaha Khan, "Perfect Agent Solution (Top 1% Approach)", 2020-10-02, with Peter Cnudde's reply: https://www.kaggle.com/competitions/connectx/discussion/188305
-- Tom Van de Wiele, "Interactive Deep Q-Learning in Google Colab", 2020-02-05: https://www.kaggle.com/competitions/connectx/discussion/129145
-- Tom Van de Wiele, Halite 1st-place writeup (ConnectX remark): https://www.kaggle.com/competitions/halite/discussion/183543
-- Tony Robinson, "Perfect solutions", 2022, with replies from magicsany, Peter Cnudde, Taaha Khan, glazed and cobase2010: https://www.kaggle.com/competitions/connectx/discussion/310075
-- omikad, "Connect 4 implementation with PROBS algorithm (currently top 6)": https://www.kaggle.com/competitions/connectx/discussion/532822
-- Raw Beast team, Google Research Football writeup (dott1718 claim): https://www.kaggle.com/competitions/google-football/discussion/200709
-- Solver used to generate Taaha Khan's book scores: https://connect4.gamesolver.org/
+**Competition**
+
+- [ConnectX competition page and API metadata (dates, teams, reward type, size limit)](https://www.kaggle.com/competitions/connectx)
+- Addison Howard, 2020-01-03: [Rolling leaderboards announcement](https://www.kaggle.com/competitions/connectx/discussion/124405)
+- CPMP, with Kaggle staff replies, 2020-01-03: [Connect4 is solved, first player wins](https://www.kaggle.com/competitions/connectx/discussion/124397)
+
+**Writeups by rank** (rolling leaderboard; standings as reported)
+
+- "Briefly" 1st, early 2020, Tom Van de Wiele: [Interactive Deep Q-Learning in Google Colab](https://www.kaggle.com/competitions/connectx/discussion/129145)
+- Rank 1 to 2, Oct 2020, Taaha Khan (with Peter Cnudde's reply): [Perfect Agent Solution (Top 1% Approach)](https://www.kaggle.com/competitions/connectx/discussion/188305)
+- Top 6, 2022, Tony Robinson with replies from magicsany, Peter Cnudde, Taaha Khan, glazed and cobase2010: [Perfect solutions](https://www.kaggle.com/competitions/connectx/discussion/310075)
+- "Currently top 6", omikad: [Connect 4 implementation with PROBS algorithm](https://www.kaggle.com/competitions/connectx/discussion/532822)
+- "Topped" ConnectX, dott1718: no writeup; claim in the Raw Beast team's [Google Research Football writeup](https://www.kaggle.com/competitions/google-football/discussion/200709)
+
+**Code**
+
+- No public code repositories are cited; the agents above are described in their discussion threads.
+
+**Papers and other sources**
+
+- Tom Van de Wiele: [Halite 1st-place writeup (ConnectX remark)](https://www.kaggle.com/competitions/halite/discussion/183543)
+- [Connect 4 solver used to generate Taaha Khan's book scores](https://connect4.gamesolver.org/)

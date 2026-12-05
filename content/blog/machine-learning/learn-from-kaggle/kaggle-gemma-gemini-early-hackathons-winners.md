@@ -102,10 +102,10 @@ where $s$ is the storage rate and $h$ the TTL in hours. The toy's storage rate i
 
 | Team | Project | What it does | Caching in code |
 | --- | --- | --- | --- |
-| kyle1373 | FrameCut | Edit video by chat; Gemini returns edit operations that ffmpeg renders | Y, measured slower |
-| oleksandrarsentiev | Exploring Sports Sponsorship | Brand screen time in F1, NBA and FIFA broadcasts | Y, per-brand re-query |
-| mrdbourke (Daniel Bourke) | KeepTrack | House-tour video to an insurance CSV | Y, cost measured |
-| futureofworkchannel | Process Documentation from Video | Screen recording to a Word document, flowchart and onboarding Q&A | Y, TTL 60 min |
+| kyle1373 | [FrameCut](https://www.kaggle.com/code/kyle1373/framecut-a-natural-language-video-editor) | Edit video by chat; Gemini returns edit operations that ffmpeg renders | Y, measured slower |
+| oleksandrarsentiev | [Exploring Sports Sponsorship](https://www.kaggle.com/code/oleksandrarsentiev/exploring-sports-sponsorship-ad-exposure-analysis) | Brand screen time in F1, NBA and FIFA broadcasts | Y, per-brand re-query |
+| mrdbourke (Daniel Bourke) | [KeepTrack](https://www.kaggle.com/code/mrdbourke/keeptrack-use-gemini-to-keep-track-of-anything) | House-tour video to an insurance CSV | Y, cost measured |
+| futureofworkchannel | [Process Documentation from Video](https://www.kaggle.com/code/futureofworkchannel/building-process-documentation-from-video-with-ai) | Screen recording to a Word document, flowchart and onboarding Q&A | Y, TTL 60 min |
 
 All four received 25,000 USD, unranked, and all four used video. The eight honorable mentions, with no stated prize, are covered by family below.
 
@@ -149,11 +149,11 @@ Gemma 1 was weak at the named tasks, and the notebooks say so: the pretrained 2B
 
 | Category | Team | Project | Fine-tune | Retrieval | The visible extra |
 | --- | --- | --- | --- | --- | --- |
-| Teach DS concepts | sitaberete | Build AI Agents With Google's LLM Gemma | QLoRA r8, published | Chroma, FAISS | Gemma 7B as a router |
-| Python Q&A | davidtroxellucla | PyGEM | LoRA r16, published | Chroma | ROUGE at three stages |
-| Summarise writeups | toshik | Gemma meets LangChain | MindGemmap, published | map-reduce | Text to mind-map model |
-| Explain writeup concepts | nghihuynh | Unleashing Gemma's Power by Prompt Engineering | none | none | Self-evaluation, Streamlit app |
-| Kaggle platform Q&A | vbookshelf | KaggleBot | none | FAISS plus rerank | 25-question manual eval |
+| Teach DS concepts | sitaberete | [Build AI Agents With Google's LLM Gemma](https://www.kaggle.com/code/sitaberete/build-ai-agents-with-google-s-llm-gemma) | QLoRA r8, published | Chroma, FAISS | Gemma 7B as a router |
+| Python Q&A | davidtroxellucla | [PyGEM](https://www.kaggle.com/code/davidtroxellucla/pygem-a-chatbot-for-python-questions-using-gemma) | LoRA r16, published | Chroma | ROUGE at three stages |
+| Summarise writeups | toshik | [Gemma meets LangChain](https://www.kaggle.com/code/toshik/gemma-meets-langchain-summarize-kaggle-writeups) | MindGemmap, published | map-reduce | Text to mind-map model |
+| Explain writeup concepts | nghihuynh | [Unleashing Gemma's Power by Prompt Engineering](https://www.kaggle.com/code/nghihuynh/unleashing-gemma-s-power-by-prompt-engineering) | none | none | Self-evaluation, Streamlit app |
+| Kaggle platform Q&A | vbookshelf | [KaggleBot](https://www.kaggle.com/code/vbookshelf/kagglebot-gemma-7b-it-rag-w-few-shot-prompting) | none | FAISS plus rerank | 25-question manual eval |
 
 Each won 10,000 USD. The ten honorable mentions and the mid-point notebooks are grouped by family after the winners.
 
@@ -235,11 +235,11 @@ Gemma 2 already knew some of every eligible language. The Italian, Ancient Chine
 
 | Place | Team | Language | Sizes | Tuning | Headline reported result |
 | --- | --- | --- | --- | --- | --- |
-| 1st | Alfaxad Eyembe, Mrina Eliseus: Gemma 2 Swahili | Swahili | 2B, 9B, 27B | LoRA r8; QLoRA for 27B | MMLU sample 2B 15.00 to 34.17% |
-| 2nd | Justin Yang (zake7749): Kyara | Traditional Chinese | 2B, 9B | Full SFT, then full DPO | TMMLU+ 2B 36.90 to 42.57 |
-| 3rd | Taha Alselwi: ArGemma | Arabic | 2B, 9B | LoRA r8, per-task adapters | Custom BLEU 9B 0.4788 to 0.7714 |
-| 4th | Stefano Fiorucci (anakin87) | Italian | 2B | Spectrum, top 25% of layers; DPO | Open ITA average 47.46 to 48.49 |
-| 5th | Shiner (judith007): Ancient Chinese Expert | Classical Chinese | 2B, 9B | LoRA r128 | Beats ChatGPT on 4 of 5 ACLUE categories |
+| 1st | Alfaxad Eyembe, Mrina Eliseus: [Gemma 2 Swahili](https://www.kaggle.com/code/alfaxadeyembe/introducing-gemma-2-swahili) | Swahili | 2B, 9B, 27B | LoRA r8; QLoRA for 27B | MMLU sample 2B 15.00 to 34.17% |
+| 2nd | Justin Yang (zake7749): [Kyara](https://www.kaggle.com/code/zake7749/kyara-retrieval-augmentation-for-llm-fine-tuning) | Traditional Chinese | 2B, 9B | Full SFT, then full DPO | TMMLU+ 2B 36.90 to 42.57 |
+| 3rd | Taha Alselwi: [ArGemma](https://www.kaggle.com/code/tahaalselwii/fine-tuning-gemma-for-arabic-argemma) | Arabic | 2B, 9B | LoRA r8, per-task adapters | Custom BLEU 9B 0.4788 to 0.7714 |
+| 4th | [Stefano Fiorucci (anakin87)](https://www.kaggle.com/code/anakin87/post-training-gemma-for-italian-and-beyond) | Italian | 2B | Spectrum, top 25% of layers; DPO | Open ITA average 47.46 to 48.49 |
+| 5th | Shiner (judith007): [Ancient Chinese Expert](https://www.kaggle.com/code/judith007/ancient-chinese-expert-gemma2-chatgpt/notebook?scriptVersionId=216814746) | Classical Chinese | 2B, 9B | LoRA r128 | Beats ChatGPT on 4 of 5 ACLUE categories |
 
 All five places paid 30,000 USD, yet the host ranked them, without reasons; no honorable mentions were named.
 
@@ -324,9 +324,45 @@ Recounted from the cells for the 14 winners: fine-tuned 8, published a model 8, 
 - Price your cache with its TTL before calling it efficient.
 - Report your regression before a judge finds it.
 
-## 9. Sources
+## 9. References
 
-- **Data Assistants with Gemma:** [competition](https://www.kaggle.com/competitions/data-assistants-with-gemma), [winners 499090](https://www.kaggle.com/competitions/data-assistants-with-gemma/discussion/499090), [mid-point 487380](https://www.kaggle.com/competitions/data-assistants-with-gemma/discussion/487380). Winners: [sitaberete](https://www.kaggle.com/code/sitaberete/build-ai-agents-with-google-s-llm-gemma), [PyGEM](https://www.kaggle.com/code/davidtroxellucla/pygem-a-chatbot-for-python-questions-using-gemma), [toshik](https://www.kaggle.com/code/toshik/gemma-meets-langchain-summarize-kaggle-writeups), [nghihuynh](https://www.kaggle.com/code/nghihuynh/unleashing-gemma-s-power-by-prompt-engineering), [vbookshelf](https://www.kaggle.com/code/vbookshelf/kagglebot-gemma-7b-it-rag-w-few-shot-prompting). Others: [woosungyoon](https://www.kaggle.com/code/woosungyoon/teacher-gemma-heuristic-algorithm), [hserdaraltan](https://www.kaggle.com/code/hserdaraltan/data-science-with-gemma-llamaindex-and-pinecone), [kyushikmin](https://www.kaggle.com/code/kyushikmin/building-self-critic-python-agent-with-gemma), [inoueu1](https://www.kaggle.com/code/inoueu1/make-a-smart-python-assistant-with-gemma), [jacoporepossi](https://www.kaggle.com/code/jacoporepossi/text-summarization-with-gemma), [astura](https://www.kaggle.com/code/astura/gemma-extracting-structured-data-from-write-ups), [ianakoto](https://www.kaggle.com/code/ianakoto/gemma-llm-kaggle-solution-writeup-agent), [abireltaief](https://www.kaggle.com/code/abireltaief/google-gemma-s-magic-on-kaggle-write-ups), [penpentled](https://www.kaggle.com/code/penpentled/kaggleqa-react-with-kaggle-api), [tarique7](https://www.kaggle.com/code/tarique7/kagglegpt-powered-by-gemma), [lucamassaron](https://www.kaggle.com/code/lucamassaron/data-science-ai-assistant-with-gemma-2b-it).
-- **Gemini Long Context:** [competition](https://www.kaggle.com/competitions/gemini-long-context), [winners 552419](https://www.kaggle.com/competitions/gemini-long-context/discussion/552419). Winners: [FrameCut](https://www.kaggle.com/code/kyle1373/framecut-a-natural-language-video-editor), [Sports Sponsorship](https://www.kaggle.com/code/oleksandrarsentiev/exploring-sports-sponsorship-ad-exposure-analysis), [KeepTrack](https://www.kaggle.com/code/mrdbourke/keeptrack-use-gemini-to-keep-track-of-anything), [Process Documentation](https://www.kaggle.com/code/futureofworkchannel/building-process-documentation-from-video-with-ai). Honorable mentions: [AI VTuber](https://www.kaggle.com/code/feuera1225/ai-vtuber-as-game-master-unleashing-gemini-s-trpg), [GitHub Profile Chat](https://www.kaggle.com/code/blackbigswan/github-profile-chat-analysis-and-insights), [PODcast PROfessor](https://www.kaggle.com/code/abikalmukhiya/podcast-professor-enhancing-podcast-comprehension), [YouTube Insight](https://www.kaggle.com/code/mechallenge/youtube-actionable-insight-generator), [Wikipedia Video Director](https://www.kaggle.com/code/jobro1234/wikipedia-video-director), [Storyboard Sculptor](https://www.kaggle.com/code/kavisekar/storyboard-sculptor-gemini/notebook), [Patent Analysis](https://www.kaggle.com/code/karnikakapoor/gemini-1-5-powered-patent-analysis), [Prompt to Pull Request](https://www.kaggle.com/code/spitfire2nd/from-prompt-to-pull-request-benchmarking-gemini/notebook).
-- **Unlock Global Communication with Gemma:** [competition](https://www.kaggle.com/competitions/gemma-language-tuning), [winners 575770](https://www.kaggle.com/competitions/gemma-language-tuning/discussion/575770). Winners: [Swahili](https://www.kaggle.com/code/alfaxadeyembe/introducing-gemma-2-swahili) ([GitHub](https://github.com/Alfaxad/gemma2-swahili-models)), [Kyara](https://www.kaggle.com/code/zake7749/kyara-retrieval-augmentation-for-llm-fine-tuning) ([GitHub](https://github.com/zake7749/kyara)), [ArGemma](https://www.kaggle.com/code/tahaalselwii/fine-tuning-gemma-for-arabic-argemma), [Italian](https://www.kaggle.com/code/anakin87/post-training-gemma-for-italian-and-beyond) ([GitHub](https://github.com/anakin87/gemma-neogenesis)), [Ancient Chinese](https://www.kaggle.com/code/judith007/ancient-chinese-expert-gemma2-chatgpt/notebook?scriptVersionId=216814746).
-- Related: [BigQuery AI hackathon](/blog/machine-learning/learn-from-kaggle/kaggle-bigquery-ai-hackathon-winners), [gpt-oss red-teaming](/blog/machine-learning/learn-from-kaggle/kaggle-gpt-oss-red-teaming-challenge-findings), [long-context inference and prefill cost](/blog/machine-learning/inference-engineering/long-context-inference-rope-scaling-sinks-and-the-prefill-cost-curve).
+**Competition**
+
+- [Data Assistants with Gemma, overview](https://www.kaggle.com/competitions/data-assistants-with-gemma); [winners (499090)](https://www.kaggle.com/competitions/data-assistants-with-gemma/discussion/499090); [mid-point (487380)](https://www.kaggle.com/competitions/data-assistants-with-gemma/discussion/487380)
+- [Gemini Long Context, overview](https://www.kaggle.com/competitions/gemini-long-context); [evaluation](https://www.kaggle.com/competitions/gemini-long-context/overview/evaluation); [winners (552419)](https://www.kaggle.com/competitions/gemini-long-context/discussion/552419)
+- [Unlock Global Communication with Gemma, overview](https://www.kaggle.com/competitions/gemma-language-tuning); [winners (575770)](https://www.kaggle.com/competitions/gemma-language-tuning/discussion/575770)
+
+**Writeups by rank**
+
+Data Assistants with Gemma (one winner per category):
+
+- Winner, Teach DS concepts, sitaberete: [writeup](https://www.kaggle.com/code/sitaberete/build-ai-agents-with-google-s-llm-gemma)
+- Winner, Python Q&A, davidtroxellucla (PyGEM): [writeup](https://www.kaggle.com/code/davidtroxellucla/pygem-a-chatbot-for-python-questions-using-gemma)
+- Winner, Summarise writeups, toshik: [writeup](https://www.kaggle.com/code/toshik/gemma-meets-langchain-summarize-kaggle-writeups)
+- Winner, Explain writeup concepts, nghihuynh: [writeup](https://www.kaggle.com/code/nghihuynh/unleashing-gemma-s-power-by-prompt-engineering)
+- Winner, Kaggle platform Q&A, vbookshelf (KaggleBot): [writeup](https://www.kaggle.com/code/vbookshelf/kagglebot-gemma-7b-it-rag-w-few-shot-prompting)
+- Others cited: [woosungyoon](https://www.kaggle.com/code/woosungyoon/teacher-gemma-heuristic-algorithm), [hserdaraltan](https://www.kaggle.com/code/hserdaraltan/data-science-with-gemma-llamaindex-and-pinecone), [kyushikmin](https://www.kaggle.com/code/kyushikmin/building-self-critic-python-agent-with-gemma), [inoueu1](https://www.kaggle.com/code/inoueu1/make-a-smart-python-assistant-with-gemma), [jacoporepossi](https://www.kaggle.com/code/jacoporepossi/text-summarization-with-gemma), [astura](https://www.kaggle.com/code/astura/gemma-extracting-structured-data-from-write-ups), [ianakoto](https://www.kaggle.com/code/ianakoto/gemma-llm-kaggle-solution-writeup-agent), [abireltaief](https://www.kaggle.com/code/abireltaief/google-gemma-s-magic-on-kaggle-write-ups), [penpentled](https://www.kaggle.com/code/penpentled/kaggleqa-react-with-kaggle-api), [tarique7](https://www.kaggle.com/code/tarique7/kagglegpt-powered-by-gemma), [lucamassaron](https://www.kaggle.com/code/lucamassaron/data-science-ai-assistant-with-gemma-2b-it)
+
+Gemini Long Context (four unranked winners):
+
+- Winner, kyle1373 (FrameCut): [writeup](https://www.kaggle.com/code/kyle1373/framecut-a-natural-language-video-editor)
+- Winner, oleksandrarsentiev (Exploring Sports Sponsorship): [writeup](https://www.kaggle.com/code/oleksandrarsentiev/exploring-sports-sponsorship-ad-exposure-analysis)
+- Winner, mrdbourke (KeepTrack): [writeup](https://www.kaggle.com/code/mrdbourke/keeptrack-use-gemini-to-keep-track-of-anything)
+- Winner, futureofworkchannel (Process Documentation from Video): [writeup](https://www.kaggle.com/code/futureofworkchannel/building-process-documentation-from-video-with-ai)
+- Honorable mentions: [AI VTuber](https://www.kaggle.com/code/feuera1225/ai-vtuber-as-game-master-unleashing-gemini-s-trpg), [GitHub Profile Chat](https://www.kaggle.com/code/blackbigswan/github-profile-chat-analysis-and-insights), [PODcast PROfessor](https://www.kaggle.com/code/abikalmukhiya/podcast-professor-enhancing-podcast-comprehension), [YouTube Insight](https://www.kaggle.com/code/mechallenge/youtube-actionable-insight-generator), [Wikipedia Video Director](https://www.kaggle.com/code/jobro1234/wikipedia-video-director), [Storyboard Sculptor](https://www.kaggle.com/code/kavisekar/storyboard-sculptor-gemini/notebook), [Patent Analysis](https://www.kaggle.com/code/karnikakapoor/gemini-1-5-powered-patent-analysis), [Prompt to Pull Request](https://www.kaggle.com/code/spitfire2nd/from-prompt-to-pull-request-benchmarking-gemini/notebook)
+
+Unlock Global Communication with Gemma (ranked):
+
+- 1st, Alfaxad Eyembe and Mrina Eliseus (Gemma 2 Swahili): [writeup](https://www.kaggle.com/code/alfaxadeyembe/introducing-gemma-2-swahili)
+- 2nd, Justin Yang (Kyara): [writeup](https://www.kaggle.com/code/zake7749/kyara-retrieval-augmentation-for-llm-fine-tuning)
+- 3rd, Taha Alselwi (ArGemma): [writeup](https://www.kaggle.com/code/tahaalselwii/fine-tuning-gemma-for-arabic-argemma)
+- 4th, Stefano Fiorucci (Italian): [writeup](https://www.kaggle.com/code/anakin87/post-training-gemma-for-italian-and-beyond)
+- 5th, Shiner (Ancient Chinese Expert): [writeup](https://www.kaggle.com/code/judith007/ancient-chinese-expert-gemma2-chatgpt/notebook?scriptVersionId=216814746)
+
+**Code**
+
+- [Gemma 2 Swahili models (GitHub)](https://github.com/Alfaxad/gemma2-swahili-models)
+- [Kyara (GitHub)](https://github.com/zake7749/kyara)
+- [Gemma Neogenesis, Italian (GitHub)](https://github.com/anakin87/gemma-neogenesis)
+
+Related: [BigQuery AI hackathon](/blog/machine-learning/learn-from-kaggle/kaggle-bigquery-ai-hackathon-winners), [gpt-oss red-teaming](/blog/machine-learning/learn-from-kaggle/kaggle-gpt-oss-red-teaming-challenge-findings), [long-context inference and prefill cost](/blog/machine-learning/inference-engineering/long-context-inference-rope-scaling-sinks-and-the-prefill-cost-curve).

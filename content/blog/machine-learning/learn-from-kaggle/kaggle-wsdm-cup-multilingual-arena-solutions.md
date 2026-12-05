@@ -265,15 +265,15 @@ Two patterns run through this table. Reasoning did not help a one-token judge: f
 
 ## Lessons that transfer
 
-**1. A sequel starts from the previous winners' open code.** First and second built on LMSYS 1st and 2nd place code and weights; 4th on sayoulala's pipeline. Spend week one reproducing them on the new data (/discussion/569902, /discussion/567948).
+**1. A sequel starts from the previous winners' open code.** First and second built on LMSYS 1st and 2nd place code and weights; 4th on sayoulala's pipeline. Spend week one reproducing them on the new data ([discussion 569902](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/569902), [discussion 567948](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567948)).
 
-**2. Soft labels clean labels.** Third place's self-distillation matched 72B distillation, and first place hand-fixed teacher-human disagreements. With crowd votes as labels, a teacher's probability is often closer to the truth than the vote; [knowledge distillation fundamentals](/blog/machine-learning/edge-ai/knowledge-distillation-fundamentals) explains why soft targets carry more signal (/discussion/567584).
+**2. Soft labels clean labels.** Third place's self-distillation matched 72B distillation, and first place hand-fixed teacher-human disagreements. With crowd votes as labels, a teacher's probability is often closer to the truth than the vote; [knowledge distillation fundamentals](/blog/machine-learning/edge-ai/knowledge-distillation-fundamentals) explains why soft targets carry more signal ([discussion 567584](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567584)).
 
-**3. Synthesise data to match the test, on purpose.** First place matched language share, difficulty and MT-Bench categories; 7th cluster-sampled to the Arena topic mix; 2nd scheduled English before multilingual (/discussion/567589).
+**3. Synthesise data to match the test, on purpose.** First place matched language share, difficulty and MT-Bench categories; 7th cluster-sampled to the Arena topic mix; 2nd scheduled English before multilingual ([discussion 567589](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567589)).
 
-**4. Spend extra compute only where the decision is close.** Six of eight published solutions gated their second pass on uncertainty (/discussion/567614).
+**4. Spend extra compute only where the decision is close.** Six of eight published solutions gated their second pass on uncertainty ([discussion 567614](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567614)).
 
-**5. Reformulate for your serving stack.** A causal LM emitting one of two tokens gets vLLM's batching and prefix cache. Three of the top five went that way (/discussion/568522).
+**5. Reformulate for your serving stack.** A causal LM emitting one of two tokens gets vLLM's batching and prefix cache. Three of the top five went that way ([discussion 568522](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/568522)).
 
 **6. When the test comes from the future, pick by CV.** Fourth place's GPTQ choice and 2nd's tied submissions both show the public board ranking decisions wrongly.
 
@@ -286,17 +286,37 @@ Two patterns run through this table. Reasoning did not help a one-token judge: f
 - Read the rows where teacher and human disagree most; some are wrong labels.
 - Gate every second pass on the margin around 0.5, and choose the final submission by CV.
 
-## Sources
+## References
 
-- Competition: https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena
-- 1st: /discussion/569902 ; code https://github.com/maxreciprocate/kaggle-lmarena-1st-place
-- 2nd: /discussion/567948 ; code https://github.com/zhudongwork/wsdm-cub-2nd-place-solution
-- 3rd: /discussion/567584 ; code https://github.com/LIHANG-HONG/WSDM-Cup-3rd-place-solution
-- 4th: /discussion/568522 ; inference https://www.kaggle.com/code/daihengwei/wsdm-vllm-gen-inference-pb714
-- 5th: /discussion/567856 , /discussion/567724 , /discussion/567617 ; code https://github.com/lcy80366872/kaggle-project/tree/main/wsdm
-- 6th: /discussion/567600
-- 7th: /discussion/567589 ; inference https://www.kaggle.com/code/conjuring92/wsdm-7th-place-solution
-- 12th: /discussion/567614
-- Threads: sayoulala's LMSYS code /discussion/554766; lhwcv CV vs LB /discussion/552368; Nicholas Broad's open-model sets /discussion/552166 , /discussion/556059 , /discussion/557746; manipulation concern /discussion/551090; GPU survey /discussion/561080
+**Competition**
 
-All `/discussion/...` paths are under https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena.
+- [WSDM Cup: Multilingual Chatbot Arena, competition overview](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena)
+
+**Writeups by rank**
+
+- 1st, whitefebruary: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/569902)
+- 2nd, zhudong1949: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567948)
+- 3rd, PLaMo 1000000B: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567584)
+- 4th, HKUST-GZ DSA KiMi Lab: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/568522)
+- 5th, Just doing: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567856), [part 2](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567724), [part 3](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567617)
+- 6th, Oh Your Mercy Never Fails: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567600)
+- 7th, Team Turing: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567589)
+- 8th to 11th, sayoulala, quenn, tascj, Evalthon: no writeup
+- 12th, monsaraida: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567614)
+
+**Code**
+
+- 1st, whitefebruary: [maxreciprocate/kaggle-lmarena-1st-place](https://github.com/maxreciprocate/kaggle-lmarena-1st-place)
+- 2nd, zhudong1949: [zhudongwork/wsdm-cub-2nd-place-solution](https://github.com/zhudongwork/wsdm-cub-2nd-place-solution)
+- 3rd, PLaMo 1000000B: [LIHANG-HONG/WSDM-Cup-3rd-place-solution](https://github.com/LIHANG-HONG/WSDM-Cup-3rd-place-solution)
+- 4th, HKUST-GZ DSA KiMi Lab: [inference notebook](https://www.kaggle.com/code/daihengwei/wsdm-vllm-gen-inference-pb714)
+- 5th, Just doing: [lcy80366872/kaggle-project (wsdm)](https://github.com/lcy80366872/kaggle-project/tree/main/wsdm)
+- 7th, Team Turing: [inference notebook](https://www.kaggle.com/code/conjuring92/wsdm-7th-place-solution)
+- sayoulala: [reopened LMSYS winning code](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/554766)
+
+**Papers and other sources**
+
+- lhwcv: [CV vs LB thread](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/552368)
+- Nicholas Broad: open-model multilingual sets [part 1](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/552166), [part 2](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/556059), [part 3](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/557746)
+- [Leaderboard manipulation concern](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/551090)
+- [GPU survey](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/561080)

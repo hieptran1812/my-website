@@ -73,16 +73,16 @@ The consequence shows up brutally in the public-to-private shakeup:
 
 | Team | Public | Private | Final rank |
 | --- | --- | --- | --- |
-| imagination-research | 34 | 31 | 2 |
-| Aliev | 25 | 30 | 3 |
-| sravn | 25 | 29 | 4 |
-| usernam | 28 | 29 | 5 |
-| tascj | 23 | 29 | 7 |
-| MPWARE | 28 | 28 | 8 |
-| Fast-Math-R1 | 29 | 28 | 9 |
-| farsail | 29 | 28 | 11 |
-| ippeiogawa | 28 | 27 | 17 |
-| Optimistix | 20 | 24 | 24 |
+| [imagination-research](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/572948) | 34 | 31 | 2 |
+| [Aliev](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573314) | 25 | 30 | 3 |
+| [sravn](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573671) | 25 | 29 | 4 |
+| [usernam](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/574262) | 28 | 29 | 5 |
+| [tascj](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/572760) | 23 | 29 | 7 |
+| [MPWARE](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/571356) | 28 | 28 | 8 |
+| [Fast-Math-R1](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/571252) | 29 | 28 | 9 |
+| [farsail](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573086) | 29 | 28 | 11 |
+| [ippeiogawa](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573071) | 28 | 27 | 17 |
+| [Optimistix](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/optimistix-a-bronze-for-prompt-engineering-public-) | 20 | 24 | 24 |
 
 ![Dumbbell chart pairing each published solution's public and private score, showing ranks 3, 4 and 7 gaining five or six points while the public leader dropped three](/imgs/blogs/aimo-progress-prize-2-published-solutions-3.webp)
 
@@ -1172,7 +1172,7 @@ The competition is over. What survives it is a set of tools with known condition
 
 The next round, Progress Prize 3, is already running with a larger fund, since the \$1.6 million grand prize nobody claimed rolled over. The 47-out-of-50 bar that went unmet at 34 is the one to watch.
 
-## 23. Sources
+## 23. References
 
 Every claim, number and figure in this article comes from the following primary sources. All sixteen published write-ups are linked here, and the figures reproduced above are the work of their respective authors, credited in each caption.
 
@@ -1181,33 +1181,35 @@ Every claim, number and figure in this article comes from the following primary 
 - [AI Mathematical Olympiad: Progress Prize 2](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2), hosted by AIMO and XTX Markets on Kaggle
 - [Final leaderboard](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/leaderboard)
 
-**Published solutions, by placement**
+**Writeups by rank**
 
-| Place | Author | Write-up |
-| --- | --- | --- |
-| 1 | NemoSkills (NVIDIA) | [1st place solution](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/nemoskills-1st-place-solution-nemoskills) |
-| 2 | imagination-research | [2nd place solution](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/572948) |
-| 3 | Aliev | [3rd place solution report](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573314) |
-| 4 | sravn | [4th place solution](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573671) |
-| 5 | usernam | [5th place solution](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/574262) |
-| 7 | tascj | [7th place solution (pure luck)](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/572760) |
-| 8 | MPWARE | [8th place solution (LB28) takeaway](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/571356) |
-| 9 | Fast-Math-R1-14B | [Enhancing the efficiency of a reasoner using SFT and GRPO](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/571252) |
-| 11 | farsail | [11th place solution](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573086) |
-| 17 | ippeiogawa | [Solution for 17th: get code and fix it with DeepSeek](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573071) |
-| 20 | arek-paterek | [20th place: generate lots of code with a 32b model](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/arek-paterek-20th-place-solution-generate-lots-of-) |
-| 21 | JK Piece | [21st place solution](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/jk-piece-21st-place-solution) |
-| 24 | Optimistix | [A bronze for prompt engineering](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/optimistix-a-bronze-for-prompt-engineering-public-) |
-| 49 | Chan Kha Vu and team | [So we cooked a model](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/so-we-cooked-a-model) |
-| 141 | C R Suthikshn Kumar | [AIMO-2 bronze medal solution](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/c-r-suthikshn-kumar-aimo-2-bronze-medal-solution) |
-| public 28 | Daniel Phalen | [More distillation and things that didn't work](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/daniel-phalen-public-28-more-distillation-and-thin) |
+- 1st, NemoSkills (NVIDIA): [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/nemoskills-1st-place-solution-nemoskills)
+- 2nd, imagination-research: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/572948)
+- 3rd, Aliev: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573314)
+- 4th, sravn: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573671)
+- 5th, usernam: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/574262)
+- 7th, tascj: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/572760)
+- 8th, MPWARE: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/571356)
+- 9th, Fast-Math-R1: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/571252)
+- 11th, farsail: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573086)
+- 17th, ippeiogawa: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573071)
+- 20th, arek-paterek: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/arek-paterek-20th-place-solution-generate-lots-of-)
+- 21st, JK Piece: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/jk-piece-21st-place-solution)
+- 24th, Optimistix: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/optimistix-a-bronze-for-prompt-engineering-public-)
+- 49th, Chan Kha Vu and team (So we cooked a model): [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/so-we-cooked-a-model)
+- 141st, C R Suthikshn Kumar: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/c-r-suthikshn-kumar-aimo-2-bronze-medal-solution)
+- Public 28th, Daniel Phalen: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/daniel-phalen-public-28-more-distillation-and-thin)
 
-**Papers, code and artifacts**
+**Code**
+
+- [imagination-research/aimo2](https://github.com/imagination-research/aimo2), 2nd place code
+- [analokmaus/kaggle-aimo2-fast-math-r1](https://github.com/analokmaus/kaggle-aimo2-fast-math-r1), 9th place code
+- [NeMo-Skills reproduction guide](https://nvidia.github.io/NeMo-Skills/openmathreasoning1/), 1st place pipeline
+
+**Papers and other sources**
 
 - Moshkov et al., [AIMO-2 Winning Solution: Building State-of-the-Art Mathematical Reasoning Models with OpenMathReasoning dataset](https://arxiv.org/abs/2504.16891)
 - [nvidia/OpenMathReasoning](https://huggingface.co/datasets/nvidia/OpenMathReasoning), the 5.5M-solution dataset
 - [nvidia/OpenMath-Nemotron-14B-Kaggle](https://huggingface.co/nvidia/OpenMath-Nemotron-14B-Kaggle), the submitted model
-- [NeMo-Skills reproduction guide](https://nvidia.github.io/NeMo-Skills/openmathreasoning1/)
-- [imagination-research/aimo2](https://github.com/imagination-research/aimo2)
-- [analokmaus/kaggle-aimo2-fast-math-r1](https://github.com/analokmaus/kaggle-aimo2-fast-math-r1), and the accompanying ICML 2025 AI for Math workshop paper, [A Practical Two-Stage Recipe for Mathematical LLMs](https://arxiv.org/abs/2507.08267)
+- [A Practical Two-Stage Recipe for Mathematical LLMs](https://arxiv.org/abs/2507.08267), the 9th place team's ICML 2025 AI for Math workshop paper
 - [Dr. GRPO](https://arxiv.org/abs/2503.20783), on removing the length bias in GRPO normalization

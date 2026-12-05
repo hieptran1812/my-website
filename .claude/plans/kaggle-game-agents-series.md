@@ -41,9 +41,10 @@ Three things in every competition post, without exception:
 
 ## Gates
 
-- **Competition posts (Tracks B to D): 3,000 to 4,000 prose words** (`WORD_MIN=3000 WORD_MAX=4000`, same override as the CVPR/interp series; a 2–3k post cannot cover a top-3 plus a deep dive). **Technique posts (Track E) and the capstone: default 2,000 to 3,000.**
+- **Depth rule (user, 2026-12-05): every Learn-from-Kaggle post must be detailed and cover the techniques completely.** Competition and technique posts run **4,000 to 5,000 prose words** (`WORD_MIN=4000 WORD_MAX=5000`); orientation and capstone posts 3,000 to 4,000. Technique completeness: read the writeups of the **top 10** (bank first, then the threads/URLs it cites via `.claude/scripts/kaggle-api.sh`), and give every distinct technique a top-10 team used its own explanation (what it is, why it helped in this game/data, how the team implemented it, what it bought on the leaderboard if reported). Add a **technique matrix figure** (teams as columns, techniques as rows, filled/empty/? cells, "N of M teams with writeups") and a "What did not work" section aggregated across writeups. Teams without writeups stay "no writeup"; no invented methods. (Supersedes the 3–4k line below for Waves 3–4.) **Figures must be intuitive (user, 2026-12-05):** each figure shows the idea, not a list of words: a redrawn board/state, a worked example with real numbers, a before/after, a chart of a real result; a reader should get the point from the picture plus caption in 10 seconds. Box-and-arrow flows max 2 per post; no figure whose boxes only restate the prose; every figure gets a caption that says what to look at. **References complete (user, 2026-12-05):** every scorecard row links its writeup (or says "no writeup"); every repo, paper, notebook and discussion thread used is linked inline at the claim it supports; the post ends with a `## References` section listing all of them (writeups by rank, code repos, papers for the techniques, competition overview/rules page). No bare claims about a team's method without a link.
+- ~~**Competition posts (Tracks B to D): 3,000 to 4,000 prose words** (`WORD_MIN=3000 WORD_MAX=4000`, same override as the CVPR/interp series; a 2–3k post cannot cover a top-3 plus a deep dive). **Technique posts (Track E) and the capstone: default 2,000 to 3,000.**
 - Figures: **>= 5 floor, target 6**, >= 1/2 pictorial (boards, unit maps, replay-style frames, payoff curves), box-flow <= 1/3 and max 2 (house rule since 2026-10-16). 0 or 1 animated figure where motion is the point (a self-play league ladder, a unit swarm under one policy, a minimax tree pruning).
-- Verify: `WORD_MIN=3000 WORD_MAX=4000 bash .claude/skills/blog-writer/scripts/verify-post.sh <post.md> <slug> deep-dive` via `post-verifier`.
+- Verify: `WORD_MIN=4000 WORD_MAX=5000 bash .claude/skills/blog-writer/scripts/verify-post.sh <post.md> <slug> deep-dive` via `post-verifier`.
 - No em dash anywhere (no `—`, no spaced ` – `, no ` -- `).
 - LaTeX traps: brace-wrap inline math starting with a digit; `\lt ` not bare `<letter`.
 - Renderer lives outside the repo (`/Users/hieptran1812/Documents/mcp_excalidraw/scripts/`); count webp files, never trust a green sharpness gate.
@@ -107,7 +108,7 @@ Three things in every competition post, without exception:
 | D4 | `kaggle-kaggriculture-solutions` | Kaggriculture | Imitation → RL + rule patches | Markets, weather and an opponent; pure imitation 4th. **Re-check for the full 1st/2nd writeups before drafting** |
 | D5 | `kaggle-maze-crawler-solutions` | Maze Crawler (Playground) | Heuristic BFS | The counterpoint: in a 2-month no-prize Playground, a BFS and a tie-break still win |
 
-## Track E: Cross-cutting techniques (6 posts, 2–3k words)
+## Track E: Cross-cutting techniques (6 posts, 4–5k words)
 
 Each technique post is a synthesis across competitions, drawing only on the banks.
 

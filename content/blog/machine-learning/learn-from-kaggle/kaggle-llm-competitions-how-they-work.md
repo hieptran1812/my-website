@@ -172,3 +172,31 @@ LLM 20 Questions is covered by the companion Game-Agents series rather than here
 Reach for it when you face a problem with a hard compute budget, a hidden evaluation set and a metric you did not design, which describes most production LLM work: the levers transfer directly. Read the competition post whose budget card looks most like your hardware, and the Track H post for the lever you think you need.
 
 Do not reach for it to choose a frontier model or to learn what unlimited compute can do. Some winning tricks (a metric token, a leak, a test-fitted vocabulary) are lessons about evaluation design, not recipes, and the series labels them so.
+
+## References
+
+**Competition**
+
+- Knowledge, text and preference: [LLM Science Exam](https://www.kaggle.com/competitions/kaggle-llm-science-exam), [LLM Detect AI Generated Text](https://www.kaggle.com/competitions/llm-detect-ai-generated-text), [LLM Prompt Recovery](https://www.kaggle.com/competitions/llm-prompt-recovery), [LMSYS Chatbot Arena](https://www.kaggle.com/competitions/lmsys-chatbot-arena), [WSDM Cup Multilingual Chatbot Arena](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena), [PII Detection](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data), [LLMs You Can't Please Them All](https://www.kaggle.com/competitions/llms-you-cant-please-them-all)
+- Math and reasoning: [AIMO Progress Prize 1](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize), [AIMO Progress Prize 2](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2), [AIMO Progress Prize 3](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3), [Eedi](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics), [MAP](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings), [NVIDIA Nemotron Model Reasoning Challenge](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge)
+- Abstraction, code and agents: [ARC Prize 2024](https://www.kaggle.com/competitions/arc-prize-2024), [ARC Prize 2025](https://www.kaggle.com/competitions/arc-prize-2025), [ARC Prize 2026 ARC-AGI-2](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2), [ARC Prize 2026 ARC-AGI-3](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3), [Konwinski Prize](https://www.kaggle.com/competitions/konwinski-prize), [Google Code Golf 2025](https://www.kaggle.com/competitions/google-code-golf-2025), [NeuroGolf 2026](https://www.kaggle.com/competitions/neurogolf-2026)
+- Generation, search and extraction: [Santa 2024](https://www.kaggle.com/competitions/santa-2024), [Drawing with LLMs](https://www.kaggle.com/competitions/drawing-with-llms), [Jigsaw Agile Community Rules](https://www.kaggle.com/competitions/jigsaw-agile-community-rules), [Make Data Count](https://www.kaggle.com/competitions/make-data-count-finding-data-references), [Deep Past](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation)
+- Hackathons: [Red-teaming gpt-oss-20b](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming), [Gemma 3n Impact Challenge](https://www.kaggle.com/competitions/google-gemma-3n-hackathon), [OpenAI to Z](https://www.kaggle.com/competitions/openai-to-z-challenge), [Tunix](https://www.kaggle.com/competitions/google-tunix-hackathon), [BigQuery AI](https://www.kaggle.com/competitions/bigquery-ai-hackathon), [Data Assistants with Gemma](https://www.kaggle.com/competitions/data-assistants-with-gemma), [Gemini Long Context](https://www.kaggle.com/competitions/gemini-long-context), [Unlock Global Communication with Gemma](https://www.kaggle.com/competitions/gemma-language-tuning), [Measuring AGI](https://www.kaggle.com/competitions/kaggle-measuring-agi)
+- Ongoing and companion: [Gemma 4 Developer Agent](https://www.kaggle.com/competitions/gemma-4-developer-agent), [Name That LLM](https://www.kaggle.com/competitions/name-that-llm), [LLM 20 Questions](https://www.kaggle.com/competitions/llm-20-questions)
+
+**Writeups by rank**
+
+- LLM Science Exam, 1st, Team H2O LLM Studio: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446422)
+- LLM Detect AI Generated Text, 1st: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/473295)
+- LLM Prompt Recovery, 1st, Khoi Nguyen: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494343)
+- LMSYS Chatbot Arena, 1st, BlackPearl: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527629)
+- WSDM Cup Multilingual Chatbot Arena, 1st, whitefebruary: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/569902)
+- Eedi, 1st, MTH 101: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/mth-101-1st-place-detailed-solution)
+- Eedi, 2nd, CQYR: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/cqyr-2nd-place-solution)
+- AIMO Progress Prize 1, 1st, Numina: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/numina-numina-1st-place-solution)
+- AIMO Progress Prize 3, 1st, Exalted Joseph: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/1st-place-solution-for-the-aimo3-competition)
+- ARC Prize 2024, 1st, the ARChitects: [paper](https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf)
+- Google Code Golf 2025, 1st, Code Golf International: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/cgi)
+- Google Code Golf 2025, 2nd, jailctf merger: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/solution)
+- Google Code Golf 2025, 3rd, ox jam!: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/3rd-place-submission-ox-jam)
+- Google Code Golf 2025, 4th, FuunAgent (best LLM-driven team): [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/parallel-sampling-rule-based-prompt-generation)

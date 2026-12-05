@@ -208,15 +208,80 @@ Classifiers spend leftover time on uncertain rows instead. LMSYS 9th ran its thi
 - [ ] Stream layers only for uncertain rows, with large batches per pass.
 - [ ] Budget time per item from what remains, with a floor and a ceiling.
 
-## Sources
+## References
 
-The competition posts are linked from the table at the top; the writeups cited:
+**Competition**
 
-- Science Exam: [1st](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446422), [3rd](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446358), [5th](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446293), [12th](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446301), [simjeg 70B thread](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/440620)
-- LMSYS: [1st](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527629), [2nd](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527685), [3rd](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527766), [9th](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527704), [13th](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/540876), [16th](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527596), [19th](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/528288)
-- AIMO 1: [Numina](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/numina-numina-1st-place-solution), [after exams](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/after-exams-3rd-place-solution), [codeinter](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/codeinter-4th-place-solution)
-- AIMO 3: [1st](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/1st-place-solution-for-the-aimo3-competition), [2nd](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/2nd-place-solution-ai-mathematical-olympiad-prog), [TAMU-TACO](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/aimo3-tamu-taco-solution)
-- WSDM: [3rd](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567584), [4th](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/568522), [6th](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567600), [7th](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567589)
-- Eedi: [1st](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/mth-101-1st-place-detailed-solution), [2nd](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/cqyr-2nd-place-solution), [6th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/nikita-babich-6th-place-solution), [8th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/yannan-chen-8th-place-solution), [13th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/qwenqwenqwenqwenqwenqwenqwenqw-13th-place-solution), [14th](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/eeee-rsi-14th-place-solution)
-- MAP: [1st](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/1st-place-solution), [7th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-7th-public-10th-place-solution), [8th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/8th-place-solution), [9th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/9th-place-solution), [10th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/10th-place-solution), [12th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/12th-place-solution)
-- Jigsaw: [4th](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/4th-place-solution), [6th](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/6th-place-solution), [8th](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/8th-place-solution-qwen3-14b3-llama2-13b1-b), [11th](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/11th-place-solution), [12th](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/12th-place-solution)
+- [Kaggle - LLM Science Exam](https://www.kaggle.com/competitions/kaggle-llm-science-exam)
+- [LMSYS - Chatbot Arena Human Preference Predictions](https://www.kaggle.com/competitions/lmsys-chatbot-arena)
+- [AI Mathematical Olympiad Progress Prize 1](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize)
+- [WSDM Cup - Multilingual Chatbot Arena](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena)
+- [Eedi - Mining Misconceptions in Mathematics](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics)
+- [MAP - Charting Student Math Misunderstandings](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings)
+- [Jigsaw - Agile Community Rules Classification](https://www.kaggle.com/competitions/jigsaw-agile-community-rules)
+- [AI Mathematical Olympiad Progress Prize 3](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3)
+
+**Writeups by rank**
+
+LLM Science Exam
+
+- 1st: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446422)
+- 3rd: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446358)
+- 5th, Preferred ChattyKids: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446293)
+- 12th: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446301)
+- simjeg: [70B inference thread](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/440620)
+
+LMSYS Chatbot Arena
+
+- 1st: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527629)
+- 2nd: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527685)
+- 3rd: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527766)
+- 9th, Ebi: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527704)
+- 13th, heartkilla: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/540876)
+- 16th, Chris Deotte: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527596)
+- 19th: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/528288)
+
+AIMO 1
+
+- 1st, Numina: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/numina-numina-1st-place-solution)
+- 3rd, after exams: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/after-exams-3rd-place-solution)
+- 4th, codeinter: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/codeinter-4th-place-solution)
+
+WSDM Cup
+
+- 3rd: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567584)
+- 4th: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/568522)
+- 6th: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567600)
+- 7th, Team Turing: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567589)
+
+Eedi
+
+- 1st, MTH 101: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/mth-101-1st-place-detailed-solution)
+- 2nd, CQYR: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/cqyr-2nd-place-solution)
+- 6th, Nikita Babich: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/nikita-babich-6th-place-solution)
+- 8th, Yannan Chen: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/yannan-chen-8th-place-solution)
+- 13th: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/qwenqwenqwenqwenqwenqwenqwenqw-13th-place-solution)
+- 14th, eeee: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/eeee-rsi-14th-place-solution)
+
+MAP
+
+- 1st, tascj: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/1st-place-solution)
+- 7th, S T I T Y: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-7th-public-10th-place-solution)
+- 8th: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/8th-place-solution)
+- 9th, kanto-kaggler: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/9th-place-solution)
+- 10th, Liwen Zheng: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/10th-place-solution)
+- 12th, Eisuke Okuda: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/12th-place-solution)
+
+Jigsaw Agile Community Rules
+
+- 4th, Dream Team: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/4th-place-solution)
+- 6th, ducnh279: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/6th-place-solution)
+- 8th: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/8th-place-solution-qwen3-14b3-llama2-13b1-b)
+- 11th: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/11th-place-solution)
+- 12th: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/12th-place-solution)
+
+AIMO 3
+
+- 1st: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/1st-place-solution-for-the-aimo3-competition)
+- 2nd: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/2nd-place-solution-ai-mathematical-olympiad-prog)
+- TAMU-TACO: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/aimo3-tamu-taco-solution)

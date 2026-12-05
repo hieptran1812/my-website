@@ -300,11 +300,118 @@ I recounted every cell from the per-winner matrices, and three summary lines mov
 - Put one deterministic gate before the model and one human gate where a mistake is costly.
 - Measure one thing against a baseline, even on 20 cases. Almost nobody does.
 
-## 10. Sources
+## 10. References
 
-- **Nano Banana:** [competition](https://www.kaggle.com/competitions/banana), [winners 609783](https://www.kaggle.com/competitions/banana/discussion/609783); writeups linked in section 4.
-- **Gemini 3:** [competition](https://www.kaggle.com/competitions/gemini-3), [evaluation](https://www.kaggle.com/competitions/gemini-3/overview/evaluation), [winners 684102](https://www.kaggle.com/competitions/gemini-3/discussion/684102); writeups linked in section 5.
-- **Gen AI Intensive 2025Q1:** [competition](https://www.kaggle.com/competitions/gen-ai-intensive-course-capstone-2025q1), [winners 575927](https://www.kaggle.com/competitions/gen-ai-intensive-course-capstone-2025q1/discussion/575927); notebooks linked in section 6.
-- **Agents Intensive:** [competition](https://www.kaggle.com/competitions/agents-intensive-capstone-project), [evaluation](https://www.kaggle.com/competitions/agents-intensive-capstone-project/overview/evaluation), [winners 663531](https://www.kaggle.com/competitions/agents-intensive-capstone-project/discussion/663531); 11 writeups linked in section 6; CarbonCalc AI's writeup returns 403.
-- **Vibe Coding Agents Intensive:** [competition](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project), [winners 730944](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/discussion/730944); writeups linked in section 6.
-- **Game Arena:** [Google blog](https://blog.google/technology/ai/kaggle-game-arena/), [InfoQ](https://infoq.com/news/2025/09/kaggle-game-arena) (secondary).
+**Competition**
+
+- Nano Banana: [competition](https://www.kaggle.com/competitions/banana), [winners announcement 609783](https://www.kaggle.com/competitions/banana/discussion/609783)
+- Vibe Code with Gemini 3 Pro: [competition](https://www.kaggle.com/competitions/gemini-3), [evaluation](https://www.kaggle.com/competitions/gemini-3/overview/evaluation), [winners announcement 684102](https://www.kaggle.com/competitions/gemini-3/discussion/684102)
+- Gen AI Intensive 2025Q1: [competition](https://www.kaggle.com/competitions/gen-ai-intensive-course-capstone-2025q1), [winners announcement 575927](https://www.kaggle.com/competitions/gen-ai-intensive-course-capstone-2025q1/discussion/575927)
+- Agents Intensive: [competition](https://www.kaggle.com/competitions/agents-intensive-capstone-project), [evaluation](https://www.kaggle.com/competitions/agents-intensive-capstone-project/overview/evaluation), [winners announcement 663531](https://www.kaggle.com/competitions/agents-intensive-capstone-project/discussion/663531)
+- Vibe Coding Agents Intensive: [competition](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project), [winners announcement 730944](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/discussion/730944)
+
+**Writeups by rank**
+
+*Nano Banana (host order, unranked)*
+
+- Winner 1, The Banana Board (David Fernandez): [writeup](https://www.kaggle.com/competitions/banana/writeups/the-banana-board-your-ai-electronics-tutor)
+- Winner 2, Surgical Visualisations (Surgical Banana): [writeup](https://www.kaggle.com/competitions/banana/writeups/surgical-visualisations)
+- Winner 3, RealityFlux (Auravana): [writeup](https://www.kaggle.com/competitions/banana/writeups/realityflux)
+- Winner 4, Post Compose (Mert Gulsun): [writeup](https://www.kaggle.com/competitions/banana/writeups/simplifying-group-photos-with-post-compose)
+- Winner 5, SingleShot3D (G Welinder): [writeup](https://www.kaggle.com/competitions/banana/writeups/singleshot3d-digital-twin-from-a-single-image)
+- Winner 6, Visual Artificer (AndreasCo1): [writeup](https://www.kaggle.com/competitions/banana/writeups/visual-artificer-ai-powered-image-re-imagination)
+- Winner 7, ForgeOne (Giulio Leone): [writeup](https://www.kaggle.com/competitions/banana/writeups/forgeone-pro-mode-revolution)
+- Winner 8, Life Machine (sonderone): [writeup](https://www.kaggle.com/competitions/banana/writeups/life-machine-the-canvas-of-fate)
+- Winner 9, NanoStudio (Powerhouse): [writeup](https://www.kaggle.com/competitions/banana/writeups/nanostudio)
+- Winner 10, FrameFusion.ai (Lawrence): [writeup](https://www.kaggle.com/competitions/banana/writeups/framefusion-ai)
+- Winner 11, The Daily Banana (SummitSat): [writeup](https://www.kaggle.com/competitions/banana/writeups/the-daily-banana)
+- Winner 12, Sozofix (RairoRapha): [writeup](https://www.kaggle.com/competitions/banana/writeups/sozofix-ai-diy-assistant)
+- Winner 13, Hephaestus (One_Horizon): [writeup](https://www.kaggle.com/competitions/banana/writeups/hephaestus)
+- Winner 14, Whisper of Guardian (suhmieum): [writeup](https://www.kaggle.com/competitions/banana/writeups/whisper-of-guardian)
+- Winner 15, AnimaBanana (Anton Begehr): [writeup](https://www.kaggle.com/competitions/banana/writeups/animabanana)
+- Winner 16, AI3D NanoDimensions (yosun): [writeup](https://www.kaggle.com/competitions/banana/writeups/ai3d-nanodimensions)
+- Winner 17, Quicktoons (Alex Blaze): [writeup](https://www.kaggle.com/competitions/banana/writeups/quicktoons-web-based-animation-software)
+- Winner 18, Looks Like Me (Verbali): [writeup](https://www.kaggle.com/competitions/banana/writeups/looks-like-me-personalizing-aac-emotion-boards-wit)
+- Winner 19, Visual Witness System (fares mallouli): [writeup](https://www.kaggle.com/competitions/banana/writeups/visual-witness-system)
+- Winner 20, AI Font Generation (Antoine Descamps): [writeup](https://www.kaggle.com/competitions/banana/writeups/ai-font-generation)
+
+*Vibe Code with Gemini 3 Pro (host order, unranked)*
+
+- Winner 1, NeuroState (Halldean): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/neurostate-ai-powered-embedded-systems-ide)
+- Winner 2, Banana Couture (Drew Williams): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/banana-couture-from-prompt-to-factory-floor)
+- Winner 3, SIMUL-AI-TOR (Unoptimized): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/new-writeup-1765214212316)
+- Winner 4, Articulate (An Thanh): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/test-to-see-if-its-working)
+- Winner 5, The Lung Listener (Kevin King): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/new-writeup-1765574905570)
+- Winner 6, Voxel Toy Box (SAVAŞ HASÇELİK): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/new-writeup-1765485852798)
+- Winner 7, Helix Investigator (Diego Martin Moreno): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/new-writeup-1765118392840)
+- Winner 8, FlameEdit (Muhammad Yousuf Noor): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/flameedit-ai-powered-video-editor)
+- Winner 9, VOLT (Palaniappan Sathappan et al.): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/new-writeup-1764993535376)
+- Winner 10, FixStream AR (ALAA R): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/fixstream-multimodal-field-technician)
+- Winner 11, RECALL (Aditya_gd et al.): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/recall-writeup-tnsbfs)
+- Winner 12, Recursive-R (Lewbei): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/new-writeup-1765089455795)
+- Winner 13, Writer's Block (Shihan Qu): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/new-writeup-1765495209814)
+- Winner 14, Sound Sketchbook (NoelKM): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/sound-sketchbook)
+- Winner 15, Lucid by ReportSwift (Ding's solo team): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/new-writeup-1765473565437)
+- Winner 16, RegulonForge (Faith Ogundimu): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/regulonforge)
+- Winner 17, ReBrick AI (YonYonWare): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/new-writeup-1765327458140)
+- Winner 18, F.R.I.D.A.Y (Mr. Aditya Gaurav): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/new-writeup-1765520565551)
+- Winner 19, T-ABC Forensic Core (King Molosser): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/the-compliance-copilot-physics-aware-forensics-fo)
+- Winner 20, VibeRad (VibeRad Labs): [writeup](https://www.kaggle.com/competitions/gemini-3/writeups/new-writeup-1765065566929)
+
+*Gen AI Intensive 2025Q1 (top 10 and honourable mentions, unranked)*
+
+- Top 10, row 1, Customer Support Agent: [blog post](https://decryptai.substack.com/p/how-i-built-a-smarter-genai-customer)
+- Top 10, row 2, Aroundme: [video](https://youtu.be/zfb_UE5GhMQ)
+- Top 10, row 3, NECP Engine: [notebook](https://www.kaggle.com/code/kianjn/smart-policy-assistant)
+- Top 10, row 4, Genne: [notebook](https://www.kaggle.com/code/dnkumars/genne)
+- Top 10, row 5, Inclusive Classroom: [notebook](https://www.kaggle.com/code/chonghunyee/capstone-project-inclusive-classroom-assistant)
+- Top 10, row 6, RAGLab: [notebook](https://www.kaggle.com/code/waltvenable/capstone-project-raglab)
+- Top 10, row 7, Scribbles: [notebook](https://www.kaggle.com/code/ttuuii/scribbles-tone-aware-writing-agent)
+- Top 10, row 8, Meeting Scheduler: [notebook](https://www.kaggle.com/code/fareshazem/smart-meeting-scheduler)
+- Top 10, row 9, N.I.R.A.D.: [notebook](https://www.kaggle.com/code/noobsajbot/n-i-r-a-d)
+- Top 10, row 10, Mock Interviewer: [notebook](https://www.kaggle.com/code/maxymrim/mock-technical-interviewer-with-gemini-langgraph)
+- Honourable mention, row 11, OncoAssist: [notebook](https://www.kaggle.com/code/assiaben/oncoassist-ai-powered-cancer-recovery-advisor)
+- Honourable mention, row 12, AI Narrator: [notebook](https://www.kaggle.com/code/yogesmohan/personalized-ai-narrator-for-visual-accessibility)
+- Honourable mention, row 13, PR Doc Review: [notebook](https://www.kaggle.com/code/rishabh230795/pr-documentation-review-agent-genai-capstone)
+- Honourable mention, row 14, SkillPilot: [notebook](https://www.kaggle.com/code/ishasangpal/skillpilot-your-personal-ai-career-copilot)
+- Honourable mention, row 15, T-AID: [notebook](https://www.kaggle.com/code/lguzm001/technical-assistant-for-industrial-docs-t-aid/)
+- Honourable mention, row 16, word2color: [notebook](https://www.kaggle.com/code/anyaepie/word2color-seeing-books-in-a-new-colour)
+- Honourable mention, row 17, AIDER: [notebook](https://www.kaggle.com/code/bellomalik/aider-bello-malik)
+- Honourable mention, row 18, Watt Seer: [notebook](https://www.kaggle.com/code/praveengv/capstone-watt-seer-compare)
+- Honourable mention, row 19, Chat, Fix, Speak: [notebook](https://www.kaggle.com/code/randomforest237823/capstone-project)
+- Honourable mention, row 20, ChemSimGuide: [video](https://www.youtube.com/watch?v=4iWWaba-D3c)
+- Honourable mention, row 21, EthnoMed: [notebook](https://www.kaggle.com/code/ammarmoustafa/ethnomed-advisor-ai-ethnobotanical-knowledge)
+
+*Agents Intensive (place by track)*
+
+- Concierge, 1st, NewsPulse: [writeup](https://www.kaggle.com/competitions/agents-intensive-capstone-project/writeups/NewsPulse-AI-Agent)
+- Concierge, 2nd, FIL Content Agent: [writeup](https://www.kaggle.com/competitions/agents-intensive-capstone-project/writeups/fil-content-agent-system)
+- Concierge, 3rd, AishIngAnalyzer: [writeup](https://www.kaggle.com/competitions/agents-intensive-capstone-project/writeups/aishinganalyzer-cosmetic-ingredient-analyzer)
+- Agents for Good, 1st, CfoE: [writeup](https://www.kaggle.com/competitions/agents-intensive-capstone-project/writeups/carbon-footprint-optimization-engine-cfoe)
+- Agents for Good, 2nd, CarbonCalc AI: no writeup (returns 403)
+- Agents for Good, 3rd, Parallel Scholar: [writeup](https://www.kaggle.com/competitions/agents-intensive-capstone-project/writeups/parallel-scholar)
+- Enterprise, 1st, Chaos Playbook Engine: [writeup](https://www.kaggle.com/competitions/agents-intensive-capstone-project/writeups/new-writeup-1763223319877)
+- Enterprise, 2nd, Coderama: [writeup](https://www.kaggle.com/competitions/agents-intensive-capstone-project/writeups/coderama-reimagining-enterprise-software-deliver)
+- Enterprise, 3rd, VeganFlow: [writeup](https://www.kaggle.com/competitions/agents-intensive-capstone-project/writeups/veganflow-autonomous-supply-chain-intelligence)
+- Freestyle, 1st, Daedalus: [writeup](https://www.kaggle.com/competitions/agents-intensive-capstone-project/writeups/daedalus)
+- Freestyle, 2nd, AI Stock Prediction: [writeup](https://www.kaggle.com/competitions/agents-intensive-capstone-project/writeups/ai-stock-prediction-system-multi-agent-a2a-archit)
+- Freestyle, 3rd, StoryLand AI: [writeup](https://www.kaggle.com/competitions/agents-intensive-capstone-project/writeups/storyland-agent)
+
+*Vibe Coding Agents Intensive (three winners per track, unplaced)*
+
+- Agents for Good, winner, MemoryBridge: [writeup](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/writeups/new-writeup-1782584701075)
+- Agents for Good, winner, CritiqAI: [writeup](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/writeups/new-writeup-1781911352583)
+- Agents for Good, winner, AccessPilot: [writeup](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/writeups/accesspilot-autonomous-accessibility-repair-agent)
+- Agents for Business, winner, Chance Electro: [writeup](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/writeups/chance-electro-draft)
+- Agents for Business, winner, Trajectory Auditor: [writeup](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/writeups/new-writeup-1783355733656)
+- Agents for Business, winner, ReviewOps: [writeup](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/writeups/new-writeup-1783340134268)
+- Concierge, winner, BiteBudget: [writeup](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/writeups/bitebudget-an-intelligent-cooking-and-grocery-exp)
+- Concierge, winner, TripWeaver: [writeup](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/writeups/tripweaver-a-multi-agent-travel-planner-that-fix)
+- Concierge, winner, KinKeeper: [writeup](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/writeups/kinkeeper-never-forget-to-remember-the-people-yo)
+- Freestyle, winner, Palimpsest: [writeup](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/writeups/palimpsest)
+- Freestyle, winner, A.R.I.E.S.: [writeup](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/writeups/project-aries)
+- Freestyle, winner, AstroTyper: [writeup](https://www.kaggle.com/competitions/vibecoding-agents-capstone-project/writeups/new-writeup-1783370589012)
+
+**Papers and other sources**
+
+- Game Arena: [Google blog](https://blog.google/technology/ai/kaggle-game-arena/), [InfoQ](https://infoq.com/news/2025/09/kaggle-game-arena) (secondary)

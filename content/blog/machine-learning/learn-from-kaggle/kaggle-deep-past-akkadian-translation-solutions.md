@@ -316,26 +316,39 @@ The length-ratio window is the one 5th place used; the gap and number checks are
 
 The sibling post on [Make Data Count](/blog/machine-learning/learn-from-kaggle/kaggle-make-data-count-solutions) covers another extraction competition where the points came from data rather than the model, and the general version of this playbook for scanned documents is in [OCR, chart and document data](/blog/machine-learning/training-data/ocr-chart-and-document-data).
 
-## Sources
+## 11. References
 
-- Competition page: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation ; host: https://www.deeppast.org
-- 1st, DataTech Club: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684353
-- 2nd, KE WU: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684345
-- 3rd, How I Learned to Stop Worrying: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684425
-- 4th, Wisdom and Vitaly: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685925 ; code https://github.com/Anaphase21/Deep-Past-Challenge-2026/blob/main/code/DPC26_Training.ipynb ; submission https://www.kaggle.com/code/anaphase21/vitaly-deep-past-challenge-submission-code-a93e45
-- 5th, ebi & okumura: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684847 ; synthetic data https://www.kaggle.com/datasets/yukiokumura1/deep-past-challenge-back-translated-synthetic-data
-- 6th, M & J & M: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684231 ; cleaning https://www.kaggle.com/code/wscmisx/dpc-clean-function ; inference https://www.kaggle.com/code/wscmisx/final-dpc-ensemble-mbr-infer
-- 7th, Yurnero: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684215
-- 8th, Hrithik Reddy: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684329
-- 9th, Eleftheria 14: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685928 ; code https://github.com/Eleftheria14/Deep_Past_Gold_Solution
-- 10th, Kelvin: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684211
-- 11th, kwa: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684429
-- 12th, Ha-ar-pì-im: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684866
-- 13th, DataBoom: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/686956
-- 14th, H&B&Z: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684236
-- 15th, It's showtime!: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684819
-- 19th, vinpro (self-titled 20th): https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684381
-- 20th, Karl (self-titled 21st): https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684267
-- 24th, Geremie Yeo (LLM-as-translator route): https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684189
-- Excluded: "17th Place Solution" by kirito1sasa, https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684332 (matches no team in the API's top 60).
+**Competition**
+
+- [Deep Past Initiative machine translation competition page](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation)
+- [Deep Past Initiative (host)](https://www.deeppast.org)
+
+**Writeups by rank**
+
+- 1st, DataTech Club: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684353)
+- 2nd, KE WU: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684345)
+- 3rd, How I Learned to Stop Worrying: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684425)
+- 4th, Wisdom and Vitaly: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685925)
+- 5th, ebi & okumura: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684847)
+- 6th, M & J & M: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684231)
+- 7th, Yurnero: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684215)
+- 8th, Hrithik Reddy: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684329)
+- 9th, Eleftheria 14: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685928)
+- 10th, Kelvin: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684211)
+- 11th, kwa: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684429)
+- 12th, Ha-ar-pì-im: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684866)
+- 13th, DataBoom: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/686956)
+- 14th, H&B&Z: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684236)
+- 15th, It's showtime!: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684819)
+- 19th, vinpro (self-titled 20th): [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684381)
+- 20th, Karl (self-titled 21st): [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684267)
+- 24th, Geremie Yeo (LLM-as-translator route): [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684189)
 - Ranks 16, 17 and 18: no writeup found.
+- Excluded: "17th Place Solution" by kirito1sasa, [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684332) (matches no team in the API's top 60).
+
+**Code**
+
+- 4th, Wisdom and Vitaly: [training notebook (GitHub)](https://github.com/Anaphase21/Deep-Past-Challenge-2026/blob/main/code/DPC26_Training.ipynb), [submission notebook](https://www.kaggle.com/code/anaphase21/vitaly-deep-past-challenge-submission-code-a93e45)
+- 5th, ebi & okumura: [back-translated synthetic data](https://www.kaggle.com/datasets/yukiokumura1/deep-past-challenge-back-translated-synthetic-data)
+- 6th, M & J & M: [cleaning notebook](https://www.kaggle.com/code/wscmisx/dpc-clean-function), [ensemble MBR inference notebook](https://www.kaggle.com/code/wscmisx/final-dpc-ensemble-mbr-infer)
+- 9th, Eleftheria 14: [GitHub repo](https://github.com/Eleftheria14/Deep_Past_Gold_Solution)

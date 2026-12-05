@@ -27,6 +27,9 @@ Every rank, team, score, team count, prize, hardware limit and technical claim m
 
 ---
 
+
+**Learn-from-Kaggle quality rules (user, 2026-12-05):** **Figures must be intuitive (user, 2026-12-05):** each figure shows the idea, not a list of words: a redrawn board/state, a worked example with real numbers, a before/after, a chart of a real result; a reader should get the point from the picture plus caption in 10 seconds. Box-and-arrow flows max 2 per post; no figure whose boxes only restate the prose; every figure gets a caption that says what to look at. **References complete (user, 2026-12-05):** every scorecard row links its writeup (or says "no writeup"); every repo, paper, notebook and discussion thread used is linked inline at the claim it supports; the post ends with a `## References` section listing all of them (writeups by rank, code repos, papers for the techniques, competition overview/rules page). No bare claims about a team's method without a link.
+
 ## Angle: what three years of Kaggle LLM competitions actually rewarded
 
 From the banks, a story that no single writeup tells:

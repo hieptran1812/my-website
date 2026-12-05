@@ -281,17 +281,30 @@ Every item below is reported in a writeup, not inferred.
 
 For the broader history of RL in games this competition sits inside, see [RL for game playing, from Atari to AlphaGo](/blog/machine-learning/reinforcement-learning/rl-for-game-playing-atari-to-alphago), and for the emergent tactics that appear when agents train against each other, [emergent behaviour and multi-agent games](/blog/machine-learning/reinforcement-learning/emergent-behaviour-and-multi-agent-games). Next in this era, *Rock Paper Scissors* and *Santa 2020 Candy Cane* show the light swinging back left.
 
-## Sources
+## References
 
-- Competition: https://www.kaggle.com/competitions/google-football (Overview, Rules, Evaluation, Prizes, Timeline pages and final leaderboard)
-- Organisers' recap: https://www.kaggle.com/competitions/google-football/discussion/204645
-- 1st, WeKick: https://www.kaggle.com/competitions/google-football/discussion/202232
-- WeKick replay dataset (81 games): https://www.kaggle.com/competitions/google-football/discussion/203384
-- 2nd, SaltyFish: https://www.kaggle.com/competitions/google-football/writeups/saltyfish-saltyfish-current-2nd-place-solution (originally discussion/202977)
-- 3rd, Raw Beast: https://www.kaggle.com/competitions/google-football/discussion/200709
-- 5th, TamakEri: https://www.kaggle.com/competitions/google-football/writeups/tamakeri-tamakeri-5th-place-solution (originally discussion/203412); code https://github.com/YuriCat/TamakEriFever
-- 6th, liveinparis: https://www.kaggle.com/competitions/google-football/discussion/201376; code https://github.com/seungeunrho/football-paris
-- 7th, s_toppo: https://www.kaggle.com/competitions/google-football/discussion/200912
-- Ye et al. 2019, distributed framework cited by WeKick: https://arxiv.org/abs/1912.09729
-- Ye et al. 2020, multi-head value cited by WeKick: https://arxiv.org/abs/2011.12692
-- TiKick (secondary, offline RL from WeKick rollouts): https://arxiv.org/abs/2110.04507
+**Competition**
+
+- [Google Research Football with Manchester City F.C.](https://www.kaggle.com/competitions/google-football) (Overview, Rules, Evaluation, Prizes, Timeline pages and final leaderboard)
+- [Organisers' recap](https://www.kaggle.com/competitions/google-football/discussion/204645)
+
+**Writeups by rank**
+
+- 1st, WeKick: [writeup](https://www.kaggle.com/competitions/google-football/discussion/202232); [replay dataset, 81 games](https://www.kaggle.com/competitions/google-football/discussion/203384)
+- 2nd, SaltyFish: [writeup](https://www.kaggle.com/competitions/google-football/writeups/saltyfish-saltyfish-current-2nd-place-solution) ([original thread](https://www.kaggle.com/competitions/google-football/discussion/202977))
+- 3rd, Raw Beast: [writeup](https://www.kaggle.com/competitions/google-football/discussion/200709)
+- 4th, zsp1197 zsp: no writeup
+- 5th, TamakEri: [writeup](https://www.kaggle.com/competitions/google-football/writeups/tamakeri-tamakeri-5th-place-solution) ([original thread](https://www.kaggle.com/competitions/google-football/discussion/203412))
+- 6th, liveinparis: [writeup](https://www.kaggle.com/competitions/google-football/discussion/201376)
+- 7th, s_toppo: [writeup](https://www.kaggle.com/competitions/google-football/discussion/200912)
+
+**Code**
+
+- 5th, TamakEri: [YuriCat/TamakEriFever](https://github.com/YuriCat/TamakEriFever)
+- 6th, liveinparis: [seungeunrho/football-paris](https://github.com/seungeunrho/football-paris)
+
+**Papers and other sources**
+
+- Ye et al. 2019, [distributed framework cited by WeKick](https://arxiv.org/abs/1912.09729)
+- Ye et al. 2020, [multi-head value cited by WeKick](https://arxiv.org/abs/2011.12692)
+- [TiKick](https://arxiv.org/abs/2110.04507), secondary source, offline RL from WeKick rollouts

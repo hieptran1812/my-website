@@ -350,14 +350,41 @@ Most failed ideas squeezed inference; the one large idea that worked late (Numin
 
 The sequel raised every number: [AIMO Progress Prize 2](/blog/machine-learning/learn-from-kaggle/aimo-progress-prize-2-published-solutions) moved to harder problems and bigger hardware, and the [AIMO Progress Prize 3 post](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-3-solutions) follows the same stack onto H100s. The math thread continues with [Eedi's misconception retrieval](/blog/machine-learning/learn-from-kaggle/kaggle-eedi-mining-misconceptions-solutions) and the [MAP student-misunderstanding classifiers](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions).
 
-## Sources
+## References
 
-- Competition: https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize ; final scores thread https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/516823
-- 1st, Numina: https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/numina-numina-1st-place-solution ; Hugging Face blog https://huggingface.co/blog/winning-aimo-progress-prize ; notebook https://www.kaggle.com/code/lewtun/numina-1st-place-solution ; model https://huggingface.co/AI-MO/NuminaMath-7B-TIR ; code and report https://github.com/project-numina/aimo-progress-prize ; datasets https://huggingface.co/collections/AI-MO/numinamath-6697df380293bcfdbc1d978c
-- 2nd, CMU_MATH: https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/cmu-math-2nd-place-solution-all-code-and-datasets- ; code and data https://github.com/AIMO-CMU-MATH/CMU_MATH-AIMO ; notebook https://www.kaggle.com/code/edwardsun0909/aimo-2nd-place-solution
-- 3rd, after exams: https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/after-exams-3rd-place-solution ; notebook https://www.kaggle.com/code/davidd2/3rd-place-solution-afterexams ; bf16 vLLM patch https://github.com/RD211/vllm-bf16
-- 4th, codeinter: https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/codeinter-4th-place-solution ; notebook https://www.kaggle.com/code/winter2003/4th-dual-gpu-reasoning-and-comparing-answers
-- 5th, Conor #2: comment https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/523125 ; notebook https://www.kaggle.com/code/conormacamhlaoibh/aimo-fork-of-23-public-score/notebook
-- Baseline: Abdur Rafae, https://www.kaggle.com/code/abdurrafae/improved-code-interpretation ; forum posts discussion/495362 and discussion/499464
-- Forum: discussion/490640 (Chan Kha Vu), discussion/490691 (Tong Hui Kang), discussion/488441 (Khoi Nguyen), discussion/511414 (Geremie Yeo), discussion/515519, discussion/507796 (Abdullah Meda), discussion/492578 and discussion/493345 (rank 21); ISAKA Tsuyoshi https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/isaka-tsuyoshi-public-lb20-private-fail-write-up
-- Papers: MuMath-Code, arXiv 2405.07551; ToRA, arXiv 2309.17452
+**Competition**
+
+- [AI Mathematical Olympiad Progress Prize 1, overview](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize)
+- [Final scores thread](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/516823)
+
+**Writeups by rank**
+
+- 1st, Numina: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/numina-numina-1st-place-solution)
+- 2nd, CMU_MATH: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/cmu-math-2nd-place-solution-all-code-and-datasets-)
+- 3rd, after exams: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/after-exams-3rd-place-solution)
+- 4th, codeinter: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/codeinter-4th-place-solution)
+- 5th, Conor #2: [comment](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/523125)
+- 21st (forum posts): [discussion 492578](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/492578), [discussion 493345](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/493345)
+- ISAKA Tsuyoshi: [public LB 20, private fail writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/isaka-tsuyoshi-public-lb20-private-fail-write-up)
+- Forum: [Chan Kha Vu](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/490640), [Tong Hui Kang](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/490691), [Khoi Nguyen](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/488441), [Geremie Yeo](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/511414), [discussion 515519](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/515519), [Abdullah Meda](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/507796)
+- Baseline forum posts (Abdur Rafae): [discussion 495362](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/495362), [discussion 499464](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/discussion/499464)
+
+**Code**
+
+- [Numina 1st place notebook](https://www.kaggle.com/code/lewtun/numina-1st-place-solution)
+- [Numina code and report (GitHub)](https://github.com/project-numina/aimo-progress-prize)
+- [CMU_MATH code and data (GitHub)](https://github.com/AIMO-CMU-MATH/CMU_MATH-AIMO)
+- [CMU_MATH 2nd place notebook](https://www.kaggle.com/code/edwardsun0909/aimo-2nd-place-solution)
+- [after exams 3rd place notebook](https://www.kaggle.com/code/davidd2/3rd-place-solution-afterexams)
+- [after exams bf16 vLLM patch](https://github.com/RD211/vllm-bf16)
+- [codeinter 4th place notebook](https://www.kaggle.com/code/winter2003/4th-dual-gpu-reasoning-and-comparing-answers)
+- [Conor #2 notebook](https://www.kaggle.com/code/conormacamhlaoibh/aimo-fork-of-23-public-score/notebook)
+- [Abdur Rafae baseline notebook](https://www.kaggle.com/code/abdurrafae/improved-code-interpretation)
+
+**Papers and other sources**
+
+- [Hugging Face blog: how NuminaMath won the AIMO Progress Prize](https://huggingface.co/blog/winning-aimo-progress-prize)
+- [NuminaMath-7B-TIR model](https://huggingface.co/AI-MO/NuminaMath-7B-TIR)
+- [NuminaMath datasets collection](https://huggingface.co/collections/AI-MO/numinamath-6697df380293bcfdbc1d978c)
+- [MuMath-Code, arXiv 2405.07551](https://arxiv.org/abs/2405.07551)
+- [ToRA, arXiv 2309.17452](https://arxiv.org/abs/2309.17452)

@@ -309,10 +309,42 @@ so turn 1 earns 1.0 and turn 4 earns 0.25. The 200 APPS problems were validated 
 - Run the expensive models first and checkpoint per model; rate limits will bite.
 - State your contamination argument and your weakest slice before a reader finds them.
 
-## Sources
+## References
 
-- Competition: [Measuring Progress Toward AGI: Cognitive Abilities](https://www.kaggle.com/competitions/kaggle-measuring-agi); winners [724918](https://www.kaggle.com/competitions/kaggle-measuring-agi/discussion/724918); rubric change [684184](https://www.kaggle.com/competitions/kaggle-measuring-agi/discussion/684184)
-- All 15 writeups are linked in the winners table above.
-- Code: [MEDLEY-BENCH](https://github.com/ki-smile/medley-bench), [LearningBench](https://github.com/kdcyberdude/LearningBench), [GAUGE](https://github.com/arjunthilak05/gauge-metacognition), [GrammarGym generator](https://github.com/raphaelgbe/ags_exps/tree/main), [ESFP](https://github.com/Binwen6/ESFP-Benchmark), [OpenFEP (Qing Zhou)](https://github.com/zhouqingzq/OpenFEP), [MetaBound](https://github.com/Ahm3dAlAli/MetaBound), [HedgeDecode](https://github.com/patriciayji27/HedgeDecode), [ABC](https://github.com/pwegrzynowicz/abc-benchmark)
+**Competition**
+
+- [Measuring Progress Toward AGI: Cognitive Abilities](https://www.kaggle.com/competitions/kaggle-measuring-agi)
+- [Winners announcement, discussion 724918](https://www.kaggle.com/competitions/kaggle-measuring-agi/discussion/724918)
+- [Rubric change, discussion 684184](https://www.kaggle.com/competitions/kaggle-measuring-agi/discussion/684184)
+
+**Writeups by rank**
+
+- Grand Prize (25k), MEDLEY-BENCH (metacognition), by Farhad Abtahi, Abdolamir Karbalaie, Eduardo Illueca-Fernandez, Fernando Seoane: [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/new-writeup-1773873293562)
+- Grand Prize (25k), LearningBench (learning), by Karandeep Singh: [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/learningbench)
+- Grand Prize (25k), GAUGE (metacognition), by Arjun Thilak, Ramkumar Muniandi Vallimayil: [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/gauge-grading-awareness-of-uncertainty-and-ground)
+- Grand Prize (25k), Metaproteus (metacognition), by Joseph Boskovski: [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/new-writeup-1776217035880)
+- Executive Functions (10k), Turn Bench, by Simon Zhang, Bill Cai: [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/new-writeup-1775940834879)
+- Executive Functions (10k), SecureExec-Bench, by Muhammad Haaris: [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/new-writeup-1776339266224)
+- Learning (10k), GrammarGym, by Raphael B: [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/new-writeup-1775210475900)
+- Learning (10k), EphLangBench, by Bruce C. (team EphLang): [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/ephlang-bench-testing-llm-algorithmic-understandi)
+- Metacognition (10k), ESFP Benchmark, by Binwen Liu, Yilin Ren: [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/new-writeup-1776173871950)
+- Metacognition (10k), per host thread, Metacognitive Calibration Benchmark, by Qing Zhou: [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/metacognitive-calibration-benchmark-do-models-kno)
+- Metacognition (10k), per writeup API only, MetaBound, by Ahmed A.: [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/new-writeup-1774955644602)
+- Social Cognition (10k), HedgeDecode, by Patricia Ji: [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/hedgedecode)
+- Social Cognition (10k), AdvisorBench, by Ana Pirtac: [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/advisorbench-do-ai-models-widen-the-advisory-divi)
+- Attention (10k), RIAC: Repetition-Induced Attention Collapse, by Shankha Suvro Mullick: [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/new-writeup-1775848234859)
+- Attention (10k), ABC: Attention Benchmark for Cognition, by Patrycja Węgrzynowicz, Ksawery Kopeć (team XYZ): [writeup](https://www.kaggle.com/competitions/kaggle-measuring-agi/writeups/abc-attention-benchmark-for-cognition)
+
+**Code**
+
+- [MEDLEY-BENCH](https://github.com/ki-smile/medley-bench)
+- [LearningBench](https://github.com/kdcyberdude/LearningBench)
+- [GAUGE](https://github.com/arjunthilak05/gauge-metacognition)
+- [GrammarGym generator](https://github.com/raphaelgbe/ags_exps/tree/main)
+- [ESFP](https://github.com/Binwen6/ESFP-Benchmark)
+- [OpenFEP (Qing Zhou)](https://github.com/zhouqingzq/OpenFEP)
+- [MetaBound](https://github.com/Ahm3dAlAli/MetaBound)
+- [HedgeDecode](https://github.com/patriciayji27/HedgeDecode)
+- [ABC](https://github.com/pwegrzynowicz/abc-benchmark)
 
 Other hackathons in this track: [Gemma impact hackathons](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-impact-hackathons-winners), [OpenAI to Z](/blog/machine-learning/learn-from-kaggle/kaggle-openai-to-z-challenge-winners), [Tunix Hack](/blog/machine-learning/learn-from-kaggle/kaggle-tunix-hack-reasoning-winners), [the early Gemma and Gemini hackathons](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-gemini-early-hackathons-winners) and [BigQuery AI](/blog/machine-learning/learn-from-kaggle/kaggle-bigquery-ai-hackathon-winners).

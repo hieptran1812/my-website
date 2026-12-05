@@ -410,16 +410,36 @@ The pattern: making a frozen model smarter (verifiers, more data, bigger models)
 - Ensemble a symbolic solver's first attempt with your model's; the methods fail on different tasks.
 - Keep a probe-free validation loop. The [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions) and [NeuroGolf 2026](/blog/machine-learning/learn-from-kaggle/kaggle-neurogolf-2026-solutions) posts attack the same tasks from the program side; ARC Prize 2026 gets its own post after it closes.
 
-## 12. Sources
+## 12. References
 
-- Competition: https://www.kaggle.com/competitions/arc-prize-2024 ; technical report, arXiv 2412.04604, https://arcprize.org/media/arc-prize-2024-technical-report.pdf
-- 1st, the ARChitects: paper https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf ; code https://github.com/da-fr/arc-prize-2024 ; re-run notebook https://www.kaggle.com/code/gregkamradt/arc-prize-v8
-- 2nd, Guillermo Barbadillo: https://www.kaggle.com/competitions/arc-prize-2024/writeups/guillermo-barbadillo-2nd-place-solution-for-the-ar ; https://ironbar.github.io/arc24/05_Solution_Summary/ ; https://github.com/ironbar/arc24 ; https://www.kaggle.com/code/ironbar/single-task-test-time-fine-tuning-for-arc24
-- 3rd, alijs: https://www.kaggle.com/competitions/arc-prize-2024/writeups/alijs-3rd-place-solution ; https://www.kaggle.com/code/alijs1/arc-prize-2024-solution-3rd-place-score-40
-- 4th, William Wu: https://www.kaggle.com/competitions/arc-prize-2024/writeups/william-wu-4th-place-solution ; https://www.kaggle.com/code/williamwu88/fork-of-small-sample-arc24-7d97ca
-- 5th, PoohAI: https://www.kaggle.com/competitions/arc-prize-2024/writeups/poohai-5th-place-solution ; https://www.kaggle.com/code/gromml/arc-prize-2024-poohai-solution
-- 13th, Nikola Hu: https://www.kaggle.com/competitions/arc-prize-2024/writeups/nikola-hu-sharing-my-arc-prize-2024-code-31-points ; https://www.kaggle.com/competitions/arc-prize-2024/discussion/545747 ; https://github.com/zoenguyenramirez/arc-prize-2024
-- 21st, Lyrialtus: https://www.kaggle.com/competitions/arc-prize-2024/discussion/550209
-- Threads: https://www.kaggle.com/competitions/arc-prize-2024/discussion/515322 ; https://www.kaggle.com/competitions/arc-prize-2024/discussion/534826 ; https://www.kaggle.com/competitions/arc-prize-2024/discussion/550442 ; https://www.kaggle.com/competitions/arc-prize-2024/discussion/545733 ; https://www.kaggle.com/competitions/arc-prize-2024/discussion/542428
-- Public baseline: https://www.kaggle.com/code/mehrankazeminia/3-arc24-developed-2020-winning-solutions
-- Papers: BARC, arXiv 2411.02272; Test-Time Training, arXiv 2411.07279
+**Competition**
+
+- [ARC Prize 2024 competition page](https://www.kaggle.com/competitions/arc-prize-2024)
+- [ARC Prize 2024 technical report (PDF)](https://arcprize.org/media/arc-prize-2024-technical-report.pdf)
+
+**Writeups by rank**
+
+- 1st, the ARChitects: [solution paper](https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf)
+- 2nd, Guillermo Barbadillo: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/guillermo-barbadillo-2nd-place-solution-for-the-ar), [solution summary](https://ironbar.github.io/arc24/05_Solution_Summary/)
+- 3rd, alijs: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/alijs-3rd-place-solution)
+- 4th, William Wu: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/william-wu-4th-place-solution)
+- 5th, PoohAI: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/poohai-5th-place-solution)
+- 13th, Nikola Hu: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/nikola-hu-sharing-my-arc-prize-2024-code-31-points), [discussion](https://www.kaggle.com/competitions/arc-prize-2024/discussion/545747)
+- 21st, Lyrialtus: [discussion](https://www.kaggle.com/competitions/arc-prize-2024/discussion/550209)
+- Competition threads: [515322](https://www.kaggle.com/competitions/arc-prize-2024/discussion/515322), [534826](https://www.kaggle.com/competitions/arc-prize-2024/discussion/534826), [550442](https://www.kaggle.com/competitions/arc-prize-2024/discussion/550442), [545733](https://www.kaggle.com/competitions/arc-prize-2024/discussion/545733), [542428](https://www.kaggle.com/competitions/arc-prize-2024/discussion/542428)
+
+**Code**
+
+- 1st, the ARChitects: [GitHub repo](https://github.com/da-fr/arc-prize-2024), [re-run notebook](https://www.kaggle.com/code/gregkamradt/arc-prize-v8)
+- 2nd, Guillermo Barbadillo: [GitHub repo](https://github.com/ironbar/arc24), [notebook](https://www.kaggle.com/code/ironbar/single-task-test-time-fine-tuning-for-arc24)
+- 3rd, alijs: [notebook](https://www.kaggle.com/code/alijs1/arc-prize-2024-solution-3rd-place-score-40)
+- 4th, William Wu: [notebook](https://www.kaggle.com/code/williamwu88/fork-of-small-sample-arc24-7d97ca)
+- 5th, PoohAI: [notebook](https://www.kaggle.com/code/gromml/arc-prize-2024-poohai-solution)
+- 13th, Nikola Hu: [GitHub repo](https://github.com/zoenguyenramirez/arc-prize-2024)
+- Public baseline: [3-arc24 developed 2020 winning solutions](https://www.kaggle.com/code/mehrankazeminia/3-arc24-developed-2020-winning-solutions)
+
+**Papers and other sources**
+
+- [ARC Prize 2024: Technical Report, arXiv 2412.04604](https://arxiv.org/abs/2412.04604)
+- [BARC, arXiv 2411.02272](https://arxiv.org/abs/2411.02272)
+- [Test-Time Training, arXiv 2411.07279](https://arxiv.org/abs/2411.07279)

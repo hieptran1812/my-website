@@ -311,23 +311,39 @@ Aggregated across the top-20 writeups, with who reported it:
 
 For the human side of agent fleets, see [running AI in a team](/blog/software-development/ai-assisted-development/running-ai-in-a-team). Related in this wave: the [Konwinski Prize](/blog/machine-learning/learn-from-kaggle/kaggle-konwinski-prize-solutions) and the [NVIDIA Nemotron Reasoning Challenge](/blog/machine-learning/learn-from-kaggle/kaggle-nvidia-nemotron-reasoning-challenge-solutions). Coming later: the ARC Prize 2026 post.
 
-## Sources
+## References
 
-- Competition page: https://www.kaggle.com/competitions/neurogolf-2026
-- 1st, Kaggle Agent: https://www.kaggle.com/competitions/neurogolf-2026/writeups/1st-place-kaggle-agent ; pipeline https://www.kaggle.com/competitions/neurogolf-2026/discussion/726799 ; prompts https://www.kaggle.com/competitions/neurogolf-2026/discussion/726883 ; dashboard https://daxiongshu.github.io/kaggle-agent-neurogolf-2026/
-- 2nd, neurogolf team: https://www.kaggle.com/competitions/neurogolf-2026/writeups/work-in-progress-2nd-place-neurogolf-team ; repo https://github.com/bogoconic1/neurogolf-2026-2nd-place-solution
-- 3rd, The Final Ensemble: https://www.kaggle.com/competitions/neurogolf-2026/writeups/3rd-place-solution-writeup
-- 4th, M & H & M & N & M: https://www.kaggle.com/competitions/neurogolf-2026/writeups/4th-place-solution-writeup
-- 5th, claudex: https://www.kaggle.com/competitions/neurogolf-2026/writeups/6th-place-solution-claudex ; repo https://github.com/PNTAN17/neurogolf
-- 6th, Slow and Steady: https://www.kaggle.com/competitions/neurogolf-2026/writeups/7th-place-solution-slow-and-steady
-- 7th, kluges clueless: https://www.kaggle.com/competitions/neurogolf-2026/writeups/8th-place-writeup-draft
-- 8th, Pavel & CroDoc: https://www.kaggle.com/competitions/neurogolf-2026/writeups/8th-place-gold-pavel-and-crodoc ; repos https://github.com/CroDoc/neurogolf-2026 , https://github.com/PavelSavchenkov/kaggle-golf-8th-place-neurogolf-2026
-- 9th, Timeout exceeded : (: https://www.kaggle.com/competitions/neurogolf-2026/writeups/9th-place-solution
-- 10th, Kimura@SeSDA & OverfitOracle: https://www.kaggle.com/competitions/neurogolf-2026/writeups/11th-place-solution
-- 14th, KOKOROMI: https://www.kaggle.com/competitions/neurogolf-2026/writeups/14th-place-writeup
-- 17th, Fususu: https://www.kaggle.com/competitions/neurogolf-2026/writeups/i-deleted-my-entire-project-6-days-before-the-dead
-- 19th, robga: https://www.kaggle.com/competitions/neurogolf-2026/writeups/21st-place-solution-representation-collapse
-- Metric update and negative-memory exploit: https://www.kaggle.com/competitions/neurogolf-2026/discussion/693711 , https://www.kaggle.com/competitions/neurogolf-2026/discussion/693247
-- Agent-found loopholes: https://www.kaggle.com/competitions/neurogolf-2026/discussion/696365 , https://www.kaggle.com/competitions/neurogolf-2026/discussion/696377 ; honest audit https://www.kaggle.com/competitions/neurogolf-2026/discussion/694772
-- Forum tooling: https://www.kaggle.com/competitions/neurogolf-2026/discussion/704942 , https://www.kaggle.com/competitions/neurogolf-2026/discussion/717854 , https://www.kaggle.com/competitions/neurogolf-2026/discussion/708377
-- Integrity and board movement: https://www.kaggle.com/competitions/neurogolf-2026/discussion/729721 , https://www.kaggle.com/competitions/neurogolf-2026/discussion/727985 , https://www.kaggle.com/competitions/neurogolf-2026/discussion/726658 , https://www.kaggle.com/competitions/neurogolf-2026/discussion/724778 , https://www.kaggle.com/competitions/neurogolf-2026/discussion/726541
+**Competition**
+
+- [NeuroGolf 2026, overview](https://www.kaggle.com/competitions/neurogolf-2026)
+- Metric update and negative-memory exploit: [693711](https://www.kaggle.com/competitions/neurogolf-2026/discussion/693711), [693247](https://www.kaggle.com/competitions/neurogolf-2026/discussion/693247)
+- Agent-found loopholes: [696365](https://www.kaggle.com/competitions/neurogolf-2026/discussion/696365), [696377](https://www.kaggle.com/competitions/neurogolf-2026/discussion/696377); [honest audit (694772)](https://www.kaggle.com/competitions/neurogolf-2026/discussion/694772)
+- Forum tooling: [704942](https://www.kaggle.com/competitions/neurogolf-2026/discussion/704942), [717854](https://www.kaggle.com/competitions/neurogolf-2026/discussion/717854), [708377](https://www.kaggle.com/competitions/neurogolf-2026/discussion/708377)
+- Integrity and board movement: [729721](https://www.kaggle.com/competitions/neurogolf-2026/discussion/729721), [727985](https://www.kaggle.com/competitions/neurogolf-2026/discussion/727985), [726658](https://www.kaggle.com/competitions/neurogolf-2026/discussion/726658), [724778](https://www.kaggle.com/competitions/neurogolf-2026/discussion/724778), [726541](https://www.kaggle.com/competitions/neurogolf-2026/discussion/726541)
+
+**Writeups by rank**
+
+- 1st, Kaggle Agent: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/1st-place-kaggle-agent); [pipeline](https://www.kaggle.com/competitions/neurogolf-2026/discussion/726799); [prompts](https://www.kaggle.com/competitions/neurogolf-2026/discussion/726883)
+- 2nd, neurogolf team: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/work-in-progress-2nd-place-neurogolf-team)
+- 3rd, The Final Ensemble: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/3rd-place-solution-writeup)
+- 4th, M & H & M & N & M: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/4th-place-solution-writeup)
+- 5th, claudex: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/6th-place-solution-claudex)
+- 6th, Slow and Steady: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/7th-place-solution-slow-and-steady)
+- 7th, kluges clueless: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/8th-place-writeup-draft)
+- 8th, Pavel & CroDoc: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/8th-place-gold-pavel-and-crodoc)
+- 9th, Timeout exceeded : (: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/9th-place-solution)
+- 10th, Kimura@SeSDA & OverfitOracle: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/11th-place-solution)
+- 14th, KOKOROMI: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/14th-place-writeup)
+- 17th, Fususu: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/i-deleted-my-entire-project-6-days-before-the-dead)
+- 19th, robga: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/21st-place-solution-representation-collapse)
+
+**Code**
+
+- [2nd place repo, neurogolf team (GitHub)](https://github.com/bogoconic1/neurogolf-2026-2nd-place-solution)
+- [5th place repo, claudex (GitHub)](https://github.com/PNTAN17/neurogolf)
+- [8th place repo, CroDoc (GitHub)](https://github.com/CroDoc/neurogolf-2026)
+- [8th place repo, Pavel Savchenkov (GitHub)](https://github.com/PavelSavchenkov/kaggle-golf-8th-place-neurogolf-2026)
+
+**Papers and other sources**
+
+- [Kaggle Agent dashboard](https://daxiongshu.github.io/kaggle-agent-neurogolf-2026/)

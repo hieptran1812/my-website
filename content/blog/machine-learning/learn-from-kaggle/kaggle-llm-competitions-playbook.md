@@ -188,3 +188,105 @@ They are the three hollow rings in the timeline. The playbook makes a prediction
 Reach for it when a new competition, or a production problem shaped like one, has a fixed compute box, a hidden evaluation set and a metric you did not design. Start with the tree, then read the technique post for the lever it picks: [synthetic data](/blog/machine-learning/learn-from-kaggle/kaggle-llm-synthetic-data-as-the-edge), [test-time compute](/blog/machine-learning/learn-from-kaggle/kaggle-llm-test-time-compute-playbook), [LLMs as classifiers](/blog/machine-learning/learn-from-kaggle/kaggle-llm-as-classifier-fine-tuning-recipes), [model fit](/blog/machine-learning/learn-from-kaggle/kaggle-llm-fitting-big-models-in-small-gpus), [retrieval](/blog/machine-learning/learn-from-kaggle/kaggle-llm-rag-under-a-notebook-budget) or [metric exploits](/blog/machine-learning/learn-from-kaggle/kaggle-llm-metric-exploits-and-shake-ups). Then read the competition post whose budget card looks most like your hardware.
 
 Do not reach for it to pick a frontier model, to rank people, or to treat a 23-competition tally as a law. Each lever was assigned by reading writeups, not by ablation, and several competitions were decided by two levers at once. Some winning moves (a metric token, a leak, hidden text for a judge) are lessons about evaluation design, not recipes to copy into production.
+
+## References
+
+**Competition**
+
+Scored competitions, in timeline order:
+
+- [Kaggle - LLM Science Exam](https://www.kaggle.com/competitions/kaggle-llm-science-exam)
+- [LLM - Detect AI Generated Text (DAIGT)](https://www.kaggle.com/competitions/llm-detect-ai-generated-text)
+- [LLM Prompt Recovery](https://www.kaggle.com/competitions/llm-prompt-recovery)
+- [The Learning Agency Lab: PII Data Detection](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data)
+- [AI Mathematical Olympiad Progress Prize 1](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize)
+- [LMSYS Chatbot Arena Human Preference Predictions](https://www.kaggle.com/competitions/lmsys-chatbot-arena)
+- [ARC Prize 2024](https://www.kaggle.com/competitions/arc-prize-2024)
+- [Eedi: Mining Misconceptions in Mathematics](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics)
+- [Santa 2024](https://www.kaggle.com/competitions/santa-2024)
+- [LLMs - You Can't Please Them All](https://www.kaggle.com/competitions/llms-you-cant-please-them-all)
+- [WSDM Cup: Multilingual Chatbot Arena](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena)
+- [AI Mathematical Olympiad Progress Prize 2](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2)
+- [Drawing with LLMs](https://www.kaggle.com/competitions/drawing-with-llms)
+- [Konwinski Prize](https://www.kaggle.com/competitions/konwinski-prize)
+- [Make Data Count: Finding Data References](https://www.kaggle.com/competitions/make-data-count-finding-data-references)
+- [Jigsaw: Agile Community Rules Classification](https://www.kaggle.com/competitions/jigsaw-agile-community-rules)
+- [MAP: Charting Student Math Misunderstandings](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings)
+- [Google Code Golf Championship 2025](https://www.kaggle.com/competitions/google-code-golf-2025)
+- [ARC Prize 2025](https://www.kaggle.com/competitions/arc-prize-2025)
+- [Deep Past Initiative Machine Translation](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation)
+- [AI Mathematical Olympiad Progress Prize 3](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3)
+- [NVIDIA Nemotron Model Reasoning Challenge](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge)
+- [NeuroGolf 2026](https://www.kaggle.com/competitions/neurogolf-2026)
+
+Judged hackathons named above:
+
+- BigQuery AI: [overview](https://www.kaggle.com/competitions/bigquery-ai-hackathon), [winners and judging process](https://www.kaggle.com/competitions/bigquery-ai-hackathon/discussion/612730)
+- Gemma 3n Impact Challenge: [overview](https://www.kaggle.com/competitions/google-gemma-3n-hackathon), [winners](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/discussion/657756)
+- MedGemma Impact Challenge: [overview](https://www.kaggle.com/competitions/med-gemma-impact-challenge), [winners](https://www.kaggle.com/competitions/med-gemma-impact-challenge/discussion/685002)
+- Gemma 4 Good Hackathon: [overview](https://www.kaggle.com/competitions/gemma-4-good-hackathon), [winners](https://www.kaggle.com/competitions/gemma-4-good-hackathon/discussion/736681)
+- Nano Banana: [overview](https://www.kaggle.com/competitions/banana), [winners](https://www.kaggle.com/competitions/banana/discussion/609783)
+- Gemini 3: [overview](https://www.kaggle.com/competitions/gemini-3), [winners](https://www.kaggle.com/competitions/gemini-3/discussion/684102)
+- OpenAI to Z Challenge: [overview](https://www.kaggle.com/competitions/openai-to-z-challenge), [winners](https://www.kaggle.com/competitions/openai-to-z-challenge/discussion/602618)
+- Red-Teaming Challenge, OpenAI gpt-oss-20b: [overview](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming), [winners and host findings](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/discussion/608537)
+- Google Tunix Hackathon: [overview](https://www.kaggle.com/competitions/google-tunix-hackathon), [winners with host reasons](https://www.kaggle.com/competitions/google-tunix-hackathon/discussion/691572)
+- Measuring Progress Toward AGI, Cognitive Abilities: [overview](https://www.kaggle.com/competitions/kaggle-measuring-agi), [winners](https://www.kaggle.com/competitions/kaggle-measuring-agi/discussion/724918)
+- Data Assistants with Gemma (2024): [overview](https://www.kaggle.com/competitions/data-assistants-with-gemma), [winners](https://www.kaggle.com/competitions/data-assistants-with-gemma/discussion/499090)
+- Gemini Long Context (2024): [overview](https://www.kaggle.com/competitions/gemini-long-context), [winners](https://www.kaggle.com/competitions/gemini-long-context/discussion/552419)
+- Unlock Global Communication with Gemma (2024): [overview](https://www.kaggle.com/competitions/gemma-language-tuning), [winners](https://www.kaggle.com/competitions/gemma-language-tuning/discussion/575770)
+
+**Writeups by rank**
+
+The writeups the prose names, grouped by competition. Every competition post linked above carries its full list.
+
+- LLM Science Exam, 1st, Team H2O LLM Studio: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446422)
+- DAIGT, 1st, Udbhav Bamba, Raja Biswas, Nicholas Broad: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/473295)
+- DAIGT, 2nd, Guanshuo Xu: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470395)
+- Prompt Recovery, 1st, Khoi Nguyen: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494343)
+- Prompt Recovery, 2nd, Team Danube: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494497)
+- Prompt Recovery, 3rd, prompt = "don't say anything": [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494621)
+- PII Data Detection, 1st, Fold Zero: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497374)
+- AIMO 1, 1st, Numina: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/numina-numina-1st-place-solution)
+- LMSYS, 1st, BlackPearl (sayoulala): [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527629)
+- LMSYS, 2nd, [Rist] pref (tascj): [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527685)
+- LMSYS, 5th, Team Danube: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527669)
+- LMSYS, 16th, Chris Deotte: [writeup](https://www.kaggle.com/competitions/lmsys-chatbot-arena/discussion/527596)
+- ARC Prize 2024, 1st, the ARChitects: [solution paper](https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf)
+- Eedi, 1st, MTH 101 (Raja Biswas): [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/mth-101-1st-place-detailed-solution)
+- Santa 2024, 1st, Hamiltonians: [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/hamiltonians-1st-place-solution)
+- You Can't Please Them All, 1st, guoooooooss: [writeup](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566372)
+- WSDM Cup, 1st, whitefebruary: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/569902)
+- WSDM Cup, 2nd, zhudong1949: [writeup](https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/567948)
+- AIMO 2, 1st, NemoSkills (NVIDIA): [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/nemoskills-1st-place-solution-nemoskills)
+- Drawing with LLMs, 1st: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581027)
+- Konwinski Prize, 1st, Eduardo Rocha de Andrade: [writeup](https://www.kaggle.com/competitions/konwinski-prize/writeups/eduardo-rocha-de-andrade-1st-place-solution-write-)
+- Konwinski Prize, 2nd, Camaro: [writeup](https://www.kaggle.com/competitions/konwinski-prize/writeups/camaro-public-2nd-place-solution)
+- Make Data Count, 1st, Ali / Kea: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606853)
+- Make Data Count, 4th, NVIDIA team (Raja Biswas): [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606921)
+- Jigsaw, 1st, Guanshuo Xu: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/1st-place-solution)
+- MAP, 1st, tascj: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/1st-place-solution)
+- Code Golf, 1st, Code Golf International: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/cgi)
+- Code Golf, 2nd, jailctf merger: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/solution)
+- Code Golf, 3rd, ox jam!: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/3rd-place-submission-ox-jam)
+- Code Golf, 4th, FuunAgent: [writeup](https://www.kaggle.com/competitions/google-code-golf-2025/writeups/parallel-sampling-rule-based-prompt-generation)
+- ARC Prize 2025, 1st, NVARC: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/nvarc)
+- ARC Prize 2025, 2nd, the ARChitects: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/the-architects-solution-2025)
+- ARC Prize 2025, 3rd, MindsAI & Tufa Labs: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/mindsai-and-tufa-labs-arc-prize-2025-solution)
+- Deep Past, 3rd, How I Learned to Stop Worrying (Raja Biswas with darraghdog): [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684425)
+- AIMO 3, 1st, Exalted Joseph: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/1st-place-solution-for-the-aimo3-competition)
+- Nemotron, 1st, NullSira: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/1st-place-solution)
+- NeuroGolf, 1st, Kaggle Agent: [writeup](https://www.kaggle.com/competitions/neurogolf-2026/writeups/1st-place-kaggle-agent)
+
+**Code**
+
+- ARC Prize 2024, 1st, the ARChitects: [da-fr/arc-prize-2024](https://github.com/da-fr/arc-prize-2024)
+- LMSYS, 1st, BlackPearl (sayoulala): [shyoulala/LMSYS_BlackPearl](https://github.com/shyoulala/LMSYS_BlackPearl)
+- LMSYS, 2nd, tascj: [tascj/kaggle-lmsys-chatbot-arena](https://github.com/tascj/kaggle-lmsys-chatbot-arena)
+- MAP, 1st, tascj: [tascj/kaggle-map-charting-student-math-misunderstandings](https://github.com/tascj/kaggle-map-charting-student-math-misunderstandings)
+- LLM Science Exam, 1st, Team H2O LLM Studio: [h2oai/h2o-llmstudio PR #449](https://github.com/h2oai/h2o-llmstudio/pull/449)
+
+**Papers and other sources**
+
+- ARC Prize 2025, 2nd, the ARChitects: [solution report](https://lambdalabsml.github.io/ARC2025_Solution_by_the_ARChitects/)
+- ARC Prize 2025, 3rd, MindsAI & Tufa Labs: [solution PDF](https://github.com/jcole75/arc_2025_mindsai/blob/main/MindsAI_Tufa_Labs_2025_Solution.pdf)
+- Chris Deotte: [LLM Science Exam dataset thread](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/436383)

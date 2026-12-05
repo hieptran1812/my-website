@@ -331,25 +331,45 @@ Two patterns stand out. Chain-of-thought and longer prompts lost to a single ans
 
 Related: [LMSYS Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) (big models on the same two T4s), [MAP misconceptions](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions) (noisy labels, a narrow leaderboard), and in this wave [Make Data Count](/blog/machine-learning/learn-from-kaggle/kaggle-make-data-count-solutions) and [Drawing with LLMs](/blog/machine-learning/learn-from-kaggle/kaggle-drawing-with-llms-solutions).
 
-## Sources
+## References
 
-Competition: https://www.kaggle.com/competitions/jigsaw-agile-community-rules (leaderboard from Kaggle's LeaderboardService API). Writeups, all under https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/:
+**Competition**
 
-- 1st: [1st-place-solution](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/1st-place-solution); code https://www.kaggle.com/code/wowfattie/notebookc4e4a9206d
-- 2nd: [2nd-place-solution](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/2nd-place-solution)
-- 3rd: [3rd-place-solution](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/3rd-place-solution); notebook https://www.kaggle.com/code/socom20/t73t74-ens-7b-9b-unsloth-qwen14bx4-qwen8bx1-qwen7
-- 4th: [4th-place-solution](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/4th-place-solution); paper https://arxiv.org/abs/2510.22691
-- 5th: [5th-place-solution-diverse-ensemble](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/5th-place-solution-diverse-ensemble)
-- 6th: [6th-place-solution](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/6th-place-solution)
-- 7th: [7th-place-solution](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/7th-place-solution)
-- 8th: [8th-place-solution](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/8th-place-solution-qwen3-14b3-llama2-13b1-b)
-- 9th: [9th-place-solution](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/9th-place-solution)
-- 11th: [11th-place-solution](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/11th-place-solution)
-- 12th: [12th-place-solution](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/12th-place-solution); code https://github.com/level14taken/jigsaw-comp
-- 13th: [13th-place-solution](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/13th-place-solution-using-positive-examples-from)
-- 15th: [15th-place-solution](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/15th-place-solution)
-- 17th (titled 18th): [18th-solutionprivate-11th](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/18th-solutionprivate-11th)
-- 18th: [18th-place-solution](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/18th-place-solution)
+- [Jigsaw: Agile Community Rules Classification competition page](https://www.kaggle.com/competitions/jigsaw-agile-community-rules) (leaderboard from Kaggle's LeaderboardService API)
+
+**Writeups by rank**
+
+- 1st, Guanshuo Xu: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/1st-place-solution); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613305)
+- 2nd, ^^: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/2nd-place-solution); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/614279)
+- 3rd, Sergio Manuel Papadakis: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/3rd-place-solution); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613324)
+- 4th, Dream Team: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/4th-place-solution); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613473)
+- 5th, Flash: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/5th-place-solution-diverse-ensemble); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613421)
+- 6th, ducnh279: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/6th-place-solution); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613150)
+- 7th, ktr: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/7th-place-solution); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613215)
+- 8th, Reddit comment moderators: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/8th-place-solution-qwen3-14b3-llama2-13b1-b); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613195)
+- 9th, lllleeeo + mango: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/9th-place-solution); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613185)
+- 11th, takaito/Muj!rush!/yukko/miyaki: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/11th-place-solution); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613506)
+- 12th, losingself: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/12th-place-solution); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613096)
+- 13th, ISE@JNU-1: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/13th-place-solution-using-positive-examples-from); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613265)
+- 15th, hasibirok0 / kfsky / Kinosuke: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/15th-place-solution); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613611)
+- 17th, Ebi (titled 18th): [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/18th-solutionprivate-11th); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613071)
+- 18th, YF: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/18th-place-solution); [discussion thread](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/617588)
 - No writeup found: 10th, 14th, 16th, 19th, 20th.
 
-Forum threads (discussion IDs under https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/): neibyr train-on-test 598099; c-number probing 604092; shlomoron joint probing 607118; "The rules are revealed" 607941; monnu baseline 591445; Chris Deotte ceiling 610635 and 120th place 613168; Psi labelling 613100.
+**Code**
+
+- 1st: [notebook](https://www.kaggle.com/code/wowfattie/notebookc4e4a9206d)
+- 3rd: [notebook](https://www.kaggle.com/code/socom20/t73t74-ens-7b-9b-unsloth-qwen14bx4-qwen8bx1-qwen7)
+- 12th: [level14taken/jigsaw-comp](https://github.com/level14taken/jigsaw-comp)
+
+**Papers and other sources**
+
+- 4th place paper: [arXiv 2510.22691](https://arxiv.org/abs/2510.22691)
+- Forum thread: [neibyr train-on-test](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/598099)
+- Forum thread: [c-number probing](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/604092)
+- Forum thread: [shlomoron joint probing](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/607118)
+- Forum thread: ["The rules are revealed"](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/607941)
+- Forum thread: [monnu baseline](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/591445)
+- Forum thread: [Chris Deotte ceiling](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/610635)
+- Forum thread: [Chris Deotte 120th place](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613168)
+- Forum thread: [Psi labelling](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613100)

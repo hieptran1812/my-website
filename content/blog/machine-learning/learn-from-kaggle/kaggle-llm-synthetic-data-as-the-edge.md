@@ -38,17 +38,17 @@ Each row: the gap the competition posed and the synthetic move that answered it.
 
 | Competition | Team | Hidden-test gap | Synthetic move | Measured |
 |---|---|---|---|---|
-| [DAIGT](/blog/machine-learning/learn-from-kaggle/kaggle-detect-ai-generated-text-solutions) | 1st, Bamba, Biswas, Broad | Unknown generators, injected noise | 160k mix from many LLM families plus attack augmentations | AUC 0.987824; "the modeling approach was less important" |
-| [DAIGT](/blog/machine-learning/learn-from-kaggle/kaggle-detect-ai-generated-text-solutions) | 2nd, Guanshuo Xu | Student style | 500k SlimPajama pairs, then essays from LLMs fine-tuned to mimic students | Private 0.967 to 0.98 |
-| [PII](/blog/machine-learning/learn-from-kaggle/kaggle-pii-data-detection-solutions) | 1st, Fold Zero; 9th, Broad | Rare PII | Mixtral essays with planted PII; ~2,000 own essays | Broad's set "by far the most useful" |
-| [Eedi](/blog/machine-learning/learn-from-kaggle/kaggle-eedi-mining-misconceptions-solutions) | 1st, MTH 101 | Unseen labels | Claude questions for confusable clusters, judged, deduplicated | +0.044 from teacher pseudo-labels on them |
-| [MAP](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions) | 2nd, 7th | Label noise ceiling | 80k (2nd), ~50k of ~200k (7th) LLM explanations | +0.002 to +0.005 (7th); none after fusion (2nd) |
-| [AIMO 1](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-1-solutions) | 1st, Numina | Olympiad problems, integer answers | ~60k GPT-4 tool-integrated traces after a CoT stage | Public 8 to 16 to 27 of 50 |
-| [AIMO 3](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-3-solutions) | top 5 | None addressed by data | No training at all: 0 of 5 | Ties at 44.0 and 43.5 |
-| [ARC 2024](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2024-solutions) | 1st, the ARChitects | 400 tasks too few | Re-ARC generators plus ARC-Heavy: 531,318 examples | 53.5% private |
-| [ARC 2025](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions) | 1st, NVARC | Harder ARC-AGI-2 | 103,253 gpt-oss-120b puzzles kept by program agreement | 24.03%; only the 3 pretrained teams cleared 7% |
-| [Deep Past](/blog/machine-learning/learn-from-kaggle/kaggle-deep-past-akkadian-translation-solutions) | 1st DataTech Club; 3rd | Data locked in scans | Gemini-3.0-pro reads page images (1st); ~150k Claude drills (3rd) | +3.5 from continued pre-training (5th) |
-| [Nemotron](/blog/machine-learning/learn-from-kaggle/kaggle-nvidia-nemotron-reasoning-challenge-solutions) | 1st, NullSira | Skill must live in a LoRA | 360,000 puzzles with solver traces, no LLM | 0.920; 10 of 12 writeups used synthetic puzzles |
+| [DAIGT](/blog/machine-learning/learn-from-kaggle/kaggle-detect-ai-generated-text-solutions) | [1st, Bamba, Biswas, Broad](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/473295) | Unknown generators, injected noise | 160k mix from many LLM families plus attack augmentations | AUC 0.987824; "the modeling approach was less important" |
+| [DAIGT](/blog/machine-learning/learn-from-kaggle/kaggle-detect-ai-generated-text-solutions) | [2nd, Guanshuo Xu](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470395) | Student style | 500k SlimPajama pairs, then essays from LLMs fine-tuned to mimic students | Private 0.967 to 0.98 |
+| [PII](/blog/machine-learning/learn-from-kaggle/kaggle-pii-data-detection-solutions) | [1st, Fold Zero](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497374); [9th, Broad](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497177) | Rare PII | Mixtral essays with planted PII; ~2,000 own essays | Broad's set "by far the most useful" |
+| [Eedi](/blog/machine-learning/learn-from-kaggle/kaggle-eedi-mining-misconceptions-solutions) | [1st, MTH 101](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/mth-101-1st-place-detailed-solution) | Unseen labels | Claude questions for confusable clusters, judged, deduplicated | +0.044 from teacher pseudo-labels on them |
+| [MAP](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions) | [2nd](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map2025-private-and-public-2nd), [7th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-7th-public-10th-place-solution) | Label noise ceiling | 80k (2nd), ~50k of ~200k (7th) LLM explanations | +0.002 to +0.005 (7th); none after fusion (2nd) |
+| [AIMO 1](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-1-solutions) | [1st, Numina](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/numina-numina-1st-place-solution) | Olympiad problems, integer answers | ~60k GPT-4 tool-integrated traces after a CoT stage | Public 8 to 16 to 27 of 50 |
+| [AIMO 3](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-3-solutions) | top 5 ([series synthesis](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-3-solutions)) | None addressed by data | No training at all: 0 of 5 | Ties at 44.0 and 43.5 |
+| [ARC 2024](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2024-solutions) | 1st, the ARChitects ([paper](https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf); no writeup) | 400 tasks too few | Re-ARC generators plus ARC-Heavy: 531,318 examples | 53.5% private |
+| [ARC 2025](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions) | [1st, NVARC](https://www.kaggle.com/competitions/arc-prize-2025/writeups/nvarc) | Harder ARC-AGI-2 | 103,253 gpt-oss-120b puzzles kept by program agreement | 24.03%; only the 3 pretrained teams cleared 7% |
+| [Deep Past](/blog/machine-learning/learn-from-kaggle/kaggle-deep-past-akkadian-translation-solutions) | [1st DataTech Club](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684353); [3rd](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684425) | Data locked in scans | Gemini-3.0-pro reads page images (1st); ~150k Claude drills (3rd) | +3.5 from continued pre-training (5th) |
+| [Nemotron](/blog/machine-learning/learn-from-kaggle/kaggle-nvidia-nemotron-reasoning-challenge-solutions) | [1st, NullSira](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/1st-place-solution) | Skill must live in a LoRA | 360,000 puzzles with solver traces, no LLM | 0.920; 10 of 12 writeups used synthetic puzzles |
 
 The matrix turns the same ten rows into strategies. A filled cell means the winner used the strategy; a half cell means another top-20 team did; an empty cell means no top-20 writeup reports it.
 
@@ -233,15 +233,63 @@ Three patterns explain most failures. **Label noise caps the gain**: in MAP, syn
 
 Sibling technique posts cover the other levers: *RAG under a notebook budget*, *fitting big models in small GPUs*, *the test-time compute playbook* and *metric exploits and shake-ups*.
 
-## Sources
+## References
 
-- DAIGT: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/473295 (1st) ; https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470395 (2nd) ; https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470179 (4th) ; https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470643 (7th) ; https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470255 (9th) ; https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470396 (12th) ; https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470593 (13th) ; https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/465882 (James Day thread)
-- PII: https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497374 (1st) ; https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497482 (3rd) ; https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497367 (4th) ; https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/498304 (6th) ; https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497323 (8th) ; https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497177 (9th)
-- Eedi: https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/mth-101-1st-place-detailed-solution ; https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/cqyr-2nd-place-solution ; https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/waseda-pochi-3rd-place-solution-with-magic-boost ; https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/takoi-charmq-kami-4th-place-solution ; https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/nikita-babich-6th-place-solution ; https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/study-hard-private-9th-public-7th-place-solution
-- MAP: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map2025-private-and-public-2nd ; https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-7th-public-10th-place-solution ; https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map-competition-13th-place-gold-medal-solution
-- AIMO 1: https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/numina-numina-1st-place-solution ; https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/cmu-math-2nd-place-solution-all-code-and-datasets-
-- AIMO 3: see the [AIMO 3 synthesis](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-3-solutions) for all five writeups
-- ARC 2024: https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf ; https://www.kaggle.com/competitions/arc-prize-2024/writeups/guillermo-barbadillo-2nd-place-solution-for-the-ar
-- ARC 2025: https://www.kaggle.com/competitions/arc-prize-2025/writeups/nvarc ; https://www.kaggle.com/competitions/arc-prize-2025/writeups/exploring-the-combination-of-search-and-learn-for
-- Deep Past: https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684353 (1st) ; https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684425 (3rd) ; https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684847 (5th) ; https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684329 (8th) ; https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685928 (9th) ; https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684267 (20th)
-- Nemotron: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/1st-place-solution ; https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/2nd-place-solution ; https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/domdolus-tolus-solution ; https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/18th-solution-from-deterministic-solvers-to-learn
+**Competition**
+
+- [LLM Detect AI Generated Text](https://www.kaggle.com/competitions/llm-detect-ai-generated-text)
+- [PII Data Detection](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data)
+- [Eedi Mining Misconceptions](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics)
+- [MAP Charting Student Math Misunderstandings](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings)
+- [AIMO Progress Prize 1](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize)
+- [AIMO Progress Prize 3](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3)
+- [ARC Prize 2024](https://www.kaggle.com/competitions/arc-prize-2024)
+- [ARC Prize 2025](https://www.kaggle.com/competitions/arc-prize-2025)
+- [Deep Past Initiative Machine Translation](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation)
+- [NVIDIA Nemotron Model Reasoning Challenge](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge)
+
+**Writeups by rank**
+
+- LLM Detect AI Generated Text, 1st, Udbhav Bamba, Raja Biswas, Nicholas Broad: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/473295)
+- LLM Detect AI Generated Text, 2nd, Guanshuo Xu: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470395)
+- LLM Detect AI Generated Text, 4th, Ertugrul & Chase: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470179)
+- LLM Detect AI Generated Text, 7th, Hao Mei: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470643)
+- LLM Detect AI Generated Text, 9th, LLMLab: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470255)
+- LLM Detect AI Generated Text, 12th, Uesugi Erii: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470396)
+- LLM Detect AI Generated Text, 13th, RB: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470593)
+- PII Data Detection, 1st, Fold Zero: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497374)
+- PII Data Detection, 3rd, Rai: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497482)
+- PII Data Detection, 4th, Luca Massaron, Rashmi B, steubk, AK, Priyanshu Kumar: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497367)
+- PII Data Detection, 6th, Yusuke Nakayama: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/498304)
+- PII Data Detection, 8th, Amed: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497323)
+- PII Data Detection, 9th, Nicholas Broad: [writeup](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497177)
+- Eedi Mining Misconceptions, 1st, MTH 101: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/mth-101-1st-place-detailed-solution)
+- Eedi Mining Misconceptions, 2nd, CQYR: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/cqyr-2nd-place-solution)
+- Eedi Mining Misconceptions, 3rd, Waseda Pochi: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/waseda-pochi-3rd-place-solution-with-magic-boost)
+- Eedi Mining Misconceptions, 4th, takoi & charmq & kami: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/takoi-charmq-kami-4th-place-solution)
+- Eedi Mining Misconceptions, 6th, Nikita Babich: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/nikita-babich-6th-place-solution)
+- Eedi Mining Misconceptions, 9th, Study Hard: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/study-hard-private-9th-public-7th-place-solution)
+- MAP Charting Student Math Misunderstandings, 2nd, looking for remote job: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map2025-private-and-public-2nd)
+- MAP Charting Student Math Misunderstandings, 7th, S T I T Y: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-7th-public-10th-place-solution)
+- MAP Charting Student Math Misunderstandings, 13th, iws: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map-competition-13th-place-gold-medal-solution)
+- AIMO Progress Prize 1, 1st, Numina: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/numina-numina-1st-place-solution)
+- AIMO Progress Prize 1, 2nd, CMU_MATH: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize/writeups/cmu-math-2nd-place-solution-all-code-and-datasets-)
+- ARC Prize 2024, 2nd, Guillermo Barbadillo: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/guillermo-barbadillo-2nd-place-solution-for-the-ar)
+- ARC Prize 2025, 1st, NVARC: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/nvarc)
+- ARC Prize 2025, 5th, Guillermo Barbadillo @ Veridas: [writeup](https://www.kaggle.com/competitions/arc-prize-2025/writeups/exploring-the-combination-of-search-and-learn-for)
+- Deep Past Initiative Machine Translation, 1st, DataTech Club: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684353)
+- Deep Past Initiative Machine Translation, 3rd, How I Learned to Stop Worrying: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684425)
+- Deep Past Initiative Machine Translation, 5th, ebi & okumura: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684847)
+- Deep Past Initiative Machine Translation, 8th, Hrithik Reddy: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684329)
+- Deep Past Initiative Machine Translation, 9th, Eleftheria 14: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685928)
+- Deep Past Initiative Machine Translation, 20th, Karl: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684267)
+- NVIDIA Nemotron Model Reasoning Challenge, 1st, NullSira: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/1st-place-solution)
+- NVIDIA Nemotron Model Reasoning Challenge, 2nd, vli: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/2nd-place-solution)
+- NVIDIA Nemotron Model Reasoning Challenge, 5th, Domdolus Tolus: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/domdolus-tolus-solution)
+- NVIDIA Nemotron Model Reasoning Challenge, 18th, Y | M | F: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/18th-solution-from-deterministic-solvers-to-learn)
+
+**Papers and other sources**
+
+- LLM Detect AI Generated Text: [James Day thread](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/465882)
+- ARC Prize 2024: [the ARChitects 2024 paper](https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf)
+- AIMO Progress Prize 3: [series synthesis covering all five writeups](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-3-solutions)

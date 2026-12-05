@@ -399,21 +399,33 @@ From the 14 writeups; "failed" means no leaderboard gain for that team, not a la
 - Use synthetic data for rare classes with soft labels, and expect it to help single models more than ensembles.
 - Pick final submissions from your offline yardstick.
 
-## Sources
+## 12. References
 
-- Competition: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings (scores from Kaggle's leaderboard API)
-- 1st, tascj: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/1st-place-solution ; https://www.kaggle.com/code/tascj0/map-submit ; https://github.com/tascj/kaggle-map-charting-student-math-misunderstandings ; https://github.com/tascj/offload_adam
-- 2nd: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map2025-private-and-public-2nd
-- 3rd: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/3rd-place-solution
-- 4th: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/4th-place-solution-single-model-pb-0-948-lb-0-951
-- 5th: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/5th-place-solution
-- 6th: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/mananjhaveri-map-6th-place-solution ; https://github.com/mananjhaveri/MAP-Charting-Student-Math-Misunderstandings-6th-place-solution
-- 7th: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-7th-public-10th-place-solution ; https://www.kaggle.com/datasets/isakatsuyoshi/map-synthetic-dataset
-- 8th: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/8th-place-solution
-- 9th: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/9th-place-solution ; https://zenn.dev/mkj/articles/1f374627377474
-- 10th: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/10th-place-solution
-- 12th: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/12th-place-solution
-- 13th: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map-competition-13th-place-gold-medal-solution
-- 15th: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/15th-place-solution-writeup ; https://github.com/T3pp31/map-charting-student-math-misunderstandings
-- 18th: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/18th-place-pyramid-ensemble
-- Forum threads 589400, 591054, 611998, 612201: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/discussion
+**Competition**
+
+- [MAP - Charting Student Math Misunderstandings competition page](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings) (scores from Kaggle's leaderboard API)
+
+**Writeups by rank**
+
+- 1st, tascj: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/1st-place-solution)
+- 2nd, looking for remote job: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map2025-private-and-public-2nd)
+- 3rd, monsaraida & Masaya: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/3rd-place-solution)
+- 4th, THLUO: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/4th-place-solution-single-model-pb-0-948-lb-0-951)
+- 5th, Naoism: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/5th-place-solution)
+- 6th, Manan Jhaveri: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/mananjhaveri-map-6th-place-solution)
+- 7th, S T I T Y: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-7th-public-10th-place-solution)
+- 8th, Takashi Someya: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/8th-place-solution)
+- 9th, kanto-kaggler: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/9th-place-solution), [Zenn article](https://zenn.dev/mkj/articles/1f374627377474)
+- 10th, Liwen Zheng: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/10th-place-solution)
+- 12th, Eisuke Okuda: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/12th-place-solution)
+- 13th, iws: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map-competition-13th-place-gold-medal-solution)
+- 15th, You've Already Won: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/15th-place-solution-writeup)
+- 18th, Chris Deotte: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/18th-place-pyramid-ensemble)
+- Forum threads: [discussion index](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/discussion), [589400](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/discussion/589400), [591054](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/discussion/591054), [611998](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/discussion/611998), [612201](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/discussion/612201)
+
+**Code**
+
+- 1st, tascj: [submission notebook](https://www.kaggle.com/code/tascj0/map-submit), [GitHub repo](https://github.com/tascj/kaggle-map-charting-student-math-misunderstandings), [offload_adam](https://github.com/tascj/offload_adam)
+- 6th, Manan Jhaveri: [GitHub repo](https://github.com/mananjhaveri/MAP-Charting-Student-Math-Misunderstandings-6th-place-solution)
+- 7th, S T I T Y: [synthetic dataset](https://www.kaggle.com/datasets/isakatsuyoshi/map-synthetic-dataset)
+- 15th, You've Already Won: [GitHub repo](https://github.com/T3pp31/map-charting-student-math-misunderstandings)

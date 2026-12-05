@@ -283,20 +283,40 @@ Aggregated across the top-20 writeups, with who reported it:
 
 For the rest of this track, see [Santa 2024's perplexity puzzle](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2024-perplexity-puzzle-solutions), [Drawing with LLMs](/blog/machine-learning/learn-from-kaggle/kaggle-drawing-with-llms-solutions), [Jigsaw's agile community rules](/blog/machine-learning/learn-from-kaggle/kaggle-jigsaw-agile-community-rules-solutions) and [Deep Past's Akkadian translation](/blog/machine-learning/learn-from-kaggle/kaggle-deep-past-akkadian-translation-solutions). The closest cousin is [PII Data Detection](/blog/machine-learning/learn-from-kaggle/kaggle-pii-data-detection-solutions), another extraction task where the winning LLMs never ran at inference.
 
-## Sources
+## References
 
-Competition: [Make Data Count, Finding Data References](https://www.kaggle.com/competitions/make-data-count-finding-data-references).
+**Competition**
 
-- 1st, Ali / Kea: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606853), [notebook](https://www.kaggle.com/code/keakohv/mdc-1st-place-solution-catboost-and-qwen/notebook?scriptVersionId=262235918), [earlier DOI comment](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/600330)
+- [Make Data Count, Finding Data References: competition overview](https://www.kaggle.com/competitions/make-data-count-finding-data-references)
+
+**Writeups by rank**
+
+- 1st, Ali / Kea: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606853), [earlier DOI comment](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/600330)
 - 2nd, Mohsin and Nikhil: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606786)
 - 3rd, BRBR: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606879)
-- 4th, NVIDIA team: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606921), [code](https://github.com/rbiswasfc/mdc-4th-place-solution), [agent thread](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606752)
-- 5th, cm391: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606769), [CPU notebook](https://www.kaggle.com/code/mccocoful/mdc-cpu-submission)
+- 4th, [NVIDIA] Raja & Ahmet & David: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606921), [agent thread](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606752)
+- 5th, cm391: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606769)
 - 6th, Team: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606867)
-- 7th: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606757); 8th: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606768)
-- 9th, flash attention: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606743), [code](https://github.com/bogoconic1/9th-place-kaggle-mdc-finding-data-references)
-- 10th: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606740); 11th: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606940); 12th: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606745); 13th: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606979)
-- 15th: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606751); 20th: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606746)
-- Ranks 14, 16, 17, 18, 19: no writeup found.
-- Beyond the top 20: 22nd (claimed), [pure ML vs corpus](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606794)
-- Threads: [updated labels and metric](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/589314), [data quality](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/584899), [host on label sources](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/584337), [Roderic Page's labels](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/586075) ([data](https://github.com/rdmpage/make-data-count-training-data)), [train vs test labels](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/584792), [rules beat LLM](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/598550)
+- 7th, 反卷局重新起航: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606757)
+- 8th, zhang2dog: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606768)
+- 9th, flash attention: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606743)
+- 10th, Khoi Nguyen: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606740)
+- 11th, Have Hope: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606940)
+- 12th, choya & Okumura & takai: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606745)
+- 13th, RB, NB, BD: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606979)
+- 14th, 16th, 17th, 18th, 19th (Takashi Someya, Viktoria, wolf, hamlet, Ebi): no writeup found
+- 15th, idk: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606751)
+- 20th, Kawsar Hossain: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606746)
+- 22nd (claimed): [pure ML vs corpus](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606794)
+
+**Code**
+
+- 1st, Ali / Kea: [CatBoost and Qwen notebook](https://www.kaggle.com/code/keakohv/mdc-1st-place-solution-catboost-and-qwen/notebook?scriptVersionId=262235918)
+- 4th, NVIDIA team: [rbiswasfc/mdc-4th-place-solution](https://github.com/rbiswasfc/mdc-4th-place-solution)
+- 5th, cm391: [CPU submission notebook](https://www.kaggle.com/code/mccocoful/mdc-cpu-submission)
+- 9th, flash attention: [bogoconic1/9th-place-kaggle-mdc-finding-data-references](https://github.com/bogoconic1/9th-place-kaggle-mdc-finding-data-references)
+- Roderic Page: [make-data-count-training-data](https://github.com/rdmpage/make-data-count-training-data)
+
+**Papers and other sources**
+
+- Forum threads: [updated labels and metric](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/589314), [data quality](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/584899), [host on label sources](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/584337), [Roderic Page's labels](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/586075), [train vs test labels](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/584792), [rules beat LLM](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/598550)

@@ -339,24 +339,45 @@ Almost every attempt to add reasoning machinery did nothing measurable or made t
 - Stress-test problem order, especially hard problems at the front.
 - Read the release and reproducibility rules early; two of the top six took no prize, for unpublished reasons.
 
-## Sources
+## References
 
-- Competition page and overview: https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3
-- 1st place, Exalted Joseph: https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/1st-place-solution-for-the-aimo3-competition
-- 2nd place, varianceofx: https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/2nd-place-solution-ai-mathematical-olympiad-prog ; notebook https://www.kaggle.com/code/varianceofx/let-me-improve-this-cooking ; model card https://huggingface.co/varianceofx/aimo3-2nd-place-solver-adapted
-- 3rd place, SKobayak: https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/3rd-place-solution-for-the-aimo3-competition ; base notebook https://www.kaggle.com/code/zaynyu/40-50-gpt-oss-120b-tir-dynamictime-kernelpool
-- 5th place, TAMU-TACO: https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/aimo3-tamu-taco-solution ; space https://huggingface.co/spaces/peiranli0930/AIMO3-TAMU-TACO
-- 7th place, yemao ye: https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/7th-place-solution-for-the-aimo3-competition
-- Shared backbone, Andreas Bisiadis: notebook https://www.kaggle.com/code/andreasbis/aimo-3-gpt-oss-120b-with-tools ; writeup https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/gpt-oss-120b-with-tools-technical-writeup
-- Parthenos derivative: https://www.kaggle.com/code/nihilisticneuralnet/44-50-let-me-over-cook
-- Prompt reference cited by 1st place: https://www.kaggle.com/code/datasciencegrad/aimo-3-42-50-stable-lb-possible-43-luck
-- Natapong Nitarach, "Model Capability Dominates": https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/model-capability-dominates (arXiv 2603.27844)
-- Chan Kha Vu and Geremie Yeo, "A Collection of Delightful Side Quests": https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/aimo3-a-collection-of-delightful-side-quests
-- ippeiogawa, "Blackboard and Fork": https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/aimo3test
-- IceBeam777, "Recursive Self Aggregation with Difficulty Aware Scheduler": https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/recursive-self-aggregation-with-di
-- Utkarsh Sharma, "Every Improvement Failed": https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/every-improvement-failed-aimo3
-- Tong Hui Kang, annotated solution traces: https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/discussion/672528
-- External hard problems shared by participants: https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/discussion/672643
-- Host recap, extra prizes and winners: https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/discussion/702188 , https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/discussion/708484 , https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/discussion/714435
-- AIMO update on the shrinking gap: https://aimoprize.com/updates/2025-09-05-the-gap-is-shrinking
+**Competition**
+
+- [AI Mathematical Olympiad Progress Prize 3: competition overview](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3)
+- [Host recap on extra prizes and winners, part 1](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/discussion/702188)
+- [Host recap on extra prizes and winners, part 2](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/discussion/708484)
+- [Host recap on extra prizes and winners, part 3](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/discussion/714435)
+
+**Writeups by rank**
+
+- 1st, Exalted Joseph: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/1st-place-solution-for-the-aimo3-competition)
+- 2nd, varianceofx: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/2nd-place-solution-ai-mathematical-olympiad-prog)
+- 3rd, SKobayak: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/3rd-place-solution-for-the-aimo3-competition)
+- 5th, TAMU-TACO: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/aimo3-tamu-taco-solution)
+- 7th, yemao ye: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/7th-place-solution-for-the-aimo3-competition)
+- Unranked, Andreas Bisiadis: [GPT-OSS-120B with tools, technical writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/gpt-oss-120b-with-tools-technical-writeup)
+- Unranked, Natapong Nitarach: [Model Capability Dominates (also arXiv 2603.27844)](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/model-capability-dominates)
+- Unranked, Chan Kha Vu and Geremie Yeo: [A Collection of Delightful Side Quests](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/aimo3-a-collection-of-delightful-side-quests)
+- Unranked, ippeiogawa: [Blackboard and Fork](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/aimo3test)
+- Unranked, IceBeam777: [Recursive Self Aggregation with Difficulty Aware Scheduler](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/recursive-self-aggregation-with-di)
+- Unranked, Utkarsh Sharma: [Every Improvement Failed](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/writeups/every-improvement-failed-aimo3)
+- Forum, Tong Hui Kang: [annotated solution traces](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/discussion/672528)
+- Forum, participants: [external hard problems](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/discussion/672643)
+
+**Code**
+
+- 2nd place notebook, varianceofx: [let me improve this cooking](https://www.kaggle.com/code/varianceofx/let-me-improve-this-cooking)
+- 2nd place model card, varianceofx: [aimo3-2nd-place-solver-adapted](https://huggingface.co/varianceofx/aimo3-2nd-place-solver-adapted)
+- 3rd place base notebook, ZaynYu: [40/50 gpt-oss-120b TIR dynamic time kernel pool](https://www.kaggle.com/code/zaynyu/40-50-gpt-oss-120b-tir-dynamictime-kernelpool)
+- 5th place, TAMU-TACO: [AIMO3-TAMU-TACO Hugging Face space](https://huggingface.co/spaces/peiranli0930/AIMO3-TAMU-TACO)
+- Shared backbone, Andreas Bisiadis: [AIMO 3 gpt-oss-120b with tools](https://www.kaggle.com/code/andreasbis/aimo-3-gpt-oss-120b-with-tools)
+- Parthenos derivative: [44/50 let me over cook](https://www.kaggle.com/code/nihilisticneuralnet/44-50-let-me-over-cook)
+- Prompt reference cited by 1st place: [AIMO 3 42/50 stable LB](https://www.kaggle.com/code/datasciencegrad/aimo-3-42-50-stable-lb-possible-43-luck)
+
+**Papers and other sources**
+
+- AIMO Prize: [The gap is shrinking](https://aimoprize.com/updates/2025-09-05-the-gap-is-shrinking)
+
+**Related posts**
+
 - Prequel: [AIMO Progress Prize 2: every published solution](/blog/machine-learning/learn-from-kaggle/aimo-progress-prize-2-published-solutions). Sibling posts in this wave: [AIMO Progress Prize 1](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-1-solutions), [Eedi Mining Misconceptions](/blog/machine-learning/learn-from-kaggle/kaggle-eedi-mining-misconceptions-solutions), [MAP Charting Student Math Misunderstandings](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions).

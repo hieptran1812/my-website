@@ -249,16 +249,32 @@ Alexander Samarin's graph neural network finished 34th (1211.6), and his linked 
 
 Kore opens what this series calls the rules-strike-back era. The next post, *Lux AI Season 2*, continues it with rules and forward simulation on top and the best RL agent at 4th; Harm Buisman finished 5th there, and egrehbbt took 3rd in Lux AI Season 3. For the era before, see [Google Research Football](/blog/machine-learning/learn-from-kaggle/kaggle-google-research-football-solutions) and [Santa 2020](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2020-candy-cane-solutions); for why planners win when the model is known, [RL for game playing, from Atari to AlphaGo](/blog/machine-learning/reinforcement-learning/rl-for-game-playing-atari-to-alphago).
 
-## Sources
+## References
 
-- Competition: https://www.kaggle.com/competitions/kore-2022/overview (dates, teams, prize, rules); final leaderboard https://www.kaggle.com/competitions/kore-2022/leaderboard (ratings via Kaggle's API)
-- Kore 2022 Beta: https://www.kaggle.com/competitions/kore-2022-beta; 1st place, aDg4b: https://www.kaggle.com/competitions/kore-2022-beta/writeups/adg4b-1st-place-solution and https://github.com/w9PcJLyb/kore-beta-bot
-- Environment spec and rules code (time limit, plan length, mining, spawn thresholds): https://github.com/Kaggle/kaggle-environments/tree/master/kaggle_environments/envs/kore_fleets
-- 1st, Harm Buisman: https://www.kaggle.com/competitions/kore-2022/writeups/harm-buisman-1st-place-solution
-- 2nd, basilisk1337: https://www.kaggle.com/competitions/kore-2022/writeups/basilisk1337-2nd-place-solution-rule-based
-- 3rd, ex-Team Durrett: https://www.kaggle.com/competitions/kore-2022/writeups/ex-team-durrett-3rd-place-solution-attack-the-oppo
-- 4th, qihuaz: https://www.kaggle.com/competitions/kore-2022/writeups/qihuaz-4th-place-solution-rule-based
-- 5th, 1 Musketeer: https://www.kaggle.com/competitions/kore-2022/writeups/1-musketeer-1-musketeer-5th-place-solution-rules-b
-- 10th, Team Breakfast: https://www.kaggle.com/competitions/kore-2022/discussion/340159
-- 13th, Fumihiro Kaneko: https://www.kaggle.com/competitions/kore-2022/discussion/337476
-- 34th, Alexander Samarin: https://www.kaggle.com/competitions/kore-2022/discussion/339774 and https://astralord.github.io/posts/applying-graph-neural-networks-to-kaggle-competition/
+**Competition**
+
+- [Kore 2022: competition overview](https://www.kaggle.com/competitions/kore-2022/overview) (dates, teams, prize, rules)
+- [Kore 2022: final leaderboard](https://www.kaggle.com/competitions/kore-2022/leaderboard) (ratings via Kaggle's API)
+- [Kore 2022 Beta: competition page](https://www.kaggle.com/competitions/kore-2022-beta)
+
+**Writeups by rank**
+
+- 1st, Harm Buisman: [writeup](https://www.kaggle.com/competitions/kore-2022/writeups/harm-buisman-1st-place-solution)
+- 2nd, basilisk1337: [writeup](https://www.kaggle.com/competitions/kore-2022/writeups/basilisk1337-2nd-place-solution-rule-based)
+- 3rd, ex-Team Durrett: [writeup](https://www.kaggle.com/competitions/kore-2022/writeups/ex-team-durrett-3rd-place-solution-attack-the-oppo)
+- 4th, qihuaz: [writeup](https://www.kaggle.com/competitions/kore-2022/writeups/qihuaz-4th-place-solution-rule-based)
+- 5th, 1 Musketeer: [writeup](https://www.kaggle.com/competitions/kore-2022/writeups/1-musketeer-1-musketeer-5th-place-solution-rules-b)
+- 6th to 9th, Tau Ceti, re, R(u)L(e) based agent, Nawatix: no writeup
+- 10th, Team Breakfast: [writeup](https://www.kaggle.com/competitions/kore-2022/discussion/340159)
+- 13th, Fumihiro Kaneko: [writeup](https://www.kaggle.com/competitions/kore-2022/discussion/337476)
+- 34th, Alexander Samarin: [writeup](https://www.kaggle.com/competitions/kore-2022/discussion/339774)
+- Kore 2022 Beta 1st, aDg4b: [writeup](https://www.kaggle.com/competitions/kore-2022-beta/writeups/adg4b-1st-place-solution)
+
+**Code**
+
+- Kore 2022 Beta 1st, aDg4b: [w9PcJLyb/kore-beta-bot](https://github.com/w9PcJLyb/kore-beta-bot)
+- Environment spec and rules code (time limit, plan length, mining, spawn thresholds): [kaggle-environments kore_fleets](https://github.com/Kaggle/kaggle-environments/tree/master/kaggle_environments/envs/kore_fleets)
+
+**Papers and other sources**
+
+- 34th, Alexander Samarin: [Applying graph neural networks to a Kaggle competition (blog post)](https://astralord.github.io/posts/applying-graph-neural-networks-to-kaggle-competition/)

@@ -284,13 +284,24 @@ Two apparent contradictions resolve on inspection. Random noise hurt 4th while a
 
 Two siblings in this wave, *Santa 2020: The Candy Cane Contest* and *Google Research Football*, show the other ways 2020-21 broke: replays letting a supervised model beat RL, and deep RL finally winning.
 
-## Sources
+## References
 
-- Competition page: https://www.kaggle.com/competitions/rock-paper-scissors (dates, team counts and final leaderboard via Kaggle's competition and leaderboard API)
-- Organisers' recap and writeup list: https://www.kaggle.com/competitions/rock-paper-scissors/discussion/222022
-- 1st place, Where is my bag: https://www.kaggle.com/competitions/rock-paper-scissors/writeups/where-is-my-bag-1st-place-solution-where-is-my-bag (originally discussion/221502)
-- 2nd place, Georg Streich: https://www.kaggle.com/competitions/rock-paper-scissors/writeups/georg-streich-2nd-place-solution (originally discussion/221506)
-- 4th place, Taaha Khan: https://www.kaggle.com/competitions/rock-paper-scissors/writeups/taaha-khan-4th-place-solution-taaha-khan (originally discussion/217046); code: https://github.com/taaha-khan/rock-paper-scissors
-- 5th place, mike h: https://www.kaggle.com/competitions/rock-paper-scissors/writeups/mike-h-5th-place-solution (originally discussion/222178)
-- 12th place, Kazuo Watanabe (LightGBM): https://www.kaggle.com/competitions/rock-paper-scissors/writeups/kazuo-watanabe-12th-place-solution-lightgbm-model
-- Self-playing Transformer proof of concept (unranked): https://www.kaggle.com/competitions/rock-paper-scissors/discussion/224020
+Dates, team counts and the final leaderboard come from Kaggle's competition and leaderboard API.
+
+**Competition**
+
+- [Rock Paper Scissors, overview](https://www.kaggle.com/competitions/rock-paper-scissors)
+- [Organisers' recap and writeup list (222022)](https://www.kaggle.com/competitions/rock-paper-scissors/discussion/222022)
+
+**Writeups by rank**
+
+- 1st, Where is my bag: [writeup](https://www.kaggle.com/competitions/rock-paper-scissors/writeups/where-is-my-bag-1st-place-solution-where-is-my-bag) ([original thread](https://www.kaggle.com/competitions/rock-paper-scissors/discussion/221502))
+- 2nd, Georg Streich: [writeup](https://www.kaggle.com/competitions/rock-paper-scissors/writeups/georg-streich-2nd-place-solution) ([original thread](https://www.kaggle.com/competitions/rock-paper-scissors/discussion/221506))
+- 4th, Taaha Khan: [writeup](https://www.kaggle.com/competitions/rock-paper-scissors/writeups/taaha-khan-4th-place-solution-taaha-khan) ([original thread](https://www.kaggle.com/competitions/rock-paper-scissors/discussion/217046))
+- 5th, mike h: [writeup](https://www.kaggle.com/competitions/rock-paper-scissors/writeups/mike-h-5th-place-solution) ([original thread](https://www.kaggle.com/competitions/rock-paper-scissors/discussion/222178))
+- 12th, Kazuo Watanabe (LightGBM): [writeup](https://www.kaggle.com/competitions/rock-paper-scissors/writeups/kazuo-watanabe-12th-place-solution-lightgbm-model)
+- Unranked, self-playing Transformer proof of concept: [writeup](https://www.kaggle.com/competitions/rock-paper-scissors/discussion/224020)
+
+**Code**
+
+- [Taaha Khan, rock-paper-scissors (GitHub)](https://github.com/taaha-khan/rock-paper-scissors)

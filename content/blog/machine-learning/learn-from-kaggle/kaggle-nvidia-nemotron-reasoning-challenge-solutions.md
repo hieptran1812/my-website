@@ -293,21 +293,42 @@ The pattern: anything that made the target less deterministic, or a step less lo
 
 For the same question with free model choice and sampling, compare [AIMO Progress Prize 1](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-1-solutions) and [AIMO Progress Prize 2](/blog/machine-learning/learn-from-kaggle/aimo-progress-prize-2-published-solutions). For hidden-transformation puzzles without a fixed model, see [ARC Prize 2024](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2024-solutions) and [ARC Prize 2025](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions); for programs under a size budget, [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions) and [NeuroGolf 2026](/blog/machine-learning/learn-from-kaggle/kaggle-neurogolf-2026-solutions). The model family is covered in the [Nemotron model family timeline](/blog/machine-learning/frontier-models/nemotron-model-family-timeline).
 
-## Sources
+## References
 
-- Competition: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge
-- NVIDIA recap (2026-07-14): https://developer.nvidia.com/blog/lessons-from-the-leaderboard-what-5000-kagglers-taught-us-about-improving-ai-reasoning/
-- Progress Prize, Tong Hui Kang: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/689915 ; https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/690307 ; https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/684212 ; https://github.com/tonghuikang/nemotron
-- 1st: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/1st-place-solution ; https://github.com/xrwr/kaggle-nvidia-nemotron-model-reasoning-challenge-1st-place
-- 2nd: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/2nd-place-solution ; https://github.com/livctr/nvidia-nemotron
-- 3rd: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/3rd-place-solution ; https://github.com/YS-L/nvidia-nemotron-reasoning-3rd-place-solution
-- 4th: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/4th-place-solution
-- 5th: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/domdolus-tolus-solution
-- 6th: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/2nd-public-6th-private-place-solution
-- 7th: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/7th-place-solution-solving-bitmanipulation-via-st (arXiv 2606.23672)
-- 9th: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/9th-place-solution-human-auditable-cot
-- 10th: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/10th-place-solution
-- 13th: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/13th-place-solution
-- 15th: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/wip-lb15-extension-to-huikangs-progress-prize
-- 18th: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/18th-solution-from-deterministic-solvers-to-learn
-- Threads: https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/701981 ; https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/703479 ; https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/690161 ; https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/684283 ; https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/688461 ; https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/698106
+**Competition**
+
+- [NVIDIA Nemotron Model Reasoning Challenge: competition overview](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge)
+- [Metric bug thread (answers containing a closing brace)](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/698106)
+
+**Writeups by rank**
+
+- 1st, NullSira: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/1st-place-solution), [format-learning comment](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/709231)
+- 2nd, vli: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/2nd-place-solution)
+- 3rd, YS-L: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/3rd-place-solution)
+- 4th, /make-no-mistakes: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/4th-place-solution)
+- 5th, Domdolus Tolus: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/domdolus-tolus-solution)
+- 6th, Alehandreus & Yurnero: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/2nd-public-6th-private-place-solution)
+- 7th, Solved Bit Manipulation: [writeup (also arXiv 2606.23672)](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/7th-place-solution-solving-bitmanipulation-via-st)
+- 9th, Fate: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/9th-place-solution-human-auditable-cot)
+- 10th, kansai-kanto-kaggler: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/10th-place-solution)
+- 13th, Haraguchi-T: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/13th-place-solution)
+- 15th, MAJ0RT0M: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/wip-lb15-extension-to-huikangs-progress-prize)
+- 18th, Y | M | F: [writeup](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/writeups/18th-solution-from-deterministic-solvers-to-learn)
+- 8th, 11th, 12th, 14th, 16th, 17th, 19th, 20th: no writeup
+- Progress Prize, Tong Hui Kang: [SFT to maximize minimum logprob](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/689915), [bit manipulation thread](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/690307), [base-model completions browser](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/684212)
+
+**Code**
+
+- 1st, NullSira: [xrwr/kaggle-nvidia-nemotron-model-reasoning-challenge-1st-place](https://github.com/xrwr/kaggle-nvidia-nemotron-model-reasoning-challenge-1st-place)
+- 2nd, vli: [livctr/nvidia-nemotron](https://github.com/livctr/nvidia-nemotron)
+- 3rd, YS-L: [YS-L/nvidia-nemotron-reasoning-3rd-place-solution](https://github.com/YS-L/nvidia-nemotron-reasoning-3rd-place-solution)
+- Progress Prize, Tong Hui Kang: [tonghuikang/nemotron](https://github.com/tonghuikang/nemotron)
+
+**Papers and other sources**
+
+- NVIDIA Technical Blog, 2026-07-14: [Lessons from the leaderboard: what 5,000 Kagglers taught us about improving AI reasoning](https://developer.nvidia.com/blog/lessons-from-the-leaderboard-what-5000-kagglers-taught-us-about-improving-ai-reasoning/)
+- youkinasa: [signature-keyed tables](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/701981)
+- kenshim: [bit-manipulation idea thread](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/703479)
+- Komil Parmar: [GRPO rollout speed on Nemotron](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/690161)
+- Zhuang Jia: [zero-shot frontier-model comparison](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/684283)
+- [Slow Kaggle Blackwell training, "pay-to-play"](https://www.kaggle.com/competitions/nvidia-nemotron-model-reasoning-challenge/discussion/688461)

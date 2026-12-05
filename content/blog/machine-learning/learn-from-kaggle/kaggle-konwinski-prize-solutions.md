@@ -322,27 +322,37 @@ The pattern: every idea that added generation without adding *evidence* failed.
 
 Related: [AIMO Progress Prize 2](/blog/machine-learning/learn-from-kaggle/aimo-progress-prize-2-published-solutions), [AIMO 3](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-3-solutions), [ARC Prize 2024](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2024-solutions), [ARC Prize 2025](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions) and [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions).
 
-## Sources
+## References
 
-Writeups (7 of the top 20):
+**Competition**
 
-- 1st, Eduardo Rocha de Andrade: https://www.kaggle.com/competitions/konwinski-prize/writeups/eduardo-rocha-de-andrade-1st-place-solution-write- ; code: https://www.kaggle.com/code/arc144/custom-agentless-fork
-- 2nd, Camaro: https://www.kaggle.com/competitions/konwinski-prize/writeups/camaro-public-2nd-place-solution
-- 3rd, akami: https://www.kaggle.com/competitions/konwinski-prize/writeups/3rd-place-solution
-- 4th, Genxxsky: https://www.kaggle.com/competitions/konwinski-prize/writeups/4th-place-solution ; code: https://www.kaggle.com/code/genxxsky/4th-place-solution-select-patch-verify-test
-- 5th, Kenj: https://www.kaggle.com/competitions/konwinski-prize/writeups/5th-place-solution ; notebook: https://www.kaggle.com/code/manhnguyen315/5th-place-solution
-- 8th, first lucky gold!: https://www.kaggle.com/competitions/konwinski-prize/writeups/first-lucky-gold-8th-place-solution
-- 15th, GraphNINJAs: https://www.kaggle.com/competitions/konwinski-prize/writeups/graphninjas-public-4th-place-private-15th-place-so
+- [Konwinski Prize, overview](https://www.kaggle.com/competitions/konwinski-prize)
+- [Leaderboard decoder (557148)](https://www.kaggle.com/competitions/konwinski-prize/discussion/557148)
+- [Public set has 71 instances (557158)](https://www.kaggle.com/competitions/konwinski-prize/discussion/557158)
+- [Metric update and rescore (557133)](https://www.kaggle.com/competitions/konwinski-prize/discussion/557133)
+- [Competition upgrade plan (552449)](https://www.kaggle.com/competitions/konwinski-prize/discussion/552449)
+- [First notebook not scoring -1 (561695)](https://www.kaggle.com/competitions/konwinski-prize/discussion/561695)
+- [Nebius trajectories and issues (552605)](https://www.kaggle.com/competitions/konwinski-prize/discussion/552605)
+- [How random is your submission? (568626)](https://www.kaggle.com/competitions/konwinski-prize/discussion/568626)
+- [Host wrap-up (609204)](https://www.kaggle.com/competitions/konwinski-prize/discussion/609204)
 
-Competition and forum:
+**Writeups by rank**
 
-- Competition: https://www.kaggle.com/competitions/konwinski-prize ; host site: https://kprize.ai
-- Select-Patch-Verify starter: https://www.kaggle.com/code/huikang/starter-notebook-select-patch-verify
-- Leaderboard decoder: https://www.kaggle.com/competitions/konwinski-prize/discussion/557148
-- Public set has 71 instances: https://www.kaggle.com/competitions/konwinski-prize/discussion/557158
-- Metric update and rescore: https://www.kaggle.com/competitions/konwinski-prize/discussion/557133
-- Competition upgrade plan: https://www.kaggle.com/competitions/konwinski-prize/discussion/552449
-- First notebook not scoring -1: https://www.kaggle.com/competitions/konwinski-prize/discussion/561695
-- Nebius trajectories and issues: https://www.kaggle.com/competitions/konwinski-prize/discussion/552605
-- How random is your submission?: https://www.kaggle.com/competitions/konwinski-prize/discussion/568626
-- Host wrap-up: https://www.kaggle.com/competitions/konwinski-prize/discussion/609204
+- 1st, Eduardo Rocha de Andrade: [writeup](https://www.kaggle.com/competitions/konwinski-prize/writeups/eduardo-rocha-de-andrade-1st-place-solution-write-)
+- 2nd, Camaro: [writeup](https://www.kaggle.com/competitions/konwinski-prize/writeups/camaro-public-2nd-place-solution)
+- 3rd, akami: [writeup](https://www.kaggle.com/competitions/konwinski-prize/writeups/3rd-place-solution)
+- 4th, Genxxsky: [writeup](https://www.kaggle.com/competitions/konwinski-prize/writeups/4th-place-solution)
+- 5th, Kenj: [writeup](https://www.kaggle.com/competitions/konwinski-prize/writeups/5th-place-solution)
+- 8th, first lucky gold!: [writeup](https://www.kaggle.com/competitions/konwinski-prize/writeups/first-lucky-gold-8th-place-solution)
+- 15th, GraphNINJAs: [writeup](https://www.kaggle.com/competitions/konwinski-prize/writeups/graphninjas-public-4th-place-private-15th-place-so)
+
+**Code**
+
+- [1st place code: custom Agentless fork](https://www.kaggle.com/code/arc144/custom-agentless-fork)
+- [4th place code: select, patch, verify, test](https://www.kaggle.com/code/genxxsky/4th-place-solution-select-patch-verify-test)
+- [5th place notebook](https://www.kaggle.com/code/manhnguyen315/5th-place-solution)
+- [Select-Patch-Verify starter notebook](https://www.kaggle.com/code/huikang/starter-notebook-select-patch-verify)
+
+**Papers and other sources**
+
+- [K Prize host site](https://kprize.ai)

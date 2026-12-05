@@ -385,18 +385,54 @@ Aggregated across the 11 writeups, with who reported it:
 
 The next post in this track, on the Gemini vibe-coding sprints and course capstones, shrinks the build window to 48 hours. The [vector database post](/blog/machine-learning/ai-agent/vector-database) covers the indexes these teams reached for.
 
-## 13. Sources
+## 13. References
 
-- Competition: [BigQuery AI: Building the Future of Data](https://www.kaggle.com/competitions/bigquery-ai-hackathon), [Evaluation](https://www.kaggle.com/competitions/bigquery-ai-hackathon/overview/evaluation)
-- Host threads: [winners and judging process (612730)](https://www.kaggle.com/competitions/bigquery-ai-hackathon/discussion/612730), [judging delay (610964)](https://www.kaggle.com/competitions/bigquery-ai-hackathon/discussion/610964)
-- TriLink: [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/trilink-architecting-the-ai-native-digital-service), [GitHub](https://github.com/hazardscarn/TriLink/tree/main), [video](https://youtu.be/xmQJxaG4Lyc)
-- The AI Patent Analyst: [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/the-ai-patent-analyst), [GitHub](https://github.com/veyselserifoglu/bq-ai-patent-analyst), [pipeline notebook](https://www.kaggle.com/code/fissalalsharef/bigquery-ai-the-patent-analyst-project), [live app](https://patent-search-analytics.streamlit.app/), [video](https://youtu.be/6WVi1cdd5fw)
-- ESG and Financial Reports Insights Agent: [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/new-writeup-1757758945521), [notebook](https://github.com/intellitrend-global/google_hackathon_bq_ai/blob/main/process_reports.ipynb), [blog](https://intellitrend.co.uk/transforming-corporate-reporting-with-google-cloud-ai/)
-- SpeakAura AI: [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/ai-powered-speech-therapy-for-stammering-speakaura), [GitHub](https://github.com/hariprasath0622/speak-aura-ai), [Medium](https://medium.com/@hariprasath0622/speakaura-ai-revolutionizing-speech-therapy-with-ai-8cd2484a5b02)
-- ReDrugAI: [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/redrugai0421), [GitHub](https://github.com/catmei/ReDrugAI), [Medium](https://medium.com/@quantcat666/redrugai-repurposing-existing-drugs-as-new-treatments-with-google-bigquery-ai-ae0e5c256516)
-- Causal RAG: [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/causal-rag), [GitHub](https://github.com/Laoyu84/bq_causal_rag), [video](https://youtu.be/C3GfcaQYhoo)
-- OncOmix AI: [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/oncomix-ai), [GitHub](https://github.com/sharath6umich/OncOmix-AI-BigQuery.git), [video](https://youtu.be/VzOfrgzVV80)
-- Grid Incident RAG: [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/grid-incident-rag), [GitHub](https://github.com/srmadani/Grid-Incident-Rag), [Medium](https://medium.com/@seyyedreza.madani/turning-153-wildfire-pdfs-into-answers-a-sql-only-rag-system-88ca9982a5fe)
-- Auto-Updating Documentation: [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/auto-updating-documentation), [GitHub](https://github.com/jacobbridges/kaggle-bigquery-ai-2025-public), [video](https://www.youtube.com/watch?v=qNa2ULGu_PE)
-- Patent Intelligence: [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/patent-intelligence-semantic-search-for-innovation), [GitHub](https://github.com/sl2902/patent_art), [notebook](https://www.kaggle.com/code/laxmsun/patent-intelligence-semantic-search-for-innovatio?scriptVersionId=262939955)
-- CLARIS: [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/county-level-augmented-risk-intelligence-system-cl), [notebook](https://www.kaggle.com/code/tiyabk/county-level-augmented-risk-intelligence-system)
+**Competition**
+
+- [BigQuery AI: Building the Future of Data, overview](https://www.kaggle.com/competitions/bigquery-ai-hackathon)
+- [Evaluation](https://www.kaggle.com/competitions/bigquery-ai-hackathon/overview/evaluation)
+- [Host thread: winners and judging process (612730)](https://www.kaggle.com/competitions/bigquery-ai-hackathon/discussion/612730)
+- [Host thread: judging delay (610964)](https://www.kaggle.com/competitions/bigquery-ai-hackathon/discussion/610964)
+
+**Writeups by rank**
+
+- Generative AI 1st, David Babu (TriLink): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/trilink-architecting-the-ai-native-digital-service)
+- Generative AI 2nd, Veysel Serifoglu (The AI Patent Analyst): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/the-ai-patent-analyst)
+- Generative AI 3rd, intellitrend (ESG and Financial Reports Insights Agent): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/new-writeup-1757758945521)
+- Vector Search 1st, SpeakAura.AI (SpeakAura AI): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/ai-powered-speech-therapy-for-stammering-speakaura)
+- Vector Search 2nd, ReDrugAI: [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/redrugai0421)
+- Vector Search 3rd, laoyu84 (Causal RAG): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/causal-rag)
+- Multimodal 1st, MASHUP (OncOmix AI): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/oncomix-ai)
+- Multimodal 2nd, seyyedreza madani (Grid Incident RAG): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/grid-incident-rag)
+- Multimodal 3rd, Illya Moskvin and Jacob Bridges (Auto-Updating Documentation): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/auto-updating-documentation)
+- Honorable Mention, sl02 (Patent Intelligence): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/patent-intelligence-semantic-search-for-innovation)
+- Honorable Mention, Tiyab K. (CLARIS): [writeup](https://www.kaggle.com/competitions/bigquery-ai-hackathon/writeups/county-level-augmented-risk-intelligence-system-cl)
+
+**Code**
+
+- [TriLink (GitHub)](https://github.com/hazardscarn/TriLink/tree/main)
+- [The AI Patent Analyst (GitHub)](https://github.com/veyselserifoglu/bq-ai-patent-analyst)
+- [The AI Patent Analyst pipeline notebook](https://www.kaggle.com/code/fissalalsharef/bigquery-ai-the-patent-analyst-project)
+- [ESG and Financial Reports Insights Agent notebook (GitHub)](https://github.com/intellitrend-global/google_hackathon_bq_ai/blob/main/process_reports.ipynb)
+- [SpeakAura AI (GitHub)](https://github.com/hariprasath0622/speak-aura-ai)
+- [ReDrugAI (GitHub)](https://github.com/catmei/ReDrugAI)
+- [Causal RAG (GitHub)](https://github.com/Laoyu84/bq_causal_rag)
+- [OncOmix AI (GitHub)](https://github.com/sharath6umich/OncOmix-AI-BigQuery.git)
+- [Grid Incident RAG (GitHub)](https://github.com/srmadani/Grid-Incident-Rag)
+- [Auto-Updating Documentation (GitHub)](https://github.com/jacobbridges/kaggle-bigquery-ai-2025-public)
+- [Patent Intelligence (GitHub)](https://github.com/sl2902/patent_art)
+- [Patent Intelligence notebook](https://www.kaggle.com/code/laxmsun/patent-intelligence-semantic-search-for-innovatio?scriptVersionId=262939955)
+- [CLARIS notebook](https://www.kaggle.com/code/tiyabk/county-level-augmented-risk-intelligence-system)
+
+**Papers and other sources**
+
+- [TriLink video](https://youtu.be/xmQJxaG4Lyc)
+- [The AI Patent Analyst live app](https://patent-search-analytics.streamlit.app/)
+- [The AI Patent Analyst video](https://youtu.be/6WVi1cdd5fw)
+- [intellitrend blog: transforming corporate reporting with Google Cloud AI](https://intellitrend.co.uk/transforming-corporate-reporting-with-google-cloud-ai/)
+- [SpeakAura AI on Medium](https://medium.com/@hariprasath0622/speakaura-ai-revolutionizing-speech-therapy-with-ai-8cd2484a5b02)
+- [ReDrugAI on Medium](https://medium.com/@quantcat666/redrugai-repurposing-existing-drugs-as-new-treatments-with-google-bigquery-ai-ae0e5c256516)
+- [Causal RAG video](https://youtu.be/C3GfcaQYhoo)
+- [OncOmix AI video](https://youtu.be/VzOfrgzVV80)
+- [Grid Incident RAG on Medium](https://medium.com/@seyyedreza.madani/turning-153-wildfire-pdfs-into-answers-a-sql-only-rag-system-88ca9982a5fe)
+- [Auto-Updating Documentation video](https://www.youtube.com/watch?v=qNa2ULGu_PE)

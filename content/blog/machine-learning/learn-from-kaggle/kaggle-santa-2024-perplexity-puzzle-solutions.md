@@ -392,21 +392,39 @@ Aggregated across the top-20 sources, with who reported it:
 - Spend an afternoon looking at your best solutions for structure, and reseed from it.
 - On a fully public board with a tie-break by time, submit the moment you reach a new best.
 
-## Sources
+## References
 
-- Competition and metric: [Santa 2024 overview](https://www.kaggle.com/competitions/santa-2024), [metric notebook](https://www.kaggle.com/code/metric/santa-2024-metric/), [Metric Revision and Rescore](https://www.kaggle.com/competitions/santa-2024/discussion/547676), [Hacking the LB (fixed)](https://www.kaggle.com/competitions/santa-2024/discussion/547505)
-- 1st, Hamiltonians: [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/hamiltonians-1st-place-solution), [discussion with comments](https://www.kaggle.com/competitions/santa-2024/discussion/560560), [code](https://github.com/Lgeu/santa2024)
-- 2nd, Word Salad: [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/word-salad-2nd-place-solution), [overview](https://www.kaggle.com/competitions/santa-2024/discussion/560540), [zaburo](https://www.kaggle.com/competitions/santa-2024/discussion/560533), [solverworld](https://www.kaggle.com/competitions/santa-2024/discussion/560565), [basin climber notebook](https://www.kaggle.com/code/danielphalen/santabasinclimberv7-final), [priority-queue code](https://github.com/dgrunberg/Santa-2024-public)
-- 3rd, SantaMizers: [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/santamizers-3rd-place-solution), [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560620), [solution 1](https://www.kaggle.com/code/asalhi/3rd-place-sa-weighted-candidate-generator-sol1), [solution 2](https://www.kaggle.com/code/siavrez/3rd-place-sa-weighted-candidate-generator-sol2)
-- 4th, Santa Master: [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/560536), [gist](https://gist.github.com/KazukiOnodera/ff74dd5d9171cddac773e03f7d3457f3)
+**Competition**
+
+- [Santa 2024 overview](https://www.kaggle.com/competitions/santa-2024)
+- [Metric Revision and Rescore](https://www.kaggle.com/competitions/santa-2024/discussion/547676)
+- [Hacking the LB (fixed)](https://www.kaggle.com/competitions/santa-2024/discussion/547505)
+
+**Writeups by rank**
+
+- 1st, Hamiltonians: [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/hamiltonians-1st-place-solution), [discussion with comments](https://www.kaggle.com/competitions/santa-2024/discussion/560560)
+- 2nd, Word Salad: [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/word-salad-2nd-place-solution), [overview](https://www.kaggle.com/competitions/santa-2024/discussion/560540), [zaburo](https://www.kaggle.com/competitions/santa-2024/discussion/560533), [solverworld](https://www.kaggle.com/competitions/santa-2024/discussion/560565)
+- 3rd, SantaMizers: [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/santamizers-3rd-place-solution), [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560620)
+- 4th, Santa Master: [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/560536)
 - 5th, Moș Noël: [CPMP part](https://www.kaggle.com/competitions/santa-2024/discussion/560597)
 - 6th, Santa Seekers: [Shun Fukuda](https://www.kaggle.com/competitions/santa-2024/discussion/560625), [Yuki Ohkawa](https://www.kaggle.com/competitions/santa-2024/discussion/560796), [chris62 surrogate](https://www.kaggle.com/competitions/santa-2024/discussion/560553)
-- 7th, Miner2024: [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/561091), [code](https://www.kaggle.com/code/max2020/santa24-7th-place-solution)
-- 9th, Fu Ryo: [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/560601), [gist](https://gist.github.com/FujiwaraRyo/9a30b1cc7b615789de0aa264d2e63faa)
-- 10th, B.A.G.E.L.: [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/560531), [code](https://github.com/EgorTrushin/Kaggle-Competitions/tree/main/Santa24), [notebook](https://www.kaggle.com/code/egortrushin/santa24-improving-sample-2)
+- 7th, Miner2024: [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/561091)
+- 9th, Fu Ryo: [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/560601)
+- 10th, B.A.G.E.L.: [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/560531)
 - 11th, Ryota: [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/560542)
 - 13th, Honke Santa Master: [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/560683)
 - 16th, Santa Magister: [woosungyoon](https://www.kaggle.com/competitions/santa-2024/discussion/560541), [hikari30](https://www.kaggle.com/competitions/santa-2024/discussion/560674), [johnmichaelwu](https://www.kaggle.com/competitions/santa-2024/discussion/560713), [alphabetical-block explanation](https://www.kaggle.com/competitions/santa-2024/discussion/559339)
 - 17th, just team: [atamazian](https://www.kaggle.com/competitions/santa-2024/discussion/560770)
 - 18th, BeerMind + Denden + Gilles: [denden](https://www.kaggle.com/competitions/santa-2024/discussion/560550), [isakatsuyoshi](https://www.kaggle.com/competitions/santa-2024/discussion/560557), [litlit](https://www.kaggle.com/competitions/santa-2024/discussion/560564), [Gassano](https://www.kaggle.com/competitions/santa-2024/discussion/560567)
 - Forum threads: [batching correctly](https://www.kaggle.com/competitions/santa-2024/discussion/548249), [brute forcing](https://www.kaggle.com/competitions/santa-2024/discussion/547564), [Quantum Santa](https://www.kaggle.com/competitions/santa-2024/discussion/549535), [sorting sample 6](https://www.kaggle.com/competitions/santa-2024/discussion/550287), [SDPA speed-up](https://www.kaggle.com/competitions/santa-2024/discussion/552346), [optimal scores revealed](https://www.kaggle.com/competitions/santa-2024/discussion/556784), [publishing top solutions](https://www.kaggle.com/competitions/santa-2024/discussion/555881)
+
+**Code**
+
+- [Santa 2024 metric notebook](https://www.kaggle.com/code/metric/santa-2024-metric/)
+- 1st, Hamiltonians: [GitHub repo](https://github.com/Lgeu/santa2024)
+- 2nd, Word Salad: [basin climber notebook](https://www.kaggle.com/code/danielphalen/santabasinclimberv7-final), [priority-queue code](https://github.com/dgrunberg/Santa-2024-public)
+- 3rd, SantaMizers: [solution 1](https://www.kaggle.com/code/asalhi/3rd-place-sa-weighted-candidate-generator-sol1), [solution 2](https://www.kaggle.com/code/siavrez/3rd-place-sa-weighted-candidate-generator-sol2)
+- 4th, Santa Master: [gist](https://gist.github.com/KazukiOnodera/ff74dd5d9171cddac773e03f7d3457f3)
+- 7th, Miner2024: [notebook](https://www.kaggle.com/code/max2020/santa24-7th-place-solution)
+- 9th, Fu Ryo: [gist](https://gist.github.com/FujiwaraRyo/9a30b1cc7b615789de0aa264d2e63faa)
+- 10th, B.A.G.E.L.: [GitHub code](https://github.com/EgorTrushin/Kaggle-Competitions/tree/main/Santa24), [notebook](https://www.kaggle.com/code/egortrushin/santa24-improving-sample-2)

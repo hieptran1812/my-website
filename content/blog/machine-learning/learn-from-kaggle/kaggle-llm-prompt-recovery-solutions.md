@@ -342,10 +342,42 @@ Nearly every failure is either "we optimised against the wrong scorer" or "we sp
 
 The other posts in this wave: [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work), [LLM Science Exam](/blog/machine-learning/learn-from-kaggle/kaggle-llm-science-exam-solutions), [Detect AI Generated Text](/blog/machine-learning/learn-from-kaggle/kaggle-detect-ai-generated-text-solutions), [LMSYS Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) and [WSDM Cup Multilingual Arena](/blog/machine-learning/learn-from-kaggle/kaggle-wsdm-cup-multilingual-arena-solutions). The next metric-exploit story is "LLMs: You Can't Please Them All", where the judge was an LLM. For the fine-tuning side, see [debugging LoRA and PEFT](/blog/machine-learning/debugging-training/debugging-lora-and-peft).
 
-## 12. Sources
+## 12. References
 
-Competition: [LLM Prompt Recovery](https://www.kaggle.com/competitions/llm-prompt-recovery) (ranks, scores and public ranks from Kaggle's leaderboard API).
+Ranks, scores and public ranks come from Kaggle's leaderboard API.
 
-Top-20 writeups: [1st Khoi Nguyen](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494343), [2nd Team Danube](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494497), [3rd prompt = "don't say anything"](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494621) (code: [pedromb](https://github.com/pedromb/llm-prompt-recovery), [matheuspf](https://github.com/matheuspf/llm-prompt-recovery), [arc144](https://github.com/arc144/kaggle_llm_prompt_recovery_public)), [4th Yusef A.](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494362), [5th Z.D.Z](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/499079) (code: [mponty](https://github.com/mponty/llm-prompt-recovery)), [6th flg](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494755), [7th Taras & Andre](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494650), [10th Hoang Tu Anh](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494689), [11th O Yuksel](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494569), [12th Kansai-kaggler-kai-Shikisai](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494526), [14th Over-fit Under-appreciated](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494525), [19th ironbar](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494536) (code: [ironbar](https://github.com/ironbar/prompt_recovery)), and off the final board [Dipam Chakraborty et al.](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494348).
+**Competition**
 
-Forum threads: [How This Competition Works](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/480683), [All Datasets at One Place](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/481811), [why the baseline is so hard to beat](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/480703), [no rewritten texts begin with 'Sure'](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/483374), [New Mistral 7B Public Notebook](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/488354), [T5 Travesty](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/488128), [Merge the prompt to LB 0.61](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/481116), [Supplementary Texts Rewritten by GenAI Models](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/480288).
+- [LLM Prompt Recovery, overview](https://www.kaggle.com/competitions/llm-prompt-recovery)
+- [How This Competition Works (480683)](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/480683)
+- [All Datasets at One Place (481811)](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/481811)
+- [Why the baseline is so hard to beat (480703)](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/480703)
+- [No rewritten texts begin with 'Sure' (483374)](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/483374)
+- [New Mistral 7B Public Notebook (488354)](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/488354)
+- [T5 Travesty (488128)](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/488128)
+- [Merge the prompt to LB 0.61 (481116)](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/481116)
+- [Supplementary Texts Rewritten by GenAI Models (480288)](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/480288)
+
+**Writeups by rank**
+
+- 1st, Khoi Nguyen: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494343)
+- 2nd, Team Danube: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494497)
+- 3rd, prompt = "don't say anything": [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494621)
+- 4th, Yusef A.: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494362)
+- 5th, Z.D.Z: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/499079)
+- 6th, flg: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494755)
+- 7th, Taras & Andre: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494650)
+- 10th, Hoang Tu Anh: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494689)
+- 11th, O Yuksel: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494569)
+- 12th, Kansai-kaggler-kai-Shikisai: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494526)
+- 14th, Over-fit Under-appreciated: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494525)
+- 19th, ironbar: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494536)
+- Off the final board, Dipam Chakraborty et al.: [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494348)
+
+**Code**
+
+- [3rd place code (pedromb)](https://github.com/pedromb/llm-prompt-recovery)
+- [3rd place code (matheuspf)](https://github.com/matheuspf/llm-prompt-recovery)
+- [3rd place code (arc144)](https://github.com/arc144/kaggle_llm_prompt_recovery_public)
+- [5th place code (mponty)](https://github.com/mponty/llm-prompt-recovery)
+- [19th place code (ironbar)](https://github.com/ironbar/prompt_recovery)

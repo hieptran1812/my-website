@@ -46,14 +46,14 @@ That difference shows up in the winners: the Gemma podiums have the most specifi
 
 | Prize (USD) | Team | Project |
 | --- | --- | --- |
-| Overall 1st (50k) + Google AI Edge (10k) | Tommaso Giovannini | Gemma Vision |
-| Overall 2nd (25k) | Guido Marangoni | Vite Vere Offline |
-| Overall 3rd (15k) | Changados Labs | 3VA |
-| Overall 4th (10k) | Sunny Osprey | Sixth Sense for Security Guards |
-| Unsloth (10k) | Brady Ali Medina | Dream's Assistant |
-| Ollama (10k) | Lentera AI | LENTERA |
-| Jetson (10k) | Stephen Murphy | My (Jetson) Gemma |
-| LeRobot (10k) | Raahim Lone | Graph-Based Cost Learning for Robotic Sensing |
+| Overall 1st (50k) + Google AI Edge (10k) | Tommaso Giovannini | [Gemma Vision](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/gemma-vision) |
+| Overall 2nd (25k) | Guido Marangoni | [Vite Vere Offline](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/vite-vere-offline) |
+| Overall 3rd (15k) | Changados Labs | [3VA](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/3va) |
+| Overall 4th (10k) | Sunny Osprey | [Sixth Sense for Security Guards](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/sixth-sense-for-security-guards-powered-by-googles) |
+| Unsloth (10k) | Brady Ali Medina | [Dream's Assistant](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/amoritas-assistant-ai-assistant-for-speech-impaire) |
+| Ollama (10k) | Lentera AI | [LENTERA](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/lentera-offline-ai-microserver-for-remote-and-rura) |
+| Jetson (10k) | Stephen Murphy | [My (Jetson) Gemma](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/my-jetson-gemma) |
+| LeRobot (10k) | Raahim Lone | [Graph-Based Cost Learning for Robotic Sensing](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/graphbased-cost-learning-and-gemma-3n-for-sensing) |
 
 The five Special Technology Prizes are unranked; the host listed no honorable mentions on Kaggle.
 
@@ -97,15 +97,15 @@ All eight winners are offline, and **none uses Gemma 3n's native audio input**, 
 
 | Prize (USD) | Team | Project | HAI-DEF models (host) |
 | --- | --- | --- | --- |
-| Main 1st (30k) | Jane Odum | EpiCast | MedGemma, MedSigLIP, HeAR |
-| Main 2nd (20k) | Daniel and Joshua Bourke | Sunny | MedGemma (+ Gemini 3 Flash) |
-| Main 3rd (15k) | Marc Donovici | FieldScreen AI | MedGemma, MedASR, MedSigLIP, HeAR (+ TranslateGemma) |
-| Main 4th (10k) | Adish Golechha | Tracer | MedGemma |
-| Novel Task (5k) | Brook A | ClinicDx | MedGemma, MedASR |
-| Novel Task (5k) | UniRad3s team | UniRad3s | MedGemma, MedSigLIP (+ MedSAM2) |
-| Agentic Workflow (5k) | Sai Ganesh, Karthik Vemireddy, Teja Potu | CaseTwin | MedGemma, MedSigLIP (+ Gemini 2.5 Flash) |
-| Agentic Workflow (5k) | BIG-TB 6 | BigTB6 | MedGemma, MedSigLIP, HeAR (+ Gemini Live) |
-| Edge AI (5k) | Bibek Poudel | BridgeDx | MedGemma, MedASR |
+| Main 1st (30k) | Jane Odum | [EpiCast](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1770830823676) | MedGemma, MedSigLIP, HeAR |
+| Main 2nd (20k) | Daniel and Joshua Bourke | [Sunny](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/sunny-private-skin-health-tracker) | MedGemma (+ Gemini 3 Flash) |
+| Main 3rd (15k) | Marc Donovici | [FieldScreen AI](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/fieldscreen-ai) | MedGemma, MedASR, MedSigLIP, HeAR (+ TranslateGemma) |
+| Main 4th (10k) | Adish Golechha | [Tracer](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1771923230850) | MedGemma |
+| Novel Task (5k) | Brook A | [ClinicDx](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1771522062957) | MedGemma, MedASR |
+| Novel Task (5k) | UniRad3s team | [UniRad3s](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/unirad3s-reimagining-radiology-with-spot-segment) | MedGemma, MedSigLIP (+ MedSAM2) |
+| Agentic Workflow (5k) | Sai Ganesh, Karthik Vemireddy, Teja Potu | [CaseTwin](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1771703368723) | MedGemma, MedSigLIP (+ Gemini 2.5 Flash) |
+| Agentic Workflow (5k) | BIG-TB 6 | [BigTB6](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/bigtb6) | MedGemma, MedSigLIP, HeAR (+ Gemini Live) |
+| Edge AI (5k) | Bibek Poudel | [BridgeDx](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1771945306600) | MedGemma, MedASR |
 
 The two prizes in each special category are listed in host order, not ranked.
 
@@ -137,20 +137,20 @@ Same 40/30/30 rubric as Gemma 3n.
 
 | Prize (USD) | Team | Project |
 | --- | --- | --- |
-| Main 1st (50k) | takaki-maeda and 4 teammates | GEM-4 |
-| Main 2nd (25k) | DuoDol | Trido |
-| Main 3rd (15k) | And0Sha | PenguinAgent |
-| Main 4th (10k) | Inchara | DEMENTOR |
-| Impact: Health & Sciences (10k) | shashank padala | Project Rosie |
-| Impact: Global Resilience (10k) | Acuiferovigia | Acuífero·Vigía |
-| Impact: Future of Education (10k) | Adinda Panca Mochamad | CodeBuddy |
-| Impact: Digital Equity (10k) | Bilal Bounajma | Gem-Care |
-| Impact: Safety & Trust (10k) | Shiwon Oh | TrueVoice |
-| Special: Cactus (10k) | Pradana Yahya | KawanIsyarat |
-| Special: LiteRT (10k) | psymon | Gilbeot |
-| Special: llama.cpp (10k) | Ashish Thapa | PreVillage |
-| Special: Ollama (10k) | getalife() | PathOS |
-| Special: Unsloth (10k) | Huzayfah Patel | MindBridge |
+| Main 1st (50k) | takaki-maeda and 4 teammates | [GEM-4](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1778618527713) |
+| Main 2nd (25k) | DuoDol | [Trido](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/trido) |
+| Main 3rd (15k) | And0Sha | [PenguinAgent](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/PenguinAgent) |
+| Main 4th (10k) | Inchara | [DEMENTOR](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/dementor-edge-ai-triage-for-dementia-care) |
+| Impact: Health & Sciences (10k) | shashank padala | [Project Rosie](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1777596440505) |
+| Impact: Global Resilience (10k) | Acuiferovigia | [Acuífero·Vigía](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/acuifero4vigia) |
+| Impact: Future of Education (10k) | Adinda Panca Mochamad | [CodeBuddy](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1778344276798) |
+| Impact: Digital Equity (10k) | Bilal Bounajma | [Gem-Care](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/gem-care-gemma-4-good-hackathon) |
+| Impact: Safety & Trust (10k) | Shiwon Oh | [TrueVoice](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1776369081947) |
+| Special: Cactus (10k) | Pradana Yahya | [KawanIsyarat](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/kawanisyarat-offline-gemma-4-for-bisindo) |
+| Special: LiteRT (10k) | psymon | [Gilbeot](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/gilbeot) |
+| Special: llama.cpp (10k) | Ashish Thapa | [PreVillage](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/previllage-a-govspeak-platform) |
+| Special: Ollama (10k) | getalife() | [PathOS](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/pathos-getalife) |
+| Special: Unsloth (10k) | Huzayfah Patel | [MindBridge](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1779141852948) |
 
 Impact and Special prizes are unranked.
 
@@ -325,44 +325,69 @@ These are the strongest claims in the field, and the test sizes are the honest p
 
 Sibling hackathons: [OpenAI to Z](/blog/machine-learning/learn-from-kaggle/kaggle-openai-to-z-challenge-winners), [Tunix Hack](/blog/machine-learning/learn-from-kaggle/kaggle-tunix-hack-reasoning-winners), [2024 Gemma and Gemini](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-gemini-early-hackathons-winners), [BigQuery AI](/blog/machine-learning/learn-from-kaggle/kaggle-bigquery-ai-hackathon-winners), [Measuring AGI](/blog/machine-learning/learn-from-kaggle/kaggle-measuring-agi-cognitive-abilities-winners). Background: [LoRA and QLoRA](/blog/machine-learning/reinforcement-learning/lora-qlora-for-rlhf), [GGUF locally](/blog/machine-learning/inference-frameworks/running-llms-locally-llama-cpp-and-gguf).
 
-## 9. Sources
+## 9. References
 
-Gemma 3n Impact Challenge:
-- Winners: https://www.kaggle.com/competitions/google-gemma-3n-hackathon/discussion/657756
-- Gemma Vision: https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/gemma-vision
-- Vite Vere Offline: https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/vite-vere-offline
-- 3VA: https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/3va
-- Sixth Sense: https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/sixth-sense-for-security-guards-powered-by-googles
-- Dream's Assistant: https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/amoritas-assistant-ai-assistant-for-speech-impaire and https://github.com/Bra-AM/dream-assistant-android
-- LENTERA: https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/lentera-offline-ai-microserver-for-remote-and-rura
-- My (Jetson) Gemma: https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/my-jetson-gemma
-- Graph-Based Cost Learning: https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/graphbased-cost-learning-and-gemma-3n-for-sensing and https://github.com/Raahim-Lone/gemma
+**Competition**
 
-MedGemma Impact Challenge:
-- Winners: https://www.kaggle.com/competitions/med-gemma-impact-challenge/discussion/685002
-- EpiCast: https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1770830823676
-- Sunny: https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/sunny-private-skin-health-tracker
-- FieldScreen AI: https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/fieldscreen-ai
-- Tracer: https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1771923230850
-- ClinicDx: https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1771522062957
-- UniRad3s: https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/unirad3s-reimagining-radiology-with-spot-segment
-- CaseTwin: https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1771703368723
-- BigTB6: https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/bigtb6 and https://github.com/Sidharth1743/BigTb6
-- BridgeDx: https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1771945306600
+- [Gemma 3n Impact Challenge: competition overview](https://www.kaggle.com/competitions/google-gemma-3n-hackathon)
+- [MedGemma Impact Challenge: competition overview](https://www.kaggle.com/competitions/med-gemma-impact-challenge)
+- [Gemma 4 Good Hackathon: competition overview](https://www.kaggle.com/competitions/gemma-4-good-hackathon)
+- [Gemma 3n Impact Challenge: winners announcement](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/discussion/657756)
+- [MedGemma Impact Challenge: winners announcement](https://www.kaggle.com/competitions/med-gemma-impact-challenge/discussion/685002)
+- [Gemma 4 Good Hackathon: winners announcement](https://www.kaggle.com/competitions/gemma-4-good-hackathon/discussion/736681)
 
-Gemma 4 Good Hackathon:
-- Winners: https://www.kaggle.com/competitions/gemma-4-good-hackathon/discussion/736681
-- GEM-4: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1778618527713 and https://github.com/takaki-maeda-99/GEM-4
-- Trido: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/trido
-- PenguinAgent: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/PenguinAgent
-- DEMENTOR: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/dementor-edge-ai-triage-for-dementia-care
-- Project Rosie: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1777596440505
-- Acuífero·Vigía: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/acuifero4vigia
-- CodeBuddy: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1778344276798
-- Gem-Care: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/gem-care-gemma-4-good-hackathon and https://github.com/BBounajma/Gemma4-hackathon
-- TrueVoice: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1776369081947
-- KawanIsyarat: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/kawanisyarat-offline-gemma-4-for-bisindo
-- Gilbeot: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/gilbeot and https://github.com/psymon-ai/gilbeot-public
-- PreVillage: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/previllage-a-govspeak-platform
-- PathOS: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/pathos-getalife
-- MindBridge: https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1779141852948 and https://github.com/HP-00/MindBridge-Gemma-4
+**Writeups by rank** (hackathons are judged, so rank is the prize won)
+
+*Gemma 3n Impact Challenge*
+
+- Overall 1st (50k) + Google AI Edge (10k), Tommaso Giovannini: [Gemma Vision writeup](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/gemma-vision)
+- Overall 2nd (25k), Guido Marangoni: [Vite Vere Offline writeup](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/vite-vere-offline)
+- Overall 3rd (15k), Changados Labs: [3VA writeup](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/3va)
+- Overall 4th (10k), Sunny Osprey: [Sixth Sense writeup](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/sixth-sense-for-security-guards-powered-by-googles)
+- Unsloth (10k), Brady Ali Medina: [Dream's Assistant writeup](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/amoritas-assistant-ai-assistant-for-speech-impaire)
+- Ollama (10k), Lentera AI: [LENTERA writeup](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/lentera-offline-ai-microserver-for-remote-and-rura)
+- Jetson (10k), Stephen Murphy: [My (Jetson) Gemma writeup](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/my-jetson-gemma)
+- LeRobot (10k), Raahim Lone: [Graph-Based Cost Learning writeup](https://www.kaggle.com/competitions/google-gemma-3n-hackathon/writeups/graphbased-cost-learning-and-gemma-3n-for-sensing)
+
+*MedGemma Impact Challenge*
+
+- Main 1st (30k), Jane Odum: [EpiCast writeup](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1770830823676)
+- Main 2nd (20k), Daniel and Joshua Bourke: [Sunny writeup](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/sunny-private-skin-health-tracker)
+- Main 3rd (15k), Marc Donovici: [FieldScreen AI writeup](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/fieldscreen-ai)
+- Main 4th (10k), Adish Golechha: [Tracer writeup](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1771923230850)
+- Novel Task (5k), Brook A: [ClinicDx writeup](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1771522062957)
+- Novel Task (5k), UniRad3s team: [UniRad3s writeup](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/unirad3s-reimagining-radiology-with-spot-segment)
+- Agentic Workflow (5k), Sai Ganesh, Karthik Vemireddy, Teja Potu: [CaseTwin writeup](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1771703368723)
+- Agentic Workflow (5k), BIG-TB 6: [BigTB6 writeup](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/bigtb6)
+- Edge AI (5k), Bibek Poudel: [BridgeDx writeup](https://www.kaggle.com/competitions/med-gemma-impact-challenge/writeups/new-writeup-1771945306600)
+
+*Gemma 4 Good Hackathon*
+
+- Main 1st (50k), takaki-maeda and 4 teammates: [GEM-4 writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1778618527713)
+- Main 2nd (25k), DuoDol: [Trido writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/trido)
+- Main 3rd (15k), And0Sha: [PenguinAgent writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/PenguinAgent)
+- Main 4th (10k), Inchara: [DEMENTOR writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/dementor-edge-ai-triage-for-dementia-care)
+- Impact: Health & Sciences (10k), shashank padala: [Project Rosie writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1777596440505)
+- Impact: Global Resilience (10k), Acuiferovigia: [Acuífero·Vigía writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/acuifero4vigia)
+- Impact: Future of Education (10k), Adinda Panca Mochamad: [CodeBuddy writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1778344276798)
+- Impact: Digital Equity (10k), Bilal Bounajma: [Gem-Care writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/gem-care-gemma-4-good-hackathon)
+- Impact: Safety & Trust (10k), Shiwon Oh: [TrueVoice writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1776369081947)
+- Special: Cactus (10k), Pradana Yahya: [KawanIsyarat writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/kawanisyarat-offline-gemma-4-for-bisindo)
+- Special: LiteRT (10k), psymon: [Gilbeot writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/gilbeot)
+- Special: llama.cpp (10k), Ashish Thapa: [PreVillage writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/previllage-a-govspeak-platform)
+- Special: Ollama (10k), getalife(): [PathOS writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/pathos-getalife)
+- Special: Unsloth (10k), Huzayfah Patel: [MindBridge writeup](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1779141852948)
+
+**Code**
+
+- Dream's Assistant, Brady Ali Medina: [repository](https://github.com/Bra-AM/dream-assistant-android)
+- Graph-Based Cost Learning, Raahim Lone: [repository](https://github.com/Raahim-Lone/gemma)
+- BigTB6, BIG-TB 6: [repository](https://github.com/Sidharth1743/BigTb6)
+- GEM-4, takaki-maeda and 4 teammates: [repository](https://github.com/takaki-maeda-99/GEM-4)
+- Gem-Care, Bilal Bounajma: [repository](https://github.com/BBounajma/Gemma4-hackathon)
+- Gilbeot, psymon: [repository](https://github.com/psymon-ai/gilbeot-public)
+- MindBridge, Huzayfah Patel: [repository](https://github.com/HP-00/MindBridge-Gemma-4)
+
+**Papers and other sources**
+
+- No papers or outside sources are cited beyond the writeups and repositories above.

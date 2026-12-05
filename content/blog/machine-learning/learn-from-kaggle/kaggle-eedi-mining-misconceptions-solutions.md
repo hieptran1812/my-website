@@ -367,23 +367,41 @@ For a deeper look at the reranker side, see [reranker models: training and fine-
 
 The sibling post on [MAP: Charting Student Math Misunderstandings](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions) covers the 2025 follow-up competition on student math misunderstandings, where the input is a student's written explanation rather than a chosen option. The [PII Data Detection post](/blog/machine-learning/learn-from-kaggle/kaggle-pii-data-detection-solutions) is the other Wave 2 competition decided by LLM-written training data, and the [LMSYS post](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) shows the same "fit a bigger model into the box" moves on a preference task.
 
-## Sources
+## References
 
-- Competition: https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics
-- 1st, MTH 101: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/mth-101-1st-place-detailed-solution), [summary](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/551402), [code](https://github.com/rbiswasfc/eedi-mining-misconceptions), [inference notebook](https://www.kaggle.com/code/conjuring92/eedi-a2-pipeline), [synthetic dataset](https://www.kaggle.com/datasets/conjuring92/eedi-mcq-dataset)
-- 2nd, CQYR: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/cqyr-2nd-place-solution), [training code](https://github.com/wangqihanginthesky/Eedi_kaggle), [inference](https://www.kaggle.com/code/honglihang/2nd-place-inference-code)
-- 3rd, Waseda Pochi: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/waseda-pochi-3rd-place-solution-with-magic-boost), [inference](https://www.kaggle.com/code/threerabbits/eedi-11-21-myq14b-q32b-rerank-mod-novel-local-suf)
-- 4th, takoi & charmq & kami: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/takoi-charmq-kami-4th-place-solution), [code (takoi)](https://github.com/TakoiHirokazu/kaggle-Eedi-4th-solution), [code (charmq)](https://github.com/charmq00/kaggle_eedi_public), [slides](https://speakerdeck.com/rist/4th-place-solution-eedi-mining-misconceptions-in-mathematics)
-- 5th, Ebi & ktr: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/ebi-ktr-5th-place-solution), [code](https://github.com/ebinan92/Eedi-5th-solution)
+**Competition**
+
+- [Eedi: Mining Misconceptions in Mathematics, competition overview](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics)
+
+**Writeups by rank**
+
+- 1st, MTH 101: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/mth-101-1st-place-detailed-solution), [summary](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/551402)
+- 2nd, CQYR: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/cqyr-2nd-place-solution)
+- 3rd, Waseda Pochi: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/waseda-pochi-3rd-place-solution-with-magic-boost)
+- 4th, takoi & charmq & kami: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/takoi-charmq-kami-4th-place-solution), [slides](https://speakerdeck.com/rist/4th-place-solution-eedi-mining-misconceptions-in-mathematics)
+- 5th, Ebi & ktr: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/ebi-ktr-5th-place-solution)
 - 6th, Nikita Babich: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/nikita-babich-6th-place-solution)
 - 7th, terekaerumasahmet: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/terekaerumasahmet-private-7th-public-2nd-place-sol), [Masaya's part](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/551430)
-- 8th, Yannan Chen: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/yannan-chen-8th-place-solution), [training code](https://github.com/yannan90/kaggle-2024-Eedi-8th-place-training-code)
+- 8th, Yannan Chen: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/yannan-chen-8th-place-solution)
 - 9th, Study Hard: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/study-hard-private-9th-public-7th-place-solution)
 - 10th, sayoulala: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/sayoulala-10st-place-solution-summary), [recipe thread](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/543519)
-- 11th, H&Y&L: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/h-y-l-private-11th-public-9th-place-solution-summa), [code](https://github.com/MilchstraB/Eedi)
+- 11th, H&Y&L: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/h-y-l-private-11th-public-9th-place-solution-summa)
 - 12th, chizhu: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/chizhu-12th-place-solution)
 - 13th, qwenqwenqwen...: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/qwenqwenqwenqwenqwenqwenqwenqw-13th-place-solution)
 - 14th, eeee (rsi): [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/eeee-rsi-14th-place-solution)
 - 15th, iws: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/iws-15th-place-solution)
 - Efficiency track 1st, Dipam Chakraborty: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/dipam-chakraborty-efficiency-track)
+
+**Code**
+
+- 1st, MTH 101: [code](https://github.com/rbiswasfc/eedi-mining-misconceptions), [inference notebook](https://www.kaggle.com/code/conjuring92/eedi-a2-pipeline), [synthetic dataset](https://www.kaggle.com/datasets/conjuring92/eedi-mcq-dataset)
+- 2nd, CQYR: [training code](https://github.com/wangqihanginthesky/Eedi_kaggle), [inference notebook](https://www.kaggle.com/code/honglihang/2nd-place-inference-code)
+- 3rd, Waseda Pochi: [inference notebook](https://www.kaggle.com/code/threerabbits/eedi-11-21-myq14b-q32b-rerank-mod-novel-local-suf)
+- 4th, takoi & charmq & kami: [code (takoi)](https://github.com/TakoiHirokazu/kaggle-Eedi-4th-solution), [code (charmq)](https://github.com/charmq00/kaggle_eedi_public)
+- 5th, Ebi & ktr: [code](https://github.com/ebinan92/Eedi-5th-solution)
+- 8th, Yannan Chen: [training code](https://github.com/yannan90/kaggle-2024-Eedi-8th-place-training-code)
+- 11th, H&Y&L: [code](https://github.com/MilchstraB/Eedi)
+
+**Papers and other sources**
+
 - Forum threads: [long tail](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/533920), [baselines](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/534317), [logits processors](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/546978), [70B on 2x T4](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/550223), [dataset question](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/550619), [test-size probing](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/discussion/550875)

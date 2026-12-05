@@ -236,22 +236,22 @@ The timeline above is the third recurring visual; each competition post redraws 
 
 | Competition | Final year | Teams | Winner | Family |
 | --- | --- | --- | --- | --- |
-| ConnectX | rolling | 252 now | no final ranking | Search (perfect solvers) |
-| Halite IV | 2020 | 1,139 | Tom Van de Wiele | Rules |
-| Google Research Football | 2020 | 1,138 | WeKick | RL self-play + league |
-| Rock, Paper, Scissors | 2021 | 1,662 | Where is my bag | Rules (bandit over bots) |
-| Santa 2020 | 2021 | 792 | nagiss | Imitation (GBDT on replays) |
-| Hungry Geese | 2021 | 879 | HandyRL | RL self-play + search |
-| Lux AI Season 1 | 2021 | 1,178 | Toad Brigade | RL self-play |
-| Kore 2022 | 2022 | 469 | Harm Buisman | Rules + route search |
-| Lux AI Season 2 | 2023 | 646 | ry_andy_ | Rules + forward simulation |
-| LLM 20 Questions | 2024 | 832 | c-number | Search (protocol + Bayesian) |
-| Efficient Chess | 2025 | 1,120 | linrock | Search (alpha-beta + NNUE) |
-| Lux AI Season 3 | 2025 | 701 | Flat Neurons | RL self-play |
-| Orbit Wars | 2026 | 4,729 | Isaiah @ Tufa Labs | RL self-play |
-| PTCG AI Battle | 2026 | 6,807 | Luca | RL self-play |
-| Kaggriculture | 2026 | 10,148 | M & M & P & Q | Hybrid |
-| Maze Crawler | 2026 | 459 | Maksim Savelev | Rules (heuristic BFS) |
+| ConnectX | rolling | 252 now | no final ranking (no writeup) | Search (perfect solvers) |
+| Halite IV | 2020 | 1,139 | [Tom Van de Wiele](https://www.kaggle.com/competitions/halite/discussion/183543) | Rules |
+| Google Research Football | 2020 | 1,138 | [WeKick](https://www.kaggle.com/competitions/google-football/discussion/202232) | RL self-play + league |
+| Rock, Paper, Scissors | 2021 | 1,662 | [Where is my bag](https://www.kaggle.com/competitions/rock-paper-scissors/writeups/where-is-my-bag-1st-place-solution-where-is-my-bag) | Rules (bandit over bots) |
+| Santa 2020 | 2021 | 792 | [nagiss](https://www.kaggle.com/competitions/santa-2020/discussion/218453) | Imitation (GBDT on replays) |
+| Hungry Geese | 2021 | 879 | HandyRL (no writeup) | RL self-play + search |
+| Lux AI Season 1 | 2021 | 1,178 | [Toad Brigade](https://www.kaggle.com/competitions/lux-ai-2021/writeups/toad-brigade-toad-brigade-s-approach-deep-reinforc) | RL self-play |
+| Kore 2022 | 2022 | 469 | [Harm Buisman](https://www.kaggle.com/competitions/kore-2022/writeups/harm-buisman-1st-place-solution) | Rules + route search |
+| Lux AI Season 2 | 2023 | 646 | [ry_andy_](https://www.kaggle.com/competitions/lux-ai-season-2/writeups/ry-andy-1st-place-solution) | Rules + forward simulation |
+| LLM 20 Questions | 2024 | 832 | [c-number](https://www.kaggle.com/competitions/llm-20-questions/writeups/c-number-1st-place-solution) | Search (protocol + Bayesian) |
+| Efficient Chess | 2025 | 1,120 | [linrock](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/linrock-my-solution-cfish-nnue-data-1st) | Search (alpha-beta + NNUE) |
+| Lux AI Season 3 | 2025 | 701 | [Flat Neurons](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/flat-neurons-1st-place-approach-by-flat-neurons) | RL self-play |
+| Orbit Wars | 2026 | 4,729 | [Isaiah @ Tufa Labs](https://www.kaggle.com/competitions/orbit-wars/writeups/1st-place-solution-scaling-reinforcement-learnin) | RL self-play |
+| PTCG AI Battle | 2026 | 6,807 | [Luca](https://www.kaggle.com/competitions/pokemon-tcg-ai-battle-challenge-strategy/writeups/new-writeup-1784257142000) | RL self-play |
+| Kaggriculture | 2026 | 10,148 | [M & M & P & Q](https://www.kaggle.com/competitions/kaggriculture/discussion/745073) | Hybrid |
+| Maze Crawler | 2026 | 459 | [Maksim Savelev](https://www.kaggle.com/competitions/maze-crawler/writeups/maze-crawler-1st-place-preliminary-solution-wr) | Rules (heuristic BFS) |
 
 Hollow dots mark side events with no writeup or still open: the Halite Playground, the Kore and Lux 2022 Betas, and the PTCG Playground (open until January 2027). Lux AI Season 2's NeurIPS Stage 2 went to ry_andy_ again.
 
@@ -281,21 +281,54 @@ If you are entering a simulation competition next week, this post reduces to fiv
 - **Download the replays on day one.** They train you and everyone watching you.
 - **Submit several variants near the deadline.** Identical agents land far apart.
 
-## Sources
+## References
 
-- ConnectX: https://www.kaggle.com/competitions/connectx/discussion/124405 (rolling leaderboard), /124397 (solved game), /188305, /310075
-- Halite IV: https://www.kaggle.com/competitions/halite/discussion/183543 (1st, code https://github.com/ttvand/Halite), https://www.kaggle.com/competitions/halite/writeups/raine-force-raine-force-writeup-2nd-place-solution, recap /186290
-- Google Research Football: https://www.kaggle.com/competitions/google-football/discussion/202232 (1st), /200709 (3rd)
-- Rock, Paper, Scissors: https://www.kaggle.com/competitions/rock-paper-scissors/writeups/where-is-my-bag-1st-place-solution-where-is-my-bag
-- Santa 2020: https://www.kaggle.com/competitions/santa-2020/discussion/218453 (1st), /221030 (2nd), /220634 (3rd)
-- Hungry Geese: https://www.kaggle.com/competitions/hungry-geese/writeups/goosebumps-goosebumps-solution-2nd-place, https://github.com/DeNA/HandyRL
-- Lux AI Season 1: https://www.kaggle.com/competitions/lux-ai-2021/writeups/toad-brigade-toad-brigade-s-approach-deep-reinforc, /discussion/293911
-- Kore 2022: https://www.kaggle.com/competitions/kore-2022/writeups/harm-buisman-1st-place-solution
-- Lux AI Season 2: https://www.kaggle.com/competitions/lux-ai-season-2/writeups/ry-andy-1st-place-solution, https://www.kaggle.com/competitions/lux-ai-season-2-neurips-stage-2
-- LLM 20 Questions: https://www.kaggle.com/competitions/llm-20-questions/writeups/c-number-1st-place-solution
-- Efficient Chess: https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/linrock-my-solution-cfish-nnue-data-1st
-- Lux AI Season 3: https://www.kaggle.com/competitions/lux-ai-season-3/writeups/flat-neurons-1st-place-approach-by-flat-neurons, https://www.kaggle.com/competitions/lux-ai-season-3/writeups/adg4b-imitation-learning-3rd-place-solution
-- Orbit Wars: https://www.kaggle.com/competitions/orbit-wars/writeups/1st-place-solution-scaling-reinforcement-learnin
-- PTCG AI Battle: https://www.kaggle.com/competitions/pokemon-tcg-ai-battle/leaderboard, https://www.kaggle.com/competitions/pokemon-tcg-ai-battle-challenge-strategy/hackathon-winners
-- Kaggriculture: https://www.kaggle.com/competitions/kaggriculture/leaderboard, /discussion/751368
-- Maze Crawler: https://www.kaggle.com/competitions/maze-crawler/writeups/maze-crawler-1st-place-preliminary-solution-wr
+**Competition**
+
+- [ConnectX](https://www.kaggle.com/competitions/connectx), [rolling leaderboard thread](https://www.kaggle.com/competitions/connectx/discussion/124405)
+- [Halite IV](https://www.kaggle.com/competitions/halite), [organiser recap](https://www.kaggle.com/competitions/halite/discussion/186290)
+- [Google Research Football](https://www.kaggle.com/competitions/google-football)
+- [Rock, Paper, Scissors](https://www.kaggle.com/competitions/rock-paper-scissors)
+- [Santa 2020](https://www.kaggle.com/competitions/santa-2020)
+- [Hungry Geese](https://www.kaggle.com/competitions/hungry-geese)
+- [Lux AI Season 1](https://www.kaggle.com/competitions/lux-ai-2021)
+- [Kore 2022](https://www.kaggle.com/competitions/kore-2022)
+- [Lux AI Season 2](https://www.kaggle.com/competitions/lux-ai-season-2), [NeurIPS stage 2](https://www.kaggle.com/competitions/lux-ai-season-2-neurips-stage-2)
+- [LLM 20 Questions](https://www.kaggle.com/competitions/llm-20-questions)
+- [FIDE & Google Efficient Chess AI Challenge](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge)
+- [Lux AI Season 3](https://www.kaggle.com/competitions/lux-ai-season-3)
+- [Orbit Wars](https://www.kaggle.com/competitions/orbit-wars)
+- PTCG AI Battle: [leaderboard](https://www.kaggle.com/competitions/pokemon-tcg-ai-battle/leaderboard), [strategy track hackathon winners](https://www.kaggle.com/competitions/pokemon-tcg-ai-battle-challenge-strategy/hackathon-winners)
+- Kaggriculture: [leaderboard](https://www.kaggle.com/competitions/kaggriculture/leaderboard), [organiser recap](https://www.kaggle.com/competitions/kaggriculture/discussion/751368)
+- [Maze Crawler](https://www.kaggle.com/competitions/maze-crawler)
+
+**Writeups by rank**
+
+- ConnectX: [solved-game thread](https://www.kaggle.com/competitions/connectx/discussion/124397), [alpha-beta + opening book](https://www.kaggle.com/competitions/connectx/discussion/188305), [later thread](https://www.kaggle.com/competitions/connectx/discussion/310075)
+- Halite IV, 1st, Tom Van de Wiele: [writeup](https://www.kaggle.com/competitions/halite/discussion/183543)
+- Halite IV, 2nd, Raine Force: [writeup](https://www.kaggle.com/competitions/halite/writeups/raine-force-raine-force-writeup-2nd-place-solution)
+- Google Research Football, 1st, WeKick: [writeup](https://www.kaggle.com/competitions/google-football/discussion/202232)
+- Google Research Football, 3rd, Raw Beast: [writeup](https://www.kaggle.com/competitions/google-football/discussion/200709)
+- Rock, Paper, Scissors, 1st, Where is my bag: [writeup](https://www.kaggle.com/competitions/rock-paper-scissors/writeups/where-is-my-bag-1st-place-solution-where-is-my-bag)
+- Santa 2020, 1st, nagiss: [writeup](https://www.kaggle.com/competitions/santa-2020/discussion/218453)
+- Santa 2020, 2nd, kibuna: [writeup](https://www.kaggle.com/competitions/santa-2020/discussion/221030)
+- Santa 2020, 3rd: [writeup](https://www.kaggle.com/competitions/santa-2020/discussion/220634)
+- Hungry Geese, 1st, HandyRL: no writeup
+- Hungry Geese, 2nd, Goosebumps: [writeup](https://www.kaggle.com/competitions/hungry-geese/writeups/goosebumps-goosebumps-solution-2nd-place)
+- Lux AI Season 1, 1st, Toad Brigade: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/writeups/toad-brigade-toad-brigade-s-approach-deep-reinforc)
+- Lux AI Season 1, 5th, ironbar: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293911)
+- Kore 2022, 1st, Harm Buisman: [writeup](https://www.kaggle.com/competitions/kore-2022/writeups/harm-buisman-1st-place-solution)
+- Lux AI Season 2, 1st, ry_andy_: [writeup](https://www.kaggle.com/competitions/lux-ai-season-2/writeups/ry-andy-1st-place-solution)
+- LLM 20 Questions, 1st, c-number: [writeup](https://www.kaggle.com/competitions/llm-20-questions/writeups/c-number-1st-place-solution)
+- Efficient Chess, 1st, linrock: [writeup](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/linrock-my-solution-cfish-nnue-data-1st)
+- Lux AI Season 3, 1st, Flat Neurons: [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/flat-neurons-1st-place-approach-by-flat-neurons)
+- Lux AI Season 3, 3rd, adg4b: [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/adg4b-imitation-learning-3rd-place-solution)
+- Orbit Wars, 1st, Isaiah @ Tufa Labs: [writeup](https://www.kaggle.com/competitions/orbit-wars/writeups/1st-place-solution-scaling-reinforcement-learnin)
+- PTCG AI Battle, 1st, Luca: [writeup](https://www.kaggle.com/competitions/pokemon-tcg-ai-battle-challenge-strategy/writeups/new-writeup-1784257142000)
+- Kaggriculture, 1st, M & M & P & Q: [preview](https://www.kaggle.com/competitions/kaggriculture/discussion/745073)
+- Maze Crawler, 1st, Maksim Savelev: [preliminary writeup](https://www.kaggle.com/competitions/maze-crawler/writeups/maze-crawler-1st-place-preliminary-solution-wr)
+
+**Code**
+
+- Halite IV, 1st: [ttvand/Halite](https://github.com/ttvand/Halite)
+- Hungry Geese, 1st: [DeNA/HandyRL](https://github.com/DeNA/HandyRL)

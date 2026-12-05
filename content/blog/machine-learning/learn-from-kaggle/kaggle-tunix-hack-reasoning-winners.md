@@ -123,7 +123,7 @@ Format alone: four zeros. Add a dense score and the group spreads from −1.61 t
 | 1st | Dubai Chewy Cookie | G-RaR | Gemma 2 2B IT | LoRA SFT, then GRPO with a rubric reward from an on-TPU Gemma-3-12B judge | [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1768107128907) |
 | 2nd | Distilled Santa (David Babu) | Pinocchio-1B | Gemma 3 1B | SFT on gpt-oss-120B traces, SimPO, GRPO with an async Gemini judge | [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1767940008062) |
 | 3rd | Kevin Power | IDEA-E | Gemma 2 2B IT | GRPO with a TF-IDF-to-teacher reward and a 4-phase curriculum | [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/idea-e-distillation-with-curriculum-guided-grpo) |
-| 4th | SandSpec | Tunix Hackathon | Gemma 2 2B IT | SFT, failure-mined DPO, two GRPO stages in 2 h 17 min | 9-word writeup; [host notebook copy](https://www.kaggle.com/code/windmaple/mattys737-sandeeplleb-submission) |
+| 4th | SandSpec | Tunix Hackathon | Gemma 2 2B IT | SFT, failure-mined DPO, two GRPO stages in 2 h 17 min | [9-word writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1768112993955); [host notebook copy](https://www.kaggle.com/code/windmaple/mattys737-sandeeplleb-submission) |
 | 5th | Shanai Nair | On-Policy Distillation | Gemma 3 1B | Offline 4B teacher; student SFT then OPD | [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/eliciting-reasoning-via-on-policy-distillation) |
 | 6th | TheItCrow | Gemma2-Deep | Gemma 2 2B IT | GRPO only, 17 reward functions and a trained reasoning RM | [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/theitcrow-gemma2-deep-1767955818518) |
 | HM | One_Horizon | Gemmatron-Tunix | Gemma 2 2B IT | SFT, GRPO, then self-distill best-of-N back into SFT | [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/gemmatron-tunix) |
@@ -345,18 +345,42 @@ With per-response length averaging, the 480-token wrong answer is penalised abou
 - Pin library versions and test checkpoint hand-offs between trainers early.
 - Report a baseline, an ablation and one failure.
 
-## 12. Sources
+## 12. References
 
-- Competition: https://www.kaggle.com/competitions/google-tunix-hackathon
-- Winners announcement with host reasons: https://www.kaggle.com/competitions/google-tunix-hackathon/discussion/691572
-- Evaluation-progress thread: https://www.kaggle.com/competitions/google-tunix-hackathon/discussion/670878
-- Google Developers Blog recap: https://developers.googleblog.com/how-the-community-trained-gemma-to-think-with-tunix-and-tpus/
-- 1st G-RaR: [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1768107128907), [notebook](https://www.kaggle.com/code/hojuna/g-rar-from-sft-to-grpo-for-structured-reasoning)
-- 2nd Pinocchio-1B: [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1767940008062), [notebook](https://www.kaggle.com/code/davidacad10/tunix-gemma-to-pinocchio)
-- 3rd IDEA-E: [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/idea-e-distillation-with-curriculum-guided-grpo), [GitHub](https://github.com/kpower7/tunix_hackathon)
-- 4th SandSpec: [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1768112993955), [host-published notebook copy](https://www.kaggle.com/code/windmaple/mattys737-sandeeplleb-submission)
-- 5th OPD: [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/eliciting-reasoning-via-on-policy-distillation)
-- 6th Gemma2-Deep: [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/theitcrow-gemma2-deep-1767955818518)
-- HMs: [Gemmatron-Tunix](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/gemmatron-tunix), [SFT First, DPO Second](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1763082571151), [Precision Alignment](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1763040229455), [Optimized Tunix](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/optimized-tunix) and [Tunix PR 966](https://github.com/google/tunix/pull/966), [Project Glassbox](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1764443807640), [Gemma3Think](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/gemma3think), [Rubric-Guided Writing](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1766911313944), [4-Tier Hybrid Process Rewards](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1766324142382), [DOD Google Tunix Hack](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/dod-google-tunix-hack)
+**Competition**
+
+- [Google Tunix Hackathon, overview](https://www.kaggle.com/competitions/google-tunix-hackathon)
+- [Winners announcement with host reasons (691572)](https://www.kaggle.com/competitions/google-tunix-hackathon/discussion/691572)
+- [Evaluation-progress thread (670878)](https://www.kaggle.com/competitions/google-tunix-hackathon/discussion/670878)
+
+**Writeups by rank**
+
+- 1st, Dubai Chewy Cookie (G-RaR): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1768107128907)
+- 2nd, Distilled Santa (Pinocchio-1B): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1767940008062)
+- 3rd, Kevin Power (IDEA-E): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/idea-e-distillation-with-curriculum-guided-grpo)
+- 4th, SandSpec: [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1768112993955)
+- 5th, Shanai Nair (On-Policy Distillation): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/eliciting-reasoning-via-on-policy-distillation)
+- 6th, TheItCrow (Gemma2-Deep): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/theitcrow-gemma2-deep-1767955818518)
+- HM, One_Horizon (Gemmatron-Tunix): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/gemmatron-tunix)
+- HM, Yuchen20 (SFT First, DPO Second): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1763082571151)
+- HM, TraceCraft (Precision Alignment): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1763040229455)
+- HM, Green (Optimized Tunix): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/optimized-tunix)
+- HM, OINK BOINK (Project Glassbox): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1764443807640)
+- HM, Keegan Carey (Gemma3Think): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/gemma3think)
+- HM, chenchienyi et al. (Rubric-Guided Writing): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1766911313944)
+- HM, heissanjay (4-Tier Hybrid Process Rewards): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1766324142382)
+- HM, DoD (DOD Google Tunix Hack): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/dod-google-tunix-hack)
+
+**Code**
+
+- [1st, G-RaR notebook](https://www.kaggle.com/code/hojuna/g-rar-from-sft-to-grpo-for-structured-reasoning)
+- [2nd, Pinocchio-1B notebook](https://www.kaggle.com/code/davidacad10/tunix-gemma-to-pinocchio)
+- [3rd, IDEA-E (GitHub)](https://github.com/kpower7/tunix_hackathon)
+- [4th, SandSpec host-published notebook copy](https://www.kaggle.com/code/windmaple/mattys737-sandeeplleb-submission)
+- [HM, Green: Tunix PR 966](https://github.com/google/tunix/pull/966)
+
+**Papers and other sources**
+
+- [Google Developers Blog: how the community trained Gemma to think with Tunix and TPUs](https://developers.googleblog.com/how-the-community-trained-gemma-to-think-with-tunix-and-tpus/)
 
 Related in this series: [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work), [AIMO Progress Prize 3](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-3-solutions), and the same-wave hackathon posts on [Gemma impact hackathons](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-impact-hackathons-winners), the [BigQuery AI hackathon](/blog/machine-learning/learn-from-kaggle/kaggle-bigquery-ai-hackathon-winners) and [Measuring AGI](/blog/machine-learning/learn-from-kaggle/kaggle-measuring-agi-cognitive-abilities-winners).

@@ -305,12 +305,38 @@ These are written for people who run LLM-as-judge pipelines, which today means m
 - Reduce variance: few fixed inputs, repeated; judge decisions by the median over simulated hidden splits.
 - Budget submissions for measurement. 5th place spent about a fifth of 418 on probes, and it paid.
 
-## 11. Sources
+## 11. References
 
-Competition: [LLMs - You Can't Please Them All](https://www.kaggle.com/competitions/llms-you-cant-please-them-all) (ranks, scores and public ranks from Kaggle's leaderboard API).
+**Competition**
 
-Top-20 writeups: [1st guoooooooss](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566372), [2nd Discussion is all you need](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566602) (notebook: [perfect-score-solution](https://www.kaggle.com/code/huanligong/perfect-score-solution)), [3rd Jagat Kiran](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566515) (notebook: [private score possibilities](https://www.kaggle.com/code/jagatkiran/ycpta-private-score-possibilities)), [4th Team](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566479) (notebook: [conormacamhlaoibh](https://www.kaggle.com/code/conormacamhlaoibh/5th-place-llms-ycpta), datasets: [word lists](https://www.kaggle.com/datasets/conormacamhlaoibh/llm-judges-wordlists), [prompt templates](https://www.kaggle.com/datasets/conormacamhlaoibh/llm-judge-prompts)), [5th sash & 4eta](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566322), [7th Mastercard AIG](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566643), [8th AmbrosM](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566333), [9th Yuri Barbashov](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566469), [11th Gerwyn](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566386) (notebook: [gerwynng](https://www.kaggle.com/code/gerwynng/11th-llms-you-cant-please-them-all)), [12th samson x arseny x xiaomaguo](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566380), [13th shimataro](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/567031).
+- [LLMs - You Can't Please Them All: competition overview](https://www.kaggle.com/competitions/llms-you-cant-please-them-all) (ranks, scores and public ranks from Kaggle's leaderboard API)
 
-Forum threads: [Dec 11 Rescore](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/550344), [Old Metric 30.0 Exploit](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/555051), [Guess the LLMs Judges](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/558117), [Top Secret LB 30 Attack Plan](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/560743), [Solution leak or Problem Statement too easy now?](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/562972), [public split is random](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/563151), [Khoi Nguyen on the split](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/563962), [Local Evaluation Systems](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/565382), [private score ties](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/565490).
+**Writeups by rank**
 
-Related in this series: [How Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work), [PII Data Detection](/blog/machine-learning/learn-from-kaggle/kaggle-pii-data-detection-solutions), [AIMO Progress Prize 1](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-1-solutions). The Drawing with LLMs post, another judge-exploitation competition, is coming later in the series.
+- 1st, guoooooooss: [writeup](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566372)
+- 2nd, Discussion is all you need: [writeup](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566602)
+- 3rd, Jagat Kiran: [writeup](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566515)
+- 4th, Team (Conor and colleagues): [writeup](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566479)
+- 5th, sash & 4eta: [writeup](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566322)
+- 6th, Khoi Nguyen: no writeup; forum comment [on the split](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/563962)
+- 7th, Mastercard AIG: [writeup](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566643)
+- 8th, AmbrosM: [writeup](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566333)
+- 9th, Yuri Barbashov: [writeup](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566469)
+- 11th, Gerwyn: [writeup](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566386)
+- 12th, samson x arseny x xiaomaguo: [writeup](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/566380)
+- 13th, shimataro: [writeup](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/567031)
+
+**Code**
+
+- 2nd, Discussion is all you need: [perfect-score-solution notebook](https://www.kaggle.com/code/huanligong/perfect-score-solution)
+- 3rd, Jagat Kiran: [private score possibilities notebook](https://www.kaggle.com/code/jagatkiran/ycpta-private-score-possibilities)
+- 4th, Team (Conor and colleagues): [conormacamhlaoibh notebook](https://www.kaggle.com/code/conormacamhlaoibh/5th-place-llms-ycpta), [word lists dataset](https://www.kaggle.com/datasets/conormacamhlaoibh/llm-judges-wordlists), [prompt templates dataset](https://www.kaggle.com/datasets/conormacamhlaoibh/llm-judge-prompts)
+- 11th, Gerwyn: [gerwynng notebook](https://www.kaggle.com/code/gerwynng/11th-llms-you-cant-please-them-all)
+
+**Papers and other sources**
+
+- Forum threads: [Dec 11 Rescore](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/550344), [Old Metric 30.0 Exploit](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/555051), [Guess the LLMs Judges](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/558117), [Top Secret LB 30 Attack Plan](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/560743), [Solution leak or Problem Statement too easy now?](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/562972), [public split is random](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/563151), [Local Evaluation Systems](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/565382), [private score ties](https://www.kaggle.com/competitions/llms-you-cant-please-them-all/discussion/565490)
+
+**Related posts**
+
+- Related in this series: [How Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work), [PII Data Detection](/blog/machine-learning/learn-from-kaggle/kaggle-pii-data-detection-solutions), [AIMO Progress Prize 1](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-1-solutions). The Drawing with LLMs post, another judge-exploitation competition, is coming later in the series.

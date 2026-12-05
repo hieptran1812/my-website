@@ -54,9 +54,9 @@ Nobody won by inventing a new algorithm. The competition rewarded people who kne
 | 1 | linrock | Search (alpha-beta + small NNUE) | Stripped Cfish, a basic engine; the strength "hidden in the network weights": Lc0 data, curriculum training, compression-aware weight layout | [writeup](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/linrock-my-solution-cfish-nnue-data-1st), [repo](https://github.com/linrock/minifish) |
 | 2 | Approvers | Search (alpha-beta + NNUE) | Four short-time-control search features, clang size work, SPSA-tuned net, about 20M test games | [writeup](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/approvers-approvers-submission-2nd), [repo](https://github.com/peregrineshahin/Approvers) |
 | 3 | Fix the bugs? (Andrew Grant, Kim Kahre) | Search (alpha-beta + NNUE) | Ethereal baseline, then "KaggleFish": Cfish plus backported search patches and a dual-feature-transformer net, about 38M test games | [writeup](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/fix-the-bugs-fix-the-bugs-solution-write-up-3rd), [repo](https://github.com/AndyGrant/KaggleFish) |
-| 4 | nagiss | not covered here | writeup exists (title only in the source bank) | no link |
-| 5 | A | not covered here | writeup exists (title only) | no link |
-| 9 | ymg_aq | Search | "Cfish, simple SPSA" (title only) | no link |
+| 4 | nagiss | not covered here | writeup exists (title only in the source bank) | no writeup |
+| 5 | A | not covered here | writeup exists (title only) | no writeup |
+| 9 | ymg_aq | Search | "Cfish, simple SPSA" (title only) | no writeup |
 
 Prizes were $15k, $10k, $10k, $10k and $5k for places 1 to 5. No reinforcement-learning agent finished in the top 10. RL entered the competition only one step removed: the winner's network was trained on positions from Leela Chess Zero's self-play runs.
 
@@ -271,15 +271,26 @@ Elsewhere in this series, this section covers the best agent from the losing fam
 - Treat resource limits as gradients: measure forfeit rate against memory and time, pick a point deliberately, and leave margin for environment changes.
 - Spend the model budget on data quality and curriculum before width or depth.
 
-## Sources
+## 8. References
 
-- Competition overview (rules, constraints, prizes, timeline): https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/overview/description
-- Final leaderboard: https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/leaderboard
-- 1st place, linrock, writeup: https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/linrock-my-solution-cfish-nnue-data-1st
-- 1st place code (minifish): https://github.com/linrock/minifish
-- 2nd place, Approvers, writeup: https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/approvers-approvers-submission-2nd
-- 2nd place code: https://github.com/peregrineshahin/Approvers
-- 3rd place, Fix the bugs?, writeup: https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/fix-the-bugs-fix-the-bugs-solution-write-up-3rd
-- 3rd place code (KaggleFish): https://github.com/AndyGrant/KaggleFish
-- FIDE launch announcement: https://www.fide.com/news/3312
+**Competition**
+
+- [Competition overview (rules, constraints, prizes, timeline)](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/overview/description)
+- [Final leaderboard](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/leaderboard)
+
+**Writeups by rank**
+
+- 1st, linrock: [writeup](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/linrock-my-solution-cfish-nnue-data-1st)
+- 2nd, Approvers: [writeup](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/approvers-approvers-submission-2nd)
+- 3rd, Fix the bugs?: [writeup](https://www.kaggle.com/competitions/fide-google-efficiency-chess-ai-challenge/writeups/fix-the-bugs-fix-the-bugs-solution-write-up-3rd)
+
+**Code**
+
+- 1st, linrock: [minifish (GitHub)](https://github.com/linrock/minifish)
+- 2nd, Approvers: [Approvers (GitHub)](https://github.com/peregrineshahin/Approvers)
+- 3rd, Fix the bugs?: [KaggleFish (GitHub)](https://github.com/AndyGrant/KaggleFish)
+
+**Papers and other sources**
+
+- [FIDE launch announcement](https://www.fide.com/news/3312)
 - Series context: [How Kaggle simulation competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-simulation-competitions-how-they-work)

@@ -316,22 +316,43 @@ The pattern: whatever fit the public test or the training generator more tightly
 
 Other levers, same lens: [LLM Science Exam](/blog/machine-learning/learn-from-kaggle/kaggle-llm-science-exam-solutions) (retrieval), [LLM Prompt Recovery](/blog/machine-learning/learn-from-kaggle/kaggle-llm-prompt-recovery-solutions) (metric insight), [LMSYS Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) and the [WSDM Cup multilingual arena](/blog/machine-learning/learn-from-kaggle/kaggle-wsdm-cup-multilingual-arena-solutions) (model fit).
 
-## Sources
+## References
 
-- Competition page: https://www.kaggle.com/competitions/llm-detect-ai-generated-text
-- 1st: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/473295 and https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470121; code https://github.com/rbiswasfc/llm-detect-ai
-- 2nd: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470395
-- 3rd: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470333
-- 4th: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470179 and https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471934
-- 5th: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470093; code https://github.com/jday96314/AiContentDetection
-- 6th: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471831; code https://github.com/davin11/entropy-based-text-detector
-- 7th: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470643; code https://github.com/Tailen/Kaggle-Detect-AI-Generated-Text-7th-Solution
-- 8th: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470224
-- 9th: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470255
-- 12th: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470396
-- 13th: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470593
-- 14th: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470193
-- 18th: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470061
-- 19th: https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470181
-- Forum threads: PERSUADE match https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/452172; Radek's 500 essays https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/452155; James Day https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/465882; custom tokenizers https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/458522; CPMP https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470154; Secret Sauce https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470148
+**Competition**
+
+- [LLM - Detect AI Generated Text competition page](https://www.kaggle.com/competitions/llm-detect-ai-generated-text)
 - Ranks and scores: Kaggle leaderboard API, pulled 2026-10-28
+
+**Writeups by rank**
+
+- 1st, Udbhav Bamba, Raja Biswas, Nicholas Broad: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/473295), [part 2](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470121)
+- 2nd, Guanshuo Xu: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470395)
+- 3rd, nlp team: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470333)
+- 4th, Ertugrul & Chase: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470179), [part 2](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471934)
+- 5th, Linguistic Ninjas: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470093)
+- 6th, Davide Cozzolino: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/471831)
+- 7th, Hao Mei: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470643)
+- 8th, Abdullah Meda: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470224)
+- 9th, LLMLab: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470255)
+- 12th, Uesugi Erii: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470396)
+- 13th, RB: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470593)
+- 14th, takaito: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470193)
+- 18th, ai galvatron: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470061)
+- 19th, Darek Kłeczek: [writeup](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470181)
+- 10th, 11th, 15th to 17th, 20th: no writeup
+
+**Code**
+
+- 1st: [rbiswasfc/llm-detect-ai](https://github.com/rbiswasfc/llm-detect-ai)
+- 5th: [jday96314/AiContentDetection](https://github.com/jday96314/AiContentDetection)
+- 6th: [davin11/entropy-based-text-detector](https://github.com/davin11/entropy-based-text-detector)
+- 7th: [Tailen/Kaggle-Detect-AI-Generated-Text-7th-Solution](https://github.com/Tailen/Kaggle-Detect-AI-Generated-Text-7th-Solution)
+
+**Papers and other sources**
+
+- Forum thread: [PERSUADE match](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/452172)
+- Forum thread: [Radek's 500 essays](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/452155)
+- Forum thread: [James Day](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/465882)
+- Forum thread: [Custom tokenizers](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/458522)
+- Forum thread: [CPMP](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470154)
+- Forum thread: [Secret Sauce](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion/470148)

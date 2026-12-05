@@ -50,10 +50,10 @@ This is a common-payoff coordination game, in the language of the [multi-agent R
 | 1 | c-number | Search (protocol + Bayesian) | Handshake; bisection by probability mass over 116,937 nouns; entropy-minimising fallback over a precomputed answer table | [writeup](https://www.kaggle.com/competitions/llm-20-questions/writeups/c-number-1st-place-solution) |
 | 2 | Tricksy Hobbitses | Hybrid | Alphabetical search over 120k unigrams plus LLM phrase extension; online Llama 3.1 8B for non-alpha partners | [writeup](https://www.kaggle.com/competitions/llm-20-questions/writeups/tricksy-hobbitses-2nd-place-solution-for-the-llm-2) |
 | 3 | agent alpha (loh-maa) | Search (protocol + Bayesian) | Published the protocol; Alpha bisection, then "Omega" offline Bayesian policy, then Llama | [writeup](https://www.kaggle.com/competitions/llm-20-questions/writeups/agent-alpha-3rd-place-solution) |
-| 4 | Oxford Kaggle Club | not covered | writeup exists, not read for this post | writeup (title only) |
-| 5 | yukky_maru | not covered | writeup exists, not read for this post | writeup (title only) |
-| 9 | ISAKA Tsuyoshi | not covered | writeup exists, not read for this post | writeup (title only) |
-| 10 | Full Power Agent | not covered | writeup titled "a 90% coverage..." | writeup (title only) |
+| 4 | Oxford Kaggle Club | not covered | writeup exists, not read for this post | no writeup |
+| 5 | yukky_maru | not covered | writeup exists, not read for this post | no writeup |
+| 9 | ISAKA Tsuyoshi | not covered | writeup exists, not read for this post | no writeup |
+| 10 | Full Power Agent | not covered | writeup titled "a 90% coverage..." | no writeup |
 
 Prize money was 12k, 10k, 10k, 10k and 8k USD for places 1 to 5. The winner's second submission scored 1228.2, which the writeup calls "equivalent to 4th place", and as we will see it differed from the first in essentially one design choice. No reinforcement-learning solution appears in any writeup we found.
 
@@ -286,14 +286,22 @@ A well-built LLM questioner competed while few answerers spoke the protocol, and
 
 For the questioner's trade-off in general terms, see [exploration vs exploitation](/blog/machine-learning/reinforcement-learning/exploration-vs-exploitation-the-core-tension). The [Rock, Paper, Scissors](/blog/machine-learning/learn-from-kaggle/kaggle-rock-paper-scissors-solutions) post is this one's adversarial mirror: there you model the field to exploit it, here to cooperate with it. The rest of this wave returns to adversarial games: *Hungry Geese*, *Lux AI Season 1*, *Kore 2022*, *Lux AI Season 2* and *Efficient Chess AI*.
 
-## Sources
+## References
 
-- Competition overview and rules: https://www.kaggle.com/competitions/llm-20-questions/overview
-- Final leaderboard: https://www.kaggle.com/competitions/llm-20-questions/leaderboard
-- 1st place, c-number: https://www.kaggle.com/competitions/llm-20-questions/writeups/c-number-1st-place-solution
-- 1st place code (Kaggle dataset linked at the end of the writeup; the series bank had recorded "none linked", the writeup itself links it): https://www.kaggle.com/datasets/cnumber/llm-20-questions-final-submissions
-- 2nd place, Tricksy Hobbitses: https://www.kaggle.com/competitions/llm-20-questions/writeups/tricksy-hobbitses-2nd-place-solution-for-the-llm-2
-- 2nd place code (linked in the writeup as "Full code available here"): https://www.kaggle.com/code/jademonk/tricksy-hobbitses-llm-20-questions-solution
-- 3rd place, agent alpha (loh-maa): https://www.kaggle.com/competitions/llm-20-questions/writeups/agent-alpha-3rd-place-solution
-- Agent Alpha public notebook (loh-maa): https://www.kaggle.com/code/lohmaa/llm20-agent-alpha
+**Competition**
+
+- [Competition overview and rules](https://www.kaggle.com/competitions/llm-20-questions/overview)
+- [Final leaderboard](https://www.kaggle.com/competitions/llm-20-questions/leaderboard)
+
+**Writeups by rank**
+
+- 1st, c-number: [writeup](https://www.kaggle.com/competitions/llm-20-questions/writeups/c-number-1st-place-solution)
+- 2nd, Tricksy Hobbitses: [writeup](https://www.kaggle.com/competitions/llm-20-questions/writeups/tricksy-hobbitses-2nd-place-solution-for-the-llm-2)
+- 3rd, agent alpha (loh-maa): [writeup](https://www.kaggle.com/competitions/llm-20-questions/writeups/agent-alpha-3rd-place-solution)
 - Places 4, 5, 9 and 10 published writeups that this post did not read beyond their titles.
+
+**Code**
+
+- 1st, c-number: [final submissions dataset](https://www.kaggle.com/datasets/cnumber/llm-20-questions-final-submissions) (linked at the end of the writeup; the series bank had recorded "none linked")
+- 2nd, Tricksy Hobbitses: [full solution notebook](https://www.kaggle.com/code/jademonk/tricksy-hobbitses-llm-20-questions-solution) (linked in the writeup as "Full code available here")
+- 3rd, agent alpha (loh-maa): [Agent Alpha public notebook](https://www.kaggle.com/code/lohmaa/llm20-agent-alpha)

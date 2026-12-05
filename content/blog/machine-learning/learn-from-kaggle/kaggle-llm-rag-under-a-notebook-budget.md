@@ -143,10 +143,10 @@ Nine hours is a total, not a per-query limit, so the question is what fraction r
 
 | Team (competition) | Retrieval cost reported | What it freed |
 |---|---|---|
-| CPMP, 54th (Science Exam) | About 25 min for 35M paragraphs, 140 GB streamed 1M per file with `faiss.knn_gpu`, no index | A zero-training Xwin-LM-70B reader; total run 8 h 58 min, private 0.908 |
-| lytic, 2nd (Science Exam) | 23 GB Lucene index; 200 questions times 5 queries in about 5 min | Half the questions handled by Mistral |
-| H2O, 1st (Science Exam) | Matmul search split over 2 GPUs for 2x | Five 7B readers and one 13B; 2.5 TB of input, fits "precisely" in 9 h |
-| CQYR, 2nd (Eedi) | Label embeddings precomputed; vLLM prefix caching about 10 percent faster | Picked a smaller retriever ensemble to leave time for the 72B; a stronger variant (0.609) timed out |
+| [CPMP, 54th](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446232) (Science Exam) | About 25 min for 35M paragraphs, 140 GB streamed 1M per file with `faiss.knn_gpu`, no index | A zero-training Xwin-LM-70B reader; total run 8 h 58 min, private 0.908 |
+| [lytic, 2nd](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/448256) (Science Exam) | 23 GB Lucene index; 200 questions times 5 queries in about 5 min | Half the questions handled by Mistral |
+| [H2O, 1st](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446422) (Science Exam) | Matmul search split over 2 GPUs for 2x | Five 7B readers and one 13B; 2.5 TB of input, fits "precisely" in 9 h |
+| [CQYR, 2nd](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/cqyr-2nd-place-solution) (Eedi) | Label embeddings precomputed; vLLM prefix caching about 10 percent faster | Picked a smaller retriever ensemble to leave time for the 72B; a stronger variant (0.609) timed out |
 
 Two habits recur: precompute everything corpus-side so the notebook only embeds queries, and keep search cheap so the clock goes to the reader. CPMP spent under 5 percent of his run on search. Fitting that 70B is its own topic, covered in the upcoming post *Fitting big models in small GPUs*.
 
@@ -154,12 +154,12 @@ Two habits recur: precompute everything corpus-side so the notebook only embeds 
 
 | Tried | Competition and team | Note |
 |---|---|---|
-| Filtering Wikipedia to science articles | Science Exam, 1st | Never helped significantly |
-| Embedder fine-tuning | Science Exam, 5th | Dropped on local validation; 15th gained from SimCSE plus hard negatives |
-| Retrieval recall as a proxy metric | Science Exam, 13th | Uncorrelated with the leaderboard |
-| Semantic or keyword search for context | Make Data Count, 9th | Lookup plus rules won |
-| Embeddings for file localisation | Konwinski Prize, 2nd | More file candidates did not help either |
-| Dictionary and RAG pseudo-labelling | [Deep Past](/blog/machine-learning/learn-from-kaggle/kaggle-deep-past-akkadian-translation-solutions), 8th | With open models |
+| Filtering Wikipedia to science articles | Science Exam, [1st](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446422) | Never helped significantly |
+| Embedder fine-tuning | Science Exam, [5th](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446293) | Dropped on local validation; 15th gained from SimCSE plus hard negatives |
+| Retrieval recall as a proxy metric | Science Exam, [13th](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446231) | Uncorrelated with the leaderboard |
+| Semantic or keyword search for context | Make Data Count, [9th](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606743) | Lookup plus rules won |
+| Embeddings for file localisation | Konwinski Prize, [2nd](https://www.kaggle.com/competitions/konwinski-prize/writeups/camaro-public-2nd-place-solution) | More file candidates did not help either |
+| Dictionary and RAG pseudo-labelling | [Deep Past](/blog/machine-learning/learn-from-kaggle/kaggle-deep-past-akkadian-translation-solutions), [8th](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684329) | With open models |
 
 ## If your competition has a haystack
 
@@ -173,16 +173,74 @@ Two habits recur: precompute everything corpus-side so the notebook only embeds 
 
 For the losses behind dense retriever training, see [sampled softmax and contrastive losses for retrieval](/blog/machine-learning/recommendation-systems/sampled-softmax-and-contrastive-losses-for-retrieval).
 
-## Sources
+## References
 
-LLM Science Exam: [1st H2O](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446422) ([summary](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446240)), [2nd lytic](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/448256), [3rd Podpall](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446358), [4th Preferred Scantron](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446307), [5th Preferred ChattyKids](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446293), [6th RAG to riches](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/447647), [11th ScienceGPT](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446660), [12th kaggle is few shot learner](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446301), [13th kurupical](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446231), [15th Life is full of surprise](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446816), [17th Sadge](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446242), [18th Chan Kha Vu](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446261), [CPMP 54th](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446232), [Banaei 270k STEM](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/442595).
+**Competition**
 
-Eedi: [1st MTH 101](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/mth-101-1st-place-detailed-solution), [2nd CQYR](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/cqyr-2nd-place-solution), [5th Ebi and ktr](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/ebi-ktr-5th-place-solution), [8th Yannan Chen](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/yannan-chen-8th-place-solution), [14th eeee](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/eeee-rsi-14th-place-solution).
+- [LLM Science Exam: competition overview](https://www.kaggle.com/competitions/kaggle-llm-science-exam)
+- [Eedi: Mining Misconceptions in Mathematics: competition overview](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics)
+- [MAP: Charting Student Math Misunderstandings: competition overview](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings)
+- [Make Data Count: Finding Data References: competition overview](https://www.kaggle.com/competitions/make-data-count-finding-data-references)
+- [Jigsaw Agile Community Rules: competition overview](https://www.kaggle.com/competitions/jigsaw-agile-community-rules)
+- [Konwinski Prize: competition overview](https://www.kaggle.com/competitions/konwinski-prize)
+- [Deep Past Initiative Machine Translation: competition overview](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation)
 
-MAP: [1st tascj](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/1st-place-solution), [4th THLUO](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/4th-place-solution-single-model-pb-0-948-lb-0-951).
+**Writeups by rank**
 
-Make Data Count: [1st Ali and Kea](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606853), [2nd Mohsin and Nikhil](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606786), [9th flash attention](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606743).
+*LLM Science Exam*
 
-Jigsaw Community Rules: [5th Flash](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/5th-place-solution-diverse-ensemble), [9th lllleeeo + mango](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613185), [15th](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/15th-place-solution).
+- 1st, H2O: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446422), [summary](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446240)
+- 2nd, lytic: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/448256)
+- 3rd, Podpall: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446358)
+- 4th, Preferred Scantron: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446307)
+- 5th, Preferred ChattyKids: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446293)
+- 6th, RAG to riches: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/447647)
+- 11th, ScienceGPT: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446660)
+- 12th, kaggle is few shot learner: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446301)
+- 13th, kurupical: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446231)
+- 15th, Life is full of surprise: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446816)
+- 17th, Sadge: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446242)
+- 18th, Chan Kha Vu: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446261)
+- 54th, CPMP: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446232)
 
-Konwinski Prize: [2nd Camaro](https://www.kaggle.com/competitions/konwinski-prize/writeups/camaro-public-2nd-place-solution), [5th Kenj](https://www.kaggle.com/competitions/konwinski-prize/writeups/5th-place-solution). Deep Past: [8th Hrithik Reddy](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684329).
+*Eedi: Mining Misconceptions in Mathematics*
+
+- 1st, MTH 101: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/mth-101-1st-place-detailed-solution)
+- 2nd, CQYR: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/cqyr-2nd-place-solution)
+- 5th, Ebi and ktr: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/ebi-ktr-5th-place-solution)
+- 8th, Yannan Chen: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/yannan-chen-8th-place-solution)
+- 14th, eeee: [writeup](https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics/writeups/eeee-rsi-14th-place-solution)
+
+*MAP: Charting Student Math Misunderstandings*
+
+- 1st, tascj: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/1st-place-solution)
+- 4th, THLUO: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/4th-place-solution-single-model-pb-0-948-lb-0-951)
+
+*Make Data Count: Finding Data References*
+
+- 1st, Ali and Kea: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606853)
+- 2nd, Mohsin and Nikhil: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606786)
+- 9th, flash attention: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606743)
+
+*Jigsaw Agile Community Rules*
+
+- 5th, Flash: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/5th-place-solution-diverse-ensemble)
+- 9th, lllleeeo + mango: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/discussion/613185)
+- 15th: [writeup](https://www.kaggle.com/competitions/jigsaw-agile-community-rules/writeups/15th-place-solution)
+
+*Konwinski Prize*
+
+- 2nd, Camaro: [writeup](https://www.kaggle.com/competitions/konwinski-prize/writeups/camaro-public-2nd-place-solution)
+- 5th, Kenj: [writeup](https://www.kaggle.com/competitions/konwinski-prize/writeups/5th-place-solution)
+
+*Deep Past Initiative Machine Translation*
+
+- 8th, Hrithik Reddy: [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684329)
+
+**Code**
+
+- No code repositories are linked in this post; see the per-competition posts for each team's code.
+
+**Papers and other sources**
+
+- LLM Science Exam, Banaei: [270k STEM dataset thread](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/442595)

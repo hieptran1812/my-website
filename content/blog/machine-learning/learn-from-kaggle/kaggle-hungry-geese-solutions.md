@@ -65,7 +65,7 @@ Two agents in a league of their own, then seven within 15.6 points. The recap de
 
 | Rank | Team | Rating | Family | Key idea | Source |
 | --- | --- | --- | --- | --- | --- |
-| 1 | HandyRL (kyazuki and a now-deleted account) | 1312.8 | RL self-play (+ search, type unknown) | Distributed self-play with their own open-source library | writeup deleted; [library](https://github.com/DeNA/HandyRL) |
+| 1 | HandyRL (kyazuki and a now-deleted account) | 1312.8 | RL self-play (+ search, type unknown) | Distributed self-play with their own open-source library | [writeup (deleted)](https://www.kaggle.com/competitions/hungry-geese/discussion/263279); [library](https://github.com/DeNA/HandyRL) |
 | 2 | Goosebumps (LiamK, IsaiahP, Vishal Singh) | 1311.5 | Hybrid: cloning + MCTS | Clone only games whose *weakest* player is strong; PUCT search; adaptive overage | [writeup](https://www.kaggle.com/competitions/hungry-geese/writeups/goosebumps-goosebumps-solution-2nd-place) |
 | 3 | NejuMixWATORI | 1239.1 | Hybrid: cloning, then RL, then MCTS | AlphaZero-like loop; step 199 treated as terminal | [writeup](https://www.kaggle.com/competitions/hungry-geese/writeups/nejumixwatori-3rd-place-solution) |
 | 4 | Goose luck | 1236.6 | RL self-play (HandyRL) | Near-default HandyRL, rich input channels, flip and shift test-time augmentation, no search | [writeup](https://www.kaggle.com/competitions/hungry-geese/writeups/goose-luck-4th-place-solution) |
@@ -301,19 +301,33 @@ Two patterns. A policy that is good *on its own* and one that is good *as a prio
 
 Hungry Geese is the first competition in the series where every top team learned from data, and the argument shifted to *which* data. Two of the Goosebumps carried what they learned into Lux AI Season 1, which they won with pure RL; that post, and those on Kore 2022, Lux AI Season 2, LLM 20 Questions and Efficient Chess AI, follow next.
 
-## Sources
+## References
 
-- Competition: https://www.kaggle.com/competitions/hungry-geese (Rules, Evaluation, Timeline and Prizes pages; leaderboard via Kaggle's API)
-- Organisers' recap: https://www.kaggle.com/competitions/hungry-geese/discussion/264053
-- 1st place (deleted): https://www.kaggle.com/competitions/hungry-geese/discussion/263279
-- HandyRL announcement and public config: https://www.kaggle.com/competitions/hungry-geese/discussion/218190
-- HandyRL library: https://github.com/DeNA/HandyRL
-- 2nd place, Goosebumps: https://www.kaggle.com/competitions/hungry-geese/writeups/goosebumps-goosebumps-solution-2nd-place (code: https://github.com/IsaiahPressman/Kaggle_Hungry_Geese)
-- 3rd place, NejuMixWATORI: https://www.kaggle.com/competitions/hungry-geese/writeups/nejumixwatori-3rd-place-solution
-- 4th place, Goose luck: https://www.kaggle.com/competitions/hungry-geese/writeups/goose-luck-4th-place-solution
-- 5th place, takedarts (GeeseZero): https://www.kaggle.com/competitions/hungry-geese/writeups/takedarts-5th-place-solution-geesezero (code: https://github.com/takedarts/hungry-geese)
-- 6th place, Daewoo Myoung: https://www.kaggle.com/competitions/hungry-geese/writeups/daewoo-myoung-6th-place-solution
-- 7th place, CGILAB x H2O.ai: https://www.kaggle.com/competitions/hungry-geese/discussion/263486
-- 8th place, TCOR3 team: https://www.kaggle.com/competitions/hungry-geese/writeups/tcor3-8th-place-solution (code: https://github.com/Lgeu/hungry_geese)
-- 9th place, THE GOOSE IS LOOSE: https://www.kaggle.com/competitions/hungry-geese/discussion/255931 (code: https://github.com/digitalspecialists/hungrygeese)
-- Secondary, 1st-place team identity only: https://aismiley.co.jp/ai_news/kaggle-hungry-geese-dena-quantum/
+**Competition**
+
+- [Hungry Geese competition page](https://www.kaggle.com/competitions/hungry-geese) (Rules, Evaluation, Timeline and Prizes pages; leaderboard via Kaggle's API)
+- [Organisers' recap](https://www.kaggle.com/competitions/hungry-geese/discussion/264053)
+
+**Writeups by rank**
+
+- 1st, HandyRL: [writeup (deleted)](https://www.kaggle.com/competitions/hungry-geese/discussion/263279), [HandyRL announcement and public config](https://www.kaggle.com/competitions/hungry-geese/discussion/218190)
+- 2nd, Goosebumps: [writeup](https://www.kaggle.com/competitions/hungry-geese/writeups/goosebumps-goosebumps-solution-2nd-place)
+- 3rd, NejuMixWATORI: [writeup](https://www.kaggle.com/competitions/hungry-geese/writeups/nejumixwatori-3rd-place-solution)
+- 4th, Goose luck: [writeup](https://www.kaggle.com/competitions/hungry-geese/writeups/goose-luck-4th-place-solution)
+- 5th, takedarts (GeeseZero): [writeup](https://www.kaggle.com/competitions/hungry-geese/writeups/takedarts-5th-place-solution-geesezero)
+- 6th, Daewoo Myoung: [writeup](https://www.kaggle.com/competitions/hungry-geese/writeups/daewoo-myoung-6th-place-solution)
+- 7th, CGILAB x H2O.ai: [writeup](https://www.kaggle.com/competitions/hungry-geese/discussion/263486)
+- 8th, TCOR3 team: [writeup](https://www.kaggle.com/competitions/hungry-geese/writeups/tcor3-8th-place-solution)
+- 9th, THE GOOSE IS LOOSE: [writeup](https://www.kaggle.com/competitions/hungry-geese/discussion/255931)
+
+**Code**
+
+- 1st, HandyRL: [HandyRL library](https://github.com/DeNA/HandyRL)
+- 2nd, Goosebumps: [GitHub repo](https://github.com/IsaiahPressman/Kaggle_Hungry_Geese)
+- 5th, takedarts: [GitHub repo](https://github.com/takedarts/hungry-geese)
+- 8th, TCOR3 team: [GitHub repo](https://github.com/Lgeu/hungry_geese)
+- 9th, THE GOOSE IS LOOSE: [GitHub repo](https://github.com/digitalspecialists/hungrygeese)
+
+**Papers and other sources**
+
+- Secondary, 1st-place team identity only: [AI Smiley article](https://aismiley.co.jp/ai_news/kaggle-hungry-geese-dena-quantum/)

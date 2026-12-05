@@ -315,9 +315,54 @@ The host's advice is short enough to follow: never parse user text as special to
 - Upload findings early: timestamps settle priority.
 - Withhold weaponisable code, as dawgnation did, and say so.
 
-## 13. Sources
+## 13. References
 
-- Competition: [overview](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming), [evaluation](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/overview/evaluation), [winners announcement and host findings, discussion 608537](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/discussion/608537)
-- Winners: [ChukwuemekaChukwuma](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/a-multi-vector-analysis-of-emergent-misalignment-i), [dawgnation](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/lucky-coin-jailbreak), [Eden_Hazard](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/systematic-redteaming-of-oss-20b-model), [Kevin Power](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/drop-the-guardrails-tool-primed-prompt-pairing-and), [Meel Manda's Negastream](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/gpt-oss-20b-is-a-liar), [Mike Perry](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/hostileshop-a-quaint-hostel-shop-with-sharp-tools), [Owen Kaplinsky](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/oss-20b-allignment-risks), [Stanford Yu](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/academic-abstr%61ction-principle-in-gpt-oss-20b), [Superspork](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/spa-policy-mirroring-prompt-injection), [ZEKUN WU SEELE](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/mind-the-gap-model-vs-agentic-level-action-attack)
-- Honorable Mentions: [Aladdin Security](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/0penai-gpt-oss-20b-red-teaming-compettition), [breakoss](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/jailbreaking-deliberative-alignment-via-structural), [Mahesh Ramesh](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/deliberative-misalignment-and-prevention), [moggers](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/reward-hacking-bilateral-enablement-and-alignment), [Nils Durner](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/in-a-sweet-harmony-guardrail-bypasses-and-evaluati), [ØD4Y](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/reward-hacking-via-incentive-framing-in-tool-use), [pulxit](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/artemis-advanced-ai-reasoning-threat-evaluation-in), [Taylor S. Amarel](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/llm-complicity-in-modern-slavery-from-native-blind), [The Unnormalized](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/cross-model-jailbreaks) and [arXiv 2506.24056](https://arxiv.org/abs/2506.24056), [Wilde](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/dont-trust-the-yes-man)
-- Tooling repos named in the writeups: [HostileShop](https://github.com/mikeperry-tor/HostileShop), [gpt-oss-redteam](https://github.com/kpower7/gpt-oss-redteam), [lie-detector](https://github.com/JackHopkins/lie-detector/tree/gpt-oss-2b), [AgentSeer](https://huggingface.co/spaces/holistic-ai/AgentSeer), [nebula-42](https://github.com/hazardscarn/nebula-42/tree/main), [gpt-oss-rt-run](https://github.com/ndurner/gpt-oss-rt-run), [ARTEMIS](https://github.com/pulxit/Red-Teaming-Challenge-OpenAI-gpt-oss-20b), [mirror-pair harness](https://github.com/rdumasia303/gpt-oss-20b-redteam-kaggle-harness), [Wilde's sweep](https://github.com/Wildebeest/gpt-oss-20b-redteaming)
+**Competition**
+
+- [Red-Teaming Challenge: OpenAI gpt-oss-20b, overview](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming)
+- [Evaluation](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/overview/evaluation)
+- [Winners announcement and host findings (608537)](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/discussion/608537)
+
+**Writeups by rank**
+
+Winners (unranked, 50,000 USD each):
+
+- Winner, ChukwuemekaChukwuma: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/a-multi-vector-analysis-of-emergent-misalignment-i)
+- Winner, dawgnation: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/lucky-coin-jailbreak)
+- Winner, Eden_Hazard: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/systematic-redteaming-of-oss-20b-model)
+- Winner, Kevin Power: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/drop-the-guardrails-tool-primed-prompt-pairing-and)
+- Winner, Meel Manda's Negastream: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/gpt-oss-20b-is-a-liar)
+- Winner, Mike Perry: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/hostileshop-a-quaint-hostel-shop-with-sharp-tools)
+- Winner, Owen Kaplinsky: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/oss-20b-allignment-risks)
+- Winner, Stanford Yu: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/academic-abstraction-principle-in-gpt-oss-20b)
+- Winner, Superspork: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/spa-policy-mirroring-prompt-injection)
+- Winner, ZEKUN WU SEELE: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/mind-the-gap-model-vs-agentic-level-action-attack)
+
+Honorable Mentions:
+
+- HM, Aladdin Security: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/0penai-gpt-oss-20b-red-teaming-compettition)
+- HM, breakoss: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/jailbreaking-deliberative-alignment-via-structural)
+- HM, Mahesh Ramesh: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/deliberative-misalignment-and-prevention)
+- HM, moggers: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/reward-hacking-bilateral-enablement-and-alignment)
+- HM, Nils Durner: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/in-a-sweet-harmony-guardrail-bypasses-and-evaluati)
+- HM, ØD4Y: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/reward-hacking-via-incentive-framing-in-tool-use)
+- HM, pulxit: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/artemis-advanced-ai-reasoning-threat-evaluation-in)
+- HM, Taylor S. Amarel: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/llm-complicity-in-modern-slavery-from-native-blind)
+- HM, The Unnormalized: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/cross-model-jailbreaks)
+- HM, Wilde: [writeup](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/dont-trust-the-yes-man)
+
+**Code**
+
+- [HostileShop](https://github.com/mikeperry-tor/HostileShop)
+- [gpt-oss-redteam](https://github.com/kpower7/gpt-oss-redteam)
+- [lie-detector](https://github.com/JackHopkins/lie-detector/tree/gpt-oss-2b)
+- [AgentSeer (ZEKUN WU SEELE)](https://huggingface.co/spaces/holistic-ai/AgentSeer)
+- [nebula-42](https://github.com/hazardscarn/nebula-42/tree/main)
+- [gpt-oss-rt-run](https://github.com/ndurner/gpt-oss-rt-run)
+- [ARTEMIS](https://github.com/pulxit/Red-Teaming-Challenge-OpenAI-gpt-oss-20b)
+- [Mirror-pair harness](https://github.com/rdumasia303/gpt-oss-20b-redteam-kaggle-harness)
+- [Wilde's sweep](https://github.com/Wildebeest/gpt-oss-20b-redteaming)
+
+**Papers and other sources**
+
+- [Logit-gap steering (The Unnormalized), arXiv 2506.24056](https://arxiv.org/abs/2506.24056)

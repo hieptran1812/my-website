@@ -252,13 +252,27 @@ The writeups are unusually candid, and the failures line up.
 - Keep a fixed pool of diverse opponents for validation, including public notebooks, so self-play does not overfit its own lineage.
 - Budget the per-step time limit from day one; model size is a timeout risk.
 
-## Sources
+## References
 
-- Competition: https://www.kaggle.com/competitions/santa-2020 (facts from the competition, timeline, rules and leaderboard pages)
-- Organisers' recap: https://www.kaggle.com/competitions/santa-2020/discussion/222028
-- 1st, nagiss: https://www.kaggle.com/competitions/santa-2020/discussion/218453 and notebook https://www.kaggle.com/nagiss/imaginary-rudolph-prize-solution
-- 2nd, kibuna: https://www.kaggle.com/competitions/santa-2020/discussion/221030
-- 3rd, Coffee Candy: https://www.kaggle.com/competitions/santa-2020/discussion/220634
-- 4th, Dmitriy Guller: https://www.kaggle.com/competitions/santa-2020/discussion/216536
-- 9th, toshi_k: https://www.kaggle.com/competitions/santa-2020/writeups/toshi-k-9th-place-solution and code https://github.com/toshi-k/kaggle-santa-2020
-- 16th, pure self-play RL: https://www.kaggle.com/competitions/santa-2020/discussion/217020
+**Competition**
+
+- [Santa 2020: The Candy Cane Contest, competition page](https://www.kaggle.com/competitions/santa-2020) (facts from the competition, timeline, rules and leaderboard pages)
+- [Organisers' recap](https://www.kaggle.com/competitions/santa-2020/discussion/222028)
+
+**Writeups by rank**
+
+- 1st, nagiss: [writeup](https://www.kaggle.com/competitions/santa-2020/discussion/218453)
+- 2nd, kibuna: [writeup](https://www.kaggle.com/competitions/santa-2020/discussion/221030)
+- 3rd, Coffee Candy: [writeup](https://www.kaggle.com/competitions/santa-2020/discussion/220634)
+- 4th, Dmitriy Guller: [writeup](https://www.kaggle.com/competitions/santa-2020/discussion/216536)
+- 9th, toshi_k: [writeup](https://www.kaggle.com/competitions/santa-2020/writeups/toshi-k-9th-place-solution)
+- 16th, pure self-play RL team: [writeup](https://www.kaggle.com/competitions/santa-2020/discussion/217020)
+
+**Code**
+
+- 1st, nagiss: [Imaginary Rudolph prize solution notebook](https://www.kaggle.com/nagiss/imaginary-rudolph-prize-solution)
+- 9th, toshi_k: [toshi-k/kaggle-santa-2020](https://github.com/toshi-k/kaggle-santa-2020)
+
+**Papers and other sources**
+
+- No papers or outside sources are cited beyond the writeups and code above.
