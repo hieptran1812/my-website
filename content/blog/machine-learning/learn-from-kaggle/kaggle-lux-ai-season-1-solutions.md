@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 18
+readTime: 23
 ---
 
 > **TL;DR.** Lux AI Season 1 (August to December 2021, 1,178 teams) is a 1v1 city-building game where every worker, cart and city tile needs an order every turn and anything without fuel dies at night. Toad Brigade won at 2078.7 with deep RL from scratch: one fully convolutional network that issues an action for every square at once, trained with IMPALA plus a KL term to a frozen teacher, on one personal PC with two GPUs. 2nd place was also deep RL (PPO on a dense hand-made reward); imitation took 4th to 6th; the best rules agent finished around 12th to 15th. **The one lesson:** the credit-assignment wall that sank RL in Halite is not a law of nature. Make the whole army one image-in, image-out policy, and a win/loss reward is enough.
@@ -17,11 +17,11 @@ readTime: 18
 
 The strip above is the series' running scoreboard: five families of game agent, one lit box per competition. Rules won [Halite IV](/blog/machine-learning/learn-from-kaggle/kaggle-halite-iv-solutions), a solver ruled [ConnectX](/blog/machine-learning/learn-from-kaggle/kaggle-connectx-solutions), a gradient-boosted model on replays took [Santa 2020](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2020-candy-cane-solutions), and deep RL had won only [Google Research Football](/blog/machine-learning/learn-from-kaggle/kaggle-google-research-football-solutions), where the game handed it one controlled player and a dense reward. Lux AI Season 1 is the first time RL self-play wins a game that looks like Halite: many units, one shared outcome. The irony: the winning team started with a rules agent because rules had won Halite, and within a month their RL agent was beating it.
 
-From the series opener, [How Kaggle simulation competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-simulation-competitions-how-they-work): each submission gets a skill rating starting at μ = 600, plays about 8 games a day, and margin of victory is ignored. Lux ran its final games for two weeks after the deadline.
+Ratings work as in the series opener, [How Kaggle simulation competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-simulation-competitions-how-they-work); Lux ran its final games for two weeks after the deadline.
 
 ## 1. The game in 60 seconds
 
-Picture a two-player board game. The table is a square grid, as small as 12×12 or as large as 32×32. Scattered on it are trees (wood), coal and uranium. Each player starts with a city tile and a worker. Workers walk, mine, and turn a full load of resources into a new city tile. Carts haul cargo. City tiles build new units and do research, and research points unlock coal and then uranium, which burn hotter than wood.
+Two players share a square grid, 12×12 to 32×32, scattered with trees (wood), coal and uranium. Each starts with a city tile and a worker. Workers mine and turn a full load into a new city tile; carts haul cargo; city tiles build units and research, which unlocks coal and then uranium.
 
 ![Game card: a redrawn 12x12 Lux board with forests, coal, uranium, two players' cities, workers and carts, the day and night ribbon over 360 turns, and the time budget annotated](/imgs/blogs/kaggle-lux-ai-season-1-solutions-2.webp)
 
@@ -46,9 +46,9 @@ The setup should look familiar from Halite: a fleet whose size keeps changing, l
 
 ![Two panels: on the left each worker has its own small policy and they share one win signal with a question mark over who earned it; on the right one network reads the whole board and writes a whole-board action map, actions are read only on squares that hold a unit, and one reward trains it](/imgs/blogs/kaggle-lux-ai-season-1-solutions-3.webp)
 
-The left panel is the natural design: one policy per unit, all trained on the shared win. Isaiah Pressman of Toad Brigade rejected it because separate units would struggle "to learn to work together in a harmonious fashion, and it is not so clear how to assign reward to the independent units." The right panel is what he built: one network takes the whole board as an image and returns an image of the same size, with an action distribution on every square. Only squares holding a unit or city that needs an order are read.
+The left panel is the natural design: one policy per unit, all trained on the shared win. Isaiah Pressman of Toad Brigade rejected it: "it is not so clear how to assign reward to the independent units." The right panel is what he built: the whole board in, an action distribution on every square out, read only where a unit or city needs an order.
 
-Why does that help? Coordination moves inside the network: neighbouring workers' policies are computed from the same activations, so "you mine, I haul" is learned as one pattern, not negotiated between two learners. The turn's log-probability is the sum over every acting unit, the log of the joint probability of the whole turn, and one reward pushes on that joint move. Credit assignment becomes the familiar single-agent kind, where a value function and multi-step returns can do their job. (Background: [multi-agent RL fundamentals](/blog/machine-learning/reinforcement-learning/multi-agent-rl-fundamentals).)
+Why does that help? Coordination moves inside the network: "you mine, I haul" is learned as one pattern, not negotiated between two learners. The turn's log-probability is the sum over every acting unit, the log of the joint probability of the whole turn, and one reward pushes on that joint move. Credit assignment becomes the familiar single-agent kind, where a value function and multi-step returns can do their job. (Background: [multi-agent RL fundamentals](/blog/machine-learning/reinforcement-learning/multi-agent-rl-fundamentals).)
 
 The second hard thing was the simulator. RL is all you need (RLIAYN), the 2nd-place team, spent 80% of training time inside the engine's `step` call even after optimising it: about 300 steps per second, a bit over 1 million an hour. When samples are that expensive, the choice of learning algorithm matters.
 
@@ -63,14 +63,21 @@ Lux had 1,178 teams, 1,449 competitors and 22,331 submissions, with a USD 10,000
 | 3 | skyramp | 1828.5 | unknown | No writeup found | no writeup |
 | 4 | Team Durrett (bomac1, tsuchhiii) | 1822.8 | Imitation | Cloned the top 7 agents with a shared trunk and one head per agent; used the top agent's head | [writeup](https://www.kaggle.com/competitions/lux-ai-2021/writeups/team-durrett-4th-solution-team-durrett-il-from-mul), [code](https://github.com/takuwwwo/LuxAI) |
 | 5 | ironbar (Guillermo Barbadillo) | 1791.8 | Imitation | Conditioned U-Net told which of 82 agents to imitate | [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293911), [code](https://github.com/ironbar/luxai) |
-| 6 | nosound | 1753.2 | Imitation | Fine-tuned the last layers on a single agent | [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293776) |
+| 6 | nosound | 1753.2 | Imitation | U-Net clone with a rotation trick; last layers fine-tuned on Toad Brigade replays | [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293776) |
+| 7 | AKA Fanclub | 1747.6 | unknown | No writeup found | no writeup |
 | 8 | A.Saito | 1743.1 | Hybrid | Imitation network plus MCTS on a C++ reimplementation of the engine | [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294603) |
+| 9 | vitoque | 1698.5 | Hybrid | Rule engine and imitation network, switched per unit | [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/524509), [code](https://github.com/vitoque-git/Kaggle-luxai-Season1-Python-Framework) |
+| 10 | Concrete Wasteland | 1689.7 | unknown | No writeup found | no writeup |
 
-7th place is not in our source and is left out rather than guessed.
+Seven of the top ten published a writeup. Counting every rank, I found **16 team writeups (17 forum threads, one team split theirs in two), all covered below**: the top ten in their own subsections, the rest one sentence each in section 6. The 20th-place thread has since been deleted by its author and survives only as comments.
 
 ![Horizontal bar chart of the final ratings: two RL self-play bars on top, skyramp with no writeup, three imitation bars, and the hybrid in 8th, with a bracket showing the 287-point gap from 1st to 5th](/imgs/blogs/kaggle-lux-ai-season-1-solutions-4.webp)
 
-The two RL agents sit alone at the top, 146 points apart. Places 3 to 8 are packed into 85 points, and the three readable entries among places 4 to 6 are all clones. The 5th-place author put his gap to the winner at about 300 points; the leaderboard says 2078.7 minus 1791.8, or 287. A forum thread puts the best rule-based agent around 12th to 15th.
+The two RL agents sit alone at the top, 146 points apart. Places 3 to 8 are packed into 85 points, and the three readable entries among places 4 to 6 are all clones. The 5th-place author put his gap to the winner at about 300 points; the leaderboard says 2078.7 minus 1791.8, or 287. The best pure rules agent, Tigga's, finished 15th; his thread, written before the final games settled, is titled "12th (ish)". The best agent with rules in it at all is vitoque's 9th-place hybrid.
+
+![Technique matrix of the top-10 teams: the board-sized action map is filled for all seven with writeups; RL, teacher KL and shaped reward only for the top two](/imgs/blogs/kaggle-lux-ai-season-1-solutions-8.webp)
+
+Read the matrix by rows. One row is full: every team that published, RL or clone, emits all units' actions from **one forward pass** over a board-shaped output. Two rows belong only to the RL pair, the teacher KL and the shaped reward. The middle of the table is the clones' toolkit: imitate many agents, specialise to the best one, fix its mistakes with hand rules. Search and a home-built engine appear exactly once.
 
 ## 4. The winning solution, explained
 
@@ -132,8 +139,6 @@ joint log p of the turn (sum over units) = -1.449
 
 Thirteen of sixteen squares produce logits nobody reads, and that waste is the price of a fixed shape. The last line is the quantity the policy gradient pushes on: one number for the whole turn, however many units acted. Add a unit and you add a term to the sum; the network does not change.
 
-One more detail: when several units of one type share a city tile, actions are sampled without replacement until a no-op, and the rest stay put. Two workers never walk out onto the same square, units can still shelter inside at night, and the log-probability is computed for that ordered sequence.
-
 ### The learning algorithm: IMPALA, two extra losses, and a teacher
 
 Isaiah used FAIR's torchbeast implementation of IMPALA, an off-policy actor-learner setup with importance-weight corrections, so actors can keep generating games while the learner updates. To the standard loss he added two terms:
@@ -149,7 +154,7 @@ Then the piece both top teams converged on independently: a **frozen teacher** r
 
 A random network almost never wins, so pure win/loss gives it nothing to climb. For the first 20 million steps the reward was shaped (building and losing cities and units, research, fuelling cities, plus the result), training an 8-block network. Then shaping was dropped: a 16-block network trained on +1 / -1 alone with the 8-block net as KL teacher, then a 24-block network taught by the 16-block one.
 
-Shaping is a ladder you kick away once you are up. Every shaped term encodes a human belief about what wins, and every belief is wrong somewhere: RLIAYN's example is letting the opponent over-extend into cities that will starve. Once the agent wins sometimes, the true reward is informative enough, and the teacher KL keeps the bigger student stable. (The failure mode shaping invites is in [reward hacking and Goodhart's law](/blog/machine-learning/reinforcement-learning/reward-hacking-and-goodharts-law).)
+Shaping is a ladder you kick away once you are up. Every shaped term encodes a human belief about what wins, and every belief is wrong somewhere. Once the agent wins sometimes, the true reward is informative enough, and the teacher KL keeps the bigger student stable. (The failure mode shaping invites is in [reward hacking and Goodhart's law](/blog/machine-learning/reinforcement-learning/reward-hacking-and-goodharts-law).)
 
 Hardware: "All training was done on my personal PC, an 8-core/16-thread dual-GPU system." No cluster.
 
@@ -157,13 +162,13 @@ Hardware: "All training was done on my personal PC, an 8-core/16-thread dual-GPU
 
 ![Four redrawn board sketches: early play harvesting wood beside forests, the August scorched-earth strategy stripping every resource, forest protection after the rules change, and the final agent surrounding resources and raiding the opponent's side](/imgs/blogs/kaggle-lux-ai-season-1-solutions-7.webp)
 
-The writeup's account of the agent's growth reads like a human learning the game. First it built cities by the forests. Next it found scorched earth, stripping every resource without heed for its own survival, which won the August sprint prize. The organisers then added wood regrowth and cut fuel costs, partly to weaken that swarm, and the agent turned conservative, protecting forests and skimming wood. The final agent surrounds resources, raids the opponent's side, and builds large cities in the last cycles, when they only need to survive to turn 360. None of it was written by hand.
+The agent grew like a human learning the game: cities by the forests; then scorched earth, stripping every resource, which won the August sprint prize; then, after the organisers added wood regrowth, protecting forests; finally surrounding resources, raiding the opponent and building big in the last cycles. None of it was written by hand.
 
 ### Test-time tricks
 
-Inference took 2 to 2.5 seconds per turn on Kaggle's servers with a batch of 2, close to the 3-second budget, so the only test-time augmentation is one 180° rotation with the two action distributions averaged. The agent plays the most likely action, never sampling. A few hand rules resolve conflicts: city tiles and units claim builds, research and target squares in order of model confidence, so two units never collide outside a city.
+Inference took 2 to 2.5 seconds of the 3-second budget, so the only test-time augmentation is one 180° rotation, averaged; the agent plays the most likely action. A few hand rules resolve conflicts: city tiles and units claim builds, research and target squares in order of model confidence, so two units never collide outside a city.
 
-## 5. Runners-up and the best contrasting approach
+## 5. Places 2 to 10, one by one
 
 ### 2nd: RL is all you need, the same idea at a fraction of the size
 
@@ -171,9 +176,13 @@ RLIAYN arrived at the same core design: one action map for all units, invalid ac
 
 **A small network.** 17 residual blocks of 32 channels with 3×3 kernels, about 300,000 parameters, against roughly 20 million for the winner. Deeper and wider always did better but became too slow for on-policy RL. They kept policy and value networks separate, because every attempt to share a trunk let "the gradients from the value loss completely destroy the policy."
 
-**Features chosen by behaviour cloning.** Training RL takes days, so they picked their 37 features (28 map features, 9 global ones broadcast across the map) and their architecture on a fast cloning task, assuming what clones well also learns well. Normalising and clipping features gave "a real gap in performance", and boolean flags such as "cargo is full" helped because the net could not tell 99 wood from the 100 needed to build.
+**Features chosen by behaviour cloning.** RL takes days, so they picked their 37 features and the architecture on a fast cloning task, assuming what clones well also learns well. Normalising and clipping features gave "a real gap in performance".
 
 **A dense reward, kept to the end.** The reward was the per-step change of a score: r(t) = score(s(t+1)) - score(s(t)). The score sums resources farmed, a "control" term (each square assigned to whichever player reaches it first, computed with a Voronoi-like search around obstacles), city tiles that would survive the rest of the game on current fuel, and ±50 for the result. Pure win/loss from random play, with no distillation, reached only about 1200 after several days of training.
+
+![Toy 8x8 board split into squares each player reaches first, beside the score formula and the reward as its per-step change](/imgs/blogs/kaggle-lux-ai-season-1-solutions-9.webp)
+
+The control term is the unusual one. Each square goes to whoever can get there first, counting cooldowns and treating enemy cities and units as walls; resources inside your region count toward your score, discounted by distance. The agent is paid for territory before it has mined anything in it.
 
 A useful property of that design falls out of a toy (made-up weights and a made-up trajectory, **illustrative only**):
 
@@ -207,57 +216,103 @@ The sum telescopes: a game's return equals final score minus starting score, han
 
 **PPO on a slow engine, and an honest hindsight.** They wrote [PPO](/blog/machine-learning/reinforcement-learning/proximal-policy-optimization-ppo) from scratch for its asymptotic performance, then concluded that at 300 steps per second an off-policy method like IMPALA, or a vectorised GPU engine, would have served better: "even after 4 full days of training, we never reached any plateau." (The trade-off: [on-policy vs off-policy](/blog/machine-learning/reinforcement-learning/on-policy-vs-off-policy-a-practical-guide).) On-policy also ruled out training-time augmentation, so the 8 board symmetries were used only at test time.
 
-**Opponents.** A fixed opponent got overfit; pure self-play cycled like rock-paper-scissors. The final protocol was Prioritized Fictitious Self-Play: play the whole checkpoint history, sampling more often the ones the current model struggles with. City tiles were a separate model cloned from the top 5 agents.
+**Opponents.** A fixed opponent got overfit; pure self-play cycled like rock-paper-scissors. The final protocol was Prioritized Fictitious Self-Play, fictitious self-play as in OpenAI's Dota 2 work plus prioritisation: play the whole checkpoint history, sampling more often the ones the current model struggles with. City tiles were a separate model cloned from the top 5 agents.
 
-Their own summary of the difference is scale: about 4 days of training against about 20, and 300k parameters against millions.
+![Bars over eight past checkpoints: win rate against each falls from old to new, sampling probability rises in mirror image (illustrative numbers)](/imgs/blogs/kaggle-lux-ai-season-1-solutions-10.webp)
+
+Old checkpoints stay in the pool, so forgetting how to beat them is punished; the hard ones come up most, so training time goes where the agent is weak. The writeup gives the rule, not the weighting function, so the figure's numbers are a stand-in.
 
 ### 3rd: skyramp, no writeup
 
-skyramp finished 3rd at 1828.5, but no writeup appears in the organisers' list or the forum, so its method is unknown and the scorecard says so.
+skyramp finished 3rd at 1828.5. No writeup appears in the organisers' recap, the community summary or the forum, so its method is unknown and the scorecard says so.
 
-### 4th to 6th: three ways to clone, one ceiling
+### 4th: Team Durrett, one trunk, seven teachers
 
-The three readable entries below the RL pair are all imitation learning, and each found a different way to clone better.
+**What.** Behaviour cloning of the top 7 agents at once, built on Sazuma's public [imitation-learning notebook](https://www.kaggle.com/shoheiazuma/lux-ai-with-imitation-learning), the baseline nearly every clone in this competition started from. Mixing seven players' moves into one target would teach an average of styles that no single agent plays, so the CNN trunk is shared and each agent gets its own final fully connected head. At inference only the top agent's head runs.
 
-- **Team Durrett (4th)** cloned the top 7 agents at once: a shared CNN trunk with one fully connected head per imitated agent, and only the top agent's head at inference. The other heads act as extra supervision for the trunk. They used FReLU, squeeze-excitation and transformer layers at 384 channels, found that about a week of extra epochs helped, and say plainly: "We couldn't make RL work out."
-- **ironbar (5th)** trained a U-Net conditioned on a vector that encodes the game state and *which agent to imitate*, on 82 agents rated above 1700 and about 16,000 matches. He notes that the roughly 300 matches available from Toad Brigade were not enough to copy them well.
-- **nosound (6th)** fine-tuned the last layers on a single agent, after "multiple attempts at RL did not succeed."
+![Seven replay stacks feed one shared trunk with seven heads, only the top agent's head used at inference; inset: an interpreter rule stops two workers taking one square](/imgs/blogs/kaggle-lux-ai-season-1-solutions-11.webp)
 
-This is the [offline RL](/blog/machine-learning/reinforcement-learning/offline-rl-learning-from-fixed-datasets) limit in its plainest form: a clone can average away mistakes in its data, but it cannot invent the moves that beat the best agent, and the best agent published few replays. You cannot clone your way past the agent you copy.
+**How.** 384 channels with FReLU, squeeze-excitation and a transformer encoder added to the notebook's network, every unit and city tile in one forward pass (about 1.5 s a turn). AdamW for 100 epochs, four-way rotation augmentation, a cross-entropy that down-weights "stay". About a week per final model; more epochs kept helping.
+
+**Why it fit, and what it bought.** The raw network output played poorly, so a **network interpreter** of hand rules sits on top: no two workers enter the same non-city square, workers inside a city cannot pile onto it, and city tiles build workers in logit order because "do nothing" dominates the cloned city data. Each rule was checked over thousands of self-play games. [Code](https://github.com/takuwwwo/LuxAI) and [dataset](https://www.kaggle.com/bomac1/luxai-replay-dataset) are public.
+
+### 5th: ironbar, a clone you can tell whom to copy
+
+**What.** After a stalled rules agent, Guillermo Barbadillo trained a [conditioned U-Net](https://github.com/gabolsgabs/cunet) on every match of the 82 agents rated above 1700, about 16,000 games.
+
+![The same board under two conditions: imitate the best agent and the worker moves north, imitate agent 40 and it builds a city](/imgs/blogs/kaggle-lux-ai-season-1-solutions-12.webp)
+
+**How.** 28 map channels go into a 4-level U-Net with 512 filters at every level, about 24M parameters. A conditioning branch (FiLM) carries 12 global features (step, night, research, city difference and so on) plus a one-hot of *which agent to imitate*, sorted by rating. Four outputs: whether a unit or city acts, and which action, with losses masked to units that acted. Less than a day per model on one RTX 3090, horizontal-flip test-time augmentation.
+
+**What it bought.** The agent id was his last idea, and his local TrueSkill table shows the multi-agent models on top. Telling the network whose move it is lets it learn shared representations from all 82 players without averaging their styles, and at play time the one-hot is set to the best agent. Behind the 287-point gap to the winner sits a data problem: Toad Brigade's roughly 300 matches were too few to copy well. [Code and notes](https://github.com/ironbar/luxai).
+
+### 6th: nosound, rotate the board instead of the output
+
+**What.** An imitation-only U-Net that he had already [shared mid-competition](https://www.kaggle.com/competitions/lux-ai-2021/discussion/289540), after "multiple attempts at RL did not succeed".
+
+![Four rotated copies of one board, each emitting only a NORTH logit, mapped back into north, west, south and east](/imgs/blogs/kaggle-lux-ai-season-1-solutions-13.webp)
+
+**How.** Two tricks. First, [rotation](https://www.kaggle.com/competitions/lux-ai-2021/discussion/290284): a model scoring four directions does the same computation four times from different angles, so his outputs only "north" (move and transfer), and the board is rotated four times, batched into one forward pass, to get all four directions. He estimates about +100 leaderboard points. Second, pre-train on 7 to 20 top submissions, then freeze most of the network and fine-tune the last three layers on Toad Brigade replays only. A learned city-tile model (often research, not build) and aggressive transfers also helped.
+
+**What it bought.** 6th, plus the clearest account of why RL failed: with one global value function, each unit's advantage was "extremely noisy, in presence of dozens or hundreds of other units".
+
+### 7th: AKA Fanclub, no writeup
+
+AKA Fanclub finished 7th at 1747.6 with no writeup found.
 
 ### 8th: A.Saito, search on top of a clone
 
-A.Saito reimplemented the engine in C++ so search was fast enough to run within the time limit, and used an imitation network to guide MCTS and to generate self-play data. It is the hybrid of this competition, 336 points below the winner.
+**What.** The only top-10 team that searched at play time. Akio Saito spent the first month writing a C++ clone of the game engine, fast enough for Monte Carlo tree search and for generating self-play data.
 
-## 6. What did not work
+![A search tree that widens with visits, beside ratings: policy alone 1530 to 1550, with value net and MCTS 1660 to 1700, final 1743.1](/imgs/blogs/kaggle-lux-ai-season-1-solutions-14.webp)
 
-Straight from the writeups:
+**How.** Joint actions for dozens of units cannot be enumerated, so the tree only explores a few sampled from a policy network (his "ProposalPolicy"), adding more as a node is visited more often: **progressive widening**. Both players pick by UCB1, so simultaneous moves are handled. Leaves are scored by a value network trained on self-play win rates, blended with rollouts late in the game. When the best action's value drops below 0.42, search buys 3 more seconds from the overage pool.
 
-- **Rules, for the winning team.** Toad Brigade's own rules agent lost to its RL agent within a month and was abandoned.
-- **Pure win/loss from random play, without distillation:** RLIAYN topped out around 1200.
-- **Per-unit log-probabilities** instead of summing over the turn: RLIAYN found it converged slower, likely because it over-weights turns with many units.
-- **A shared policy and value trunk, one fixed opponent, pure self-play, PPO on a slow engine:** all RLIAYN, all covered above.
-- **RL for the imitation teams:** Durrett and nosound both tried and failed.
-- **The winner's soft spots.** In a loss to RLIAYN, Toad Brigade's agent struggled to budget fuel for its cities, and from step 200 onward "it feels like the agent gives up", with workers idle. Isaiah suggests light shaping or a more diverse league might have made it more resilient.
+**What it bought.** Policy network alone: 1530 to 1550. Add value network and MCTS: 1660 to 1700. Final: 1743.1. He blames the remaining gap on details he left out, transfers in the engine and learned city tiles.
 
-## 7. Lessons, and what to do in the next game like this
+### 9th: vitoque, rules and a network taking turns
 
-1. **Make the whole army one image-in, image-out policy.** A masked, fully convolutional action map handles any number of units and lets one reward train coordination. Both top teams did it.
-2. **Anchor self-play with a KL to a teacher or past best.** It stops cycling and forgetting and lets you grow the network without starting over. Both top teams did it.
+**What.** A rule engine and an imitation network, with a "super engine" choosing per unit which one decides, by turn number, distance from the enemy and density of resources nearby. The [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/524509), posted in 2024, links the [code](https://github.com/vitoque-git/Kaggle-luxai-Season1-Python-Framework).
+
+![Eight units outlined by which engine moves them, rules or network, switched by turn, enemy distance and resource density (illustrative)](/imgs/blogs/kaggle-lux-ai-season-1-solutions-15.webp)
+
+**How.** The rules score each unit's options over several passes, re-running units that clash, with A* paths and Dijkstra lookup tables. The network is a 16-block squeeze-excitation ResNet of 128-channel 5×5 convolutions, about 3M parameters. Every engine combination was backtested and the five most promising released daily.
+
+**What it bought.** 9th, the best agent with rules inside; he credits backtest win rate predicting leaderboard score.
+
+### 10th: Concrete Wasteland, no writeup
+
+Concrete Wasteland finished 10th at 1689.7 with no writeup found.
+
+## 6. Every other writeup, one line each
+
+Nine teams below 10th published; grouped by approach.
+
+**Better clones.** Shihao Shao ([11th](https://www.kaggle.com/competitions/lux-ai-2021/discussion/296306)) added a center action, SE blocks, more data and 2nd-place replays to Sazuma's notebook, and argues unit-level policies clone better while map-level ones suit RL. Yuri Barbashov ([12th](https://www.kaggle.com/competitions/lux-ai-2021/discussion/296406)) got gold in under three weeks on a GTX 1060: a U-Net on 1,100 episodes from three top submissions, plus flip-rotate augmentation and early, mid and endgame models. kuto ([34th](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294003)) cloned about 1,000 winning Toad Brigade games with a U-Net, recovering the unlogged "stay" actions. Kirderf ([43rd](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294070)) trained 54 silver agents, the best on Team Durrett replays. Bach Ngo ([46th](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294015)) ensembled three public clones, picking the highest softmax probability instead of a vote. The 20th-place thread ([294098](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294098)) was deleted.
+
+**Clones with rules on top.** Candidate Master ([16th](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293835)) put build ordering, night evacuation and transfer rules on a clone, after showing the baseline never learned "stay". IL is all you need ([25th, part 1](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293836), [part 2](https://www.kaggle.com/competitions/lux-ai-2021/discussion/295242)) added distance and flood-fill features, a priority queue for unit production and one-step defence solved as bipartite matching.
+
+**Pure rules.** Tigga ([15th](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293953)) built cities around tree clusters, fed them by cart and chain transfers, then concluded "rules were the wrong choice".
+
+## 7. What did not work
+
+- **Rules, for the winners.** Toad Brigade's own rules agent lost to its RL agent within a month; Tigga's 15th is the ceiling rules alone reached.
+- **Pure win/loss from random play** without distillation: RLIAYN topped out around 1200. Per-unit log-probabilities, a shared policy and value trunk, a single fixed opponent and plain self-play all failed for them too.
+- **RL for the clones.** Durrett, nosound, kuto and Kirderf all tried; nosound's diagnosis is per-unit advantage drowned by a global value function.
+- **The winner's soft spot.** In a loss to RLIAYN it misbudgeted city fuel, and from step 200 "it feels like the agent gives up". Isaiah suggests light shaping or a more diverse league.
+
+## 8. Lessons, and what to do in the next game like this
+
+1. **Make the whole army one image-in, image-out policy.** Every published top-10 agent did, RL or clone; for RL it is what made one reward enough.
+2. **Anchor self-play with a KL to a teacher or past best.** Both RL teams did it, against cycling and forgetting.
 3. **Shape the reward to get started, then take it away.** The runner-up kept shaping and named that as a regret.
 4. **When the simulator is slow, choose the learner for sample efficiency.** RLIAYN's hindsight: IMPALA or a GPU-vectorised engine, not PPO on a CPU engine.
-5. **Imitation caps out below what it imitates.** The three clones with writeups sit 256 to 326 points behind the agent most of them wanted to copy.
-6. **Compute is not the moat.** The winning agent trained on one home PC with two GPUs. The design of the action space did the heavy lifting.
+5. **Imitation caps out below what it imitates.** The 4th to 6th clones sit 256 to 326 points behind the agent most of them copied. Rotation and search were each worth about 100 points to their authors, still short of a 250-point gap.
+6. **Compute is not the moat.** The winner trained on one home PC with two GPUs.
 
-**If you enter a competition like this:**
+**If you enter a competition like this:** check whether every unit's action can be a channel on a board-shaped output; pad to one shape and mask; encode the clocks as features; start shaped and small, then switch to win/loss and distil upward; and measure the engine's steps per second in week one, because that number picks your algorithm.
 
-- Before you choose a family, write down how the action count scales with units. If you can express every unit's action as a channel on a board-shaped output, RL from scratch is on the table.
-- Pad to one shape and mask; encode the clocks (cycle position, game phase, board size) as explicit features.
-- Mask illegal actions from day one, and record the masks so training-time log-probabilities match what was sampled.
-- Start shaped and small, then switch to win/loss and distil into a bigger network; keep a teacher or checkpoint pool as opponents.
-- Measure the engine's steps per second in week one, and let that number pick your RL algorithm.
-
-LiamK and IsaiahP had just finished 2nd in Hungry Geese with behaviour cloning plus MCTS; here they won with pure RL. The upcoming *Kore 2022* and *Lux AI Season 2* posts show the light swinging back to rules for a while, so this result is a first proof, not the end of the argument. Background for the bigger picture: [RL for game playing, from Atari to AlphaGo](/blog/machine-learning/reinforcement-learning/rl-for-game-playing-atari-to-alphago).
+LiamK and IsaiahP had just finished 2nd in Hungry Geese with behaviour cloning plus MCTS; here they won with pure RL. *Kore 2022* and *Lux AI Season 2* swing the light back to rules for a while, so this is a first proof, not the end of the argument. Background for the bigger picture: [RL for game playing, from Atari to AlphaGo](/blog/machine-learning/reinforcement-learning/rl-for-game-playing-atari-to-alphago).
 
 ## References
 
@@ -266,23 +321,36 @@ LiamK and IsaiahP had just finished 2nd in Hungry Geese with behaviour cloning p
 - [Lux AI Season 1 competition page](https://www.kaggle.com/competitions/lux-ai-2021) (dates, team counts, prize, rules and final leaderboard via Kaggle's API)
 - [Organiser recap](https://www.kaggle.com/competitions/lux-ai-2021/discussion/296519)
 
-**Writeups by rank**
+**Writeups by rank** (16 teams found, all covered)
 
-- 1st, Toad Brigade: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/writeups/toad-brigade-toad-brigade-s-approach-deep-reinforc) ([original thread](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294993))
-- 2nd, RL is all you need: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/writeups/rl-is-all-you-need-rliayn-s-approach-online-deep-r) ([original thread](https://www.kaggle.com/competitions/lux-ai-2021/discussion/300844))
-- 3rd, skyramp: no writeup
-- 4th, Team Durrett: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/writeups/team-durrett-4th-solution-team-durrett-il-from-mul) ([original thread](https://www.kaggle.com/competitions/lux-ai-2021/discussion/296938))
+- 1st, Toad Brigade: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/writeups/toad-brigade-toad-brigade-s-approach-deep-reinforc) ([thread](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294993))
+- 2nd, RL is all you need: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/writeups/rl-is-all-you-need-rliayn-s-approach-online-deep-r) ([thread](https://www.kaggle.com/competitions/lux-ai-2021/discussion/300844))
+- 3rd skyramp, 7th AKA Fanclub, 10th Concrete Wasteland: no writeup
+- 4th, Team Durrett: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/writeups/team-durrett-4th-solution-team-durrett-il-from-mul) ([thread](https://www.kaggle.com/competitions/lux-ai-2021/discussion/296938))
 - 5th, ironbar: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293911)
-- 6th, nosound: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293776)
+- 6th, nosound: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293776), [U-Net post](https://www.kaggle.com/competitions/lux-ai-2021/discussion/289540), [rotation trick](https://www.kaggle.com/competitions/lux-ai-2021/discussion/290284)
 - 8th, A.Saito: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294603)
+- 9th, vitoque: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/524509)
+- 11th, Shihao Shao: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/296306)
+- 12th, Yuri Barbashov: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/296406)
+- 15th, Tigga: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293953)
+- 16th, Candidate Master: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293835)
+- 20th: [thread](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294098) (deleted by its author)
+- 25th, IL is all you need: [part 1](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293836), [part 2](https://www.kaggle.com/competitions/lux-ai-2021/discussion/295242)
+- 34th, kuto: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294003)
+- 43rd, Kirderf: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294070)
+- 46th, Bach Ngo: [writeup](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294015)
 
 **Code**
 
 - 1st, Toad Brigade: [IsaiahPressman/Kaggle_Lux_AI_2021](https://github.com/IsaiahPressman/Kaggle_Lux_AI_2021)
-- 4th, Team Durrett: [takuwwwo/LuxAI](https://github.com/takuwwwo/LuxAI)
-- 5th, ironbar: [ironbar/luxai](https://github.com/ironbar/luxai)
+- 4th, Team Durrett: [takuwwwo/LuxAI](https://github.com/takuwwwo/LuxAI), [replay dataset](https://www.kaggle.com/bomac1/luxai-replay-dataset)
+- 5th, ironbar: [ironbar/luxai](https://github.com/ironbar/luxai); [conditioned U-Net](https://github.com/gabolsgabs/cunet)
+- 9th, vitoque: [Kaggle-luxai-Season1-Python-Framework](https://github.com/vitoque-git/Kaggle-luxai-Season1-Python-Framework)
+- 16th, Candidate Master: [tonghuikang/lux-ai-2021](https://github.com/tonghuikang/lux-ai-2021)
+- Baseline most clones started from: [Sazuma's imitation-learning notebook](https://www.kaggle.com/shoheiazuma/lux-ai-with-imitation-learning)
 
 **Papers and other sources**
 
-- [Community writeup summary](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294459)
-- [Best rules-based agent thread](https://www.kaggle.com/competitions/lux-ai-2021/discussion/293953)
+- [IMPALA](https://arxiv.org/abs/1802.01561) (Espeholt et al., 2018); [AlphaStar](https://www.nature.com/articles/s41586-019-1724-z) (Vinyals et al., 2019) for UPGO and PFSP; [FiLM](https://arxiv.org/abs/1709.07871) (Perez et al., 2018)
+- [Community summary of top solutions](https://www.kaggle.com/competitions/lux-ai-2021/discussion/294459)
