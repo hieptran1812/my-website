@@ -1,0 +1,28 @@
+# Learn-from-Kaggle upgrade to the 2026-12-05 quality bar
+
+User decision 2026-12-05: bring existing posts up to the bar in `memory/learn-from-kaggle-quality-rules.md`
+(4–5k words, every top-10 technique, per-solution analysis, intuitive figures, full References).
+Chosen scope: **rewrite/expand all 12 Game-Agent posts + audit the 38 LLM-series posts and fix only failures.**
+**One fresh session per wave** (CLAUDE.md rule 1). References were already completed on all 51 posts (commit 69aecc6a).
+
+## Waves
+
+| Wave | Posts | Kind |
+|---|---|---|
+| U1 | kaggle-simulation-competitions-how-they-work (3–4k), kaggle-connectx-solutions, kaggle-halite-iv-solutions, kaggle-google-research-football-solutions, kaggle-rock-paper-scissors-solutions, kaggle-santa-2020-candy-cane-solutions | expand in place |
+| U2 | kaggle-hungry-geese-solutions, kaggle-lux-ai-season-1-solutions, kaggle-kore-2022-solutions, kaggle-lux-ai-season-2-solutions, kaggle-llm-20-questions-solutions, kaggle-efficient-chess-ai-solutions | expand in place |
+| A1–A5 | the 38 LLM-series posts in groups of ~8 (alphabetical over `ls content/blog/machine-learning/learn-from-kaggle/ \| grep -v` the 12 game-agent slugs) | audit → fix failures only |
+
+Then Game-Agents Waves 3–4 (12 new posts) proceed under the same bar.
+
+## Expand-in-place brief (U1, U2): one general-purpose agent per post
+
+1. Follow `.claude/plans/kaggle-game-agents-agent-brief.md` (items 5, 6, 9 carry the new bar). The post exists: **expand it, keep slug, frontmatter date, the strip (fig 1) and every figure that already shows its idea**; update `readTime`.
+2. Read the top-10 writeups (bank H2, then the URLs it cites via `.claude/scripts/kaggle-api.sh`; also the scorecard/References already in the post). Add a per-solution section for each top-10 team with a writeup: what, why it fit this game, how implemented, what it bought. Teams without writeup: one line, "no writeup".
+3. New figures go through ONE `figure-author` dispatch, numbered after the existing ones (`<slug>-7.webp` …): the technique matrix + any picture a new section needs. Target 7–9 total, ≥ ½ pictorial. Ask `figure-reviewer` to also judge the EXISTING figures on "a reader gets the point in 10 s"; re-author only those that fail.
+4. Gate: `WORD_MIN=4000 WORD_MAX=5000` (A1: 3000/4000) via `post-verifier`. References stay complete (every body writeup URL listed at the end).
+5. Orchestrator after the wave: count webps, `npx tsx --env-file=.env.local scripts/syncR2.ts media` (npm run sync-media silently skips), commit .md only, pull --rebase --autostash, push.
+
+## Audit brief (A1–A5): one aggregator agent per post, returns PASS or a FAIL list
+
+Checks: (a) prose words ≥ 4,000 for competition posts (technique/orientation ≥ 3,000); (b) every top-20 team with a writeup has a real analysis paragraph, not a table row only; (c) a technique matrix exists; (d) every figure passes `figure-reviewer` with the added "readable in 10 s, shows the idea not a word list" criterion; (e) References complete. FAIL → the same agent fixes in place (prose expansion via bank/top-20 file, figure re-author via `figure-author`), re-gates, returns one line. Never pass children's raw returns upward.
