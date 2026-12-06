@@ -225,3 +225,27 @@ not public/private split.
 - 16th "Stupid lucrarea" use of the trick: inferred from team name only.
 - Matrix cells for ranks 1-4 rely on the bank's summaries; 1st's mean-prompt use is not stated in the bank (marked ?).
 - 14th's "OAIF" (online AI feedback) model details are not in the post.
+
+## Addendum 2026-12-06: every writeup below the top 20 (audit A-wave)
+
+Enumerated from all ~300 forum topics (`GetTopicListByForumId` sortBy TOP, paged) + leaderboard `writeUpForumTopicId`.
+Total: 29 solution posts from 26 teams (12 top-20 + Andrew Lapp pre-merge 494638 + Dipam 494348/494490 + 14 below).
+Ranks = API private.
+
+| Priv | Team | Score | Post | Key idea |
+|---|---|---|---|---|
+| 14 (team) | Andrew Lapp pre-merge | - | /discussion/494638 | 0.65 no mean prompt: iterated DPO (self-rewarding / OAIF, arXiv 2402.04792) with T5 SCS choosing chosen/rejected |
+| off board | Dipam Chakraborty | - | /discussion/494490 | UAT-found mean prompt with `lucrarea` "on its own", 0.68 alone |
+| 28 | Oleg Yaroshevskiy | 0.6680 | /discussion/494453 | T5-encoder metric learning + retrieval (0.63) + Mistral/Gemma-7b SFT (0.63) concatenated 0.66; text-type prefix +0.01 |
+| 42 | Ruslan Guseynov | 0.6642 | /discussion/494641 | Mistral-7B-Instruct-v0.2 SFT for prompt + text_type, slotted into 0.63 public mean-prompt template; Mixtral, PPO worse |
+| 57 | Taimo | 0.6620 | /discussion/494528 | Mistral v0.2 LoRA ~120k samples + mean prompt with top-3 tone words nearest T5(rewritten)-T5(original); spaCy for "using" |
+| 72 | team1 (s_shohei) | 0.6582 | /discussion/494499 | hill-climb add/remove/swap/replace words toward mean of 20k+ prompt embeddings; 0.65 mean prompt |
+| 90 | ahNET-70B (Ahmet Erdem) | 0.6556 | /discussion/494432 | Gemma-7b-it 6-word style description wrapped in public mean prompt + 4-bit Mistral prompt; no FT, no hack |
+| 91 | Rich Olson | 0.6556 | /discussion/494637 | few-shot Mistral completes fixed mean-prompt opening + fixed tail; ~20 variants 0.64-0.65 |
+| 110 | Team H (mipypf, moro) | 0.6510 | /discussion/495174 | mean prompt + Mistral few-shot (0.62) + Phi-2 SFT then PPO (ST5 cosine reward) + T5-base, concatenated |
+| 136 | Naut AI | 0.6480 | /discussion/494519, /discussion/494553 | single Gemma 7b-it prompt temp 0.7 (0.64); Rich Olson notebook with mean-prompt prefix (0.65) |
+| 160 | Vladislav Kolesov | 0.6445 | /discussion/496742 | Rich Olson notebook adapted to 0.63 mean prompt; seq2seq+retrieval 0.57 |
+| 175 | Sentient Plants (Kamil Baluk) | 0.6424 | /discussion/494411 | single simple Gemma prompt temp 0.2, 0.64 (0.69 with Khoi's suffix) |
+| 209 | neilus | 0.6385 | /discussion/494503 | Llama-2-13B-chat prompt engineering 0.59 -> 0.63; QLoRA 0.64 public / 0.63 private |
+| 703 | ISAKA Tsuyoshi | 0.6316 | /discussion/494382 (+ study log /494760) | two-stage few-shot + CoT, no mean prompt, no training |
+| 763 | SmarterBaby | 0.6287 | /discussion/494859 | spaCy word-vector substitution preserving POS |

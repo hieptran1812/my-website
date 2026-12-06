@@ -15,3 +15,5 @@ You own ONE existing post in `content/blog/machine-learning/learn-from-kaggle/<s
 **Final reply, one line:** `<slug> | PASS-unchanged` or `<slug> | words a→b | figs a→b (+new, re-authored) | writeups covered=N/N | gates: PASS | notes` or `BLOCKED: <reason>`.
 
 - **Re-authored figures go to NEW file numbers** (never overwrite an existing `<slug>-N.webp`): Cloudflare caches image paths for a year (immutable), so an overwritten path can keep serving the old figure.
+
+- **After the last audit batch:** refresh the writeup counts in `kaggle-llm-competitions-how-they-work` section 7 (12 entries still show "N of top 20" for posts audited later) and in the playbook if it quotes counts.
