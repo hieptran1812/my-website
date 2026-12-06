@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 23
+readTime: 27
 ---
 
 > **TL;DR.** The Konwinski Prize (December 2024 to July 2025) was SWE-bench with the answers not yet written: the private test was 120 GitHub issues opened *after* the submission deadline, so no model could have memorised them. A wrong patch cost exactly as much as a right one earned. The winner, Eduardo Rocha de Andrade (private 0.058242), resolved 9 issues, broke 2 and skipped 109: a 7.5% resolve rate at 82% precision. The decisive lever was **test-time compute spent on verification**: the model wrote its own reproduction test before touching the code, and a patch shipped only if that test flipped and the repo's own tests did not regress. The one lesson: when wrong answers are expensive, the system you are really building is a judge of its own work, and the best judge is something you can execute.
@@ -17,7 +17,7 @@ readTime: 23
 
 The strip above is the frame for every post in this series, with the decisive lever lit. Here it is test-time compute, but not the kind the AIMO winners spent on sampling more answers. The Konwinski winners spent their compute on *rejecting* answers. Every top-20 team skipped at least 107 of 120 issues, and what separated the podium from the rest was how they chose the 11 or 12 to keep.
 
-This post synthesises the writeups of the top 20 private finishers. Only seven published one (ranks 1, 2, 3, 4, 5, 8 and 15); the other thirteen are named as "no writeup", with their record decoded from the score and nothing invented about their method. If you are new to the series, start with [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work).
+This post synthesises every published solution. The competition's writeups tab lists exactly seven, and a sweep of the 175 forum topics found no other "Nth place" post: **7 writeups found, all covered**, every one of them from the top 20 (ranks 1, 2, 3, 4, 5, 8 and 15). Six of them are from the top 10 and each gets its own analysis and figure; the other thirteen top-20 teams are named as "no writeup", with their record decoded from the score and nothing invented about their method. If you are new to the series, start with [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work).
 
 ## 1. The task in 60 seconds
 
@@ -31,7 +31,7 @@ Internet is off. Each issue must finish within 30 minutes of being served. The n
 
 The **public** leaderboard ran on 71 historical issues, a count players worked out from the score decimals. Their real fixes could be scraped from GitHub, so everyone knew the public leaderboard leaked. The **private** set, the one that paid, was 120 new issues; the hosts had announced "approximately 150 to 200", and 120 is what the scores imply, consistent with the winner's own 9 + 2 + 109.
 
-The prize pool was USD 1,225,000: USD 50k, 20k, 10k, 10k and 10k for the top five, a further USD 50k at each of 30%, 40% and so on up to 90% for top-five teams reaching it, and USD 775,000 more for a first place above 90%. None of the thresholds was reached.
+The prize pool was USD 1,225,000, but only USD 100k (50k, 20k and three of 10k) was paid: the bonuses for resolving 30% to 90%, and USD 775,000 more for 90%, went unclaimed.
 
 ## 2. The metric, worked on a toy
 
@@ -41,7 +41,7 @@ $$
 \text{score} = \frac{a - b - c / 10{,}000}{a + b + c}, \qquad \text{score} = -1 \text{ if } a = 0 .
 $$
 
-Read it as a bet on every issue. A right patch earns one point, a wrong patch loses one, and a skip costs a ten-thousandth. The skip cost came in a metric revision on 2025-01-17, so that skipping everything no longer scores zero and so that, between two teams with the same right-minus-wrong, the one that attempted more ranks higher. The $a = 0$ rule means you cannot sit the competition out.
+Read it as a bet on every issue. A right patch earns one point, a wrong patch loses one, and a skip costs a ten-thousandth. The skip cost came in a metric revision on 2025-01-17 ([discussion 557133](https://www.kaggle.com/competitions/konwinski-prize/discussion/557133)), so that skipping everything no longer scores zero. The $a = 0$ rule means you cannot sit the competition out.
 
 ![Five strategies on 120 issues: skip all scores -1, attempt all at 25% scores -0.5, 15 right and 15 wrong about zero, one sure fix +0.008234, the winner +0.058242](/imgs/blogs/kaggle-konwinski-prize-solutions-3.webp)
 
@@ -57,7 +57,7 @@ Because the denominator is fixed at 120 for every private entry and the skip ter
 
 One decode worked through, for 2nd place, Camaro, displayed as 0.016576. Truncation means the true score lies in $[0.016576, 0.016577)$; multiply by 120 and the numerator $a - b - c/10{,}000$ lies in $[1.98912, 1.98924)$. The skip term is at most 0.012, so $a - b$ must be 2, and the deficit below 2 gives $c/10{,}000 \in (0.01076, 0.01088]$, so $c = 108$. Then $a + b = 12$ and $a - b = 2$ give $a = 7$, $b = 5$. Forward check: $(7 - 5 - 0.0108)/120 = 0.0165766...$, which truncates to 0.016576. Rounding would display 0.016577, and no integer triple rounds to 0.016576, which is why truncation is the rule that fits.
 
-This corrects the research bank behind this series, which first read the 0.0165x scores as "about 2 right and 0 wrong"; that record would display 0.016568. Ranks 2 and 3 were in fact **7 right, 5 wrong** and **6 right, 4 wrong**, aggressive records rather than cautious ones. The triples for ranks 2, 3 and 5 to 20 are derived, not confirmed by those teams.
+A 2 right, 0 wrong record would display 0.016568, so ranks 2 and 3 were in fact **7 right, 5 wrong** and **6 right, 4 wrong**, aggressive records rather than cautious ones. The triples for ranks 2, 3 and 5 to 20 are derived, not confirmed by those teams.
 
 ```python
 # Illustrative toy, not any team's code: the K Prize metric, the leaderboard
@@ -107,15 +107,15 @@ The host's summary was blunt: the winner resolved about 8% of the new issues (9 
 
 ![Four 120-cell grids for the top four: 9 and 2, 7 and 5, 6 and 4, 4 and 2 right and wrong, everything else skipped](/imgs/blogs/kaggle-konwinski-prize-solutions-6.webp)
 
-**First, nothing to remember.** A benchmark built from old GitHub issues is built from text that may sit in pretraining data: the issue, its discussion, sometimes the merged fix, and certainly the surrounding code. The forecasting phase removed that by construction; the issues did not exist when the models were frozen. (See [decontamination and benchmark leakage](/blog/machine-learning/training-data/decontamination-and-benchmark-leakage).) Eduardo's writeup gives an indirect symptom: his small model understood the fix but kept failing on imports and on how to use the repo's classes, until he fed it import lines and class skeletons. His lesson is to give small models the repository context that frontier models seem to have memorised.
+**First, nothing to remember.** Old GitHub issues, their discussions and sometimes their fixes may sit in pretraining data. The forecasting phase removed that by construction: the issues did not exist when the models were frozen. (See [decontamination and benchmark leakage](/blog/machine-learning/training-data/decontamination-and-benchmark-leakage).) Eduardo's small model understood fixes but failed on imports and class usage until he fed it import lines and class skeletons.
 
-**Second, a small model on small hardware.** The L4 box holds a 32B model comfortably and a 70B model only quantised. Eduardo developed on a single RTX 4090 with about 8k tokens of context, Camaro on two rented RTX 3090s. Thirty minutes per issue leaves little room for long agent loops.
+**Second, a small model on small hardware.** The L4 box holds a 32B model comfortably and a 70B model only quantised; Eduardo developed on one RTX 4090 with about 8k tokens of context. Thirty minutes per issue leaves little room for agent loops.
 
 **Third, the metric caps the resolve rate on purpose.** The grids above are the key picture. The winner's precision on attempted issues was 9 of 11, about 82%; his resolve rate was 7.5% because he attempted only 11. SWE-bench's "% resolved" has no penalty for a wrong patch, so a system there should attempt everything. The K Prize number answers the question a maintainer cares about: of the PRs you open, how many should I merge?
 
-**Fourth, real issues are messier than curated ones.** Camaro said SWE-bench, especially the Verified subset, is easier and cleaner than the K Prize public set, which had higher skip and failure rates and "more noisy instances". Tong Hui Kang, author of the most-used starter notebook, could not pass some example tests himself because the required fix included changes the issue never mentioned.
+**Fourth, real issues are messier than curated ones.** Camaro said SWE-bench, especially the Verified subset, is easier and cleaner than the K Prize public set, which had higher skip and failure rates and "more noisy instances". Tong Hui Kang found example fixes that required changes the issue never mentioned.
 
-**Fifth, almost no reliable validation.** The 71 public issues were leaky and tiny, and six training instances came with the competition. The largest external set, about 6,400 GitHub issues from Nebius, had a different distribution. Camaro validated on SWE-bench Verified and warned that about half of it is Django, so local scores are easy to over-fit. His same code scored 0.0703 (7 right, 2 wrong) and ${-0.0142}$ (4 right, 5 wrong) on the public set in two runs.
+**Fifth, almost no reliable validation.** The 71 public issues were leaky and tiny, six training instances came with the competition, and Nebius's 6,400 external issues had a different distribution. Camaro validated on SWE-bench Verified and warned that about half of it is Django, so local scores are easy to over-fit. His same code scored 0.0703 (7 right, 2 wrong) and ${-0.0142}$ (4 right, 5 wrong) on the public set in two runs.
 
 ## 4. Top-20 scorecard
 
@@ -148,13 +148,13 @@ Ranks 6 and 7, 9 and 10, 12 to 15 and 16 to 19 share identical scores and record
 
 ## 5. The top-20 landscape
 
-![Technique matrix: seven writeups as columns, thirteen no-writeup teams as question marks, technique rows with N of 7 counts](/imgs/blogs/kaggle-konwinski-prize-solutions-5.webp)
+![Technique matrix: seven writeups as columns plus thirteen no-writeup teams as question marks, fourteen technique rows each with its N of 7 count](/imgs/blogs/kaggle-konwinski-prize-solutions-16.webp)
 
 With 7 writeups of 20, every count below is out of 7, recounted from the matrix cells.
 
-**Table stakes.** All 7 had an explicit skip rule, and every top-20 team skipped at least 107 issues. Six of 7 generated several candidate patches per issue (the 8th-place writeup does not say). All ran open models between 14B and 70B parameters. And 0 of 7 used an agent loop in the final: the field converged on fixed Agentless-style pipelines (localise, repair, validate), not on agents that act and observe.
+**Table stakes.** All 7 had an explicit skip rule, and every top-20 team skipped at least 107 issues. Six of 7 generated several candidate patches per issue (the 8th-place writeup does not say). And 0 of 7 used an agent loop in the final: the field converged on fixed localise, repair, validate pipelines.
 
-**Two lineages.** Five of 7 built on Tong Hui Kang's public Select-Patch-Verify notebook: an LLM picks files and lines, writes several diffs, and an LLM verifier answers yes or no. The top two did not: Eduardo forked Agentless 1.5 and Camaro wrote his own Agentless-style pipeline, both with Qwen2.5-Coder-32B. Three of 7 used a DeepSeek-R1-Distill reasoning model (ranks 3, 5 and 15).
+**Two lineages.** Five of 7 built on Tong Hui Kang's public Select-Patch-Verify notebook: an LLM picks files and lines, writes several diffs, and an LLM verifier answers yes or no. The top two did not: Eduardo forked Agentless 1.5 and Camaro wrote his own Agentless-style pipeline, both with Qwen2.5-Coder-32B. Three of 7 used a DeepSeek-R1-Distill model.
 
 **What separated the top: executable verification.** Three of 7 had the model write a reproduction test and then *ran* it: ranks 1, 2 and 4. Two of 7, ranks 1 and 2, also ran the repository's pass-to-pass tests. Everyone else accepted a patch on an LLM's yes, on the first patch that applied, or on a heuristic. An LLM judging its own patch is a second sample from the distribution that wrote it; a test that fails before the patch and passes after it is evidence from outside the model. The winner had 9 right; nobody else had more than 7.
 
@@ -183,7 +183,7 @@ A maintainer triaging an issue does two things. First, reproduce it: if you cann
 
 **Reproduction tests first.** The model writes 5 candidate tests per issue with different context: one with example imports plus the relevant classes and functions, one with imports only, and three with none, as in the original Agentless. One is greedy, the rest sampled. Context is found in two stages: the model picks relevant unit-test files, then sees their skeletons and picks what to inspect. A test counts only if it prints exactly "Issue reproduced"; one that also prints "Other issues" is discarded. If none of the 5 reproduces, 5 more are generated at higher temperature; if none of 10 does, the issue is skipped.
 
-**Localisation.** Files, then classes and functions, then line-level edit locations. The repository structure is parsed once and reused, saving 5 to 20 seconds per step.
+**Localisation.** Files, then classes and functions, then line-level edit locations. The repository structure is parsed once and reused.
 
 **Repair.** Four samples per edit location (1 greedy, 3 sampled), 8 candidates in all, written in **SEARCH/REPLACE** format: the model quotes old and new lines, and code converts them into a git diff. Asking a small model for a unified diff directly gave far fewer valid patches.
 
@@ -231,15 +231,21 @@ In the toy, the greedy patch applies but flips no reproduction test, `s1` does n
 
 ### Why it held up on new data
 
-Eduardo's public resubmissions scored between 0.056 and 0.098, and a forum comment from Giba places him first on both leaderboards. He said he spent his last two weeks not on raising his best public score but on making the result consistent across seeds. What he thinks mattered: requiring **both** F2P and P2P tests; **greedy or very low temperature at almost every step**, with a few higher-temperature samples for diversity; **varying the context per sample**, because the best amount varied a lot by issue; and a faster pipeline that bought more samples. He tried two LLMs, one per GPU, ensembled, but could not make it work: every reasoning model he tried was slow and did not beat Qwen2.5-Coder-32B.
+Eduardo's public resubmissions scored between 0.056 and 0.098, and a forum comment from Giba places him first on both leaderboards. He said he spent his last two weeks not on raising his best public score but on making the result consistent across seeds. What he thinks mattered: requiring **both** F2P and P2P tests; **greedy or very low temperature at almost every step**, with a few higher-temperature samples for diversity; **varying the context per sample**, because the best amount varied a lot by issue; and a faster pipeline that bought more samples. A two-model ensemble across GPUs did not work, and no reasoning model he tried beat Qwen2.5-Coder-32B.
 
 ## 7. Second and third in depth
 
 ### 2nd: Camaro, an Agentless pipeline built by hand
 
-Camaro worked for about three months. An LLM first judges whether an issue is solvable, to skip early; Qwen was cautious and Gemini overconfident, and he chose a lenient setting. Then file localisation (pick 5 Python files; more candidates, a second pass and embeddings did not help), then extraction of the relevant parts. The step he calls most important is **reproduction-test generation**, with few-shot examples and syntax errors fed back. Repair is done as function-calling edits (path, old string, new string) with up to 5 retries. A final verifier checks test logic, resolution and regressions; he warns that a verifier set too strict rejects everything.
+Camaro worked for about three months on six steps, pictured below: an LLM solvability judge (Qwen was cautious, Gemini overconfident; he chose a lenient setting), file localisation (5 Python files; more candidates, a second pass and embeddings did not help), extraction of the relevant parts, **reproduction-test generation**, the step he calls most important, repair as function-calling edits with up to 5 retries, and a final verifier of test logic, resolution and regressions.
 
-The model is Qwen2.5-Coder-32B served by [vLLM](/blog/machine-learning/inference-frameworks/vllm-inference) with JSON-schema [structured outputs](/blog/machine-learning/inference-engineering/structured-output-in-production-streaming-json-and-tool-calls), chosen over Qwen2.5-72B, QwQ-32B and DeepSeek-R1 for stability and speed. He tuned 44 prompt variants across the 6 steps by comparing outputs from several chat assistants, an "LLM consortium". He tracked a "good_test_rate", the share of generated tests that reproduce the issue and are fixed by the gold patch, and found that improving a stage metric did not always improve the final score. His decoded 7 right and 5 wrong is 58% precision, not far above the 50% break-even: his gates let through more wrong patches than Eduardo's did.
+The model is Qwen2.5-Coder-32B served by [vLLM](/blog/machine-learning/inference-frameworks/vllm-inference) with JSON-schema [structured outputs](/blog/machine-learning/inference-engineering/structured-output-in-production-streaming-json-and-tool-calls), chosen over Qwen2.5-72B, QwQ-32B and DeepSeek-R1 for stability and speed. He tuned 44 prompt variants across the 6 steps by comparing several chat assistants' outputs. He tracked a "good_test_rate", the share of generated tests that reproduce the issue and are fixed by the gold patch, and found that improving a stage metric did not always improve the final score. His decoded 7 right and 5 wrong is 58% precision, not far above the 50% break-even: his gates let through more wrong patches than Eduardo's did.
+
+![Camaro's six steps for one issue, each with its own exit: solvability judge, pick 5 files, extract parts, reproduction test, old/new-string repair with 5 retries, verifier](/imgs/blogs/kaggle-konwinski-prize-solutions-9.webp)
+
+**Why it fit here.** Camaro arrived at the same answer as the winner by a different road: he never forked Agentless, he rebuilt its shape (localise, reproduce, repair, validate) step by step and measured each step. The function-calling edit format is the important engineering choice. Asking the model to fill a JSON object with a path, the exact old string and the new string means the code, not the model, owns the diff syntax, so a 32B model rarely emits a patch that fails to apply. He developed on two rented RTX 3090s, so every prompt had to work on a model that fits the competition box, and he picked Qwen2.5-Coder-32B because it was the most stable at producing valid structured output, not because it was the strongest reasoner.
+
+**What it bought, and what it cost.** Seven resolved issues, second only to the winner's nine. His ten late public submissions averaged 0.052 and ranged from 0.028 to 0.070, which is the honest measure of his system: a strong patcher with a noisy gate. The difference from first place is visible in the record. Eduardo's gate demanded that a repo test *and* a reproduction test agree; Camaro's final verifier was an LLM pass over the test logic, lenient by design because a strict one rejected everything. Five wrong patches is the price of that leniency.
 
 ### 3rd: akami, a classifier that says "too hard"
 
@@ -247,31 +253,61 @@ akami (akiyama, sakami and kami) kept the Select-Patch-Verify pipeline and loade
 
 The rest is lean: six parallel search queries at temperature 0.6, each matching line taken with 12 lines either side, 6 patches per search result, and a patch must pass an LLM yes/no check, parse as a unified diff and survive a `patch` dry run. The only top-20 fine-tuning was of the abstention policy, not the patcher. Their verdict: "it was just luck that we ended up in 3rd place."
 
+![P(easy) axis with a threshold at 0.5: issues to the left skipped, to the right attempted; the LoRA classifier trained on SWE-bench Verified's three time buckets](/imgs/blogs/kaggle-konwinski-prize-solutions-10.webp)
+
+**Why it fit here.** The metric rewards knowing which issues to leave alone, and SWE-bench Verified ships exactly the label you would want for that: a human estimate of how long the fix takes. The bet is that an issue a person fixes in under fifteen minutes is also one a 70B distill can localise with a grep and patch in one place. Putting the classifier on the same base model as a LoRA adapter is the compute trick: the 70B weights load once onto the four L4s and serve the classifier, the query writer, the patcher and the verifier.
+
+**What it bought.** A decoded 6 right and 4 wrong, 60% precision, on a pipeline whose acceptance check was an LLM's yes plus two syntax checks. The gate cut the number of attempts to ten, which is what kept the record positive. Their own conclusion is the right one: a difficulty prior chooses *which* issues to try, but it cannot catch a wrong patch on an issue that only looked easy. Their writeup says it would have been better to also avoid submitting inappropriate patches, which is the thing ranks 1, 2 and 4 did with executed tests.
+
 ## 8. Ranks 4 to 20, by approach family
 
-### Family A: the starter notebook plus executable tests (4)
+The four remaining writeups all built on Tong Hui Kang's Select-Patch-Verify starter and each changed one thing: a natural ablation set, scored on the same 120 issues.
 
-**Genxxsky (4th, 4 right, 2 wrong, confirmed).** Built on the Select-Patch-Verify starter and on the decoder thread, and decoded both of his own submissions. For each candidate patch, the model writes a pytest file with `test_before_patch` (passes before the fix, fails after) and `test_after_patch` (the reverse). Code search uses tree-sitter to return the whole enclosing function or class around each match. His other final strategy, more patches picked by a multi-factor evaluation, scored 2 right and 3 wrong on private. The lean, tested one was slightly negative on public (1 right, 1 wrong) and 4th on private.
+### Family A: the starter notebook plus executable tests (4th)
 
-### Family B: deterministic localisation and a hard skip (5)
+**What he did.** Genxxsky (4 right, 2 wrong, confirmed) kept the starter's select, patch and verify steps and added a fourth: for each candidate patch the model writes a pytest file with two functions. `test_before_patch` should pass on the unpatched code and fail once the fix is in; `test_after_patch` is the reverse. The patch ships only if both flip the way they should. His writeup shows the pair for an astroid issue in which formatting a `None` value with the format spec `.1f` raised a `TypeError`.
 
-**Kenj (5th, 4 right, 3 wrong).** Joined late. He skipped every issue without an error traceback, because only then could he find the right edit location; from public probing he estimated more than 6 and fewer than 11 public issues had one. A **regex traceback parser** replaced the starter's LLM keyword search, which invented phrases. Patches come from DeepSeek-R1-Distill-Qwen-14B, 8 per issue, in SEARCH/REPLACE format ("git conflict markers"), applied to a scratch git repo and turned into a diff with `git diff`. Selection is the first valid patch; no tests run.
+![2x2 grid: test_before_patch passes on unpatched code and fails on patched; test_after_patch the reverse; beside it the lean tested strategy at 4 right 2 wrong versus the many-patch strategy at 2 right 3 wrong](/imgs/blogs/kaggle-konwinski-prize-solutions-11.webp)
 
-### Family C: choose the model by its error ratio (8)
+**How it was built.** Selection uses tree-sitter: a search hit on line 4778 returns the whole enclosing class and method with line numbers, not a fixed window, so the model sees the function it is editing. The patcher writes diffs, an LLM self-check runs, then the generated tests run. Parallel processing, caching and early stopping kept it inside the time limit. The model is not named in the writeup.
 
-**yuanzhe zhou, "first lucky gold!" (8th, 2 right, 1 wrong).** He calls the approach "statistical arbitrage". Keyword filters on patches helped only marginally. The breakthrough was noticing that one set of model weights failed on many issues but had a notably high right-to-wrong ratio on those it answered, and building the submission around it. Model names are not given. Pick the system by precision, not recall.
+**Why it worked here, and what it bought.** The test pair is a cheap reproduction test: one file per candidate, no environment rebuild beyond what the sandbox already offered. It turns the verifier from an opinion into an observation. The clean evidence is his own ablation. His other final submission, Select-Patch-Verify-Choose, spent more tokens on more patches and picked one by a multi-factor score; it went 2 right and 3 wrong on private. The lean, tested variant went 4 and 2, and it had been slightly *negative* on public (1 right, 1 wrong, against 2 and 2 for Choose). He selected it anyway. He notes that a late refactor applied changes unevenly across the two, so it is one data point, but it points the same way as the top two.
 
-### Family D: gates tuned on the public set (15)
+### Family B: deterministic localisation and a hard skip (5th)
 
-**GraphNINJAs (15th, 2 right, 2 wrong; public 4th with 4 right, 0 wrong).** The most engineered writeup: code review, 12 modules, 98 tests, 80% coverage. Select-Patch-Verify version 94 with DeepSeek-R1-Distill-Qwen-32B-AWQ, and selection by **edit distance**: drop patches over 1,000 characters, then pick the one with the smallest summed edit distance to all others. A hypergeometric simulation told them an odd number of attempts beats the adjacent even number, because even counts allow 2 to 2 ties. Their gates, tuned on the 71 public issues, kept problem statements between 1,802 and 3,400 characters and repos with at most 388 files. They scored 4 and 0 on public, then 2 and 2 on 120 new issues: exactly the tie their simulation warned against.
+**What he did.** Kenj (4 right, 3 wrong) joined late and made two changes to the starter. First, localisation: the starter asks the LLM to propose search keywords, and it invented phrases or picked generic ones. He replaced it with a regex parser that reads the error traceback in the issue, maps each frame's path onto the repo copy, and returns the exact code lines. Second, the skip rule: an issue with no traceback is skipped, because in his tests only a traceback let him find the right place to edit. From public probing he estimated that more than 6 and fewer than 11 of the 71 public issues had one.
+
+![A real pylint/astroid traceback on the left; the regex parser maps its two frames to node_classes.py and the two failing lines; no traceback means skip](/imgs/blogs/kaggle-konwinski-prize-solutions-12.webp)
+
+**How it was built.** DeepSeek-R1-Distill-Qwen-14B writes 8 candidate fixes per issue in SEARCH/REPLACE form (he calls it git conflict markers). Each is applied to a scratch git repo, committed, and `git diff` produces the patch. The first valid patch is submitted: no tests, no evaluation, no environment setup. The 32B distill did not beat the 14B in his tests, and checking a diff's added and removed line counts did not help.
+
+**What it bought.** The narrowest pipeline in the top 10 attempted seven issues and resolved four. The traceback rule is a skip gate and a localiser in one: when the trace names the file and line the model edits the right place, and when there is no trace the team never pays for a guess. With no execution step, three wrong patches got through, 57% precision. The idea that transfers is the gate's *source*: a signal you can parse deterministically from the input beats an LLM's estimate of its own difficulty.
+
+### One technique three teams found: quote the code, let git write the diff
+
+![A SEARCH/REPLACE block applied to a scratch repo copy, committed, and git diff emitting a valid unified diff; asking a small model for the diff directly gives far fewer valid patches](/imgs/blogs/kaggle-konwinski-prize-solutions-14.webp)
+
+Ranks 1, 2 and 5 arrived at the same edit format independently. A unified diff carries line numbers, hunk headers and exact context counts; a small model gets one of those wrong often enough that the patch will not apply, and on this metric an unappliable patch is a wasted attempt. Quoting the old code and writing the new code is a task the model is good at; computing the diff is a task `git` is perfect at. Eduardo reports far more valid patches this way, Kenj says the format "makes most of the patches valid", and Camaro got the same effect with JSON old and new strings.
+
+### Family C: choose the model by its error ratio (8th)
+
+**What he did.** yuanzhe zhou, "first lucky gold!" (2 right, 1 wrong), joined late and spent his time on filtering, not solving, which he calls "statistical arbitrage" over issues of uneven difficulty. Keyword filters, such as dropping patches whose output mentioned "error", helped only marginally.
+
+![Illustrative scatter of model weight configurations: issues answered against right-to-wrong ratio; the chosen one answers few but is right far more often than wrong](/imgs/blogs/kaggle-konwinski-prize-solutions-13.webp)
+
+**How it was built, and what it bought.** He compared the starter pipeline across several model weight configurations and found one that failed on many issues but kept a notably high right-to-wrong ratio on those it did answer. He built the final submission around that model's predictions; both of his selected submissions using this logic reached gold. The writeup names no models and gives no counts, so the scatter above is illustrative. The lesson is the cleanest statement of the metric in any writeup: pick the system by its precision, and treat low coverage as a feature.
+
+### Family D: gates tuned on the public set (15th)
+
+**GraphNINJAs (15th, 2 right, 2 wrong; public 4th with 4 right, 0 wrong).** The most engineered writeup (12 modules, 98 tests). Select-Patch-Verify version 94 with DeepSeek-R1-Distill-Qwen-32B-AWQ (the unquantised model did worse, and QwQ-32B disappointed), temperatures 0.6, 0.6 and 0.0 for reading, patching and verifying, and selection by **edit distance**: drop patches over 1,000 characters, then pick the one with the smallest summed edit distance to all others, the "most average" patch. That one change turned an early submission scoring -1 into a valid score.
+
+![Left: candidate patches with the medoid chosen after dropping long ones; right: the length and file-count gates tuned on 71 public issues, and the 2 to 2 tie that followed on private](/imgs/blogs/kaggle-konwinski-prize-solutions-15.webp)
+
+A hypergeometric simulation told them an odd number of attempts beats the adjacent even number, because even counts allow 2 to 2 ties; they planned 3 attempts, then moved to 5. Their gates, tuned on the 71 public issues, kept problem statements between 1,802 and 3,400 characters and repos with at most 388 files. They scored 4 and 0 on public, then 2 and 2 on 120 new issues: exactly the tie their simulation warned against. They note themselves that a curated private set could invalidate length-based skipping.
 
 ### No writeup (6, 7, 9 to 14, 16 to 20)
 
-Thirteen teams published nothing, and a sweep of all 182 forum topics found no posts by any member. Two of their records are instructive. Myles and Trevor (11th) resolved 4 issues, as many as 4th and 5th place, and broke 4. Chew Kok Wah (20th) resolved 6 and broke 7.
-
-### The best contrasting entries
-
-**GraphNINJAs** is the cleanest case of tuning abstention rules on a tiny, leaky public set. **Genxxsky's** two strategies are the cleanest ablation: same author, same base, and the leaner, test-gated variant won on the only set that mattered.
+Thirteen teams published nothing, and no member posted in the forum. Two records are instructive. Myles and Trevor (11th) resolved 4 issues, as many as 4th and 5th place, and broke 4. Chew Kok Wah (20th) resolved 6 and broke 7.
 
 ## 9. What the forum taught everyone
 
@@ -279,11 +315,10 @@ Thirteen teams published nothing, and a sweep of all 182 forum topics found no p
 
 With 1 to 9 right answers out of 120 and a symmetric penalty, one issue moves a team many places; 3rd place called their result luck, and Eduardo wrote that luck would play a significant role. A few threads shaped the field:
 
-- **Tong Hui Kang's Select-Patch-Verify starter** (discussion 553294) was the base of ranks 3, 4, 5, 8 and 15. His thread on the first notebook not scoring -1 (discussion 561695) showed what naive attempting costs: 1 right, 37 wrong, 33 skipped, for $(1 - 37 - 0.0033)/71 = -0.507$.
+- **Tong Hui Kang's Select-Patch-Verify starter** was the base of ranks 3, 4, 5, 8 and 15. His first notebook not scoring -1 (discussion 561695) showed what naive attempting costs: 1 right, 37 wrong, 33 skipped, for $(1 - 37 - 0.0033)/71 = -0.507$.
 - **The leaderboard decoder** (discussion 557148) turned every score into a record; Geremie Yeo's thread established the 71-issue public set (discussion 557158).
-- **The metric fix** (discussion 557133) and the upgrade that let submissions run unit tests inside the sandbox (discussion 552449). The winning approach depends on the latter.
-- **Nebius's 80,036 SWE-agent trajectories and 6,411 GitHub issues** (discussion 552605): the largest external source, yet none of the seven writeups reports fine-tuning a patcher on it.
-- **"How random is your submission?"** (discussion 568626), Camaro's thread with the 7/2 versus 4/5 result from the same code.
+- **The sandbox upgrade** that let submissions run unit tests (discussion 552449), on which the winning approach depends.
+- **Nebius's 80,036 SWE-agent trajectories and 6,411 issues** (discussion 552605): no writeup reports fine-tuning a patcher on them.
 
 ## 10. What did not work
 
@@ -299,7 +334,6 @@ With 1 to 9 right answers out of 120 and a symmetric penalty, one issue moves a 
 | Diff line-count checks; R1-Distill-Qwen-32B over 14B | Kenj | No gain |
 | Keyword filters on patches | yuanzhe zhou | Marginal |
 | An "unsure" third verifier label | GraphNINJAs | No significant difference |
-| Many-patch "Choose" strategy | Genxxsky | 2 right, 3 wrong, versus 4 and 2 for the lean one |
 
 The pattern: every idea that added generation without adding *evidence* failed.
 
@@ -307,18 +341,10 @@ The pattern: every idea that added generation without adding *evidence* failed.
 
 1. **When a wrong answer costs as much as a right one earns, build a selective classifier first.** Break-even precision is 50%, and Eduardo's "no reproducing test, no attempt", akami's LoRA gate and Kenj's traceback rule were each worth more than any change to the patcher.
 2. **Make the model write a test before the fix.** The reproduction test is both the skip signal and the verifier; ranks 1, 2 and 4 executed tests, ranks 3, 5, 8 and 15 did not. The same idea underlies [repeated sampling](/blog/machine-learning/scaling-laws/repeated-sampling-scaling-laws): more samples help only when something can pick the right one.
-3. **Ask small models for SEARCH/REPLACE edits, never raw unified diffs.** Ranks 1, 2 and 5 say so independently.
-4. **Give small models the context large ones memorised.** On a contamination-free set you cannot count on the model having seen the repo.
-5. **Do not tune abstention thresholds on a tiny public set.** Tune for stability across seeds, as the winner did.
-6. **Track stage metrics, optimise the end metric.** Camaro's stage recall rose without the score following, the point our post on [evaluating agent trajectories](/blog/machine-learning/ai-agent/evaluating-agent-trajectories-beyond-final-answer) makes from the other side.
-
-### If you enter a competition like this
-
-- Decode the leaderboard on day one: with a fixed denominator and a tie-break term, every score is a confusion matrix.
-- Write down your break-even precision and measure your system's precision before you tune recall.
-- Put an executable check between generation and submission; LLM self-verification is a weak substitute.
-- Use greedy decoding for steps that must be right; spend sampling diversity on candidates the verifier will filter.
-- Expect a contamination-free private set to be harder than any public benchmark you validate on.
+3. **Ask small models for SEARCH/REPLACE edits and give them the context large ones memorised.** Ranks 1, 2 and 5 found the first independently; Eduardo the second.
+4. **Do not tune abstention thresholds on a tiny public set.** Tune for stability across seeds, as the winner did.
+5. **Track stage metrics, optimise the end metric.** Camaro's stage recall rose without the score following, the point our post on [evaluating agent trajectories](/blog/machine-learning/ai-agent/evaluating-agent-trajectories-beyond-final-answer) makes from the other side.
+6. **Decode the leaderboard on day one.** With a fixed denominator and a tie-break term, every score is a confusion matrix, and your precision is the number to watch.
 
 Related: [AIMO Progress Prize 2](/blog/machine-learning/learn-from-kaggle/aimo-progress-prize-2-published-solutions), [AIMO 3](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-3-solutions), [ARC Prize 2024](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2024-solutions), [ARC Prize 2025](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions) and [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions).
 
@@ -327,6 +353,8 @@ Related: [AIMO Progress Prize 2](/blog/machine-learning/learn-from-kaggle/aimo-p
 **Competition**
 
 - [Konwinski Prize, overview](https://www.kaggle.com/competitions/konwinski-prize)
+- [Writeups tab (7 published writeups)](https://www.kaggle.com/competitions/konwinski-prize/writeups)
+- [Select-Patch-Verify starter thread (553294)](https://www.kaggle.com/competitions/konwinski-prize/discussion/553294)
 - [Leaderboard decoder (557148)](https://www.kaggle.com/competitions/konwinski-prize/discussion/557148)
 - [Public set has 71 instances (557158)](https://www.kaggle.com/competitions/konwinski-prize/discussion/557158)
 - [Metric update and rescore (557133)](https://www.kaggle.com/competitions/konwinski-prize/discussion/557133)
