@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 22
+readTime: 27
 ---
 
 > **TL;DR.** Winner: **tascj, solo, private MAP@3 0.94919**, 14th on the public leaderboard, with exactly **one submission** in three months. Decisive lever: **model fit.** He fully fine-tuned Qwen3-32B and GLM-Z1-32B as "suffix classifiers" that score only the 8 to 12 labels a question can take, then ran 32B models on two T4s with INT8 kernels and layer-by-layer weight streaming. The lesson: when labels are noisy and the top 20 sit inside 0.00171 of each other, the team with a validation signal it can trust beats the teams chasing the public leaderboard. Every top-20 writeup that named a backbone used a Qwen-family model; what separated the very top was scoring only the question's candidate labels and spending systems work to afford 32B.
@@ -230,6 +230,8 @@ About **65 minutes** for 16,000 rows; prefix caching, never implemented, could h
 
 2nd on both leaderboards. Their framing: an easy classification scored by a ranking metric, so labels are ambiguous and the job is to **denoise**.
 
+![2nd place: a hard one-hot label versus a soft label averaged from four teachers](/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-9.webp)
+
 HZM's best private single model took four steps. Commercial LLMs (GPT-4, GPT-5, Claude Sonnet, Gemini, Seed, Doubao) wrote **80k** explanations for the 30-plus thin labels, each prompted with contrastive examples of the same misconception on the same and a different problem, under both `True_` and `False_`. Four teachers (Phi-4-reasoning-14B, Qwen3-32B, Mistral-12B, Qwen2.5-72B) trained on train.csv labelled that data, and their 5-fold out-of-fold averages became soft labels for the real rows. Qwen3-14B then trained with a modified TRL `SFTTrainer`: generation loss on the hard label letter plus cross-entropy between option-token logits and the soft label, over all 65 options lettered A to BM. Fold-0 CV 0.955, public 0.950, private 0.946. New to soft targets? Start with [knowledge distillation fundamentals](/blog/machine-learning/edge-ai/knowledge-distillation-fundamentals).
 
 Baiph merged to 37 classes, had DeepSeek write a one-line description of every misconception as lettered options, and showed the question's four choices. A nuance the summaries miss: his table puts the three models trained on the 80k synthetic data in "submission 2" and his non-synthetic members in "submission 1 (best)"; the team writes that extra data plus distillation helped single models "but there is no benefit after fusion". The final fusion was four 37-class and four 65-class models at equal weight, all cast as multiple-choice generation so vLLM could serve them in time.
@@ -248,37 +250,103 @@ Baiph merged to 37 classes, had DeepSeek write a one-line description of every m
 | Qwen2.5-72B-GPTQ with EMA | n/a | 0.950 | **0.948** | 190 min |
 | Qwen2.5-32B-AWQ, no choices in prompt | 0.9474 | 0.945 | 0.941 | 60 min |
 
+![3rd place: private score against inference minutes from 14B to 72B](/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-10.webp)
+
 The 72B was merged, GPTQ-quantised and CPU-offloaded, and only low top-1-probability rows went to it, cutting its time to about an hour. The EMA 72B was the best private single model and was left out because its public score looked weaker: the public-LB trap the winner avoided.
 
-## 8. Ranks 4 to 20, grouped by approach
+## 8. Ranks 4 to 10, one by one
 
-### Family A: score each candidate separately (4th, 13th)
+For each team: what they built, how it ran, why it fit this data, and what it bought. All seven finished within 0.00034 of each other on private, so "what it bought" is the team's own ablation, not a ranking argument.
 
-**4th, THLUO (solo).** A pointwise **reranker** borrowed from the Eedi 1st place: one candidate per prompt, "Does this diagnosis is correct? (Yes/No)", all 4 to 6 candidates of a row in one batch with cross-entropy over their Yes logits. The distinguishing idea was **prompt_v2**, up to 6 real explanations for *every* candidate inside the prompt: CV 0.9480 to 0.9493, but inference from 40 minutes to 4 hours. His best single model (Qwen3-Reranker-8B distilled from Qwen2.5-Math-72B, 2 epochs, full data) scored 0.95120 public and 0.94873 private, above his final blend (0.94835), because the Qwen3-32B-AWQ partner scored only 0.94655 private. See [reranker models](/blog/machine-learning/large-language-model/reranker-models-training-finetuning-case-studies) for pointwise versus listwise.
+### 4th: THLUO, a pointwise reranker that reads examples
 
-**13th, iws (solo, public 3rd).** Two Qwen3-14B-Base classifiers plus four **listwise** CausalLMs (Qwen3-32B and Qwen2.5-72B) that pick a numbered option from the question's shuffled targets; the 72B's `intermediate_size` was padded from 29568 to 29696 so vLLM tensor parallelism works. Models were chosen on **held-out synthetic data**, because on public "nearly any combination yielded similar scores"; relying on public "would likely have cost us the medal". He kept gold by 0.00002.
+**What.** A solo entry built around one strong single model: a **pointwise Yes/No reranker**, borrowed from the Eedi 1st place, that judges one candidate diagnosis at a time.
 
-### Family B: label-token CausalLMs and synthetic data (7th, 8th, 9th)
+![4th place: the prompt_v2 ladder](/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-11.webp)
 
-**7th, S T I T Y (5 members).** Cross-entropy on label-token logits scores like a classifier head but serves at vLLM speed. Of ~200,000 GPT-4.1 and GPT-5-mini explanations, ~50,000 were used unfiltered, with a Qwen2.5-32B trained on real data supplying soft labels rather than trusting the synthetic ones. Gain: +0.002 to +0.005 LB on a Gemma2-9B baseline, mixed elsewhere.
+**How.** Labels were cut from 65 to 37 by rule, then to the 4 to 6 candidates each question shows in train. Each prompt holds one candidate and asks "Does this diagnosis is correct? (Yes/No)"; all candidates of a row share a batch, with cross-entropy over their Yes logits. The distinguishing idea, **prompt_v2**, puts up to 6 real explanations for *every* candidate into the prompt. Backbone Qwen3-Reranker-8B, distilled from Qwen2.5-Math-72B, served with vLLM; the QuestionId 31778 rows were fixed in train.
 
-**8th, Takashi Someya (solo).** Reconstructed the hidden a to d options from student explanations and rewrote questions as "Which number is the greatest? (a) 6 (b) 6.2 (c) 6.079 (d) 6.0001", so the model can see the distractors. Labels became single-token symbols; ~30,000 gpt-5 and o3 rows targeted cells with low out-of-fold MAP, gaining at most ~0.001. Final: 50 models.
+**Why it worked.** A student's sentence is easier to judge against real examples of each misconception than against a bare label name, and pointwise scoring never wastes capacity on labels the question cannot take.
 
-**9th, kanto-kaggler (3 members).** Qwen2.5-32B-Instruct and R1-Distill-Qwen-32B, 5 folds each, QLoRA with 65 added label tokens. Moving inference from bitsandbytes to AWQ kept accuracy and cut time to about 1/6. Adding two 72B models to five 32B scored *below* ten 32B models on private.
+**What it bought.** CV 0.9473 to 0.9493 and private 0.943 to 0.946, at the cost of inference rising from 40 minutes to 4 hours. His best single model (full data, 2 epochs) scored 0.949 private, above his final blend (0.94835), because the Qwen3-32B-AWQ partner was weaker on private. Retrieving *similar* explanations instead of random ones, chain of thought, and a listwise ranker all failed. [Reranker models](/blog/machine-learning/large-language-model/reranker-models-training-finetuning-case-studies) covers pointwise versus listwise.
 
-### Family C: sequence-classification ensembles (5th, 6th, 10th, 12th, 15th)
+### 5th: Naoism, diversity over a best model
 
-**5th, Naoism (solo).** The thesis was **diversity**: the baseline gets about 94% right, errors live in rare `True_Misconception` rows and ambiguous explanations, and one model's quirks bias exactly those. Six 7B to 14B members mixed 37- and 65-class heads; two were **unmodified public notebooks**. Once single models reached ~0.947 public, CV and LB stopped correlating, so members were chosen on public LB with near-uniform weights. He calls it a gamble that paid.
+**What.** No member above 14B; the thesis was that the remaining errors sit in rare `True_Misconception` rows and ambiguous explanations, and any one model's quirks bias exactly those.
 
-**6th, Manan Jhaveri (solo).** A 37-label QLoRA ensemble of Qwen3-Embedding-8B, Qwen3-14B and Qwen2.5-14B. Conflicting duplicates were dropped, then **pseudo-labelled by the ensemble and added back**; GPT-4o wrote 100 to 120 rows for each of the 10 rarest labels. A 0.945 member trained on augmentation looked weak alone, yet removing it always hurt.
+![5th place: six members, two label schemes, one ensemble above all of them](/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-12.webp)
 
-**10th, Liwen Zheng (solo).** Fifteen classifiers; focal loss mixed with smoothed cross-entropy, with **per-class weights phased in over ~33% of training**. The trick: split the merged 32B backbone from its classifier head, GPTQ the backbone, run vLLM in embed mode, apply the FP16 head outside. That serves a classification head at vLLM speed.
+**How.** Six members (Gemma2-9B twice, Qwen2.5-14B twice, Qwen3-8B, DeepSeek-Math-7B) mixed **37- and 65-class heads** on purpose, each with its own prompt; two were **unmodified public notebooks**. CV used StratifiedGroupKFold grouped by explanation text with spaces and periods removed, because identical explanations inflated scores. Once single models reached ~0.947 public, CV and LB stopped correlating, so membership was picked on public LB with near-uniform weights.
 
-**12th, Eisuke Okuda (solo).** Five Qwen2.5-14B students **distilled from two 72B teachers**, the biggest single gain at +0.003 to +0.005. An LLM rubric score of explanation quality was used not as training data but to **rebuild the CV split**, because MAP@3 varied by rubric group.
+**Why it worked.** Averaging probabilities from models that err differently cancels idiosyncratic mistakes on ambiguous rows, which is where the points were.
 
-**15th, You've Already Won (5 members).** Qwen3-14B and Phi-4 models on 37 classes, with JJ's **label sharing**: `Neither:NA` shared across questions, `Correct:NA` made question-specific, since "neither" language is generic and "correct" language is not. Over-tuned weights to public cost them: 15-plus unselected submissions scored 0.948 private or better, and they fell to silver.
+**What it bought.** Every member scored 0.938 to 0.943 private; the ensemble scored 0.94830. He calls the public-LB selection a gamble that paid.
 
-### Family D: the contrasting entry, Chris Deotte's pyramid (18th)
+### 6th: Manan Jhaveri, the "Qwen-semble" and recycled duplicates
+
+**What.** A pure 37-label classification ensemble whose best idea was in the data, not the model.
+
+![6th place: conflicting duplicates dropped, pseudo-labelled, added back](/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-13.webp)
+
+**How.** QLoRA (rank 128) sequence classifiers on Qwen3-Embedding-8B, Qwen3-14B and Qwen2.5-14B, max length 160. Conflicting duplicates (same answer and explanation, different labels) were dropped, then **pseudo-labelled by the ensemble and added back**. About 50 rule-based augmentations per category (digits for words, "plus" to "+", typos) and 100 to 120 GPT-4o rows for each of the 10 rarest labels filled the tail.
+
+**Why it worked.** A duplicate with two labels teaches the model nothing but confusion; one consistent label from an ensemble turns it into signal.
+
+**What it bought.** Best single 0.949 public with the pseudo-labelled duplicates. A 0.945 member trained on augmentation looked weak alone, yet removing it always hurt; ~10k augmentations, 65 labels and focal loss did not help.
+
+### 7th: S T I T Y, label-token logits and 50k synthetic rows
+
+**What.** Five members, three pipelines, one formulation: give every label a token and train cross-entropy **directly on those token logits**.
+
+![7th place: label-token logits and the synthetic funnel](/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-14.webp)
+
+**How.** Only the question's relevant candidates went into the prompt. For every (True/False, question, misconception) group with 5 or more rows, GPT-4.1 or GPT-5-mini wrote new explanations from 3 real references: ~200,000 generated, ~50,000 used unfiltered. Targets mixed 50% original label with 50% out-of-fold Qwen2.5-32B soft labels, so the synthetic labels were never trusted outright. Members: Gemma-2-9B, Qwen2.5-32B-AWQ, R1-Distill-Qwen-32B and sinchir0's full-FT Qwen3-8B.
+
+**Why it worked.** Label-token logits score like a classifier head but run at vLLM generation speed, which bought ensemble room on the T4s.
+
+**What it bought.** Synthetic data gave +0.002 to +0.005 LB on a Gemma2-9B baseline and mixed results elsewhere; the Gemma plus Qwen-32B pair reached 0.952 public, 0.948 private.
+
+### 8th: Takashi Someya, the hidden options rebuilt
+
+**What.** Fifty CausalLMs whose prompts show something the data hid: the other answer choices.
+
+![8th place: the reconstructed answer options and single-token labels](/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-15.webp)
+
+**How.** He recovered each question's a to d options from student explanations and rewrote questions as "Which number is the greatest? (a) 6 (b) 6.2 (c) 6.079 (d) 6.0001". Labels became 65 single-token symbols. LoRA r 16 on Qwen2.5-7B, Qwen2.5-14B-AWQ, Qwen3-8B and Qwen3-14B-AWQ; batch size and learning rate swung CV so much that he grid-searched them. About 30,000 gpt-5 and o3 rows targeted cells with low out-of-fold MAP. Final: 10 settings x 5 folds.
+
+**Why it worked.** A misconception is a wrong choice made for a reason; seeing the distractors lets the model compare what was picked with what was not.
+
+**What it bought.** Each member scored 0.944 to 0.946 private, the ensemble 0.948; synthetic data at most ~0.001. The LB-best ensemble beat the CV-best on private.
+
+### 9th: kanto-kaggler, two 32B families and AWQ
+
+**What.** The simplest strong recipe in the top 10: two 32B CausalLMs, 5 folds each, plain logit average.
+
+![9th place: AWQ at one sixth of the time, and the two-family gain](/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-16.webp)
+
+**How.** Built on sinchir0's notebook: 65 added label tokens, QLoRA with the head and label embeddings trainable. Qwen2.5-32B-Instruct (r 32) and R1-Distill-Qwen-32B (r 64), 2 epochs on a Colab A100. Known annotation errors were fixed by row id. Inference ran in vLLM at 460 minutes for 10 models.
+
+**Why it worked.** Two strong families disagree more usefully than two seeds of one; quantisation choice decided whether ten 32B models fit at all.
+
+**What it bought.** Each family's 5 folds scored 0.946 private; both together 0.948. Moving from bitsandbytes to AWQ kept accuracy at about one sixth of the time, and swapping in two 72B models scored *below* ten 32Bs.
+
+### 10th: Liwen Zheng, a classifier head served by vLLM
+
+**What.** Fifteen 65-class classifiers (5 folds x Qwen3-Reranker-8B, Qwen3-Embedding-8B, Qwen2.5-32B), a first medal.
+
+![10th place: backbone in vLLM embed mode, head outside](/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-17.webp)
+
+**How.** Loss mixed focal loss with label-smoothed cross-entropy, with **per-class weights phased in over the first ~33% of steps**. For serving, the merged 32B backbone was split from its head, GPTQ-quantised to 4 bits, run in vLLM with `task="embed"` and last-token pooling, and the FP16 head applied outside. Members were blended on logits.
+
+**Why it worked.** Classification heads are accurate but usually slow on T4s; embed mode gives them vLLM's batching. The weight warmup stops rare classes from destabilising early training.
+
+**What it bought.** One 8B 0.942 private, 8B x 5 folds 0.946, all fifteen 0.948. Pointwise and listwise rerankers on top did not help.
+
+## 9. Ranks 11 to 20
+
+**Gold and silver with writeups.** **12th, Eisuke Okuda** distilled five Qwen2.5-14B students from two 72B teachers, his biggest gain at +0.003 to +0.005, and used an LLM rubric of explanation quality to **rebuild the CV split**. **13th, iws** (public 3rd) combined two Qwen3-14B-Base classifiers with four listwise Qwen3-32B and Qwen2.5-72B CausalLMs and picked models on **held-out synthetic data**, since on public "nearly any combination yielded similar scores"; he kept gold by 0.00002. **15th, You've Already Won** trained Qwen3-14B and Phi-4 models on 37 classes with `Neither:NA` shared across questions and `Correct:NA` per question; over-tuning weights to public cost them gold, as 15-plus unselected submissions scored 0.948 private or better.
+
+**18th, Chris Deotte: the contrasting entry.**
 
 <figure class="blog-anim">
 <svg viewBox="0 0 760 410" role="img" aria-label="Chris Deotte's pyramid ensemble: small models score all test rows, then medium, large and extra-large models re-score the most uncertain 50%, 10% and 6% of rows with weights 2x, 4x and 8x" style="width:100%;height:auto;max-width:860px">
@@ -346,13 +414,27 @@ The 72B was merged, GPTQ-quantised and CPU-offloaded, and only low top-1-probabi
 <figcaption>Chris Deotte's 18th-place pyramid: each stage re-scores a smaller, harder slice of the test rows with a bigger model and a larger weight.</figcaption>
 </figure>
 
-Deotte trained about 1,000 models over three months on roughly four A100s, across sequence classification, single-token CausalLM, shuffled multiple choice with at most 6 options and a three-head model, on backbones from 1B to 72B. The final submission spends compute where uncertainty is: small models on all rows, medium on the most uncertain 50% at 2x weight, large on 10% at 4x, extra-large on 6% at 8x. CV 0.951, public 0.952, private 0.947. It is the opposite strategy to the winner (breadth and a cascade versus two validated 32B families), and his synthetic-data verdict is blunt: "mostly not" an improvement, so he used none.
+Deotte trained about 1,000 models over three months across sequence classification, single-token CausalLM, shuffled multiple choice and a three-head model, on backbones from 1B to 72B. The submission spends compute where uncertainty is, the opposite of the winner's two validated 32B families: CV 0.951, public 0.952, private 0.947. His synthetic-data verdict: "mostly not" an improvement.
 
-### The six without writeups
+**No writeup.** **sayoulala (11th), AnnieGo & kyoumonemui (14th), Takoi (16th), RAG (17th), Hacker (19th) and Kelvin (20th)** published nothing the leaderboard links or the forum contains. Their methods are unknown and their matrix columns are shaded; Kelvin's +79 and Hacker's +51 rank climbs stay unexplained.
 
-**sayoulala (11th), AnnieGo & kyoumonemui (14th), Takoi (16th), RAG (17th), Hacker (19th) and Kelvin (20th)** published no solution the top-20 search could find (forum, web, GitHub, Zenn, Medium). Their methods are unknown and their matrix columns are shaded. RAG's conjuring92 won the Eedi competition whose reranker 4th place reused, but nothing MAP-specific is published. Kelvin's +79 and Hacker's +51 rank climbs, the largest in the top 20, stay unexplained.
+## 10. The other 17 writeups, ranks 22 to 243
 
-## 9. What the forum taught everyone
+**31 writeups found, all covered**: the 14 above, plus 17 more that the leaderboard links. One line each, grouped by approach; scores are the teams' own.
+
+**One model, done well.** [22nd](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/place-22-with-only-1-model) (Martin Kovacevic Buvinic, public 69th) used a single Qwen3-14B QLoRA classifier, 4 folds x 2 seeds, with all answer options and the question's possible misconceptions in the prompt. [243rd](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/0-948-public-and-0-945-private-using-single-mo) (Skill Issue) trained one Qwen2.5-14B on ~70k rows, adding 38k scraped from the Diagnostic Questions site and relabelled where 8 of 12 LLMs agreed: 0.948 public, 0.945 private.
+
+**Classifier ensembles with per-question filtering.** [24th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/public-8th-private-24th-missing-a-gold-solution) (D | I | L | L | X, public 8th) blended a Qwen3-Reranker-8B scoring 65 option tokens through a vLLM logits processor with four 8-bit seq-cls models and a x3 rare-class boost. [30th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/rank-30-solution) (LYZ) rank-blended a 5-fold Qwen2.5-14B classifier with per-question 6-way CausalLMs: 0.951 public, 0.947 private. [31st](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-31st-public-5th-solution-multi-head-ar) (Yannan Chen, public 5th) gave one Qwen 32B a global 37-label head plus 15 per-question heads. [45th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/45th-place-silver-medal-a-multi-llm-ensemble-a) (Jatin Mehra_666) averaged six 4B to 8B classifiers with True/False filtering: 0.947 private. [74th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/public-29-private-75-approach-simple-blend-of-mu) (Mathing misconception, public 29th) hill-climbed eight 65-class models. [180th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map3-competition-lb) (WOOSUNG YOON) trained small models on label subsets: 0.949 public, 0.945 private. [203rd](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/public-32private-214th-place) (Urvish, public 32nd) used five LoRA r8 models with back-translation for rare classes.
+
+**Augmentation and synthetic data.** [26th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/26th-place-solution) (Fosca) swapped in another question's explanation labelled Neither, +0.001 to +0.002 per model across 11 backbones. [55th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/21-public56-private-solution-data-augmentation) (Goose, public 21st) rebuilt option letters and added typo and number-form noise, +0.001 to +0.002 CV. [98th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/100th-place-bronze-solution-43rd-on-public-lb) (Seki & Tada) added Gemini 2.5 Pro explanations for hard minority labels to a public disagreement ensemble.
+
+**Generation targets and adapter merging.** [63rd](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/upshake-319-places-gemini-fewshot-labels) (Jerry, public 366th) found few-shot Gemini 2.5 Pro alone reached 0.9077 MAP@3 and used its top 3 as targets for a Qwen3-4B decoder, about +0.0005 CV. [229th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-lb-0-945-merging-lora-adapters) (Bilzard) merged fold LoRAs by concatenation: +0.0030 against +0.0044 for a seed ensemble, at 1/N the inference cost, the opposite of 9th's failed merge.
+
+**Public notebooks plus post-processing.** [110th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-lb-0-946-public-notebook-postprocessin) (¯\\\_(ツ)\_/¯) zeroed any misconception never seen with that question and answer: 0.946 private. [111th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/0-001-gain) (Overfit O'Clock) swapped vote scoring for weighted logit averaging in a public 4-model ensemble: 0.945 to 0.946 private.
+
+**Not a solution.** [105th](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/mic-drop) (Prashant Kikani) links a short post on the winner's single last-day submission.
+
+## 11. What the forum taught everyone
 
 - **"Does Test Data Have Questions Different Than Train Data?"** (Deotte, discussion 589400): same 15 questions, True/False derivable, the QuestionId 31778 errors. This thread made 37-class models and per-question masks standard.
 - **"Is Public LB 0.950 a Resistance Level?"** (discussion 591054): the noise ceiling, named early.
@@ -360,7 +442,7 @@ Deotte trained about 1,000 models over three months on roughly four A100s, acros
 - **"The Rise of the 1-Shot Submit"** (hengck23, discussion 611998): the post-mortem on the winner's single submission.
 - **"Why Are Gold Medal Teams Skipping Qwen3 for Qwen2.5?"** (discussion 612201): never settled.
 
-## 10. What did not work
+## 12. What did not work
 
 From the 14 writeups; "failed" means no leaderboard gain for that team, not a law.
 
@@ -380,7 +462,7 @@ From the 14 writeups; "failed" means no leaderboard gain for that team, not a la
 | Merging fold LoRAs; distilling into ~1B encoders | 9th; 12th | |
 | Flipping True/False on QuestionId 31778 at inference | 3rd | 4th, 9th, 10th fixed train rows instead |
 
-## 11. Lessons that transfer
+## 13. Lessons that transfer
 
 1. **When labels are noisy, build the yardstick before the model.** The winner judged changes on a hardest-fold, 3-seed ensemble and on loss; 13th used a synthetic holdout. Both say public LB would have misled them. (1st, 13th.)
 2. **Shrink the output space to what this input can be.** Rule-derived True/False and scoring only the question's candidates was faster and more accurate for 1st, 3rd and 4th. (1st, 3rd, 4th.)
@@ -399,7 +481,7 @@ From the 14 writeups; "failed" means no leaderboard gain for that team, not a la
 - Use synthetic data for rare classes with soft labels, and expect it to help single models more than ensembles.
 - Pick final submissions from your offline yardstick.
 
-## 12. References
+## 14. References
 
 **Competition**
 
@@ -421,6 +503,23 @@ From the 14 writeups; "failed" means no leaderboard gain for that team, not a la
 - 13th, iws: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map-competition-13th-place-gold-medal-solution)
 - 15th, You've Already Won: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/15th-place-solution-writeup)
 - 18th, Chris Deotte: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/18th-place-pyramid-ensemble)
+- 22nd, Martin Kovacevic Buvinic: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/place-22-with-only-1-model)
+- 24th, D | I | L | L | X: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/public-8th-private-24th-missing-a-gold-solution)
+- 26th, Fosca: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/26th-place-solution)
+- 30th, LYZ: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/rank-30-solution)
+- 31st, Yannan Chen: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-31st-public-5th-solution-multi-head-ar)
+- 45th, Jatin Mehra_666: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/45th-place-silver-medal-a-multi-llm-ensemble-a)
+- 55th, Goose: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/21-public56-private-solution-data-augmentation)
+- 63rd, Jerry: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/upshake-319-places-gemini-fewshot-labels)
+- 74th, Mathing misconception: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/public-29-private-75-approach-simple-blend-of-mu)
+- 98th, Seki & Tada: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/100th-place-bronze-solution-43rd-on-public-lb)
+- 105th, Prashant Kikani: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/mic-drop)
+- 110th, ¯\\\_(ツ)\_/¯: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-lb-0-946-public-notebook-postprocessin)
+- 111th, Overfit O'Clock: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/0-001-gain)
+- 180th, WOOSUNG YOON: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map3-competition-lb)
+- 203rd, Urvish: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/public-32private-214th-place)
+- 229th, Bilzard: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-lb-0-945-merging-lora-adapters)
+- 243rd, Skill Issue: [writeup](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/0-948-public-and-0-945-private-using-single-mo)
 - Forum threads: [discussion index](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/discussion), [589400](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/discussion/589400), [591054](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/discussion/591054), [611998](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/discussion/611998), [612201](https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/discussion/612201)
 
 **Code**
