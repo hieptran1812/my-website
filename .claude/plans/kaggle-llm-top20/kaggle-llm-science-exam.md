@@ -335,3 +335,13 @@ board via each team's `writeUpForumTopicId` (lb.json). Slug ranks that differ fr
 retriever; 3 posts (data_smurfs, 21st, 45th) report dense retrieval losing to TF-IDF on MB data; posts reporting
 `sublinear_tf=True` gains: Deotte +0.010, Manuel +0.005, mipypf "most effective", YALICKJ +0.003 private / -0.004 public; ZEXEA and 21st also used it (no number).
 CPMP (54th) is covered earlier in this file and not repeated.
+
+## Forum-only writeups (added 2026-12-06, post audit)
+
+Not linked from the leaderboard (no `writeUpForumTopicId`); found in the forum topic list. Ranks from lb.json by author userName.
+Total writeups at all ranks = 44 leaderboard-linked + these 4 = 48 (plus /discussion/446797, the disqualified team's explanation).
+
+- 53 "53rd place solution: Ensemble model" (author newtonbaba12345; team NOT found on the private board, rank UNVERIFIED), https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446415: TF-IDF over mbanaei all-paraphs-parsed-expanded; 6 DeBERTa-base models trained on 5k-20k samples of the 60k set (no-context baselines: DeBERTa-base 0.679 public beat BERT/Flan-T5/Nystromformer). Did not work: "negative weights" (prompt for the wrong answer, subtract; public 0.903), Shepherd critic model.
+- 112 SeshuRajuP (0.904657; public 206), https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446246: single model, "4 RAG Hybrid approach"; DeBERTa-v3 "dominated" Llama 7B/13B LoRA/QLoRA.
+- 249 Muj!rush! (0.895957; public 194; titled "264th"), https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446291: ensemble of Deotte open-book parts 1-2 (DeBERTa-v3-large on deduped ~40k of 60k) and MB 270k search (LB 0.846 -> 0.901); top-3 by max probability.
+- 275 When In Doubt Choose C (jjinho, kaggleqrdl, brucedambrosio; 0.893352; public 288; titled "294"), https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446257: code only (kaggle.com/kaggleqrdl/pipeline-full); bge-small FAISS (sharded) + BM25 fused by RRF -> LLM + DeBERTa blend; "lucene (bm25) + faiss (dpr) ... much better than either alone".

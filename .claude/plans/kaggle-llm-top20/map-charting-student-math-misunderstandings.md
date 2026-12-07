@@ -252,3 +252,25 @@ Score gaps were tiny (0.00171 from 1st to 21st) and the public LB showed only 3 
 - 12th: whether inference was quantised is not stated (merged models + torch.compile).
 - 9th's Zenn author is rikitomo0526 (Rick); his teammates are taken from the API member list, not from the article.
 - Matrix "N" for teams that never mention a technique means "not reported", not a confirmed absence, for rows like label-error fix and seeds (those are marked ? where silence is ambiguous).
+
+## 8. Writeups beyond the top 20 (added 2026-12-06 audit)
+
+Leaderboard API `solutionWriteUpUrl` lists 31 writeups in total: the 14 top-20 ones above plus these 17 (private rank, team, one line from the writeup; full lines in the post's section 10).
+
+- 22, Martin Kovacevic Buvinic, private 0.94744: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/place-22-with-only-1-model
+- 24, D | I | L | L | X, private 0.94739: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/public-8th-private-24th-missing-a-gold-solution
+- 26, Fosca, private 0.94733: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/26th-place-solution
+- 30, LYZ, private 0.94727: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/rank-30-solution
+- 31, Yannan Chen, private 0.94725: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-31st-public-5th-solution-multi-head-ar
+- 45, Jatin Mehra_666, private 0.94703: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/45th-place-silver-medal-a-multi-llm-ensemble-a
+- 55, Goose, private 0.94674: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/21-public56-private-solution-data-augmentation
+- 63, Jerry, private 0.94655: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/upshake-319-places-gemini-fewshot-labels
+- 74, Mathing misconception, private 0.94640: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/public-29-private-75-approach-simple-blend-of-mu
+- 98, Seki & Tada, private 0.94621: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/100th-place-bronze-solution-43rd-on-public-lb
+- 105, Prashant Kikani, private 0.94615: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/mic-drop
+- 110, ¯\_(ツ)_/¯, private 0.94610: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-lb-0-946-public-notebook-postprocessin
+- 111, Overfit O’Clock, private 0.94610: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/0-001-gain
+- 180, WOOSUNG YOON, private 0.94583: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/map3-competition-lb
+- 203, Urvish, private 0.94562: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/public-32private-214th-place
+- 229, Bilzard, private 0.94543: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/private-lb-0-945-merging-lora-adapters
+- 243, Skill Issue, private 0.94526: https://www.kaggle.com/competitions/map-charting-student-math-misunderstandings/writeups/0-948-public-and-0-945-private-using-single-mo

@@ -247,3 +247,15 @@ Explanations given in writeups: 11th blames rule gates for accessions fitted to 
 - 15th place: LLM used not named.
 - Two different topics claim 22nd place (606794, 606822); not checked against the board.
 - Matrix "?" cells mean not stated, not "not used".
+
+## Writeups below the top 20 (added 2026-12-06 audit)
+
+Enumerated via `search.SearchContentService/ListSearchContent` (writeups only, competitionId 82370): 23 writeups total, 15 from the top 20 plus the 8 below. Forum (169 topics) has no other "Nth place" post. Ranks checked against `GetLeaderboard`.
+- 22nd STORM (yuanzhezhou, alihaiderahmad, matrixmy, nguyennguyen599), 0.64773, topic 606794: pure ML vs corpus filter (already above). This resolves the "two 22nd" ambiguity: board 22nd = STORM.
+- Titled 22nd, Muhammad Ibrahim (muhammadibrahim3093), topic 606822: rank UNVERIFIED (username not found on the board). Regex + SciDeBERTa-full trained on rdmpage labels (0.65+ LB); then corpus v4 + a filter model trained to mimic which corpus IDs the host labelled (719 positives of ~1,660 corpus rows, ~150-char windows with tags) -> 0.748 public. OOF stacking of 5 backbones lowered LB; fine-tuned LLMs underperformed (little data).
+- 24th RegExperts (madarshbb et al.), 0.64284, topic 606851: long accession regex, SAMN Primary; MDC corpus v4.1 post-filter; Qwen2.5-32B-AWQ body/reference classifier, Qwen2.5-7B-AWQ metadata extraction, Qwen2.5-32B-AWQ DOI type with separate body/reference prompts and logit restriction; LLM accession validity filter broke even.
+- 27th NeoNa (nektonekks et al.), 0.62941, topic 606852: PDF text regrouped by font size; keyword-neighbourhood search for "dangerous" IDs verified by Qwen2.5-14B-AWQ; DOI prefix registry types via DOI API; table-mention context; Qwen2.5-32B-AWQ for DOIs, 14B-AWQ for accessions ("much better than 32B for IDs"); logprob post-verifier, Optuna window, ensembles all lowered public.
+- 40th Imdadul hasan hamim (+ jokhrofahmeddoha), 0.58515, topic 606923: regex + DCC match for DOIs, LLM type; corpus matching beat an LLM FP filter; LLM accession filter no gain.
+- 94th rai.two, 0.51294, topic 606811: regex (whitespace-tolerant via page.get_links), SciBERT 3-label (Primary/Secondary/Not_Labeled), +-200 window, SAMN Primary.
+- 97th Skywill (tatsuokoshida et al.), 0.51032, topic 606782: Qwen2.5-32B-AWQ 3-way Primary/Secondary/Literature, four prompts by source (PDF body vs references+XML, DOI vs accession); 72B, 32B+72B ensemble, rdmpage fine-tuning did not help.
+- 124th Kirderf, 0.50235, topic 608826: public-notebook start; Qwen2.5-32B-AWQ forced A/B data-vs-literature, then Primary/Secondary.

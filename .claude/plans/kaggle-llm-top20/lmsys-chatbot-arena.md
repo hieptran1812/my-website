@@ -242,3 +242,12 @@ The leak made public ranks unreliable: the public set was the leak-affected orig
 - 19th's gain numbers are written as "0.12", "0.17" etc. in the post; interpreted here as ~0.01-scale log-loss changes from their own table. The exact mapping is the authors'.
 - 5th's LoRA vs full FT and hyperparameters are not stated (H2O LLM Studio only).
 - How the API breaks the 13/14 tie on 0.98392.
+
+## 8. Writeups below the top 20 (added 2026-12-06 audit)
+
+Full forum scan (292 topics) + "All Rank Solution" index thread (/discussion/527865, lists nothing beyond the known posts). Total writeups found: **15** (10 top-20 + 5 below).
+- **21st** Valentin Werner + team, /discussion/527627: 2x Gemma-2-9b-it at 4096; one model with ~12 rounded text statistics in the input (better on ties); OOF soft labels mixed 0.5 human + 0.5 soft (biggest gain); 100k UltraFeedback selection + 33k; dynamic batch sizing +18% speed.
+- **22nd** Ray777 + team, /discussion/527673: princeton-nlp/gemma-2-9b-it-SimPO (0.902 vs 0.908 plain); 33k + swap aug helped; 55k set, relabelling, label smoothing did not; temperature tau 0.85-0.95 (+0.001-0.002); over-max-length rows (loss 1.00 vs 0.900) replaced by length-ratio rule clipped to 0.31-0.38 (+0.001); unselected arXiv 2406.10216 model was best on private.
+- **26th** Qiwen Shi + 3, /discussion/527591: emiz6413 4-bit notebook, private 0.98728; turn-number prefixes; proportional dynamic truncation; sequential training (extra 21k at 1e-4 then train at 1.5e-5) beat concatenation; r=128 alpha=rank; adamw_hf.
+- **156th** Takamichi Toda, /discussion/527938: emiz6413 base + 33k; filter prompts < 3 words and conflicting duplicate labels; average epoch-1/epoch-2 LoRA weights; DeBERTa and generation head worse.
+- **235th** SeshuRaju, /discussion/524413: chat-mode generative judge on balanced 80k set, Llama-3.1/Gemma at 3072; collapsed to a single label (failed).

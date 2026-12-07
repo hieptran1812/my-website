@@ -315,3 +315,10 @@ Columns: 1 MEDLEY, 2 LearningBench, 3 GAUGE, 4 Metaproteus, 5 Turn Bench, 6 Secu
 - GrammarGym and ABC give no numeric scores in text; any numbers would have to come from their benchmark pages or figures (not fetched).
 - AdvisorBench: full 16-model list only in figures; the lowest equity score (0.682, GPT-5.4 nano) is the lowest named in text, not necessarily the minimum.
 - Whether every winner used the Kaggle Benchmarks SDK (required) is inferred from attached benchmark links where the text does not say so; Qing Zhou's writeup links only a notebook.
+
+## Full writeup enumeration (audit 2026-12-06)
+
+- **Method:** `search.SearchContentService/ListSearchContent` with `{filters:{documentTypes:["TOPIC"], competitionIds:[128852], discussionFilters:{writeUpInclusionType:"WRITE_UP_INCLUSION_TYPE_ONLY", publishedOnly:true}}, canonicalOrderBy:"DATE_CREATED", pageSize:100}`, 11 pages: **1,062 published writeups**, 1,062 unique topic ids (competition metadata: 1,061 teams / 1,062 submissions).
+- **By track (`writeUpMetadata.hackathonTrackIds`):** 276 learning 171, 277 metacognition 415, 278 attention 108, 279 executive functions 237, 362 social cognition 131.
+- **Winner flag:** exactly 14 carry `competitionInfo.isHackathonWinner: true`, including all 4 Grand Prizes and **MetaBound**; Qing Zhou's writeup is not flagged (supports the API side of the discrepancy). Note a different writeup by Sharvil Nikam has the near-identical slug `metacognitive-calibration-benchmark`.
+- **Theme keyword sort (title + subtitle, approximate; first match wins), columns learning/metacog/attention/exec/social:** calibration-confidence 4/201/1/5/8 (219); sycophancy-pressure-revision 11/18/9/10/8 (56); theory of mind-perspective-emotion 4/0/0/2/30 (36); deception-pragmatics-norms 0/3/2/2/22 (29); distractors-interference-long context 4/13/57/27/4 (105); planning-games-switching-inhibition 14/12/7/97/6 (136); rule induction-invented languages 79/26/3/21/10 (139); feedback-adaptation-curves 32/11/2/7/2 (54); other 23/131/27/66/41 (288).

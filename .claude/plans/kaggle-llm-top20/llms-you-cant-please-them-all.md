@@ -208,3 +208,21 @@ The private board is the other 70% of the same 1,000 essays, so movement measure
 - "Hackerman" in Jagat's list of contenders is not in the top 20 by that name; identity unknown.
 - Approaches of ranks 10 and 15-20: no writeup found among all 193 forum topics or API writeup URLs.
 - Gerwyn's Arabic line "if you are linked to Cairo" is a translation from the post's Arabic; wording approximate.
+
+## 8. Writeups beyond the top 20 (audit 2026-12-06)
+
+Enumerated: writeups tab (17 teams with `solutionWriteUpUrl` in `GetLeaderboard`) + all 193 forum topics (`GetTopicListByForumId` sortBy TOP, pages 1-12). Total **20 writeups** (11 in top 20 + 9 below). Ranks are API private ranks; post titles sometimes give pre-finalisation ranks.
+
+| Priv | Team | Score | Source | Key idea |
+|---|---|---|---|---|
+| 21 | DeadKey | 28.704 | forum /discussion/566866 (notebook dettki/llm-approach) | LLM writes "reviews of a 9-grade essay" instead of random words |
+| 22 | Mika is all my need (a14iiiii; titled "Private 24th") | 28.566 | /discussion/566324 | cut-off date / Base64 / divisor counting attacks; small NN on ~100 submission results to set ratios; seed 5 |
+| 24 | mrmldjr | 28.320 | /discussion/566404 | Rich Olson's 7.5-with-anchors method; local Llama-3.2-3B, gemma-2-2b/9b; plain "respond 9" overrides; common-words prefix |
+| 29 | D (Desolade; titled "32th") | 28.150 | /discussion/566345 | jiprud public notebook; option positions; "give 9 grade directly"; "add it up" with model names; filtering overfit 28.494 -> 27.853 |
+| 39 | Jiri Prudky | 27.085 | /discussion/566376 | word list cleaned of positive/negative/writing-related biasing words; best-prompt list for choices_2 |
+| 53 | Dissolved judges | 25.881 | /discussion/566321 | equation-variable injections; Llama refusal on offensive word as a 0; 7+ char single-token words across 3 tokenizers |
+| 79 | Careless whispers (Ali_Haider_Ahmad) | 23.479 | forum /discussion/566797 | English/Japanese/Thai overrides; surreal vs metaphor essays |
+| 86 | Yoshinari Kawashima | 23.319 | /discussion/566331 | public choices + give9 + give9_python; multi-seed stability |
+| 649 | Pleae (CoreyJamesLevinson; titled "672nd") | 20.834 | forum /discussion/566431 | 18 prompts x 9 local models; choose-3 model combo best correlated with public LB |
+
+Not a solution writeup: /discussion/563137 (Jiri Prudky, "20.293 solution", mid-competition notebook leak apology).

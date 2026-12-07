@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 22
+readTime: 27
 ---
 
 > **TL;DR.** Kaggle's LLM Science Exam (July to October 2023, 2,664 teams, a USD 50,000 prize pool) asked an offline notebook to answer five-option science questions that GPT-3.5 had written from Wikipedia. The winner, Team H2O LLM Studio, scored 0.933 MAP@3 by spending almost all of its effort on **retrieval**: 30 to 60 million Wikipedia chunks, five embedding models, and a search engine that was just a matrix multiply on two GPUs. The reader was a fixed set of 7B and 13B models turned into binary classifiers. All 17 top-20 teams that published a writeup ran RAG over Wikipedia. **The lesson:** when the questions were written from a corpus, finding the right paragraph is the model.
@@ -53,38 +53,40 @@ The four toy questions score 1.000, 0.500, 0.333 and 0.000, so the mean is ${1.8
 
 **The corpus lied about numbers.** Public Wikipedia parsers silently drop values rendered by Lua templates, which in science articles are often the numbers. A question about a constant could retrieve the right paragraph with the answer missing. Several top teams found this independently.
 
+![Why teams re-parsed Wikipedia, illustrated: a common parser drops the template-rendered number from a sentence, so the retrieved paragraph no longer contains the answer; H2O, Podpall, ChattyKids, Sadge and the 82nd-place team each fixed it a different way](/imgs/blogs/kaggle-llm-science-exam-solutions-17.webp)
+
 ## The top-20 scorecard
 
 Ranks and scores come from Kaggle's leaderboard API. A team that sat 10th was disqualified after the deadline for an illegal team merge, so several writeup titles are one place too high (kami's says "10th(11th)", chicm's "12th" for rank 11). The table cites the API rank.
 
-| Rank | Team | Private | Public → private | Key idea | Source |
-|---|---|---|---|---|---|
-| 1 | Team H2O LLM Studio | 0.933208 | 1 → 1 | 30 to 60M-chunk RAG, 5 embedders, matmul search; 7B/13B binary readers with KV-cache reuse | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446422) |
-| 2 | lytic | 0.931853 | 6 → 2 | BM25 over full Wikipedia, DeBERTa context reranker, DeBERTa and Mistral readers, XGBRanker fusion | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/448256) |
-| 3 | Podpall | 0.928415 | 10 → 3 | Own parse, passage retrieval, tuned cross-encoder reranker, encoders plus 70B on hard questions | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446358) |
-| 4 | Preferred Scantron | 0.927633 | 4 → 4 | In-kernel Elasticsearch, three context orderings, DeBERTa up to 1,280 tokens | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446307) |
-| 5 | Preferred ChattyKids | 0.926279 | 14 → 5 | BM25 plus 2 dense retrievers; Mistral-7B on all, Llama-2-70B on the least-confident 40% then 5% | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446293) |
-| 6 | RAG to riches | 0.925914 | 7 → 6 | Crawled STEM corpus, fine-tuned retrievers, DeBERTa plus Mistral LoRA, 70B on top-5% entropy | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/447647) |
-| 7 | days | 0.925184 | 5 → 7 | Four context sources, 8 DeBERTa runs plus 3 LLMs trained as reward models, cascade | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/447155) |
-| 8 | TT | 0.924507 | 13 → 8 | unknown | no writeup |
-| 9 | SUSTech BDI | 0.923205 | 19 → 9 | unknown (team includes simjeg) | no writeup |
-| 10 | kami | 0.922215 | 16 → 10 | Four wiki sources, one DeBERTa-large, max-probability ensemble | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446248) |
-| 11 | ScienceGPT | 0.921329 | 20 → 11 | Own 480k STEM set, "one-shot" DeBERTa, Llama-2-7B LoRA | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446660) |
-| 12 | kaggle is few shot learner | 0.921329 | 2 → 12 | 56M vectors searched in shards, TF-IDF rerank, DeBERTa max ensemble | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446301) |
-| 13 | kurupical | 0.921121 | 15 → 13 | Sliding 90-word chunks, train 256 / infer 768 tokens, retrieval-rank TTA | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446231) |
-| 14 | Maxim Tsygankov | 0.920495 | 47 → 14 | Reverse-engineered the category generator; 750k own questions | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446484) |
-| 15 | Life is full of surprise | 0.920183 | 3 → 15 | Five recall paths, SimCSE embedders with hard negatives | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446816) |
-| 16 | CSP | 0.918672 | 100 → 16 | unknown | no writeup |
-| 17 | Sadge | 0.918620 | 9 → 17 | Local MediaWiki server rendering 1.1M STEM pages; max ensemble | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446242) |
-| 18 | Chan Kha Vu | 0.918203 | 8 → 18 | All-Wikipedia passage index, about 54M vectors in 6 GB IVF-PQ | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446261) |
-| 19 | steubk | 0.917838 | 25 → 19 | MiniLM search plus TF-IDF rerank; zero-shot 70B merged with DeBERTa | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446395) |
-| 20 | SkyFish Up Up | 0.916901 | 17 → 20 | Four RAG contexts, one DeBERTa, max plus mean ensemble | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/448114) |
+| Rank | Team | Private | Public → private | Source |
+|---|---|---|---|---|
+| 1 | Team H2O LLM Studio | 0.933208 | 1 → 1 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446422) |
+| 2 | lytic | 0.931853 | 6 → 2 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/448256) |
+| 3 | Podpall | 0.928415 | 10 → 3 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446358) |
+| 4 | Preferred Scantron | 0.927633 | 4 → 4 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446307) |
+| 5 | Preferred ChattyKids | 0.926279 | 14 → 5 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446293) |
+| 6 | RAG to riches | 0.925914 | 7 → 6 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/447647) |
+| 7 | days | 0.925184 | 5 → 7 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/447155) |
+| 8 | TT | 0.924507 | 13 → 8 | no writeup |
+| 9 | SUSTech BDI | 0.923205 | 19 → 9 | no writeup |
+| 10 | kami | 0.922215 | 16 → 10 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446248) |
+| 11 | ScienceGPT | 0.921329 | 20 → 11 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446660) |
+| 12 | kaggle is few shot learner | 0.921329 | 2 → 12 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446301) |
+| 13 | kurupical | 0.921121 | 15 → 13 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446231) |
+| 14 | Maxim Tsygankov | 0.920495 | 47 → 14 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446484) |
+| 15 | Life is full of surprise | 0.920183 | 3 → 15 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446816) |
+| 16 | CSP | 0.918672 | 100 → 16 | no writeup |
+| 17 | Sadge | 0.918620 | 9 → 17 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446242) |
+| 18 | Chan Kha Vu | 0.918203 | 8 → 18 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446261) |
+| 19 | steubk | 0.917838 | 25 → 19 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446395) |
+| 20 | SkyFish Up Up | 0.916901 | 17 → 20 | [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/448114) |
 
 Ranks 11 and 12 tied exactly; the API order is kept. The top 20 span 0.0163 MAP, about 52 question-equivalents on roughly 3,200 private questions, and first and second are separated by 0.00136, about four.
 
 ## The top-20 landscape
 
-Seventeen of the twenty teams published a writeup. Coding each for what it says it did, and leaving unknowns as question marks, gives this matrix.
+Seventeen of the twenty teams published a writeup. Coding each for what it says, unknowns as question marks:
 
 ![Technique matrix for the top 20 teams: rows are techniques, columns are private ranks 1 to 20, with ranks 8, 9 and 16 greyed out as having no writeup; RAG over Wikipedia is used by all 17 teams with writeups, while LLM readers and confidence cascades cluster in the top seven](/imgs/blogs/kaggle-llm-science-exam-solutions-5.webp)
 
@@ -95,8 +97,6 @@ Seventeen of the twenty teams published a writeup. Coding each for what it says 
 1. **An LLM reader.** Six teams fine-tuned a 7B to 13B reader (1, 2, 5, 6, 7, 11), all in the top 11. Four ran a 70B on a Kaggle GPU (3, 5, 6, 19). The 4th-place team is the DeBERTa-only exception in the top seven, compensating with Elasticsearch and 1,280-token contexts.
 2. **A confidence cascade.** All five teams that ran a cheap reader on everything and a big one only on uncertain questions (2, 3, 5, 6, 7) finished in the top seven. That is how a 70B fits in nine hours.
 3. **A trained reranker or retriever** (2, 3, 6, 14, 15). Podpall's ablation puts his tuned reranker at 0.017 MAP, about the width of the whole top 20.
-
-Teams 10 to 20 mostly polished retrieval and ensembled one DeBERTa across contexts.
 
 **Where the writeups contradict each other:**
 
@@ -115,8 +115,6 @@ The reranker split looks like a training-data question, which Podpall's writeup 
 Psi (Philipp Singer), Yauhen Babakhin and Pascal Pfeiffer were first on both leaderboards. Plain classification with no context hit a ceiling early; their first retrieval submission with `all-MiniLM-L6-v2` beat everything else; from then on they mostly improved retrieval and kept the model roughly fixed. They had a 0.930 private submission about 30 days before the end. Psi noted a ceiling below 1.0: GPT-3.5 mislabelled some of its own answers.
 
 ![Team H2O's pipeline: a re-chunked cirrussearch Wikipedia of 30 to 60 million chunks, five embedding models, search as a GPU matrix multiply, a different context per reader, and five 7B plus one 13B binary readers ranking the options](/imgs/blogs/kaggle-llm-science-exam-solutions-6.webp)
-
-Retrieval takes most of the width in the figure on purpose: that is where the effort went.
 
 ### Retrieval: a search engine that is just a matmul
 
@@ -212,65 +210,115 @@ The final submission ran five 7B models and one 13B, each with a different (Wiki
 
 lytic's solution was "mostly based on Deberta type models and only half of the test questions are handled by Mistral LLM." Six stages: (1) Lucene BM25 via pyserini over overlapping roughly 1,000-character chunks of a 2023 Wikipedia dump (a 23 GB index, 200 × 5 queries in about five minutes); (2) a `deberta-v3-base` reranker that picks the best *context* for a (question, answer) pair, labelled by a `deberta-v3-large` teacher; (3) DeBERTa and Mistral multiple-choice readers; (4) a masked LM for options that differ by a few words; (5) a "None of the above" stress test: swapping correct answers for "None of the above" dropped validation MAP@3 from 0.9 to 0.3, so he trained a second-stage ranker on such examples; (6) XGBRanker fusion over retrieval scores, reader logits and that flag.
 
-His ablation is the clearest measurement of what an LLM reader is worth. With eight contexts, the reranker, XGBRanker and the masked LM he was at 0.9155 private; adding the Mistral reader took it to **0.9315**, a jump of 0.016 and the largest step in his table. Training data was nine public sets totalling about 100,000 rows.
+![lytic's ablation staircase: one context and two DeBERTa readers at 0.9098, eight contexts plus a context reranker at 0.9161, XGBRanker and masked LM roughly flat, then the Mistral-7B reader jumps to 0.9315](/imgs/blogs/kaggle-llm-science-exam-solutions-9.webp)
+
+His ablation is the clearest measurement of what an LLM reader is worth. One context and two DeBERTa readers gave 0.9098 private; eight contexts plus the context reranker 0.9161; XGBRanker and the masked LM moved it by less than a thousandth (0.9160, 0.9155). Adding the Mistral reader took it to **0.9315**, a jump of 0.0160 and the largest step in his table. Training data was nine public sets totalling about 100,000 rows, and the multiple-choice loss was rescaled by `num_labels / num_choices` so four-option and five-option sets could be mixed.
+
+**Why it worked.** BM25 returns eight plausible chunks and a reader will happily read the wrong one; labelling the "best context" with a teacher made context choice supervised. Running Mistral on only half the questions kept the LLM inside nine hours.
 
 ### 3rd: Podpall (Pavel Podberezko, solo), where the reranker is the model
 
 Podpall patched `wikiextractor` to stop it deleting numbers, then searched at the **passage** level in one stage, because article titles and openings can miss the entity a question is about. His retrievers were two tiny embedders, `bge-small` and `all-MiniLM-L6-v2`. The key component was a cross-encoder reranker trained on pairs drawn from the same distribution as inference (his own passages) with hard negatives, which only worked from a reranking-pretrained checkpoint (`ibm/re2g-reranker-nq`) or in two stages. Readers: DeBERTa, three Electra and five RoBERTa models, plus 70B LLMs (Platypus2 and Xwin, via simjeg's code) on about 500 hard questions.
 
-| Variant of the final (private MAP@3) | Private | Change |
-|---|---|---|
-| Final | 0.9284 | baseline |
-| without Xwin | 0.9272 | −0.0012 |
-| without Platypus2 | 0.9288 | +0.0004 |
-| without both LLMs | 0.9165 | −0.0119 |
-| without Electra + RoBERTa | 0.9246 | −0.0038 |
-| without the tuned reranker | 0.9113 | **−0.0171** |
+His progression shows the order of discovery: five DeBERTas with an untuned reranker gave 0.894 private, Platypus2-70B on 500 hard questions 0.910, more encoders 0.912, the tuned reranker **0.927**, and Xwin 0.928.
+
+![Podpall's ablation of the final 0.9284 submission: removing the tuned reranker costs 0.0171, removing both 70B LLMs 0.0119, Electra plus RoBERTa 0.0038, and each single retriever or LLM a thousandth or two](/imgs/blogs/kaggle-llm-science-exam-solutions-10.webp)
 
 The reranker is worth more than both 70B models together, and either LLM covers most of the other's contribution, as you expect from two readers of the same text. His conclusion: the weak link is first-stage retrieval with two untuned tiny embedders. For how such rerankers are trained, see [reranker models: training and fine-tuning](/blog/machine-learning/large-language-model/reranker-models-training-finetuning-case-studies).
 
-## Ranks 4 to 20, by approach family
+## Ranks 4 to 10, one solution at a time
 
-### Big readers behind a confidence cascade
+### 4th: Preferred Scantron, the DeBERTa-only exception
 
-**4th, Preferred Scantron** is the exception: no LLM reader, but an Elasticsearch server running *inside* the kernel over sentence-split cirrussearch Wikipedia, queried with every sentence of the prompt and options. Three context orderings were ensembled, and lengthening DeBERTa's input from 512 to 768 to 1,280 tokens kept helping.
+Preferred Scantron (mitmul, Yiemon773, hayaocelot, deoxy) is the only top-seven team with no LLM reader. They ran an **Elasticsearch server inside the Kaggle kernel** over cirrussearch Wikipedia split into sentences, and queried it with every sentence of the prompt and of each option as keywords.
 
-**5th, Preferred ChattyKids** ran BM25 over 74 million paragraphs (the ORQA argument: BM25 suffices when the questioner knows the answer) plus two dense retrievers. Their 70B ran layer by layer from per-layer quantised weights in about 6 GB, with five option-order rotations packed into one sequence under a custom attention mask so the context was encoded once. The cascade: Mistral-7B ensemble on everything, Llama-2-70B on the least-confident 40%, then Llama-2-70B with longer context on the least-confident 5%. Their rule, "we did not submit methods which do not work well in our local dataset", took them from 14th public to 5th private.
+![Preferred Scantron's pipeline on one question: each sentence of the prompt and options becomes an Elasticsearch query, the sentence hits are ranked three ways, and the reader packs prompt and choices first, then as much context as fits in 512, 768 or 1,280 tokens](/imgs/blogs/kaggle-llm-science-exam-solutions-11.webp)
 
-**6th, RAG to riches** crawled Wikipedia categories into a roughly 500k-page STEM corpus and generated questions with GPT-3.5, GPT-4, Llama-2-70B and Falcon-180B to fine-tune both retrievers and readers. A cross-encoder kept 2 to 4 of the top 10 passages by a dynamic threshold; readers were DeBERTa variants plus Mistral-7B-OpenOrca LoRA (r=16, alpha=16, lr 3e-4), and the top 5% of questions by prediction entropy went to two zero-shot 70B models.
+**How.** Three context orderings were built from the same hits (Elasticsearch score, edit distance, and semantic similarity with `msmarco-bert-base-dot-v5` for the prompt and `all-mpnet-base-v2` for options) and the reader's predictions on each were ensembled. Retrieval was tuned zero-shot with Llama-2-7B as the judge, so no training sat in the retrieval loop. The reader was DeBERTa-v3-large trained on Deotte's 60k and 40k sets, with prompt and choices placed first and context packed after; lengthening the input from 512 to 768 to 1,280 tokens "kept improving". Validation was 2,000 rows from the open datasets, because `train.csv` was "too easy ... hardly useful".
 
-**7th, days** had the most original reader idea in the top 20: **causal-LM reward modelling**. They modified trl's RewardTrainer so a causal LM scores `<context> #### <prompt> #### <option> ####` by the next "yes" logit, trained on (correct, wrong) option pairs. Mistral-7B-v0.1 went from 0.874 private with plain SFT to 0.897, a gain of 0.023. A pairwise ranking loss over options is exactly what MAP@3 rewards, the same idea as [reward modelling from human preferences](/blog/machine-learning/reinforcement-learning/reward-modeling-from-human-preferences). Their cascade dropped questions where DeBERTa was over 0.7 confident, freeing time for three LLMs.
+**Why it worked.** Sentence-level keyword search is a near-exact match for questions GPT-3.5 wrote by paraphrasing one Wikipedia sentence. **What it bought:** 0.9276, 4th on both boards, with no model larger than DeBERTa.
 
-**19th, steubk** asked a zero-shot orca-mini-v3-70B yes or no for each option and merged it with a DeBERTa: the merge (0.901 private) beat either alone, and a TF-IDF rerank of retrieved paragraphs lifted it to 0.917.
+### 5th: Preferred ChattyKids, a 70B on a 16 GB GPU
 
-### Engineered retrieval, one reader, max ensemble
+ChattyKids parsed Wikipedia themselves with `wikitextparser`, keeping `{val}` and `{math}` templates so numbers survived, then ran three retrievers: **BM25 via pyserini over 74 million paragraphs** (the ORQA argument: when the questioner already knows the answer, lexical overlap suffices), `instructor-xl` over sentence blocks in a FAISS index quantised from 300 GB to 10 GB, and `bge-large-en` over the 270k STEM paragraphs.
 
-**10th, kami** used four Wikipedia sources and **one** DeBERTa-large, inferred at twice the training context, with a max-probability ensemble across contexts: if any context holds the answer the model is confident, otherwise flat, so the max is "robust, less likely to overfit". **12th, kaggle is few shot learner** searched 56 million vectors (100 GB+) in shards and found TF-IDF reranking beat `bge-reranker`. **13th, kurupical** built a 250-question retrieval benchmark from articles starting with "a" to iterate fast, trained at 256 tokens and inferred at 768, and used retrieval-rank TTA: four views, each the top chunk plus a different rank band, combined by mean plus max. **17th, Sadge** rebuilt Wikipedia's category graph from SQL dumps, took 1.1 million STEM articles four levels from the roots, and rendered them through a **local MediaWiki server** so LaTeX and Lua templates came out exact. **18th, Chan Kha Vu** indexed 128-token passages over all of Wikipedia (about 54 million vectors) and benchmarked index types until IVF256 with 96-byte PQ fit under 6 GB at 20 seconds for 4,000 questions; with one public model that scored 0.891 LB before the popular 270k STEM set existed. **20th, SkyFish Up Up** ran four contexts and one DeBERTa, noting a max plus mean ensemble would have reached 0.917.
+![The confidence cascade: every question goes to a Mistral-7B ensemble, the least-confident 40% to Llama-2-70B, and the least-confident 5% to Llama-2-70B again with two to three times longer context](/imgs/blogs/kaggle-llm-science-exam-solutions-12.webp)
 
-### Corpus builders
+**How.** Readers were base `Mistral-7B-v0.1` and `Llama-2-70b-hf` fine-tuned with QLoRA, reading the next-token probability of " A" to " E". The 70B ran **layer by layer** from per-layer quantised weights, about 6 GB of GPU memory. For test-time augmentation they packed five rotations of the option order into one sequence under a custom attention mask, so the shared context was encoded once. A single 70B with 5x TTA scored 0.925 private.
 
-**11th, ScienceGPT** identified 154 source articles and re-tuned a public clustering notebook until its 480k-article STEM set covered all of them, which the 270k set did not; they added a "one-shot" DeBERTa that reads all five options at once and a Llama-2-7B LoRA worth +0.003. **14th, Maxim Tsygankov** did the best detective work of the competition: he traced `train.csv` questions to source pages by hand, saw they came from the same science categories, built a corpus of every page in them, had GPT-3.5 write five questions per 1,500-character segment (about 750,000 triplets), fine-tuned e5 and bge on it, and rose from 47th public to 14th. **15th, Life is full of surprise** trained every embedder with SimCSE, then again with hard negatives mined by the first model. They fell from 3rd public to 15th, blame overfitting in their two DeBERTas, and called it "a Discussion Competition": after the public 270k set, every trick was public.
+![Running a 70B model on a small GPU: the 80 decoder layers stay on disk as quantised per-layer files, one layer at a time is loaded and every question's hidden state passes through it before the next layer loads](/imgs/blogs/kaggle-llm-science-exam-solutions-13.webp)
 
-### No writeup
+**Why it worked.** Layer streaming trades GPU memory for disk reads, which is cheap when thousands of questions share each load; the cascade spends the expensive model only where the cheap one is unsure. Validation was 200 + 300 public questions plus 1,000 of their own GPT-3.5 questions never used for training, and their rule "we did not submit methods which do not work well in our local dataset" took them from 14th public to **0.9263, 5th private**.
 
-**8th TT** and **16th CSP** published nothing we could find; CSP is the largest climber in the top 20, from 100th public to 16th. **9th SUSTech BDI** includes simjeg, author of the public 70B notebooks, but whether their final submission used that pipeline is unverified.
+### 6th: RAG to riches, fine-tune everything on synthetic questions
+
+Abhishek Thakur, Trushant Kalyanpur, Udbhav Bamba, Raja Biswas and Nicholas Broad crawled Wikipedia categories into a roughly 500k-page STEM corpus and generated questions with GPT-3.5, GPT-4, Llama-2-70B and Falcon-180B. Unlike most teams they used those questions to **fine-tune the retrievers** (`gte-base`, `bge-base-en-v1.5`, NCE loss with in-batch hard negatives), not only the readers.
+
+![RAG to riches: a cross-encoder scores the top 10 passages and keeps the 2 to 4 above a dynamic threshold; questions whose option probabilities are flat, the top 5% by entropy, go to two zero-shot 70B models](/imgs/blogs/kaggle-llm-science-exam-solutions-14.webp)
+
+**How.** A `deberta-v3-base` cross-encoder reranked the top 10 passages and kept 2 to 4 by a dynamic threshold, so a question with one clear hit was not padded with noise. Readers were DeBERTa variants (span classification with cross-option pooling, a multiple-choice head, PET) plus Mistral-7B-OpenOrca with LoRA (r=16, alpha=16, lr 3e-4, all linear layers and embeddings, bf16). The 5% of questions with the highest prediction entropy went to zero-shot `platypus2-70b-instruct` and `sheep-duck-llama-2`, scored by the yes/no logit difference. The code is public on GitHub.
+
+**Why it worked.** Synthetic questions from the same corpus give the retriever in-domain training pairs, and entropy is a direct measure of "the readers disagree". **What it bought:** 0.9259, 7th public to 6th private.
+
+### 7th: days, an LLM trained as a reward model
+
+days (Takashi Someya, Darek Kleczek, anonamename, YumeNeko) used four context sources: a newer 2023-08-01 dump (6.67M articles versus 6.27M in the common set) searched by `gte-small` over whole articles then TF-IDF over sentences; the 270k set with TF-IDF; the 270k set with `gte-small`; and Cohere's English Wikipedia paragraphs with TF-IDF fitted on the first 10M paragraphs and searched by `sparse_dot_topn`, on the hypothesis that sparse search beats dense on jargon.
+
+![days' reward-model reader: the causal LM reads context, prompt and one option and emits a "yes" logit; training pushes the correct option's logit above a wrong one's, and it beat plain fine-tuning, 0.897 against 0.874 private for Mistral-7B](/imgs/blogs/kaggle-llm-science-exam-solutions-15.webp)
+
+**How.** They modified trl's `RewardTrainer` so a causal LM scores `<context> #### <prompt> #### <option> ####` by the next "yes" logit, trained on (correct, wrong) pairs. Mistral-7B-v0.1 went from 0.874 private with plain SFT to **0.897**; Mistral-7B-OpenOrca from 0.882 to 0.896. Inference was a four-stage cascade: DeBERTa first, questions above 0.7 confidence dropped as easy, freeing time for three LLMs. Blend weights were chosen on about 3,000 GPT-3.5 questions they generated, because `train.csv` saturated at 0.99.
+
+**Why it worked.** A pairwise loss over options is what MAP@3 rewards, the same idea as [reward modelling from human preferences](/blog/machine-learning/reinforcement-learning/reward-modeling-from-human-preferences). **What it bought:** 0.9252 private, 7th.
+
+### 8th TT and 9th SUSTech BDI: no writeup
+
+Neither team published. SUSTech BDI includes simjeg, author of the public 70B notebooks, and a teammate commented elsewhere that their DeBERTa "was still not well-trained enough", but what the final submission contained is unverified.
+
+### 10th: kami, one DeBERTa and four corpora
+
+kami (solo) built four Wikipedia sources: `wikiextractor` on the dump (complete but some formulas come out as "formula_1"), the cirrussearch dump, and the 270k set in Cohere and parsed form. On the dumps he retrieved 10 articles from an IVFPQ index, then searched sliding-window passages exactly, because a sentence split can cut the answer sentence in half.
+
+![The max-probability ensemble, illustrated: four contexts each give five option probabilities; the context that holds the answer is peaked on one option while the others stay flat, so the per-option maximum keeps the signal that a mean would blur](/imgs/blogs/kaggle-llm-science-exam-solutions-16.webp)
+
+**How.** One DeBERTa-large trained on Deotte's 60k, inferred at twice the training context. Its outputs across contexts were combined by **maximum probability**: if any context holds the answer the model is confident, otherwise flat, so the max is "robust, less likely to overfit". A rule-based post-process with (4,7)-gram TF-IDF fixed "obviously wrong" predictions. Validation was 200 train rows plus 1,000 own GPT-3.5 questions, "no high correlation, but informative". **What it bought:** 0.9222, 16th public to 10th private, solo; ranks 12, 13, 17 and 20 used the same max ensemble.
+
+## Ranks 11 to 20
+
+**Corpus builders.** **11th, ScienceGPT** identified 154 source articles and re-tuned a clustering notebook until its 480k-article STEM set covered all of them; a "one-shot" DeBERTa reading all five options at once and a Llama-2-7B LoRA added +0.003. **14th, Maxim Tsygankov** traced `train.csv` questions to their source pages by hand, saw they shared science categories, built a corpus of every page in them, had GPT-3.5 write about 750,000 question triplets, fine-tuned e5 and bge on them, and rose from 47th public to 14th. **17th, Sadge** rebuilt the category graph from SQL dumps and rendered 1.1 million STEM pages through a **local MediaWiki server** so LaTeX and Lua templates came out exact.
+
+**Retrieval engineers with one reader.** **12th, kaggle is few shot learner** searched 56 million vectors (100 GB+) in shards and found TF-IDF reranking beat `bge-reranker`. **13th, kurupical** built a 250-question retrieval benchmark to iterate fast, trained at 256 tokens and inferred at 768, and used retrieval-rank TTA (four views combined by mean plus max). **15th, Life is full of surprise** trained every embedder with SimCSE, then with hard negatives mined by the first model, and fell from 3rd public to 15th, calling it "a Discussion Competition". **18th, Chan Kha Vu** indexed about 54 million 128-token passages in an IVF256 + PQ96 index under 6 GB, 20 seconds for 4,000 questions. **20th, SkyFish Up Up** ran four contexts and one DeBERTa, noting a max plus mean ensemble would have reached 0.917.
+
+**Zero-shot 70B.** **19th, steubk** asked orca-mini-v3-70B yes or no per option and merged it with a DeBERTa (0.901 private), then a TF-IDF rerank of retrieved paragraphs lifted it to 0.917.
+
+**No writeup.** **16th CSP** published nothing, though it is the largest climber in the top 20, from 100th public.
+
+## The long tail: ranks 21 to 317
+
+Across all ranks I found **48 published solution writeups** (44 linked from the leaderboard, 4 more as forum posts), plus the disqualified former 10th team's explanation: **48 writeups found, all covered**, 17 in the top 20 above, CPMP below, and the other 30 here, each linked in References. Every one used retrieval over Wikipedia. Ranks in bold come from the leaderboard API; several titles differ by a place or two.
+
+**More retrieval paths.** **21st Contextual kagglers** searched about 117M sentences plus TF-IDF and kept strategies in separate blends because mixing hurt. **28th TDK8823** ran seven TF-IDF and FAISS contexts over a CirrusSearch rebuild and says it overfit the public board. **57th YALICKJ** unioned dense and TF-IDF hits over a 435k-title set and documented the GPT-3.5 prompt behind the community's 300-question validation set. **85th PK/AS** blended a 6M-article RAG (0.2) with 270k-set contexts (0.8). **86th Husky Language Processing** repeated the prompt three times in the query. **95th Chris Deotte** argued many diverse RAG pipelines beat more DeBERTas and ran seven in six hours on GPU TF-IDF and FAISS. **193rd Bartley** re-pulled text via the MediaWiki API into about 22M sections. **173rd Jude Hunt** found "Concepts in physics" covered 72% of train in 900 pages.
+
+**TF-IDF over the 270k STEM set, tuned.** **40th mipypf** made sublinear TF its best change and inserted two `<pause>` tokens into context, which lowered single-model scores. **55th Manuel Paz Pintor** extended the 270k set with 159k similar articles (+0.006) and sublinear TF (+0.005). **67th data_smurfs** found dense retrieval "impossible" to beat TF-IDF here and scored each option separately to afford longer context. **45th RAG finetuning** fixed an ascending sort that put the best context last. **157th Try to get a bronze medal** trained nothing and put the most similar context first. **249th Muj!rush!** (titled 264th) ensembled two public notebooks by maximum probability.
+
+**Training tricks.** **47th Onewo** masked 0 to 8% of context words during training. **68th Assorted South American Mammal** (titled 70th) used FGM adversarial training, +0.01 to 0.02 CV. **30th sugupoko & u-bex** (titled 31st) chose "fewer models, more variations in the data". **50th 4 anchors and 1 captain** found `gte-small` beat MiniLM by about 0.02. **49th bobfromjapan** added a 4-bit Mistral-7B LoRA classifier; extra data raised CV but not private. **69th J&J** hand-set weights after optimised ones timed out.
+
+**Confidence-tiered ensembles and big readers.** **36th PhysicsPhriends** sent unsure questions to Platypus2-70B within the remaining time, about +0.02. **64th One RAG to rule them all** found Elasticsearch "beat all other approaches ... by a big margin". **76th Team ZEXEA AI** filtered 6.2M articles to 4.7M with a topic classifier. **197th Nikhil John** switched contexts at 0.41. **149th Batman** overrode only when all other models agreed. **317th Min-Hsien Weng** ran Platypus2-70B layer by layer.
+
+**Heavy corpus work.** **82nd Ruslan Guseynov** rendered about 6.5M articles on a private MediaWiki and measured recall: `bge-large` 0.727 against MiniLM 0.670.
+
+**Short posts.** **112th SeshuRajuP** found DeBERTa-v3 beat 7B and 13B LoRA models in a four-RAG hybrid. **275th When In Doubt Choose C** (titled 294) shared code only: BM25 plus FAISS fused by reciprocal rank, "much better than either alone". A post titled **53rd place** (team not found on the private board, rank unverified) ensembled six DeBERTa-base models over TF-IDF context. The **disqualified former 10th** team trained on about 303k rows and found `gte-small` beat MiniLM and bge-small, before an illegal merge removed them.
 
 ### The contrasting entry: CPMP's zero-training 70B at 54th
 
 CPMP published "0.894 without training any model". He searched 35 million paragraphs (about 140 GB of embeddings, streamed a million at a time through `faiss.knn_gpu` with no index, about 25 minutes), querying with the mean of the prompt embedding and the mean option embedding so the search was order-free. A zero-shot Xwin-LM-70B "yes" logit gave 0.892 private; a logistic-regression head on the last hidden state lifted it to 0.908, 54th, using 8 h 58 min of the 9 h limit. That is 0.025 below the winner with no fine-tuning at all: retrieval plus a big frozen reader gets most of the way, and the top teams fought over the last 3%.
 
-## What the forum taught everyone
+## What the forum taught everyone, and the shake-up
 
-| Thread | What it changed |
-|---|---|
-| Radek Osmulski, "6000 new high quality train examples" (159 votes) | Shared GPT-3.5 questions for teams without OpenAI access; H2O trained on this line of sets |
-| Chris Deotte, "60k Dataset Achieves LB 0.830+" (282 votes) | Public sets plus Wikipedia context; the standard training and validation set |
-| simjeg, "Zero-shot 70B model + RAG" (182 votes) | Platypus2-70B layer by layer; asking "is this answer correct?" five times beat "which is best?" (0.81 vs 0.75 LB without RAG); unlocked 70B for 3rd, 5th, 6th |
-| Mohammadreza Banaei, "270K Wiki STEM articles" (137 votes) | A STEM cluster covering most leaderboard source articles |
+Four public threads set the baseline everyone built on: Radek Osmulski's GPT-3.5 question sets, Chris Deotte's 60k training set, simjeg's layer-by-layer Platypus2-70B (yes/no per option beat "which is best?", 0.81 against 0.75 LB), and Mohammadreza Banaei's 270k STEM corpus.
 
 ![Public-to-private rank slope chart for the top 20: H2O stays first, lytic and Podpall rise sharply, while the public second and third place teams fall to 12th and 15th](/imgs/blogs/kaggle-llm-science-exam-solutions-8.webp)
 
-The shake-up was mild at the top and noisy below. With about 800 public questions a 0.003 MAP gap is two or three questions, and 5th place called MAP@3 "a bit unstable". The risers describe choosing submissions on local validation; the fallers describe overfitting the public 20%.
+With about 800 public questions a 0.003 MAP gap is two or three questions. The risers chose submissions on local validation; the fallers describe overfitting the public 20%.
 
 ## What did not work
 
@@ -278,38 +326,20 @@ The shake-up was mild at the top and noisy below. With about 800 public question
 |---|---|---|
 | Training on true source context, not retrieved context | 1st, 11th, 18th | worse or no gain |
 | IVF or PQ index compression | 12th, 17th (contested by 10th, 18th) | lost accuracy |
-| Platypus2-70B with their retrieval | 12th | exceeded nine hours |
-| PEFT on DeBERTa | 12th | no gain |
-| Own ChatGPT-generated questions | 13th | score dropped |
 | A CV that tracks the leaderboard from small sets | 13th, 10th | low correlation |
 | Option-order or complex TTA | 1st ("shaky"), 13th | unreliable |
-| Larger query encoders (`bge-large`) | 10th | "not much difference" |
 | LambdaRank GBDT reranker | 18th | lost to raw embedding score |
-| Pre-fine-tuning on RACE | 20th | no gain |
 | Embedding fine-tuning; custom query construction | 5th | negative on local validation |
-| Focal loss; removing Llama's causal mask | 2nd | no gain |
 
-The first row is the strangest and most consistent: a reader trained on clean context never learns to ignore a wrong paragraph, and at test time the retriever hands it wrong paragraphs.
+The first row is the most consistent: a reader trained on clean context never learns to ignore the wrong paragraphs the retriever hands it at test time.
 
 ## Lessons that transfer
 
 1. **When the questions were written from a corpus, retrieval is the model.** All 17 top-20 writeups were RAG; H2O iterated on retrieval with a fixed reader; Podpall's reranker outweighed two 70B models.
 2. **Parse the corpus yourself.** Seven top-20 teams re-parsed Wikipedia because public dumps dropped the numbers.
-3. **Turn the LLM into a scorer and share the prefix.** Binary heads with KV-cache reuse (1st), packed option rotations (5th) and pairwise reward models (7th) are how 7B to 70B readers fit nine hours.
+3. **Turn the LLM into a scorer and share the prefix:** binary heads with KV-cache reuse (1st), packed rotations (5th), pairwise reward models (7th).
 4. **Cascade by confidence.** All five cascade teams finished in the top seven.
-5. **Train on the context you will see at test time.** Noisy retrieved context beat clean source context for three teams.
-6. **Validate on something harder than what you were given**, and choose submissions by it, not by the public board.
-
-### If you enter a competition like this
-
-- [ ] Trace a few labelled items to their source by hand before touching a model.
-- [ ] Re-parse the corpus and check that numbers and formulas survived.
-- [ ] Freeze a held-out set of a few thousand items, harder than the given sample.
-- [ ] Measure retrieval recall on items with a known source, then confirm it moves the end metric.
-- [ ] Use exact search when queries are few; compress only after measuring recall loss.
-- [ ] Train the reader on noisy retrieved context, in retriever order.
-- [ ] Score options independently or pairwise, and share the context's KV cache.
-- [ ] Put the big model behind a confidence threshold.
+5. **Train on noisy retrieved context, and validate on something harder than you were given.**
 
 Same lens, other levers: [Detect AI Generated Text](/blog/machine-learning/learn-from-kaggle/kaggle-detect-ai-generated-text-solutions), [Prompt Recovery](/blog/machine-learning/learn-from-kaggle/kaggle-llm-prompt-recovery-solutions), [LMSYS Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) and [WSDM Cup Multilingual Arena](/blog/machine-learning/learn-from-kaggle/kaggle-wsdm-cup-multilingual-arena-solutions).
 
@@ -339,9 +369,47 @@ Same lens, other levers: [Detect AI Generated Text](/blog/machine-learning/learn
 - 19th, steubk: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446395)
 - 20th, SkyFish Up Up: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/448114)
 - 8th TT, 9th SUSTech BDI, 16th CSP: no writeup found
-- Other threads: [CPMP](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446232), [disqualification](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446797), [Radek Osmulski](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/426174), [Chris Deotte](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/436383), [simjeg](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/440620), [Mohammadreza Banaei](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/442595)
+- 21st, Contextual kagglers: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/contextual-kagglers-21st-place-private-lb-solution)
+- 28th, TDK8823: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/tdk8823-28th-place-solution)
+- 30th, sugupoko & u-bex: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/sugupoko-u-bex-31th-place-solution)
+- 36th, PhysicsPhriends: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/physicsphriends-37th-place-solution)
+- 40th, mipypf: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/mipypf-41st-place-solution-for-the-kaggle-llm-scie)
+- 45th, RAG finetuning: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/rag-finetuning-45th-place-solutions-learnings-tria)
+- 47th, Onewo: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/onewo-47th-place-solution-simple-method-based-on-o)
+- 49th, bobfromjapan: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/bobfromjapan-49th-place-solution)
+- 50th, 4 anchors and 1 captain: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/4-anchors-and-1-captain-50th-place-solution-for-th)
+- 53rd, "53rd place" post (rank unverified): [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446415)
+- 55th, Manuel Paz Pintor: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/manuel-paz-pintor-55th-place-solution)
+- 57th, YALICKJ: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/yalickj-how-the-300-validation-dataset-is-generate)
+- 64th, One RAG to rule them all / dipamc77: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/one-rag-to-rule-them-all-64th-place-elasticsearch-)
+- 67th, data_smurfs: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/data-smurfs-67th-place-solution-for-the-kaggle-llm)
+- 68th, Assorted South American Mammal: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/assorted-south-american-mammal-70th-place-solution)
+- 69th, J&J: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/j-j-69th-place-solution-for-the-llm-science-exam-c)
+- 76th, Team ZEXEA AI: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/team-zexea-ai-76th-place-solution-stem-wiki-data-f)
+- 82nd, Ruslan Guseynov: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/ruslan-guseynov-82th-place-solution-for-the-kaggle)
+- 85th, PK/AS: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/pk-as-1st-silver-experts-now-85th-place-solution-0)
+- 86th, Husky Language Processing: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/husky-language-processing-kaggle-llmse-86th-place-)
+- 95th, Chris Deotte: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/chris-deotte-top-100-solution-fast-rapids-tf-idf-r)
+- 112th, SeshuRajuP: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446246)
+- 149th, Batman: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/batman-top-6-149-rank-solution-ensembling-techniqu)
+- 157th, Try to get a bronze medal: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/try-to-get-a-bronze-medal-161th-place-solution-wit)
+- 173rd, Jude Hunt: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/jude-hunt-171st-place-solution-new-kaggle-expert)
+- 193rd, Bartley: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/bartley-191st-place-solution)
+- 197th, Nikhil John: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/nikhil-john-from-nothing-to-something-a-103-lb-jum)
+- 249th, Muj!rush! (titled 264th): [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446291)
+- 275th, When In Doubt Choose C (titled 294): [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446257)
+- 317th, Min-Hsien Weng: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups/min-hsien-weng-317th-place-solution-for-the-llm-sc)
+- 54th, CPMP: [writeup](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446232)
+- Disqualified former 10th: [explanation](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/446797)
+- Other threads: [Radek Osmulski](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/426174), [Chris Deotte](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/436383), [simjeg](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/440620), [Mohammadreza Banaei](https://www.kaggle.com/competitions/kaggle-llm-science-exam/discussion/442595)
 
 **Code**
 
 - 1st, Team H2O LLM Studio: [h2oai/h2o-llmstudio PR #449](https://github.com/h2oai/h2o-llmstudio/pull/449)
 - 6th, RAG to riches: [GitHub repo](https://github.com/rbiswasfc/llm-science-exam)
+- 275th, When In Doubt Choose C: [pipeline notebook](https://www.kaggle.com/code/kaggleqrdl/pipeline-full)
+
+**Papers and other sources**
+
+- [Pause tokens, arXiv 2310.02226](https://arxiv.org/abs/2310.02226) (used by 40th place)
+- [Kaggle leaderboard writeups tab](https://www.kaggle.com/competitions/kaggle-llm-science-exam/writeups)
