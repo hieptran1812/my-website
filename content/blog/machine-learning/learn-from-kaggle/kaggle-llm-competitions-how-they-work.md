@@ -231,6 +231,8 @@ Scored competitions produce tens of writeups, mostly from the top of the board; 
 | [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions) | 14 found, all covered | Metric insight |
 | [NeuroGolf 2026](/blog/machine-learning/learn-from-kaggle/kaggle-neurogolf-2026-solutions) | 29 found, all covered | Metric insight |
 
+**Companion deep-dives (ARC Prize 2026).** The two scored tracks each have a post of their own: [ARC-AGI-2](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-2-2026-solutions) (44 writeups found, all covered, every top-20 team with its own figure) and [ARC-AGI-3](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-3-2026-solutions) (24 writeups found, all covered, ranks 1 to 10 one section each).
+
 **E. Generation, search and extraction (5).**
 
 | Competition and post | Writeups | Decisive lever |

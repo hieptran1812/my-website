@@ -15,7 +15,7 @@ readTime: 45
 
 ![Winning private scores across three ARC Prize years: ARC-AGI-2 went from 24.03 in 2025 to 91.25 in 2026, with the 3rd and 10th places following](/imgs/blogs/kaggle-arc-prize-2026-solutions-3.webp)
 
-The chart above is the mental model for this post. In [ARC Prize 2024](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2024-solutions) the ARChitects won ARC-AGI-1 with 53.5% by fine-tuning a small model on each puzzle at test time. In [ARC Prize 2025](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions) the harder ARC-AGI-2 cut the winning score to 24.03%, and the podium was the three teams that pretrained their own model on synthetic puzzles. In 2026 the same benchmark on the same compute was won at 91.25%, and 10th place scored 82.36%, more than three times last year's winner. Test-time training appears in one of fifteen top-20 ARC-AGI-2 writeups. The [series playbook](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-playbook) predicted last year's recipe would be the floor; it was not even on the board.
+The chart above is the mental model for this post. In [ARC Prize 2024](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2024-solutions) the ARChitects won ARC-AGI-1 with 53.5% by fine-tuning a small model on each puzzle at test time. In [ARC Prize 2025](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions) the harder ARC-AGI-2 cut the winning score to 24.03%, and the podium was the three teams that pretrained their own model on synthetic puzzles. In 2026 the same benchmark on the same compute was won at 91.25%, and 10th place scored 82.36%, more than three times last year's winner. Test-time training appears in one of 16 top-20 ARC-AGI-2 writeups. The [series playbook](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-playbook) predicted last year's recipe would be the floor; it was not even on the board.
 
 **Coverage.** I found 64 solution writeups on the two scored tracks and 705 paper-track writeups. All 64 are covered: the top 10 of each track in depth, everyone else in one sentence. Section 10 covers the paper track: its rubric, each of the 11 papers ARC Prize recognised in depth, and the other 695 by approach family; the appendix links all 706.
 
@@ -157,6 +157,8 @@ ARC-AGI-3 (4,923 teams):
 
 ## 6. ARC-AGI-2: the top 10, solution by solution
 
+**Full analysis:** [ARC Prize 2026 ARC-AGI-2 deep-dive](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-2-2026-solutions) takes every top-20 team apart (16 writeups, 44 on the track) with a figure per team. This section is the summary.
+
 ### Rank 1: Yi-Chia Chen @ Fields Model (91.25)
 
 ![Fields Model's pipeline for one task: two independent solvers write and test programs in separate workspaces, a refiner inspects both and writes the two attempts](/imgs/blogs/kaggle-arc-prize-2026-solutions-5.webp)
@@ -218,6 +220,8 @@ Two independently developed harnesses, one per pass, so attempt 2 does not share
 No writeup found; method unknown.
 
 ## 7. ARC-AGI-3: the top 10, solution by solution
+
+**Full analysis:** [ARC Prize 2026 ARC-AGI-3 deep-dive](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-3-2026-solutions) gives each of ranks 1 to 10 its own section and figure and covers all 24 writeups on the track. This section is the summary.
 
 ![Technique matrix for the 8 ARC-AGI-3 writeups: all 8 used Qwen3.8-Flash-Next with images and drafters tuned on their own games, 7 used the Tufa duck lineage, 4 gave the agent world-model support](/imgs/blogs/kaggle-arc-prize-2026-solutions-13.webp)
 
