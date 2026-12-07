@@ -8,16 +8,18 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 23
+readTime: 27
 ---
 
 > **TL;DR.** The OpenAI to Z Challenge (Kaggle, 15 May to 29 June 2025) asked teams to use open data and OpenAI models to find **possibly hidden archaeological sites in the Amazon**, with a focus on Brazil. 225 teams entered; an expert panel picked five winners, and 1st to 3rd took 250k, 100k and 50k USD. **The decisive lever was labelled data, not the language model:** the top three each trained a classical detector on labels borrowed from published site catalogues, a canopy-error trick, or a Maya lidar dataset, and could show a number that checked it. 4th and 5th built polished platforms around GPT and o-series reasoning with no labelled evaluation. **The one lesson:** when domain experts judge, the evidence chain wins; the LLM belongs at the end, explaining what a trained model and an independent signal already agree on. Every site in this post is **the team's own claim, not verified on the ground**.
 
 ![The OpenAI to Z Challenge on one card: six and a half weeks, 225 teams, a two-source gate, prize bars to scale, and the lever strip with Data lit](/imgs/blogs/kaggle-openai-to-z-challenge-winners-1.webp)
 
-The card above is the whole contest. Most posts in this series are about a leaderboard with a hidden test set. This one has neither: nobody, not the host, not the judges, not the teams, knows where the undiscovered sites are. That single fact is why the winning entries look less like LLM demos and more like careful remote-sensing papers.
+There is no leaderboard and no hidden test: nobody knows where the undiscovered sites are. That single fact is why the winning entries look less like LLM demos and more like careful remote-sensing papers.
 
 Every candidate site, confidence score and validation number below is **the team's own claim**. No winner reports a field visit, and I found no source saying any candidate has since been verified. Where a team's public artifacts contradict its writeup (TerraReveal's live app) or have vanished (the 3rd-place repo now returns 404), I say so. The figures are illustrative redraws, not copies of any team's imagery.
+
+**225 writeups found, all covered.** Every one of the 225 teams published a Kaggle Writeup. The five prize winners get a full section each (sections 6 to 10); the other 220 are grouped by theme with counts, representative examples and a link to the writeups tab in section 11.
 
 New to the series? [How Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work) covers judged hackathons; the closest sibling is OpenAI's other 2025 hackathon, the [gpt-oss red-teaming challenge](/blog/machine-learning/learn-from-kaggle/kaggle-gpt-oss-red-teaming-challenge-findings).
 
@@ -61,7 +63,7 @@ where $s_k$ is the score on criterion $k$ and the indicator zeroes the total whe
 | Novelty | A method or source others did not use | The default NDVI notebook |
 | Presentation craft | Includes answering judges live | A slick video, no method |
 
-The **top five were judged in a livestream** by subject-matter experts, OpenAI staff and a "mystery AI leader". The winners post (602618) has the archaeologist panel weighing "potential archaeological impact, investigative ingenuity, depth and creativity of insights, and reproducibility (the ease with which experts can retrace and verify every step of evidence)". Five of 225 is 2.2% of the field.
+The **top five were judged in a livestream** by subject-matter experts, OpenAI staff and a "mystery AI leader". The winners post (602618) has the archaeologist panel weighing "potential archaeological impact, investigative ingenuity, depth and creativity of insights, and reproducibility (the ease with which experts can retrace and verify every step of evidence)".
 
 There are **no per-winner rubric scores** and **no per-winner judge commentary**; the winners post names only the 1st-place team. Everything below about *why* an entry placed where it did is my inference, labelled as such.
 
@@ -69,13 +71,13 @@ Read the rubric with an engineer's eye: three of the five criteria (evidence dep
 
 ## 3. What made it hard: the canopy, the pixel size, and no ground truth
 
-![Why sites hide, drawn as one illustrative cross-section: optical satellites see only the canopy, a 30 m global DEM smooths the ditch away, and a 1 m lidar terrain model traces it](/imgs/blogs/kaggle-openai-to-z-challenge-winners-3.webp)
+![An illustrative cross-section of one buried ditch: optical sees only canopy, a 30 m DEM averages the ditch away, a 1 m lidar terrain model traces it](/imgs/blogs/kaggle-openai-to-z-challenge-winners-13.webp)
 
 Three problems stack on top of each other, and every winner is a different answer to the same three.
 
 **The canopy.** The Amazon's pre-Columbian earthworks (ring ditches, mounds, geometric enclosures called geoglyphs) sit under closed forest. Sentinel-2 sees the top of the trees; its 10 m pixels can catch a vegetation difference over buried soil, not the earthwork. Radar-derived global elevation models such as SRTM or NASADEM read somewhere inside the canopy, so their "terrain" carries a bias of tree height.
 
-**The pixel size.** Global elevation models come at 30 m, and the 3rd-place writeup argues that structures smaller than 30 m vanish in that grid. The figure draws the pixel widths in their true 10 : 30 : 1 ratio; the ditch survives only in the last row. Airborne lidar fixes this: some laser pulses slip through gaps in the leaves, and the last returns are gridded into a **digital terrain model** (DTM) at about 1 m. The catch is coverage: it exists only where someone flew it.
+**The pixel size.** Global elevation models come at 30 m, and the 3rd-place writeup argues that structures smaller than 30 m vanish in that grid. Airborne lidar fixes this: some laser pulses slip through gaps in the leaves, and the last returns are gridded into a **digital terrain model** (DTM) at about 1 m. The catch is coverage: it exists only where someone flew it.
 
 **No ground truth.** In a normal competition a hidden label file decides who is right. Here, the honest label for every unexplored square kilometre is "unknown", and a model's output in new forest can only be checked by another signal or a person walking there. The host's advice, "predict and verify the lat/long with two independent methods", is the workaround: if two methods with different failure modes agree, coincidence is less likely.
 
@@ -83,7 +85,7 @@ So the real contest was **how to manufacture evidence without labels**. Three an
 
 ## 4. The winners table: all five
 
-Five winners, places from the tracks API, all with a Kaggle Writeup: this post covers 5 of 5.
+Five winners, places from the tracks API, all with a Kaggle Writeup: this post covers 5 of 5 in depth, and the 220 non-winning writeups in section 11.
 
 | Place | Team | Core method | Region | Source |
 | --- | --- | --- | --- | --- |
@@ -225,7 +227,11 @@ $$
 P(\text{labelled} = 1 \mid x) \;=\; c \cdot P(y = 1 \mid x),
 $$
 
-where $y$ is the true class and $c$ is the fraction of true positives that got labelled. So a model predicting "labelled" ranks tiles in the same order as one predicting "is a site", which makes ranking metrics such as AUC and AP the honest ones to report. The [LightGBM deep dive](/blog/machine-learning/traditional-machine-learning/lightgbm-deep-dive) covers the booster itself.
+where $y$ is the true class and $c$ is the fraction of true positives that got labelled. So a model predicting "labelled" ranks tiles in the same order as one predicting "is a site", which makes ranking metrics such as AUC and AP the honest ones to report.
+
+![Positive-Unlabelled learning on an illustrative tile grid: 4 of 10 true sites labelled, c = 0.4, and the ranking unchanged by scaling](/imgs/blogs/kaggle-openai-to-z-challenge-winners-11.webp)
+
+In the figure, only some true sites carry a label; the rest hide among the unlabelled tiles. Scaling every tile's probability by the same constant $c$ shrinks the numbers but cannot reorder them, so a hidden site still ranks above an empty tile with similar features. What the constant does break is calibration: a "labelled" score of 0.3 is not a 30% chance of a site, which is why GlyphTrack's tile scores read as a ranking to inspect from the top down, not as probabilities. The [LightGBM deep dive](/blog/machine-learning/traditional-machine-learning/lightgbm-deep-dive) covers the booster itself.
 
 The residual step as a toy, on the illustrative numbers in the figure (**not the team's code or data**):
 
@@ -259,7 +265,7 @@ The median is the simplest robust estimator: the two anomalies barely move it. T
 
 ## 8. 3rd place: mxsx, borrowing labels from the Maya
 
-![Borrowing Maya labels: the Chactun tile counts to scale, two equal 240 m tiles at different resolutions, the class mapping from Maya to Amazon, and the Brazilian lidar search area](/imgs/blogs/kaggle-openai-to-z-challenge-winners-7.webp)
+![mxsx's label transfer: Chactun tile counts to scale, the same 240 m footprint at two resolutions, the Maya-to-Amazon class mapping, and the Brazilian lidar search area](/imgs/blogs/kaggle-openai-to-z-challenge-winners-14.webp)
 
 ### The intuition
 
@@ -283,6 +289,8 @@ The architecture, hyperparameters and any IoU were deferred to GitHub ("See more
 
 ## 9. 4th place: Archaios, a cloud lab for archaeologists
 
+![Archaios in three panels: a processed lidar hillshade, four LLM agents around one table with RAG over 100+ field reports, and a confidence gauge (needle illustrative)](/imgs/blogs/kaggle-openai-to-z-challenge-winners-9.webp)
+
 **The user.** Archaios is not a discovery run, it is a **tool**. The writeup calls today's lidar-to-interpretation process "complex, tedious, and heavily dependent on expert manual interpretation", so CloudJas built an Azure platform where an archaeologist uploads LAS, LAZ or E57 point clouds plus field reports and gets back processed layers, analysis and a ranked view.
 
 **The lidar pipeline is classical geoprocessing, not deep learning:** outlier removal, progressive-densification ground classification, gridding at 0.5 to 2.0 m with void filling, a multi-scale **Local Relief Model** (sigma 1 to 5), a white top-hat filter, an 8-direction composite hillshade and slope. More than 20 parameters live in a drag-and-drop workflow builder with an exportable audit trail, the team's reproducibility answer. Spectral layers (NDVI, true and false colour) come from Google Earth Engine; the sensor is not named.
@@ -291,9 +299,15 @@ The architecture, hyperparameters and any IoU were deferred to GitHub ("See more
 
 **Evidence.** A 0 to 100% confidence score rises when a feature appears in both topographic and spectral layers, their version of the two-methods checkpoint. But there is **no candidate count, no coordinates, and no validation against known sites or a baseline**; the findings section is one hillshade image. The repo is public under MIT, with a live app and no video.
 
+**How it is built.** Azure end to end: blob uploads (large files chunked) fire HTTP triggers, Durable Functions orchestrate the run, Container App Jobs execute the Python lidar, raster and Earth Engine processors, and Neo4j serves as the README's "graph relationships" layer. The README lists .NET 8, Python 3.10+ and Docker. No compute budget, run time or cost per dataset is given, and no model is trained anywhere in the stack.
+
+**What it bought.** A repeatable way to turn a raw point cloud into the relief images an archaeologist reads, with every parameter logged. That is real value for a field team. What it did not buy is a discovery: the contest asked for sites, and Archaios delivered the machine for finding them.
+
 **Why it placed (inference).** The most complete reproducible *tool* in the field. Evidence depth is its weakest axis: it never shows the agents' consensus agreeing with anything an archaeologist already knows.
 
 ## 10. 5th place: TerraReveal, and an app that disagrees with its writeup
+
+![TerraReveal's two sites to scale in the app's 1 degree SRTM box, with an inset showing a 30 m pixel dwarfing the 11 m precision of the coordinates](/imgs/blogs/kaggle-openai-to-z-challenge-winners-10.webp)
 
 **The writeup is thin**, about 340 words, pointing to an attached report the Writeup API does not expose. Searches found no public repo.
 
@@ -312,9 +326,43 @@ Two checks. Four decimals of latitude is about 11 m of precision, from inputs wh
 
 Parts of the dashboard are hardcoded demo content: an activity feed with fixed confidences (87.3, 94.1, 78.9) and an "o3-mini" label, and a "2.4GB processed" string. XGBoost could run server-side, but nothing public shows it. The fair reading: the app is a UI shell, not evidence for the pipeline. Its data records do cite SRTM v3.0 (DOI 10.5066/F7PR7TFT) and the Sentinel-2 Copernicus DOI, which satisfy the gate.
 
+**What it bought.** Two named coordinates with scores, more than 4th place offered, and a map a non-specialist can explore. Neither number can be traced: no compute, training data or held-out test for the claimed CNN, and no public scorer code.
+
 **Why it placed (inference).** It leaned hardest on the sponsor's models and shipped a polished platform, but it is the entry a skeptic can verify least.
 
-## 11. Where the LLM sat, and why that predicts the order
+## 11. The other 220 writeups, grouped
+
+Every team published a writeup: the [writeups tab](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups) lists 225, enumerated through Kaggle's search API on 2026-12-07, so 220 non-winning projects are public. Too many to list, so they are grouped by theme with counts.
+
+How I counted: a keyword pass over each writeup's text, themes tried in the order of the table, each writeup counted once. A keyword is a mention, not proof that the method worked, and a borderline project (a lidar study that also quotes a diary) lands in the first theme it matches. The median non-winning writeup is 383 words long.
+
+| Theme (first match wins) | Non-winners | Winners in it | All 225 |
+| --- | --- | --- | --- |
+| Trained ML detector (CNN, segmentation, boosted trees) | 47 | 1st, 2nd, 3rd, 5th | 51 |
+| Historical sources in the loop (diaries, colonial maps) | 52 | 4th | 53 |
+| Lidar relief read by eye or by rules | 41 | none | 41 |
+| Satellite indices and global DEM, no trained model | 24 | none | 24 |
+| Other leads (rivers, trees, Google Earth sightings) | 8 | none | 8 |
+| Stub under 120 words | 48 | none | 48 |
+| **Total** | **220** | **5** | **225** |
+
+![All 225 writeups by theme, each counted once by keyword: 4 of 5 winners sit on the trained-detector bar](/imgs/blogs/kaggle-openai-to-z-challenge-winners-12.webp)
+
+**Trained detectors (47 non-winners, 51 with the winners).** The closest in spirit to the top three. [Harvey Cross](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/47-archaeological-sites-in-the-brazilian-amazon-fo) built hillshades in QGIS from public lidar point clouds around known earthworks, trained a deep CNN image classifier on them and reports 47 sites, "the vast majority of which I believe to be correctly identified new discoveries"; the belief is the author's, not a measurement.
+
+**Historical sources (52 non-winners).** The brief invited colonial diaries, and this was the largest theme. [Amazonia DeepSearch](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/amazonia-deepsearch) made archival books, manuscripts, colonial maps and explorer diaries its core data, with OpenAI models reading them, and is labelled "still in progress". [WahrCo.de to Z](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/wahrco.de-to-z) matched Sentinel-2 and Landsat imagery against Samuel Fritz's late-17th-century maps. One entry is a warning: a [checkpoint draft](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/-checkpoint-2-new-site-discovery-notebook-draft-st) fed coordinates to GPT and got back "diary-style entries reminiscent of explorer journals". That is generated text, not a source; an LLM will happily write the primary document you hoped to find.
+
+**Lidar read by eye or rules (41).** The top-voted writeup of the whole contest (11 votes), [From Logs to Lost Canals](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/from-logs-to-lost-canals-ancient-water-management-) by Samuel Xu, used lidar flown for selective-logging surveys over 115,000 ha of Jamari National Forest and reports canal-like channels, circular ponds and a conical mound in a 4 by 4 km plot. Its full write-up sits in a GitHub README because the file was too large for Kaggle. [Andean Amazon Geoglyphs](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/andean-amazon-geoglyphs) started from Google Earth Pro sightings near Acre and reframed geoglyphs as settlements and fields, not only ceremonial sites.
+
+**Satellite indices and global DEM (24).** [Harsha Explorers](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/discovery-of-potential-undocumented-geoglyphs-in-a) compared pre-2024 and 2024 to 2025 imagery and found geometric clearings in Acre that became visible only after recent deforestation. [Eureka Jones](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/eureka-jones) is the odd one out: following NVIDIA's Eureka framework, an LLM proposes human-readable rules, applies them to labelled points (optical patch, DEM patch, text), and mean accuracy drives 20 rounds of mutation and selection. Unlike most LLM-led entries, it scores the LLM's own judgement against labels.
+
+**Other leads (8).** [Robin Elliott](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/openai-to-z-robin-brazil-nut-tree-detection) proposed a Bayesian prior heatmap over 1 km tiles, then Brazil nut tree density as a marker of past habitation, since the tree co-locates with known earthworks and is visible above the canopy. [The Shadow Square of Amazon](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/the-shadow-square-of-amazon) is a single dark square spotted on Google Earth at 5°05'46"S 66°24'24"W.
+
+**Stubs (48).** Under 120 words each: checkpoint placeholders, titles with a paragraph, and at least one off-topic entry ([a list of places in Tamil Nadu](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/the-top-10-popular-places-in-tamil-nadu)).
+
+**What the field says about the winners.** Three counts stand out. First, the trained-detector theme holds 51 of 225 writeups (about 23%) but 4 of the 5 winners. Second, votes did not predict the panel: the top-voted writeup did not place, Black Bean had 10 votes and the other four winners 1 to 3 each. Third, the data mentions across the 220 non-winners: lidar 138, Sentinel-2 108, NDVI 86, a 30 m DEM 73, historical texts 70, GEDI 38. Historical sources were common, yet the only winner that used them placed 4th, and GEDI, GlyphTrack's key input, appears in fewer than a fifth of the field.
+
+## 12. Where the LLM sat, and why that predicts the order
 
 ![Where the OpenAI model sat in each winner's pipeline: four stages per row, LLM badges marked, clustering in the lower places](/imgs/blogs/kaggle-openai-to-z-challenge-winners-8.webp)
 
@@ -322,52 +370,42 @@ Mark every stage an OpenAI model performs and the badge counts read 1, 1, 0, 3, 
 
 The point is not that LLMs are bad at archaeology; it is **what an LLM's output can be checked against**. A 70% validation accuracy and an AUC of about 0.95 are numbers on labels. A four-agent consensus on "archaeological authenticity" is text, and so is "0.90 confidence" from a pipeline nobody can rerun. When judges must "retrace and verify every step", a stage whose output cannot be scored adds presentation but subtracts evidence.
 
-The pattern matches the [LLM judges competition](/blog/machine-learning/learn-from-kaggle/kaggle-llms-you-cant-please-them-all-solutions): an LLM verdict is persuasive and unaudited at once. The winners used the LLM where persuasion is the point and kept it away from where evidence is the point.
-
-## 12. What the host and the forum taught everyone
+## 13. What the host and the forum taught everyone
 
 - **The checkpoints post** (578996) carried the "two independent methods" advice the top two built on, plus early-sharing prizes.
 - **The gate** made public IDs mandatory: every winner's data is reachable today, even where its code is not.
-- **The winners post** (602618, 144 words) names only Black Bean and says "the remainder of the winners have been selected on Kaggle", suggesting the challenge ran beyond one platform. I found no per-finalist livestream verdicts.
+- **The winners post** (602618, 144 words) names only Black Bean; I found no per-finalist livestream verdicts.
 
-No leaderboard meant no shake-up and no leak; the nearest analogue is the most LLM-forward entries placing lowest.
-
-## 13. What did not work, or was missing
+## 14. What did not work, or was missing
 
 Aggregated across the five writeups:
 
 | Gap | Who | Consequence |
 | --- | --- | --- |
 | Labels not checked by an archaeologist | Black Bean, self-reported | Catalogue noise trained in unchecked |
-| Mixed-modality single model | Black Bean, tried and dropped | Two separate ResNet-18s did better |
-| 30 m DEM for small structures | mxsx, argued | Motivated the 1 m lidar route |
-| Airborne lidar unavailable | GlyphTrack, self-reported | Motivated the GEDI residual route |
 | Method detail outside the writeup | GlyphTrack, mxsx (404), TerraReveal | Readers must chase links; one is dead |
 | No labelled evaluation of an LLM stage | Archaios, TerraReveal | Scores with nothing to check against |
 | Field or independent verification | All five | Every site is a hypothesis |
 
-## 14. Lessons that transfer
+## 15. Lessons that transfer
 
 1. **When nobody holds the answer key, manufacture evidence from disagreeing instruments.** Black Bean's elevation-versus-optical pairing and GlyphTrack's micro-versus-landscape average are the host's two-methods checkpoint made literal.
 2. **Borrow labels before you invent them.** Published catalogues (1st), PU learning over known positives (2nd) and a Maya dataset (3rd) are three ways to train when the target has no labels.
 3. **An instrument's error can be your signal.** GlyphTrack modelled canopy-induced DEM bias and used the residual as the feature; the move works wherever a cheap sensor is biased in a learnable way.
 4. **Put the LLM where its output does not need to be scored.** Describing a candidate is a fine LLM job; deciding it is authentic is not, unless you can evaluate that decision.
-5. **Hand experts a short, ranked, checkable list.** 67 candidates with an explorer beat an unbounded platform.
-6. **Keep the evidence inside the writeup.** A 404 repo and an unexposed attachment both cost their teams auditability.
+5. **Hand experts a short, ranked, checkable list, with the evidence inside the writeup.** 67 candidates with an explorer beat an unbounded platform; a 404 repo costs auditability.
 
 ### If you enter a hackathon like this
 
 - Clear the gate first: list every dataset with its tile ID, scene ID or DOI in one table.
-- Build at least two detection signals with different physics, and show where they agree.
 - Report one honest number on held-out labels, and say what chance is.
 - State your candidate count and give coordinates at the precision your pixels support.
 - Use the sponsor's model visibly but at the end, and name the version.
-- Put architecture, hyperparameters and metrics in the writeup itself, not only in a repo.
 - Say plainly what you did not verify. Black Bean did, and won.
 
 Other judged hackathons in this series: [Gemma impact hackathons](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-impact-hackathons-winners), [Tunix Hack](/blog/machine-learning/learn-from-kaggle/kaggle-tunix-hack-reasoning-winners), [early Gemma and Gemini hackathons](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-gemini-early-hackathons-winners), [BigQuery AI](/blog/machine-learning/learn-from-kaggle/kaggle-bigquery-ai-hackathon-winners) and [Measuring Progress Toward AGI](/blog/machine-learning/learn-from-kaggle/kaggle-measuring-agi-cognitive-abilities-winners).
 
-## 15. References
+## 16. References
 
 **Competition**
 
@@ -383,6 +421,8 @@ Other judged hackathons in this series: [Gemma impact hackathons](/blog/machine-
 - 3rd, mxsx: [writeup](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/amazonian-archaeology-discovery)
 - 4th, Archaios: [writeup](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/archaios-explore-hidden-world-with-open-ai)
 - 5th, TerraReveal: [writeup](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/terrareveal)
+- All 225 writeups: [writeups tab](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups)
+- Non-winners cited in section 11: [Harvey Cross](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/47-archaeological-sites-in-the-brazilian-amazon-fo), [Amazonia DeepSearch](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/amazonia-deepsearch), [WahrCo.de to Z](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/wahrco.de-to-z), [checkpoint draft](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/-checkpoint-2-new-site-discovery-notebook-draft-st), [From Logs to Lost Canals](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/from-logs-to-lost-canals-ancient-water-management-), [Andean Amazon Geoglyphs](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/andean-amazon-geoglyphs), [Harsha Explorers](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/discovery-of-potential-undocumented-geoglyphs-in-a), [Eureka Jones](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/eureka-jones), [Robin Elliott](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/openai-to-z-robin-brazil-nut-tree-detection), [The Shadow Square of Amazon](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/the-shadow-square-of-amazon), [Tamil Nadu stub](https://www.kaggle.com/competitions/openai-to-z-challenge/writeups/the-top-10-popular-places-in-tamil-nadu)
 
 **Code**
 
