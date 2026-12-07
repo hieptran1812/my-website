@@ -1,0 +1,14 @@
+[Unit]
+Description=halleywiki.com (Next.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=halley
+ExecStart=/srv/halleywiki/shared/run.sh
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,37 @@
+# Deploy to the Oracle Cloud VM (deploy/vps/) once the build-time generated
+# files for a commit are in R2, so the VM's build never computes them itself.
+name: Deploy to VPS
+
+on:
+  workflow_run:
+    workflows: ["Build-time generated files"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit to deploy (default: latest main)"
+        required: false
+
+# One deploy at a time; a newer pending run replaces an older pending one.
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90  # 1 OCPU builds slowly
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          HOST: ${{ secrets.VPS_HOST }}
+          SHA: ${{ github.event.workflow_run.head_sha || inputs.sha || 'origin/main' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -o ServerAliveInterval=30 "halley@$HOST" "/srv/halleywiki/deploy.sh '$SHA'"

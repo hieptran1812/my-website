@@ -51,13 +51,25 @@ export function slugToRelPath(slug: string): string | null {
   return parts.join("/") + ".md";
 }
 
+// Per-deploy cache key. The Data Cache outlives deploys, so a fetch cached
+// forever under a fixed URL would keep serving a post's old markdown after it
+// was edited. Keying on the deploy makes "forever" mean "until next deploy".
+// The gateway Worker reads only the pathname and ignores the query.
+const DEPLOY_KEY =
+  process.env.VERCEL_DEPLOYMENT_ID ||
+  process.env.VERCEL_GIT_COMMIT_SHA ||
+  process.env.DEPLOY_SHA ||
+  "local";
+
 async function gatewayGet(key: string): Promise<Response | null> {
   if (!GATEWAY || !SECRET) return null;
   const res = await fetch(
-    `${GATEWAY}/content/${key.split("/").map(encodeURIComponent).join("/")}`,
+    `${GATEWAY}/content/${key.split("/").map(encodeURIComponent).join("/")}?v=${encodeURIComponent(DEPLOY_KEY)}`,
     // Not `cache: "no-store"`: that marks an ISR render as dynamic and Next
     // throws DYNAMIC_SERVER_USAGE (500) for every on-demand post.
-    { headers: { authorization: `Bearer ${SECRET}` }, next: { revalidate: 3600 } },
+    // Not a timed revalidate either: the shortest fetch revalidate becomes the
+    // page's, which would undo the page's `revalidate = false`.
+    { headers: { authorization: `Bearer ${SECRET}` }, cache: "force-cache", next: { revalidate: false } },
   );
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`R2 content ${key}: HTTP ${res.status}`);

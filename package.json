@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
+    "dev:turbo": "next dev --turbopack",
     "build": "prisma generate && npm run build-blog-index && npm run build-related-graph && npm run build-search-index && next build",
     "start": "next start",
     "export": "next export",
@@ -21,7 +22,10 @@
     "update-paper-references": "tsx scripts/updatePaperReferences.ts",
     "blog-report": "tsx scripts/blogAnalytics.ts report",
     "blog-validate": "tsx scripts/blogAnalytics.ts validate",
-    "substack": "node .claude/scripts/to-substack.mjs"
+    "substack": "node .claude/scripts/to-substack.mjs",
+    "substack-links": "node .claude/scripts/sync-substack-links.mjs",
+    "substack-links:check": "node .claude/scripts/sync-substack-links.mjs --check",
+    "x": "node .claude/scripts/to-x.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.2.0",

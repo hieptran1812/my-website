@@ -13,7 +13,11 @@ import { getPostCoverUrl } from "@/lib/getPostCover";
 
 const SITE_URL = "https://halleyverse.dev";
 
-export const revalidate = 3600;
+// Content only changes on a push, and every push is a new deploy, so a page
+// never needs re-rendering within a deploy: render once, cache until the next
+// deploy. A timed revalidate re-rendered every post a crawler touched each
+// hour; on Vercel Hobby that blew the 200K/month ISR-write quota.
+export const revalidate = false;
 
 // Only the newest posts are prerendered; every other post renders on its
 // first request and is then cached like any ISR page (markdown comes from R2

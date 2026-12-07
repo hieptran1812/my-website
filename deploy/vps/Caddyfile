@@ -1,0 +1,12 @@
+# Cloudflare proxies both names; SSL/TLS mode must be "Full (strict)".
+# Certificate = Cloudflare Origin Certificate (SSL/TLS -> Origin Server).
+halleywiki.com {
+	tls /etc/caddy/origin.pem /etc/caddy/origin-key.pem
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+www.halleywiki.com {
+	tls /etc/caddy/origin.pem /etc/caddy/origin-key.pem
+	redir https://halleywiki.com{uri} permanent
+}
