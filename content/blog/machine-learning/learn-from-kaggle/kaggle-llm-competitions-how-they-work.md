@@ -189,7 +189,7 @@ Two honesty rules follow from that design. A team with no writeup is named as su
 
 ![Series map: 39 of 41 posts shipped across nine tracks; only the two Track G posts are not yet written; the AIMO 2 companion sits outside the 41](/imgs/blogs/kaggle-llm-competitions-how-they-work-17.webp)
 
-The 41 posts are grouped by the kind of problem, not by date, so that competitions that teach the same lesson sit next to each other. 39 are published, plus a companion post on AIMO Progress Prize 2; the two Track G competitions are written only after they close. The tables below are the index. "Writeups" is the number of published solution writeups the competition's post found and covers. Where a post is still scoped to the top 20, the count says so ("17 of top 20" means 17 of the 20 top-ranked teams published one). For hackathons the count is every published project, since every entry is a writeup.
+The 41 posts are grouped by the kind of problem, not by date, so that competitions that teach the same lesson sit next to each other. 39 are published, plus a companion post on AIMO Progress Prize 2; the two Track G competitions are written only after they close. The tables below are the index. "Writeups" is the number of published solution writeups the competition's post found and covers. Every post now covers every writeup it found, at any rank. For hackathons the count is every published project, since every entry is a writeup.
 
 ![Published writeups per competition on a log scale: scored competitions have 7 to 64 each, hackathons 273 to 22,347 projects; hatched bars count the top 20 only](/imgs/blogs/kaggle-llm-competitions-how-they-work-15.webp)
 
@@ -201,13 +201,13 @@ Scored competitions produce tens of writeups, mostly from the top of the board; 
 
 | Competition and post | Writeups | Decisive lever |
 |---|---|---|
-| [LLM Science Exam](/blog/machine-learning/learn-from-kaggle/kaggle-llm-science-exam-solutions) | 17 of top 20 | Retrieval |
+| [LLM Science Exam](/blog/machine-learning/learn-from-kaggle/kaggle-llm-science-exam-solutions) | 48 found, all covered | Retrieval |
 | [LLM Detect AI Generated Text](/blog/machine-learning/learn-from-kaggle/kaggle-detect-ai-generated-text-solutions) | 41 found, all covered | Data |
-| [LLM Prompt Recovery](/blog/machine-learning/learn-from-kaggle/kaggle-llm-prompt-recovery-solutions) | 12 of top 20 | Metric insight |
-| [LMSYS Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) | 10 of top 20 | Model fit |
-| [WSDM Cup Multilingual Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-wsdm-cup-multilingual-arena-solutions) | 8 of top 20 | Model fit |
-| [PII Data Detection](/blog/machine-learning/learn-from-kaggle/kaggle-pii-data-detection-solutions) | 13 of top 20 | Data |
-| [LLMs, You Can't Please Them All](/blog/machine-learning/learn-from-kaggle/kaggle-llms-you-cant-please-them-all-solutions) | 11 of top 20 | Metric insight |
+| [LLM Prompt Recovery](/blog/machine-learning/learn-from-kaggle/kaggle-llm-prompt-recovery-solutions) | 29 found (26 teams), all covered | Metric insight |
+| [LMSYS Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-lmsys-chatbot-arena-solutions) | 15 found, all covered | Model fit |
+| [WSDM Cup Multilingual Chatbot Arena](/blog/machine-learning/learn-from-kaggle/kaggle-wsdm-cup-multilingual-arena-solutions) | 9 found, all covered | Model fit |
+| [PII Data Detection](/blog/machine-learning/learn-from-kaggle/kaggle-pii-data-detection-solutions) | 41 found, all covered | Data |
+| [LLMs, You Can't Please Them All](/blog/machine-learning/learn-from-kaggle/kaggle-llms-you-cant-please-them-all-solutions) | 20 found, all covered | Metric insight |
 
 **C. Math and reasoning (5, plus a companion).**
 
@@ -217,28 +217,28 @@ Scored competitions produce tens of writeups, mostly from the top of the board; 
 | [AIMO Progress Prize 2 (2025, companion)](/blog/machine-learning/learn-from-kaggle/aimo-progress-prize-2-published-solutions) | 16 found, all covered | Data |
 | [AIMO Progress Prize 3](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-3-solutions) | 46 found, all covered | Test-time compute |
 | [Eedi Mining Misconceptions](/blog/machine-learning/learn-from-kaggle/kaggle-eedi-mining-misconceptions-solutions) | 30 found, all covered | Data |
-| [MAP Charting Student Math Misunderstandings](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions) | 14 of top 20 | Model fit |
-| [NVIDIA Nemotron Reasoning Challenge](/blog/machine-learning/learn-from-kaggle/kaggle-nvidia-nemotron-reasoning-challenge-solutions) | 12 of top 20 | Data |
+| [MAP Charting Student Math Misunderstandings](/blog/machine-learning/learn-from-kaggle/kaggle-map-student-math-misunderstandings-solutions) | 31 found, all covered | Model fit |
+| [NVIDIA Nemotron Reasoning Challenge](/blog/machine-learning/learn-from-kaggle/kaggle-nvidia-nemotron-reasoning-challenge-solutions) | 37 found, all covered | Data |
 
 **D. Abstraction, code and agents (6).**
 
 | Competition and post | Writeups | Decisive lever |
 |---|---|---|
-| [ARC Prize 2024](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2024-solutions) | 10 found, all covered | Test-time compute |
+| [ARC Prize 2024](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2024-solutions) | 11 found, all covered | Test-time compute |
 | [ARC Prize 2025](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions) | 11 found, all covered | Data |
-| [ARC Prize 2026 (ARC-AGI-2, ARC-AGI-3, paper track)](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2026-solutions) | 64 found on the scored tracks, all covered; 705 paper-track writeups | Model fit plus test-time compute |
-| [Konwinski Prize](/blog/machine-learning/learn-from-kaggle/kaggle-konwinski-prize-solutions) | 7 of top 20 | Test-time compute |
+| [ARC Prize 2026 (ARC-AGI-2, ARC-AGI-3, paper track)](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2026-solutions) | 64 found on the scored tracks, all covered; 706 paper-track writeups, all linked | Model fit plus test-time compute |
+| [Konwinski Prize](/blog/machine-learning/learn-from-kaggle/kaggle-konwinski-prize-solutions) | 7 found, all covered | Test-time compute |
 | [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions) | 14 found, all covered | Metric insight |
-| [NeuroGolf 2026](/blog/machine-learning/learn-from-kaggle/kaggle-neurogolf-2026-solutions) | 14 of top 20 | Metric insight |
+| [NeuroGolf 2026](/blog/machine-learning/learn-from-kaggle/kaggle-neurogolf-2026-solutions) | 29 found, all covered | Metric insight |
 
 **E. Generation, search and extraction (5).**
 
 | Competition and post | Writeups | Decisive lever |
 |---|---|---|
-| [Santa 2024](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2024-perplexity-puzzle-solutions) | 14 of top 20 | Test-time compute (search) |
+| [Santa 2024](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2024-perplexity-puzzle-solutions) | 19 found, all covered | Test-time compute (search) |
 | [Drawing with LLMs](/blog/machine-learning/learn-from-kaggle/kaggle-drawing-with-llms-solutions) | 22 found, all covered | Metric insight |
 | [Jigsaw Agile Community Rules](/blog/machine-learning/learn-from-kaggle/kaggle-jigsaw-agile-community-rules-solutions) | 26 found, all covered | Test-time compute |
-| [Make Data Count](/blog/machine-learning/learn-from-kaggle/kaggle-make-data-count-solutions) | 15 of top 20 | Retrieval |
+| [Make Data Count](/blog/machine-learning/learn-from-kaggle/kaggle-make-data-count-solutions) | 23 found, all covered | Retrieval |
 | [Deep Past, Akkadian to English](/blog/machine-learning/learn-from-kaggle/kaggle-deep-past-akkadian-translation-solutions) | 38 found, all covered | Data |
 
 **F. Hackathons (8 posts, 16 events).** Judged by a panel, so the column counts every published project.
@@ -247,11 +247,11 @@ Scored competitions produce tens of writeups, mostly from the top of the board; 
 |---|---|---|
 | [Red-teaming gpt-oss-20b](/blog/machine-learning/learn-from-kaggle/kaggle-gpt-oss-red-teaming-challenge-findings) | 601 found, all covered | Methodology |
 | [Gemma 3n, MedGemma and Gemma 4 Good impact challenges](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-impact-hackathons-winners) | 3,060 found (598, 866 and 1,596), all covered | Impact and video |
-| [OpenAI to Z](/blog/machine-learning/learn-from-kaggle/kaggle-openai-to-z-challenge-winners) | 5 of 5 winners covered (225 submissions) | Labelled data |
-| [Google Tunix Hack](/blog/machine-learning/learn-from-kaggle/kaggle-tunix-hack-reasoning-winners) | 15 winners covered (319 teams) | Reward design |
+| [OpenAI to Z](/blog/machine-learning/learn-from-kaggle/kaggle-openai-to-z-challenge-winners) | 225 found (5 winners in depth), all covered | Labelled data |
+| [Google Tunix Hack](/blog/machine-learning/learn-from-kaggle/kaggle-tunix-hack-reasoning-winners) | 313 found (15 winners in depth), all covered | Reward design |
 | [BigQuery AI](/blog/machine-learning/learn-from-kaggle/kaggle-bigquery-ai-hackathon-winners) | 273 found, all covered | Rubric fit |
 | [Data Assistants with Gemma, Gemini Long Context, Unlock Global Communication with Gemma](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-gemini-early-hackathons-winners) | 1,073 published notebooks, all covered | One checkable extra |
-| [Measuring Progress Toward AGI](/blog/machine-learning/learn-from-kaggle/kaggle-measuring-agi-cognitive-abilities-winners) | 14 winners covered (1,063 submissions) | Protocol design |
+| [Measuring Progress Toward AGI](/blog/machine-learning/learn-from-kaggle/kaggle-measuring-agi-cognitive-abilities-winners) | 1,062 found (15 prize entries in depth), all covered | Protocol design |
 | [Nano Banana, Gemini 3, Gen AI and Agents Intensive capstones, Vibe Coding Agents](/blog/machine-learning/learn-from-kaggle/kaggle-gemini-vibe-coding-and-capstones) | 22,347 found, all covered | A checkable output |
 
 **G. Ongoing (2).** The Gemma 4 Developer Agent competition (closed 2026-12-02, winners not yet announced) and Name That LLM (closes 2027-01-13). Neither has a post yet; each is written once its winners publish.
