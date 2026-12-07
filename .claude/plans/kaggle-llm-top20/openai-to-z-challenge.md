@@ -157,3 +157,10 @@ More than 20 parameters are exposed in a **drag-and-drop workflow builder**, wit
 - mxsx: the segmentation architecture, the hyperparameters, any IoU, and the OpenAI usage (GitHub 404).
 - GlyphTrack: the GPT version and the DEM product; the notebook was not pulled.
 - Whether any candidate from any winner has since been field-verified: no source found.
+
+## All published writeups (enumerated 2026-12-07)
+- `search.SearchContentService/ListSearchContent` with `{filters:{documentTypes:["TOPIC"], competitionIds:[101597], discussionFilters:{writeUpInclusionType:"WRITE_UP_INCLUSION_TYPE_ONLY", publishedOnly:true}}, orderBy:"LIST_SEARCH_CONTENT_ORDER_BY_DATE_CREATED", pageSize:100}` paged by nextPageToken: **225 unique writeups** (totalDocuments 225) = every team. 5 winners + 220 non-winners. Tab: https://www.kaggle.com/competitions/openai-to-z-challenge/writeups
+- Author keyword classification (first match wins, non-winners / all 225): trained ML detector 47/51 (winners 1st, 2nd, 3rd, 5th); historical sources 52/53 (4th); lidar by eye or rules 41/41; satellite indices + global DEM 24/24; other leads 8/8; stubs under 120 words 48/48. Median non-winner length 383 words.
+- Mentions across the 220: lidar/point cloud/DTM 138, Sentinel 108, NDVI 86, DEM/SRTM/NASADEM 73, historical texts 70, GEDI 38, Landsat 25, GPT-4.1 45, o3 28, o4-mini 16.
+- Votes: top-voted overall = From Logs to Lost Canals (Samuel Xu, 11, did not place). Winners: Black Bean 10, GlyphTrack 3, TerraReveal 2, Archaios 1, mxsx 1.
+- Representatives cited in the post (section 11): Harvey Cross (47 sites, deep CNN on QGIS hillshades), Amazonia DeepSearch (archival sources, in progress), WahrCo.de to Z (Samuel Fritz maps), Checkpoint 2 draft (GPT-synthesized "diary-style entries"), From Logs to Lost Canals (Jamari 115,000 ha, README on GitHub), Andean Amazon Geoglyphs (Google Earth Pro, Acre), Harsha Explorers (post-2024 deforestation clearings, Acre), Eureka Jones (LLM rule evolution, 20 iterations, accuracy fitness), Robin Elliott (Bayesian prior + Brazil nut trees), The Shadow Square of Amazon, Tamil Nadu off-topic stub.

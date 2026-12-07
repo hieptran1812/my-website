@@ -189,3 +189,26 @@ No public/private shake-up (100% public board). Movement came from three sources
 - Full 10th-place method (writeup is a stub with a diagram).
 - Whether the removed 4th team "weluveleven" removal is final (right of reply per 727985).
 - Exact pre-removal rank of Pavel & CroDoc (title 8th, Deotte's comment 9th).
+
+## Writeups beyond the top 20 (added 2026-12-07)
+
+Forum scan of all 289 topics (`isWriteUp`): 29 writeups total = 13 in the top 20 (ranks 1 to 10, 14, 17, 19) + 16 below. Rank = Kaggle writeup metadata `competitionRanking` (titles differ). URL prefix https://www.kaggle.com/competitions/neurogolf-2026/writeups/
+
+| Rank | Author | Score | Slug | Key idea |
+|---|---|---|---|---|
+| 22 | doge | 7910.92 | 25th-place-solution-documenting-12-days-of-grind | Claude + Codex lanes + audited public candidates into fixed referee, per-task champion store; 7,187.29 -> 7,910.92 in 12 days |
+| 26 (title) | team (anonymous author) | n/a | neurogolf-26th-place-solution-writeup | Claude-orchestrated Codex supervisor/workers in tmux (~50 agents/3h batch), SQLite knowledge transfer; self-validation leaked test data |
+| 34 | Bobber Cheng | 7655.34 | 38th-place-solo-213-hours-of-autonomous-multi-mod | "Vexorium" control plane, 5 agent products, 213.5 h, monotonic bank |
+| 36 | Rundong Hua | 7629.26 | neurogolf-as-program-synthesis-a-guarded-agent-lo | Four lanes (reverse-engineer, audit, propose, adversarial eval); 9 tasks to 25 |
+| 37 | Akira Imae | 7621.91 | 37th-place-silver-solo-the-improvement-loop | Notes tagged by which model tried what; priority = ln(cost) x tractability x attempt-decay |
+| 71 | JB Bryant | 7520.46 | 71st-place-solo-silver-a-multi-armed-banditins | Bandit-weighted 15-min episodes; "parallelize exploration, serialize commitment" |
+| 78 | Will Rice | 7508.17 | 78th-place-a-week-long-autonomous-agent-campaign | Daemon fleet; producers see only generator source; watchdog re-locks floor |
+| 143 | Keisuke Ueda | 7468.12 | 155th-place-what-i-learned-about-managing-ai-codi | Audit: only 151/400 tasks attempted; lock subagent to one task |
+| 156 | Goldian | 7457.93 | the-file-did-not-change-but-the-score-fell-17-61 | Compiler-style; identical zips scored 7379.44 vs 7361.83; task 017 6453 -> 10 |
+| 159 | Emre Cirak | 7454.84 | from-arc-rules-to-tiny-onnx-graphs-our-neurogolf | Rules from golfed Python; quadratic colour classifiers 1-(c-k)^2 |
+| 180 | Cacinie | 7441.86 | neurogolf-2026-onnx-graph-optimization-and-valida | Community model selection + ScatterND / int8 rewrites |
+| 181 | Boltuzamaki | 7440.82 | 196th-place-solution-chatgpt-please-rest-now | USD 20 ChatGPT Plus + USD 20 Claude Code, 8-step gate |
+| 185 | janson | n/a | solution7438 | One-line joke post |
+| 196 | Xman | n/a | building-an-400-onnx-tasks-automation-factory | Claude Code + DeepSeek + Doubao + ChatGPT rotation |
+| 204 | Zihe Henry Zhang | 7430.00 | the-last-2-hours-a-solo-bronze-from-a-two-tier-ag | Opus theorists aim ~1,000 workers; 163 wins in last 2 h |
+| 285 | kokinnwakashuu | 7396.89 | 301st-place-solution-for-the-2026-neurogolf-champi | 144 public tasks adopted, 11-step ladder, still lost ~17.5 to hidden |

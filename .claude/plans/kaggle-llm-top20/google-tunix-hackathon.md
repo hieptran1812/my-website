@@ -215,3 +215,8 @@ Not applicable rows for this hackathon: on-device/offline and agentic/tool use (
 - Gemma3Think single-session variant (10k vs 32k) is inferred from the notebook slug.
 - Per-team judge scores and the held-out evaluation set were never published (a participant asked for per-domain scores in 691572; no host answer seen).
 - All accuracy, win-rate and reward numbers above are team-reported (writeup/notebook) and were not reproduced.
+
+## All published writeups (enumerated 2026-12-07, audit)
+
+Kaggle search API (`search.SearchContentService/ListSearchContent`, competitionId 119261, write-ups only): **313 published writeups** (metadata now 315 submissions). Keyword sort of the 298 non-winners (approximate): GRPO-family RL with no SFT named 88; SFT or distillation only 70; SFT then GRPO 54; a preference stage (DPO/SimPO/ORPO) 25; RL with an LLM judge or rubric 6; training mentioned, recipe unclear 15; no training described (apps, tutors, demos) 35; empty or placeholder 5.
+Notable non-winners: Shadows-Gemma-3-1B (top-20 logprob distillation from Gemma 3 4B IT, 1,569 samples, under 10 min) writeups/shadow-gemma-1b; KD-FORMATGRPO (top-64 logit KD, then GRPO to restore format) writeups/kd-formatgrpo; CURE-GRPO (critique and refine, no external evaluator) writeups/new-writeup-1766255740138; GemmaX (GRPO for molecular editing, ether0-inspired) writeups/introducing-gemmax; Tunix TraceForge (one-minute TPU budget) writeups/tunix-traceforge-teaching-gemma-to-show-its-work; From Calculator to Thinker (60.0% mixed math+logic, multitask GRPO) writeups/new-writeup-1766099354773.

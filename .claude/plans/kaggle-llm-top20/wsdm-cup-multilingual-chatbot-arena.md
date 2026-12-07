@@ -221,3 +221,10 @@ The API's public scores are wiped (all `0.000000`), so no rank-movement table is
 - 5th's exact post-processing threshold (the roadmap mentions 0.05 logit difference; a commenter tried 0.05).
 - Size of the forecasting-phase test set (so the row-count reading of the 0.008 spread is approximate).
 - Approaches of ranks 8-11 and 13-20: no writeup found among all 123 forum topics, the API writeup URLs, or one web search.
+
+## 8. Addendum 2026-12-07 (audit): writeup beyond the top 20
+
+- **34 nkcs** (Chengwei Yan + guanyiming, jiuxinfeng), private 0.705157, silver. https://www.kaggle.com/competitions/wsdm-cup-multilingual-chatbot-arena/discussion/568535 (writeups tab: /writeups/nkcs-34th-place-solution). Gemma2-9b-it fp16 QLoRA (lr 2e-4, bs 2 x ga 4, max 3074 tokens), 5 stages: LMSYS 33k-dedup + LMSYS -> WSDM -> pseudo-label nbroad's /discussion/557746 set + orpo-dpo-mix-40k -> retrain with soft labels (hard labels failed) -> final WSDM fine-tune. Dynamic batching by length; swap TTA only where |p_a - p_b| < 0.25.
+- Full enumeration (API `solutionWriteUpUrl` on all 890 teams + forum topic titles): 9 teams with writeups = ranks 1-7, 12, 34. 7th has a forum post but no API writeup link.
+- Correction: 2nd place's vllm-v1/v2/v3 counts 7k/21k/36k are NON-English (other_103k), 3k/6k/2k English; the non-English share rises 70% -> 78% -> 95% (the bank row above has the order backwards in prose). Epoch-1 subset = 90% of EN rows; epoch-2 subset = 10% EN + all other languages.
+- 3rd place Phi-4 weight: 0.5 (<= median), 0.15 (median to q3), 0.1 above q3 planned but unused (Phi-4 reached only ~60% of rows).

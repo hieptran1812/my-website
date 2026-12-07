@@ -255,3 +255,25 @@ From the API (public -> private) within the top 20:
 - Methods of 10th, 15th, 16th, 17th, 19th, 20th: unknown.
 - 11th's full solution: only the whitespace trick post exists.
 - Matrix cells for 1st, 2nd and 4th come from the bank summaries; "?" means not stated there.
+
+## All writeups enumerated (audit 2026-12-07): 41 found, all covered in the post
+
+Method: `search.SearchContentService/ListSearchContent` (competitionIds [66653], TOPIC, WRITE_UP_INCLUSION_TYPE_ONLY, publishedOnly) = 26 writeups-tab posts; same call without the writeup filter (321 forum topics) gave 15 more forum-only solution posts (497323 8th, 497266 18th, 497184 11th trick + 12 below). Ranks below are as the authors title them (several differ from the API board, e.g. API 61 = Cristiano, API 72 = DongWan Kim; likely removals/renames, unverified).
+- 22nd sinchir0/esprit/Rheinmetall 497180: 12 ONNX deberta-v3-large, `\n` added to tokenizer (+0.030 CV, +0.009 LB), no truncation (+0.008), O<0.60 fallback, BIO PP (+0.005).
+- 23rd nishimoto 497258: emiz6413 baseline + mpware (30% negatives), titles/lowercase names -> O.
+- 25th Zhecheng Li team (THE SHAKING AGENCY LAB, public 9) 497220: AWP, W&B sweep, threshold 0.0, 8 models at 896 on 2xT4.
+- 29th Yannan Chen 497187: 8 labels without B/I "most important trick" (13-label < 0.96 public, 8-label 0.966-0.972).
+- 37th Rushali Grandhe 497293: one external set per model, per-model thresholds, majority vote.
+- 61st Hyunsoo Lee 497181: no external data; Faker PII injection raised CV not LB.
+- 66th sue124/Tkc 499380: public baseline + MSD and AWP variants (AWP adv_lr 0.01, adv_eps 0.001).
+- "Public 29th Private 66th" Mohamad Jaallouk 497353: DeBERTa filter -> public ensemble rescoring + QLoRA Mistral-Solar 10B (Unsloth, vLLM, 2xT4).
+- 70th Shohei Goda 497211: 7 DeBERTa each on one external set + grid-searched per-label rules.
+- 72nd SUNFADED 497315: per-spaCy-token GRU head, single 4-fold model 0.964 private before PP, public regex PP -0.005 private.
+- 87th Maksym Dolgikh 497399: four external sets filtered to match original label/length distributions.
+- 88th crayola 497438: non-technical; synthetic data, no submissions in last two months, public ~1232.
+- 89th main / 19th efficiency 🍀<->🍀 497255: augmentation lifted deberta-large 0.856 -> 0.958; spaCy + GBDT voting 0.888 for efficiency.
+- 128th Andreas Bisiadis 497381: one deberta-v3-large 1024/1792, "Don't trust the public leaderboard!".
+- 142nd Hajime Tamura (public 16) 497183: public ONNX notebook + PP, overfit public.
+- Rank not stated: Ritesh Bhalerao 497292 (per-class Longformer experts + public DeBERTa, 0.958); Qishen Ha 497291 (single model, no PP, 0.963); Noir.s 497175 (swapped weights in a public notebook, 0.970/0.956).
+- "20th" Yacine Bouaouni / jarvisai7 497405 (see above).
+- Efficiency: Devin Anzelmo 3rd 506133 (string rules + 2-stage XGBoost, 0.9224, ~4 min); Zhongkai Shangguan 7th 497475 (2-layer RoBERTa ONNX, 0.921 in 880 s); Martin Bielik 11th 498089 (spaCy names on first 82 / last 300 tokens, 0.890); Takamichi Toda 22nd 497564 (regex + spaCy); public-board 5th 497534 (spaCy names + regex); ippeiogawa 498169 (3 spaCy NER, sentence filter 3800 -> <500 chars, 0.918); Shamil Yagiyayev 497908 (name state machine + electra-small + XGB, 0.90+); Stochoshi G 497185 (distilled RNN + rescorer on ~3% tokens, 0.955 in 8 min).
