@@ -191,7 +191,7 @@ Two honesty rules follow from that design. A team with no writeup is named as su
 
 The 41 posts are grouped by the kind of problem, not by date, so that competitions that teach the same lesson sit next to each other. 39 are published, plus a companion post on AIMO Progress Prize 2; the two Track G competitions are written only after they close. The tables below are the index. "Writeups" is the number of published solution writeups the competition's post found and covers. Every post now covers every writeup it found, at any rank. For hackathons the count is every published project, since every entry is a writeup.
 
-![Published writeups per competition on a log scale: scored competitions have 7 to 64 each, hackathons 273 to 22,347 projects; hatched bars count the top 20 only](/imgs/blogs/kaggle-llm-competitions-how-they-work-15.webp)
+![Published writeups per competition on a log scale: the 24 scored competitions have 7 to 64 writeups each, the 8 hackathon posts 225 to 22,347 projects each](/imgs/blogs/kaggle-llm-competitions-how-they-work-18.webp)
 
 Scored competitions produce tens of writeups, mostly from the top of the board; hackathons produce thousands, because the writeup is the submission. That is why hackathon posts group the field by theme with counts, while scored posts give every team a sentence.
 
