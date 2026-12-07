@@ -2,13 +2,13 @@
 title: "Google Tunix Hack: how 15 winners taught a 2B Gemma to show its work"
 date: "2026-10-31"
 publishDate: "2026-10-31"
-description: "A judged Kaggle hackathon asked 319 teams to post-train Gemma 2 2B or Gemma 3 1B to reason in tags inside one 9-hour TPU session. All 15 prize winners, their GRPO variants, reward designs and data, and what the rubric actually rewarded."
+description: "A judged Kaggle hackathon asked 319 teams to post-train Gemma 2 2B or Gemma 3 1B to reason in tags inside one 9-hour TPU session. All 15 prize winners in depth, the other 298 published writeups by recipe, the reward designs and data, and what the rubric actually rewarded."
 tags: ["kaggle", "llm", "learn-from-kaggle", "competition", "hackathon", "grpo", "reinforcement-learning", "reward-design", "gemma", "tunix", "tpu", "distillation"]
 category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 22
+readTime: 27
 ---
 
 > **TL;DR.** The Google Tunix Hack (Kaggle, 11 November 2025 to 12 January 2026, 319 teams, 100,000 USD) asked for a Gemma 2 2B or Gemma 3 1B that writes `<reasoning>…</reasoning><answer>…</answer>`, post-trained with Google's JAX library Tunix inside **one 9-hour Kaggle TPU session**. Judges scored the notebook (35), the model on held-out prompts with an LLM judge plus humans (45), and a 3-minute video (20). Six entries were placed; nine got unranked Honorable Mentions. **The decisive lever was reward design for answers nobody can check:** five of the six placed entries found a dense, cheap signal for creative writing and summaries. **The one lesson:** once SFT has taught the format, the format reward goes flat, and whatever you reward next *is* your model.
@@ -23,8 +23,6 @@ The [Nemotron Reasoning Challenge](/blog/machine-learning/learn-from-kaggle/kagg
 
 ## 1. The brief in 60 seconds
 
-Told to a friend: "Teach the smallest Gemma to think out loud before it answers, on a borrowed TPU, in nine hours, and explain how."
-
 | Item | Value |
 | --- | --- |
 | Library | Tunix, Google's JAX-native post-training library; starter = Tunix GRPO demo on Gemma2-2B |
@@ -32,12 +30,12 @@ Told to a friend: "Teach the smallest Gemma to think out loud before it answers,
 | Output | `<reasoning>trace</reasoning><answer>…</answer>`, under 1K tokens, English, no tools, no images |
 | Hardware | Kaggle TPU v5e-8, 9 h per session, 20 h per week |
 | Deliverables | Writeup of at most 1,500 words, public notebook, video of at most 3 minutes, cover image |
-| Field | 319 teams, 444 competitors (the Developers Blog's "over 11,000 entrants" presumably counts joiners) |
+| Field | 319 teams, 444 competitors |
 | Prizes | 1st 30,000, 2nd 25,000, 3rd 15,000, 4th to 6th 10,000 each (USD), plus 9 HMs |
 
 The output format is the brief's real content, and the redrawn sample below shows why it is harder than it looks.
 
-![Two illustrative toy prompts: a pen-price word problem whose tagged answer can be checked against a reference by format and answer rewards, and a two-line rain poem that has no reference at all, so only a dense reward can score its reasoning](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-3.webp)
+![Two illustrative toy prompts: a pen-price word problem whose tagged answer can be checked against a reference by format and answer rewards, and a two-line rain poem that has no reference at all, so only a dense reward can score its reasoning](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-22.webp)
 
 The math item is easy to reward: check the tags, parse `8`, compare. The poem has tags too, but nothing to compare against, and the held-out set explicitly included creative writing, ideation and summarisation. Every serious entry had to answer one question: **what reward fires on the poem?**
 
@@ -194,7 +192,9 @@ Host: "excellent write-up and notebook, sophisticated pipeline and high quality 
 - **SimPO.** A custom loss injected into Tunix's `DPOTrainer`: no reference model, length-normalised, label smoothing 0.1, aimed at the "verbosity hack". Dropping the reference also saves memory. The [DPO post](/blog/machine-learning/large-language-model/fine-tuning-llm-with-dpo) explains the loss SimPO modifies.
 - **GRPO.** Gemini-judge reward (correctness, reasoning quality 0 to 10, fatal-flaw penalties, format), `num_generations=8`, `beta=0.07`, async judging at about 1,000 evaluations per minute.
 
-On 1,000 held-out samples: accuracy 57% to about 72% (the headline "15% improvement" is 72 − 57 = 15 points, which checks), format 98.7%, reading-comprehension hallucination about 36% to about 8%. The author also reports a math and code regression, an "alignment tax". David Babu also won in the [gpt-oss-20b red-teaming challenge](/blog/machine-learning/learn-from-kaggle/kaggle-gpt-oss-red-teaming-challenge-findings).
+![Pinocchio-1B: SFT, SimPO and GRPO in one session; team-reported accuracy 57% to about 72%, hallucination about 36% to about 8%](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-9.webp)
+
+On 1,000 held-out samples: accuracy 57% to about 72% (the headline "15% improvement" is 72 − 57 = 15 points, which checks), format 98.7%, reading-comprehension hallucination about 36% to about 8%. The author also reports a math and code regression, an "alignment tax". **Why it fit this brief:** each act fixes what the previous one leaves broken. SFT installs the format and the task label, SimPO removes verbosity without a reference model's memory, and only then does the expensive judge spend its calls on content. **What it bought:** the only placed entry with a hallucination number, which is what a human grader notices first on a summary. David Babu also won in the [gpt-oss-20b red-teaming challenge](/blog/machine-learning/learn-from-kaggle/kaggle-gpt-oss-red-teaming-challenge-findings).
 
 ### 3rd: IDEA-E, curriculum GRPO with a CPU-side reward (Kevin Power)
 
@@ -207,11 +207,13 @@ Host: "comprehensive ablation study, well designed curriculum learning strategy 
 - **Curriculum.** Format first, then a difficulty ramp, then weak-bucket remediation, then replay.
 - **Ablation at 15k samples:** answer-only reward +7.5 points; adding the reasoning reward +28.0; adding the curriculum +32.0.
 
-That ablation is the contest's most useful number: a similarity reward computable in microseconds accounts for most of the gain.
+![IDEA-E ablation: answer-only reward +7.5 points, the TF-IDF reasoning reward lifts it to +28.0, the curriculum to +32.0](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-10.webp)
+
+That ablation is the contest's most useful number: a similarity reward computable in microseconds accounts for 20.5 of the 32.0 points, the curriculum 4.0. **Why it worked here:** with G=2 the group is tiny, so a reward that almost never ties matters more than a precise one, and TF-IDF against a verified teacher trace never ties. It also ran on the CPU while the single TPU chip kept sampling.
 
 ### 4th: SandSpec, the 9-word writeup
 
-SandSpec's writeup reads, in full: "A pipeline that fine-tunes Tunix on how to reason." The 177-second video has no description and its transcript could not be retrieved. Yet the host cited "exceptional model quality and clear write-up". **Everything below comes from a copy of the submission notebook published under the host's account** ([windmaple/mattys737-sandeeplleb-submission](https://www.kaggle.com/code/windmaple/mattys737-sandeeplleb-submission)), not from the team's writeup; that it is the judged run is an inference. The notebook's markdown is the real writeup, and code cells in my source pull were truncated, so some settings may be incomplete.
+SandSpec's writeup reads, in full: "A pipeline that fine-tunes Tunix on how to reason." The 177-second video has no description and its transcript could not be retrieved. Yet the host cited "exceptional model quality and clear write-up". **Everything below comes from a copy of the submission notebook published under the host's account** ([windmaple/mattys737-sandeeplleb-submission](https://www.kaggle.com/code/windmaple/mattys737-sandeeplleb-submission)), not from the team's writeup; that it is the judged run is an inference. Code cells in my source pull were truncated, so some settings may be incomplete.
 
 ![Four 9-hour session lanes to scale: SandSpec trains SFT, DPO and two GRPO stages in 2 h 17 min and leaves most of the session unused, IDEA-E fills about 9 h with GRPO, Gemmatron's 2 h SFT plus 7 h GRPO already reach the limit before its SFT-2 stage, and Gemma3Think spends 30 min on SFT and about 7 h on GRPO](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-7.webp)
 
@@ -223,13 +225,17 @@ SandSpec's writeup reads, in full: "A pipeline that fine-tunes Tunix on how to r
 - **Rewards, no judge.** Math: exact format 3.0 + approximate format 2.0 + answer 3.0 + numbers 1.5, a 9.5-point maximum. Extra domains: one 1.0-point reward, format 0.4 + accuracy 0.4 + heuristic reasoning quality 0.1 + bonus 0.1.
 - **Evaluation.** A held-out set run greedily after every stage; no score reported.
 
-The uncomfortable lesson: model quality is 45 points on a set nobody saw, and a clean pipeline with failure-mined DPO beat many better-documented entries.
+![SandSpec's two-round DPO loop: ranked pairs from three models, then pairs mined from the model's own failures](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-11.webp)
+
+**Why it worked here:** DPO is the cheap way to move a model on writing and summaries, because the judge's work is done offline and the session only pays 16 minutes. Round 2 aims those minutes at the mistakes this exact model makes. The uncomfortable lesson: model quality is 45 points on a set nobody saw, and a clean pipeline with failure-mined DPO beat many better-documented entries.
 
 ### 5th: On-Policy Distillation from scratch (Shanai Nair)
 
 Host: "algorithmic innovation (implemented OPD from scratch)". A Gemma 3 **4B** teacher was trained offline and published: full SFT on 100k gpt-oss-120B "baby-step" traces (LR 2e-5, batch 128), length-normalised DPO on about 57k judge-ranked pairs, then GRPO with joint multi-sample judge scores. Inside the session, the Gemma 3 **1B** student runs SFT then **on-policy distillation**: it samples its own answers and gets token-level teacher supervision on them, with a PPO-style loss. Student-to-teacher reverse KL converges to about 0.3.
 
-Evaluation is the field's most careful: 16k held-out prompts, an LLM judge *ranking* sampled completions rather than scoring single answers. Traces have the student classify the task, then pick a mode. The [on-policy distillation post](/blog/machine-learning/large-language-model/on-policy-distillation) explains why sampling from the student fixes plain SFT's exposure bias.
+![Illustrative token strip: the 1B student writes, the 4B teacher scores every token, the disputed token gets the biggest correction](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-12.webp)
+
+**Why it fit the cap:** the expensive work (100k traces, DPO, GRPO on the 4B teacher) happens offline and is legal, because only the student must train inside the session. OPD then gives a dense signal on every token for every task, poem included, with no judge call at train time. Evaluation is the field's most careful: 16k held-out prompts, an LLM judge *ranking* sampled completions rather than scoring single answers. Traces have the student classify the task, then pick a mode. The [on-policy distillation post](/blog/machine-learning/large-language-model/on-policy-distillation) explains why sampling from the student fixes plain SFT's exposure bias.
 
 ### 6th: Gemma2-Deep, seventeen rewards (Kevin Bönisch)
 
@@ -241,11 +247,15 @@ Host: "creative reward design and well-made video". Pure GRPO on Gemma2-2b-it wi
 
 Mean total reward rose from 6.60 to 10.63 (+61%). The author's caveat is the honest part: the ThoughtTeacher component *fell*, 0.090 to 0.080, and "I should have increased the weight of the CoRGI-TT more". Most of the gain is format and length compliance, measured on the training reward itself.
 
+![Gemma2-Deep: a reward model trained on original versus corrupted traces; total reward 6.60 to 10.63 while its own component fell](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-13.webp)
+
+**What it bought:** a reward for reasoning quality that needs no reference answer and no judge at train time, since Gemini is only called offline to label pairs. The judges cited exactly this ("creative reward design"), even though its weight was too low to move training much.
+
 ## 8. The nine Honorable Mentions, by family
 
 ![Reward designs for answers with no reference, placed on one axis of extra training-time machinery: DoD's policy likelihood needs nothing, IDEA-E's TF-IDF and two embedding cosines run on CPU, Gemma2-Deep trains a small reward model, Pinocchio and 4-Tier call the Gemini API, and G-RaR runs a 12B judge on the same TPU](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-8.webp)
 
-The figure is the field's answer to the poem problem, ordered by cost. Placed entries sit at both ends.
+The field's answers to the poem problem, ordered by cost.
 
 ### No RL at all: Yuchen20 and Green
 
@@ -253,11 +263,19 @@ The figure is the field's answer to the poem problem, ordered by cost. Placed en
 
 **Green.** Tunix full fine-tuning ran out of memory above 1,024 tokens, so the author forked Tunix and added flash attention, cut-cross-entropy and full-model rematerialisation ("four days of vibe coding", no prior JAX), saving "over 100 GB" for batch 64 at context 4,096 ([PR 966](https://github.com/google/tunix/pull/966)). Stage 1 full fine-tunes on about 0.5B tokens of long-reasoning rows; stage 2 is SimPO on about 25k rows with GLM 4.7 writing the chosen side. The stages would not chain reliably in one notebook, so judges were asked to fall back to stage 1.
 
+![Context to scale: stock Tunix full fine-tuning fails above 1,024 tokens, Green's fork trains at 4,096, Yuchen20's SFT at 8,192](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-14.webp)
+
+Both bet that, for a 2B model in 9 hours, long well-chosen traces teach more than a sparse reward does. The bet bought an HM each, not a place: neither reports a held-out number against a baseline.
+
 ### RL, then distill the RL back into SFT: Gemmatron and Glassbox
 
 **Gemmatron.** SFT-1 teaches tags, GRPO with deterministic verifiers improves reasoning, then **SFT-2 fine-tunes on the best-of-N GRPO rollouts**, compressing RL gains into a stable supervised policy. GRPO LR 1e-5, 6 generations, β 0.04. The GRPO set is described as 1,244 questions, but its listed parts (500 GMAT, 400 truth tables, 100 safety) sum to 1,000. Its 2 h SFT plus 7 h GRPO fill the session before SFT-2; how that fits is unclear.
 
 **Project Glassbox.** The same shape on the Gemma 2 2B **base** model: SFT on 50k rows at exactly 10k per domain, GRPO on a hand-cleaned 5,000-row subset, then self-distillation keeping 10 to 15% of about 4,000 candidates. Penalties for reasoning under 20 characters and for n-gram repetition were added after the model learned empty `<reasoning></reasoning>` shortcuts and phrase loops.
+
+![Self-distillation funnel: about 4,000 GRPO samples, 10 to 15 percent kept, merged back into SFT](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-15.webp)
+
+The logic is that an RL policy is noisy at sampling time, while an SFT model trained on its best outputs keeps the gains and samples more stably. Neither team measured whether the final SFT pass beat the GRPO checkpoint it came from.
 
 ### Trainer surgery: TraceCraft
 
@@ -293,26 +311,64 @@ resp reward  len  GRPO w/token  Dr.GRPO w/token
 
 With per-response length averaging, the 480-token wrong answer is penalised about 5.3 times less per token than the 90-token one (0.01111 / 0.00208). Rambling is cheaper than being briefly wrong, so a small model drifts long. Dr. GRPO gives every token the same magnitude. TraceCraft's own lesson: small trainer details "skew gradients as much as the reward does".
 
+![Illustrative toy: GRPO penalises a long wrong answer about 5.3 times less per token; Dr. GRPO weights every token equally](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-16.webp)
+
+What it bought: a per-source table on its own held-out split (GSM8K accuracy 60.47%, format 89 to 100% across six sources, no baseline row) from the smallest model, Gemma 3 1B, with no SFT stage and no reference model in memory.
+
 ### Judge-free dense rewards: Gemma3Think and DoD
 
 **Gemma3Think.** Citing "Small Models Struggle to Learn from Strong Reasoners", Keegan Carey synthesised **short** traces with Qwen3-14B. One category-aware reward routes each of 9 categories to a strategy; the semantic one is 40% all-mpnet-base-v2 cosine to the reference + 15% length + 25% reasoning + 20% format, on CPU in about 20 ms. GRPO: LoRA r32/α64, LR 5e-6, β 0.2, 4 generations. The failure log is the best in the field: LR 1e-6 learned nothing; a separate format reward saturated at 99%, leaving loss near 0 until format was folded into a 20% bonus; one LoRA adapter shared across SFT and GRPO made the model forget its tags.
 
+![Gemma3Think's nine data categories routed to four reward strategies, with the semantic strategy's 40/25/20/15 weights](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-18.webp)
+
 **DoD.** Math gets rule-based rewards. Everything else gets an **RLPR-style probability reward**: the policy's own likelihood of the reference answer, teacher-forced after its reasoning, minus a prompt-only baseline. Reasoning that makes the reference more probable earns reward, with no judge model. The SFT data mixes long and short CoT at 1:4, because pure long CoT made the model overthink easy GSM8K items.
+
+![Illustrative DoD reward: reasoning that lifts the reference's probability from 0.20 to 0.45 earns 0.25](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-17.webp)
+
+Of all the answers to the poem problem, this is the cheapest: one extra forward pass of the model already in memory. Its weakness is that it still needs a reference text, so it rewards resemblance to one good poem, not quality.
 
 ### Rubrics and judges: Rubric-Guided Writing and 4-Tier
 
 **Rubric-Guided Writing.** An LLM turns each writing task into weighted criteria tiered Essential, Important and Bonus, plus negative Penalty rubrics; math content counts fully only above a correctness threshold. Which model scores the rubrics during RL is not stated. Greedy results: MATH-500 6.2 to 28.0 (+21.8), HellaSwag 34.6 to 38.6 (+4.0). The claim that more *writing* RL raised *math* rests on one seed with no control for simply training longer.
 
+![Rubric-Guided Writing by stage: MATH-500 6.2, 17.4, 19.2, 28.0 and HellaSwag 34.6, 37.2, 35.4, 38.6](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-19.webp)
+
 **4-Tier.** GRPO only on Gemma 2 2B IT, 1,125 steps on a (2,4) FSDP + TP mesh. Format +0.5 (deliberately weak), reasoning quality ±1.0 from Gemini 2.0 Flash over five weighted rubrics, correctness ±1.0, and a conciseness band. An MD5 response cache hit 85%+ and cut failed judge calls from about 15% to under 1%. Data is 70% non-verifiable by design (3,500 of 5,000).
 
-## 9. What the host and the forum taught everyone
+![4-Tier reward ranges: format +0.5, reasoning and correctness minus 1 to plus 1, and a word-count conciseness step chart](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-20.webp)
+
+The design choice worth copying is the weak format tier: it is there to break ties, not to be the thing GRPO optimises.
+
+## 9. The other 298 writeups, by recipe
+
+The writeups tab holds **313 published writeups**, enumerated through Kaggle's search API on 2026-12-07 (the competition metadata now reports 315 submissions). **313 writeups found, all covered**: the 15 prize winners above in depth, and the other 298 grouped below by a keyword sort of each writeup's text. The groups are approximate; the total is exact. Every one is reachable from the [writeups tab](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups).
+
+![All 313 published writeups by recipe; GRPO without SFT is the largest group at 88](/imgs/blogs/kaggle-tunix-hack-reasoning-winners-21.webp)
+
+| Recipe (keyword sort, approximate) | Writeups |
+| --- | --- |
+| GRPO-family RL, no SFT stage named | 88 |
+| SFT or distillation only, no RL | 70 |
+| SFT, then GRPO | 54 |
+| A preference stage (DPO, SimPO or ORPO) somewhere | 25 |
+| RL with an LLM judge or rubric reward | 6 |
+| Training mentioned, recipe unclear | 15 |
+| No training described (apps, tutors, demos) | 35 |
+| Empty or placeholder | 5 |
+| **Total, excluding the 15 winners** | **298** |
+
+Three patterns stand out. **The starter shaped the field:** the largest group is GRPO straight from the IT model, the starter notebook's recipe, yet only 4 of 15 winners (3rd, 6th, TraceCraft, 4-Tier) skipped SFT, and each of those four paired it with an unusually dense reward. **Judges were rare:** 6 of 298 put an LLM judge or rubric in the reward, against 5 of 15 winners. **About one entry in eight missed the brief:** 35 describe an app or tutor with no post-training at all.
+
+A few non-winning ideas deserve a sentence. [Shadows-Gemma-3-1B](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/shadow-gemma-1b) distilled top-20 log-probabilities from Gemma 3 4B IT on 1,569 samples in under ten minutes, and [KD-FORMATGRPO](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/kd-formatgrpo) did top-64 logit distillation, then used GRPO only to restore the format. [CURE-GRPO](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1766255740138) trained critique-and-refine with no external evaluator. [GemmaX](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/introducing-gemmax) took GRPO to chemistry, molecular editing in the style of FutureHouse's ether0. [Tunix TraceForge](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/tunix-traceforge-teaching-gemma-to-show-its-work) fit a reproducible run into one minute of TPU. [From Calculator to Thinker](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1766099354773) reported 60.0% on a mixed math and logic set with multitask GRPO.
+
+## 10. What the host and the forum taught everyone
 
 - **The winners thread is the authority on places.** The Developers Blog recap files 5th and 6th under Honorable Mentions; the winners thread and prize data give them 10,000 USD each.
 - **Pin your library.** An unpinned Tunix install broke Yuchen20's LoRA sharding late in the contest.
-- **The library improved because of the contest.** Green's fork went upstream as a PR, and the recap promoted the split-mesh judge and the CPU-side TF-IDF reward as reusable patterns.
+- **The library improved because of the contest.** Green's fork went upstream as a PR.
 - **Checkpoint plumbing was a hidden tax.** Pinocchio wrote its own converters; Green saved safetensors only because Orbax hung.
 
-## 10. What did not work
+## 11. What did not work
 
 | Attempt | Who reported it | What happened |
 | --- | --- | --- |
@@ -327,7 +383,7 @@ With per-response length averaging, the 480-token wrong answer is penalised abou
 | Continued pretraining on the base model | Green | Benchmarks regressed by over 50% |
 | Pure long CoT for SFT | DoD | Overthinking easy GSM8K items |
 
-## 11. Lessons that transfer
+## 12. Lessons that transfer
 
 1. **After SFT, the format reward is dead weight.** Fold it into a small bonus or a gate and spend the reward budget elsewhere (Gemma3Think, 4-Tier).
 2. **Reward density beats reward sophistication.** TF-IDF to a teacher trace drove most of 3rd place's ablation gain; 1st place's expectation-over-logits is the same idea applied to a judge. Never hand GRPO a reward that ties.
@@ -336,16 +392,7 @@ With per-response length averaging, the 480-token wrong answer is penalised abou
 5. **Trainer details are rewards in disguise.** Length normalisation, group size and KL weight moved outcomes as much as reward functions did.
 6. **Evidence is points.** Three of the four baseline-reporting entries were placed.
 
-### If you enter a hackathon like this
-
-- Read the rubric weights, then plan the schedule backwards from the single-session rule.
-- Time every stage on the target hardware in week one.
-- SFT on teacher traces to fix the format, then decide what reward fires on a poem.
-- Prefer rewards that differ across a group: expectations, similarities, likelihoods, ranks.
-- Pin library versions and test checkpoint hand-offs between trainers early.
-- Report a baseline, an ablation and one failure.
-
-## 12. References
+## 13. References
 
 **Competition**
 
@@ -371,16 +418,41 @@ With per-response length averaging, the 480-token wrong answer is penalised abou
 - HM, heissanjay (4-Tier Hybrid Process Rewards): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1766324142382)
 - HM, DoD (DOD Google Tunix Hack): [writeup](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/dod-google-tunix-hack)
 
+**Other writeups mentioned (all 313 are on the writeups tab)**
+
+- [All 313 published writeups (writeups tab)](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups)
+- [Shadows-Gemma-3-1B](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/shadow-gemma-1b)
+- [KD-FORMATGRPO](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/kd-formatgrpo)
+- [CURE-GRPO](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1766255740138)
+- [GemmaX](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/introducing-gemmax)
+- [Tunix TraceForge](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/tunix-traceforge-teaching-gemma-to-show-its-work)
+- [From Calculator to Thinker](https://www.kaggle.com/competitions/google-tunix-hackathon/writeups/new-writeup-1766099354773)
+
 **Code**
 
 - [1st, G-RaR notebook](https://www.kaggle.com/code/hojuna/g-rar-from-sft-to-grpo-for-structured-reasoning)
 - [2nd, Pinocchio-1B notebook](https://www.kaggle.com/code/davidacad10/tunix-gemma-to-pinocchio)
 - [3rd, IDEA-E (GitHub)](https://github.com/kpower7/tunix_hackathon)
 - [4th, SandSpec host-published notebook copy](https://www.kaggle.com/code/windmaple/mattys737-sandeeplleb-submission)
+- [5th, On-Policy Distillation notebook](https://www.kaggle.com/code/shanainair/eliciting-reasoning-via-on-policy-distillation)
+- [6th, Gemma2-Deep notebook](https://www.kaggle.com/code/kevinbnisch/gemma2-deep-incentivizing-gemma-to-reason)
+- [HM, Gemmatron notebook](https://www.kaggle.com/code/kkfkmf/gemmatron-final-submission)
+- [HM, Yuchen20 notebook](https://www.kaggle.com/code/yuchen2066/to-reason)
+- [HM, TraceCraft notebook](https://www.kaggle.com/code/outliar/hacky-no-kl-cl-true)
+- [HM, Green notebook](https://www.kaggle.com/code/green000/final-tunix-notebook)
 - [HM, Green: Tunix PR 966](https://github.com/google/tunix/pull/966)
+- [HM, Project Glassbox (GitHub)](https://github.com/Namit-Rana6/GoogleTunixHackathon/)
+- [HM, Gemma3Think notebook](https://www.kaggle.com/code/keegancarey/gemma-3think-10k-sft-rl)
+- [HM, Rubric-Guided Writing notebook](https://www.kaggle.com/code/pakawatpiampatiparn/tunix-hackathon-notebook-submission-final)
+- [HM, 4-Tier notebook](https://www.kaggle.com/code/heissanjay/tunix-submission)
+- [HM, DoD notebook](https://www.kaggle.com/code/sangminlee09/dod-tunix-hackathon-notebook)
 
 **Papers and other sources**
 
+- [Gemma3Think, Hugging Face blog](https://huggingface.co/blog/chimbiwide/gemma3think)
+- [Small Models Struggle to Learn from Strong Reasoners (arXiv 2502.12143)](https://arxiv.org/abs/2502.12143)
+- [2-GRPO (arXiv 2510.00977)](https://arxiv.org/abs/2510.00977)
+- [Dr. GRPO, Understanding R1-Zero-Like Training (arXiv 2503.20783)](https://arxiv.org/abs/2503.20783)
 - [Google Developers Blog: how the community trained Gemma to think with Tunix and TPUs](https://developers.googleblog.com/how-the-community-trained-gemma-to-think-with-tunix-and-tpus/)
 
-Related in this series: [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work), [AIMO Progress Prize 3](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-3-solutions), and the same-wave hackathon posts on [Gemma impact hackathons](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-impact-hackathons-winners), the [BigQuery AI hackathon](/blog/machine-learning/learn-from-kaggle/kaggle-bigquery-ai-hackathon-winners) and [Measuring AGI](/blog/machine-learning/learn-from-kaggle/kaggle-measuring-agi-cognitive-abilities-winners).
+Related: [how Kaggle LLM competitions work](https://halleywiki.com/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work) and [Measuring AGI](https://halleywiki.com/blog/machine-learning/learn-from-kaggle/kaggle-measuring-agi-cognitive-abilities-winners).
