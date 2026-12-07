@@ -15,7 +15,7 @@ readTime: 29
 
 ![Puzzle card: three strings, a 7-symbol window, mandatory 12xxxxx, wildcards](/imgs/blogs/kaggle-santa-2021-merry-movie-montage-solutions-1.webp)
 
-This post belongs to the Learn from Kaggle series, next to [Santa 2024](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2024-perplexity-puzzle-solutions), where a frozen LLM was the cost function. Santa 2021 has no model at all. It is pure combinatorics, and the closest ancestor of Santa 2026, which asks for the shortest programs that compute numbers. Sibling posts cover Santa 2023 (twisty puzzles) and Santa 2025 (tree packing).
+This post belongs to the Learn from Kaggle series, next to [Santa 2024](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2024-perplexity-puzzle-solutions), where a frozen LLM was the cost function. Santa 2021 has no model at all. It is pure combinatorics, and the closest ancestor of Santa 2026, which asks for the shortest programs that compute numbers. Sibling posts cover [Santa 2023](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2023-polytope-permutation-puzzle-solutions) (twisty puzzles) and [Santa 2025](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2025-christmas-tree-packing-solutions) (tree packing).
 
 ## The task in 60 seconds
 

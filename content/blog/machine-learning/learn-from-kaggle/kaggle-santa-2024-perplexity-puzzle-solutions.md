@@ -15,7 +15,7 @@ readTime: 23
 
 ![Lever strip with Test-time compute lit: search against a frozen Gemma 2 9B scorer](/imgs/blogs/kaggle-santa-2024-perplexity-puzzle-solutions-1.webp)
 
-The strip above is the series frame from the [orientation post](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work). Here the LLM is not the thing you build; it is the judge, and the lit lever is test-time compute in its purest form: how many orderings you can get Gemma to score, and how cleverly you choose them. [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions) sits in the same lane.
+The strip above is the series frame from the [orientation post](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work). Here the LLM is not the thing you build; it is the judge, and the lit lever is test-time compute in its purest form: how many orderings you can get Gemma to score, and how cleverly you choose them. [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions) sits in the same lane. The other combinatorial Santa puzzles have their own deep-dives: [Santa 2021](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2021-merry-movie-montage-solutions) (shortest strings covering all permutations), [Santa 2023](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2023-polytope-permutation-puzzle-solutions) (fewest moves on twisty puzzles) and [Santa 2025](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2025-christmas-tree-packing-solutions) (packing trees into the smallest box).
 
 ## The task in 60 seconds
 
