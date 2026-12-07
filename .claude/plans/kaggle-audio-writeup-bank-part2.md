@@ -127,7 +127,7 @@ Pipeline summary (2nd). Backbones: ImageNet-pretrained CNNs, best were Efficient
 
 Pipeline summary (3rd). Backbones: resnext50, resnext101 (both trained with additional xeno-canto recordings), two resnest50 (one with improved crops); 5 folds each (README weight names `_IDX`, 0 to 4). Front end: random 5 s crops; resampled 32 kHz wav (README); mel parameters not stated. Head/pooling and loss: not stated. Augmentation: Gaussian noise with SNR up to 0.5, 5 s background noise from the `bird-backgrounds` dataset (bird-free parts of the example test audio plus manually picked freesound bird-detection samples), union-target mixup (p = 0.5, Beta parameter 5), confidence-based crops. Label handling: secondary labels not stated. Pseudo-labelling: OOF confidence used for crop selection only. Training: 40 epochs (30 with external data), linear schedule with 0.05 warmup, lr 0.001, batch 64 (halved for resnext101). Inference/post-processing: zero predictions below T = 0.5; sites 1 and 2 sum each window with its two neighbours; site 3 aggregates with max; keep top n (n = 3 for sites 1 and 2, n by audio length for site 3). Ensemble: 4 models. Compute: "a single 2080Ti" for resnext101.
 
-### Technique blocks, every writeup
+### Per-writeup technique blocks (ranks 1-10)
 
 #### 1. Ryan Wong (https://www.kaggle.com/competitions/birdsong-recognition/writeups/ryan-wong-1st-place-solution)
 - Front end: 30 second clips for training; evaluation on "2 30 second clips per audio"; 32 kHz resampled wav (GitHub README); n_fft, hop, n_mels, fmin/fmax not stated.
@@ -269,6 +269,8 @@ Pipeline summary (3rd). Backbones: resnext50, resnext101 (both trained with addi
 - What did not work: secondary labels via OOF; nocall classifier; bird-frequency prior; blending normalized and unnormalized models; mixup; more than 128 mel bins.
 - Compute: Tesla T4, "3-8 hours" per model; V100 rented for final models.
 
+### Per-writeup technique blocks (rank > 10)
+
 #### 13. TMZ (https://www.kaggle.com/competitions/birdsong-recognition/writeups/tmz-13th-place-digest)
 - Front end: torchaudio MEL spectrograms with different settings; GPU-side processing.
 - Model / head: EfficientNet B1, B2, SEReseXt26, ResneSt50, optional GRU (TALNet), attention or max pooling SED; one 1D model (DensetNet1D).
@@ -366,6 +368,8 @@ Pipeline summary (3rd). Backbones: resnext50, resnext101 (both trained with addi
 - Augmentations: Adjust Gamma, SpecAugment frequency, MixUp.
 - What did not work: denoise, PANNs nocall prediction, Transformer, WaveNet, secondary_labels, threshold optimization, Focal Loss, CutMix, label smoothing, SpecAugment time, layer-wise LR, Multi Sample Dropout.
 - Not stated: front end parameters, pseudo-labelling, thresholds, compute.
+
+Blocks / writeups found: 21 / 21. Forum topics 183265 (solution collection) and 183216 (public-weights remark) are not counted as writeups.
 
 ### Repos, papers and external links
 - 1st, Ryan Wong: https://github.com/ryanwongsa/kaggle-birdsong-recognition ; inference https://www.kaggle.com/taggatle/cornell-birdcall-identification-1st-place-solution ; training example https://www.kaggle.com/taggatle/example-training-notebook ; README adds pink-noise generator https://www.kaggle.com/taggatle/noise-generator , weights https://www.kaggle.com/taggatle/birdsongdetectionfinalsubmission1 , PANNs https://arxiv.org/abs/1912.10211 ; SED notebook https://www.kaggle.com/hidehisaarai1213/introduction-to-sound-event-detection
@@ -492,7 +496,7 @@ Almost no shake-up at the top: ranks 1 to 4, 6 and 10 kept their public rank exa
 
 **Pipeline summary (3rd).** Mean blend of 8 models: Efficientnet-b7, Efficientnet-b8, HRNet w64, deitbase224, vit_large_patch16_224, ecaresnet50, 2x resnest50 (teammate meaninglesslives); "No SED just plain classifier models with GEM pooling for CNN based models". Front end: mel spectrogram at 32 kHz, hop 716, window 1366, 224 or 128 mels, "3 layers of standardized Mel Spectrograms", image (num_mel_bins, 750); 5 s chunks. Loss: BCE for confident rows, negative-only Lsoft for noisy rows (inspired by Freesound 1st place, argus-freesound); max of noisy flags under mixup. Augmentation: event-aware random 5 s sampling, pink and white noise, reverberation, time stretch, resampling from 16/48 kHz with random methods, random spectrogram window types (hann at test), 10% masking of unlabelled chunks, FMix or audio mixup with max of labels, SpecMix that drops a label when its frequency band is fully masked, bandpass noise, Freesound50k water / engine / traffic / speech / bark sounds. Label handling: manual relabel of train_tp and part of train_fp, some suspicious TPs removed, noisy vs complete flags. Pseudo labelling: some models, 0.8 threshold on 5 s windows. Inference: 5 s sliding window with overlap, max. Post-processing: species 3 set to 1 above 0.95. Training: early stopping 20 epochs, ReduceLROnPlateau factor 0.6 with warmup, Catalyst. Compute: not stated.
 
-### Technique blocks, every writeup
+### Per-writeup technique blocks (ranks 1-10)
 
 #### 1. Watercooled (https://www.kaggle.com/competitions/rfcx-species-audio-detection/writeups/watercooled-1st-place-solution)
 - Front end: log-spectrogram / mel spectrogram computed on GPU via torchlibrosa; hard-label models take "variable time length" input, weak-label models the "full 60 seconds"; sample rate, n_fft, hop, n_mels, fmin/fmax not stated.
@@ -642,6 +646,8 @@ Almost no shake-up at the top: ranks 1 to 4, 6 and 10 kept their public rank exa
 - What did not work: separate models per frequency range, EfficientNet alone, larger models (ResNeSt101, EfficientNet b3), TP-only training, whole-clip models.
 - Compute: not stated.
 
+### Per-writeup technique blocks (rank > 10)
+
 #### 11. CPMP (https://www.kaggle.com/competitions/rfcx-species-audio-detection/writeups/cpmp-11th-place-the-0-931-magic-explained-image-cl)
 - Front end: log mel crops bounded by t_min/t_max and f_min/f_max, not resized; padded to 4 seconds, longer crops resized on time axis; linear gradient on frequency axis as positional encoding.
 - Model / backbone: EfficientNet B0 then B3; his Cornell birdsong model.
@@ -768,6 +774,16 @@ Almost no shake-up at the top: ranks 1 to 4, 6 and 10 kept their public rank exa
 - Not stated: compute.
 
 Forum posts 220458 (personal bronze-medal note) and 220339 (link compilation) have no technical content, so no technique block.
+
+#### extra. kingeee22, "My First Competition Medal (Top 7%)" (https://www.kaggle.com/competitions/rfcx-species-audio-detection/discussion/220458)
+- No technical content: a thank-you post. Only facts stated: the team finished "exactly 3 places higher than public LB" with a bronze medal, and a final submission was not made because "the GPU quota was not enough".
+- Not stated: front end, backbone, head, labels/loss, augmentations, training, pseudo-labels, inference, CV/LB effect, what did not work.
+
+#### extra. kmldas, "Top Solutions and Approaches: Rainforest Audio Detection" (https://www.kaggle.com/competitions/rfcx-species-audio-detection/discussion/220339)
+- No technical content: a link compilation of top-50 solution posts and code ("consolidating the top 50 results, as they become available"). Useful as an index: it lists a second rank-3 code link (meaninglesslives, https://www.kaggle.com/meaninglesslives/rfcx-minimal) and the 9th-place post-process notebook (https://www.kaggle.com/cdeotte/rainforest-post-process-lb-0-970).
+- Not stated: any technique detail of its own.
+
+Blocks / writeups found: 26 / 26.
 
 ### Repos, papers and external links
 - 1st: torchlibrosa STFT (https://github.com/qiuqiangkong/torchlibrosa/blob/master/torchlibrosa/stft.py); Chris Deotte thread https://www.kaggle.com/c/rfcx-species-audio-detection/discussion/220389; hosts' research paper (not linked by 1st).
@@ -903,7 +919,7 @@ Pipeline summary (2nd): Bird classifier: ImageNet-pretrained timm backbones resn
 
 Pipeline summary (3rd): Model: SED backbone from timm (SeResNet50, EfficientNet B2 to B7) with two outputs, per-5 s-segment classification and per-timestep classification; an attention block over the (BS, 4, num_class) segment outputs gives the 20 s clip prediction used for training. Front end: 20 s clips cut into 5 s segments, mel spectrogram per segment with torchlibrosa; sample rate and mel parameters not stated. Loss: "cross entropy loss" on the clip-level output, label smoothing 0.05. Augmentation: mixup on signal and spectrogram. Label handling: secondary labels not stated. Pseudo-labelling: not stated. Inference: per segment, max over timesteps; two ensembles (clip-level and segment-max), a bird is kept only if it passes t1 on the segment ensemble and t2 on the clip ensemble. Ensemble: 18 checkpoints over CNN types and folds, not all 5 folds trained ("because of hardware issues"), averaged by CNN type. Compute: GTX 1080TI + Colab.
 
-### Technique blocks, every writeup
+### Per-writeup technique blocks (ranks 1-10)
 
 #### 1. Dr.北村の愉快な仲間たち, quick solution (https://www.kaggle.com/competitions/birdclef-2021/writeups/dr-1st-place-quick-solution)
 - Front end: "melspectrogram" (parameters not stated in this post; paper-136: 128 mels, 0 to 16000 Hz, FFT window 3200, hop 800, 7 s segments).
@@ -1052,6 +1068,8 @@ Pipeline summary (3rd): Model: SED backbone from timm (SeResNet50, EfficientNet 
 - What did not work: "bigger architectures did not necessarily provide better results".
 - Compute: RTX-2070 8 GB; 15 to 34 min per epoch by architecture (Table 1).
 
+### Per-writeup technique blocks (rank > 10)
+
 #### 11. CPMP (https://www.kaggle.com/competitions/birdclef-2021/writeups/cpmp-my-journey-11th-solution-with-code)
 - Front end: mel spectrograms of first and last 5 seconds; ViT inputs 384x384, 192x768, 256x576, and 196x576 time slices.
 - Model / backbone: efficientnet b3 (5 folds); ViT and Deit (timm), position embeddings modified for new grids.
@@ -1161,6 +1179,16 @@ Pipeline summary (3rd): Model: SED backbone from timm (SeResNet50, EfficientNet 
 - Inference: threshold=0.2.
 - What did not work: clip-length ensemble, typical augmentations, per-bird thresholds by frequency.
 - Not stated: head, PL, compute.
+
+#### extra. Kaggle host recap, "Leaderboard Finalized - Congratulations to the Winners; Recap" (https://www.kaggle.com/competitions/birdclef-2021/discussion/243557)
+- No technical content. Facts: "1,004 participants on 816 teams", "9,307 submissions from 70 countries"; the leaderboard was cleaned and rule-violating teams disqualified. Index of solution posts (1st, 2nd, 3rd, 4th, 5th, 9th, 11th, 18th, 22nd, 39th, 42nd, 47th place links) and top notebooks.
+- Not stated: any technique detail.
+
+#### extra. vladimirsydor, "So what was Private and Public LB splitting logic?" (https://www.kaggle.com/competitions/birdclef-2021/discussion/243294)
+- No technical content: a one-line question asking whether the public LB was dominated by `train_soundscapes` sites and the private LB by other sites. The opening post gives no answer (UNVERIFIED whether a host reply in the comments answered it).
+- Not stated: any technique detail.
+
+Blocks / writeups found: 24 / 24. Plus one block for rank 10 (Ed and Satoru), sourced from its CLEF paper, not a Kaggle writeup.
 
 ### Repos, papers and external links
 - 1st: https://github.com/namakemono/kaggle-birdclef-2021 (full code); freefield1010 https://academictorrents.com/details/d247b92fa7b606e0914367c0839365499dd20121; pipeline image https://drive.google.com/uc?id=1teMrPuBoKeCEf5fFpxoNpzD4fi1IgyxX; detailed post https://www.kaggle.com/c/birdclef-2021/discussion/243927.
@@ -1331,7 +1359,7 @@ Pipeline summary (EventHorizon): Bandpass [16, 512] Hz for CWT-CNN and trainable
 
 Pipeline summary (GOGOGO): Whitening with average FFT/PSD of all negative training samples, wave extended to (3, 8192) keeping the first derivative continuous, Tukey window alpha 0.5; optional 0.05 spectral dropout. 1D model: per-detector extractor + Res blocks (LIGO1/LIGO2 weights shared), double concatenation (V2), SiLU, GeM instead of strided conv, concat pooling, CBAM and stochastic depth, width n = 16 or 32; best single 0.8819/0.8827/0.8820 (CV/public/private), "~8 hours of training". 2D model: CQT/CWT of the whitened signal, `CQT1992v2(sr=2048, fmin=20, fmax=1000, window='flattop', bins_per_octave=48, filter_scale=0.25, hop_length=8)`, resized 128x128 to 512x512, a 4th linear-gradient frequency-encoding channel; EfficientNet B3/B4/B5/B7, EfficientNetV2-M, ResNet200D, Inception-V3; best single 0.87875/0.8805/0.8787. A joint 1D+2D model scored 0.8815/0.8831/0.8817. Loss: BCE, then rank loss for 2 epochs at low LR; optimizers AdamW and RangerLars+Lookahead. Augmentation: 1D mixup before CQT/CWT, LIGO channel swap (train and TTA); 1D TTA: vflip (x -1), LIGO swap, Gaussian noise, time shift, time mask, MC dropout. Label handling: not stated (hard-positive upweighting tried, not made to work). Pseudo-labelling: soft, "leak-free" pseudo labels from ensemble, 4 to 6 epochs. Synthetic data: GW simulation varying total mass and mass ratio, SNR max(N(3.6,1),1), pretraining 2 to 4 epochs. Ensemble: 15 1D + 8 2D models, CMA-ES on logits (beat CMA-ES on rank > scipy > NN). Compute: JarvisLabs.ai GPU workstations; GPU type not stated.
 
-### Technique blocks, every writeup
+### Per-writeup technique blocks (ranks 1-10)
 
 #### 1. KDL, Deep Learning part (https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/kdl-top-1-solution-deep-learning-part)
 - Front end: raw signal (beat CQT, which "could not make it past 0.87", and nnAudio spectrograms); "3 channels of raw signal filtered with butterworth filter at 20hz" (highpass at 20Hz); no whitening.
@@ -1490,6 +1518,8 @@ Pipeline summary (GOGOGO): Whitening with average FFT/PSD of all negative traini
 - What did not work: making CWT trainable directly.
 - Compute: Tensorflow and TPU.
 
+### Per-writeup technique blocks (rank > 10)
+
 #### 11. Hoyeol Sohn (https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/hoyeol-sohn-11th-place-brief-solution)
 - Front end: bpf 30-500 and bpf 25-1020 (two preprocessings). Model: 1DCNNs with residual connection and dilated/standard convolution, ~24 layers, ~2M parameters (v1, v2). Augmentation: mixup.
 - Effects: v1 cv 8800 lb 8800; v1 + v2 average cv 882x public 882x; with preprocessing 1,2 cv 883x public 8830; whole dataset public 8833; stacking with a public CQT model (cv875x) public 8836.
@@ -1565,6 +1595,12 @@ Pipeline summary (GOGOGO): Whitening with average FFT/PSD of all negative traini
 - Technique: Barlow Twins self-supervision on raw waveforms; Net 1 sees Hanford/Livingston, Net 2 sees Virgo (detectors as natural augmented views); backbone = public 1D CNN (GeM pool kernel); AdamW instead of LARS.
 - Evaluation: frozen backbones, concatenated 3 embeddings, FC layer trained on 10% of train for 4-5 epochs.
 - Effect: "scores 0.851 on LB". Not stated: front end filtering, compute. Ideas to try: 2D CNN on CQT features, other 1D nets, augmentations.
+
+#### extra. yassinealouini, "Few things I have learned" (https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/276146)
+- Lessons post, rank not stated. Concrete points: fastest baseline was "using TFRecord and TPU via colab pro +"; focusing on 2D models and putting aside 1D models was "in hindsight, was a mistake"; front ends explored were CQT (nnAudio) and CWT; worked in TensorFlow/Keras for the TPU pipeline.
+- Not stated: backbone, head, loss, augmentations, schedule, pseudo-labels, inference, CV/LB numbers.
+
+Blocks / writeups found: 24 / 24. Plus a placeholder for rank 9 (Young for you), which has no writeup.
 
 ### Repos, papers and external links
 - KDL (1st): https://github.com/denisbsu/g2net-generation ; https://pycbc.org/pycbc/latest/html/waveform.html ; public notebook https://www.kaggle.com/mistag/reverse-engineering-create-clean-gw-signals
@@ -1662,7 +1698,7 @@ Pipeline summary (PreferredWave): No neural network in the final solution. Input
 
 Pipeline summary (BearWaves): Data: 40k pyfstat images (stationary, non-stationary, glitches) and an "infinite" generator (noise matched to each test sample's mean/variance, 32k to 128k pyfstat signal templates with sqrtSX=0). Preprocessing: temporal synchronisation of the two detectors, time-averaged bins (128 to 720), global or column-wise sqrt normalisation. Models: EfficientNet-B7, ResNeXt50, Inception v4, Xception65, ConvNeXt base, ViT (e.g. vit_large_patch16_224_in21k with frequency/statistics embedding, 30 epochs, lr 1e-4 cosine); UNet EfficientNet-b7 with 3x31 denoising layer, loss BCE x 0.7 + dice x 0.3, 40 epochs; a matched-filter-like classifier using 4096 or 8192 signal templates as convolution kernels into an EfficientNet-b0 head (public 0.768 / private 0.782). Augmentation: H/V flip, time/freq masking, random amplifier. Label handling (the `-1` files): not stated. Pseudo-labelling: not stated. Ensemble: hierarchical Ridge stacking (positive coefficients, large alpha) split by stationary/nonstationary noise, plus 8192-model Bayesian-like averaging over 2048 random 4-fold splits; rank average of three results. Post-processing: leak-based internal denoising (~1100 samples). Did not work: Noise2Noise, Noise2Void, diffusion models, advanced stacking with extra features. Compute: not stated. Links: https://www.kaggle.com/code/analokamus/fast-online-noise-generation/notebook?scriptVersionId=115544433 ; https://www.kaggle.com/code/iafoss/creative-denoising-part-of-top-3-solution/notebook. "Megaconv" and "External denoising" sections are marked WIP in the writeup.
 
-### Technique blocks, every writeup
+### Per-writeup technique blocks (ranks 1-10)
 Front-end bullets here mean SFT handling, power summing, normalisation and signal simulation.
 
 #### 1. 🐢 Jun Koda (https://www.kaggle.com/competitions/g2net-detecting-continuous-gravitational-waves/writeups/jun-koda-1st-place-solution-summing-the-power-with)
@@ -1747,6 +1783,8 @@ Front-end bullets here mean SFT handling, power summing, normalisation and signa
 - Pseudo labels: simulation-type test data only, excluding outlier real data; soft better than hard. TTA: H/V flip. Ensemble: rank averaging (stacking slightly better on private per teammate).
 - Not stated: scores per technique, compute. Code: https://github.com/riron1206/kaggle-G2Net-Detecting-Continuous-Gravitational-Waves-10th-Place-Solution
 
+### Per-writeup technique blocks (rank > 10)
+
 #### 11. Volodymyr (https://www.kaggle.com/competitions/g2net-detecting-continuous-gravitational-waves/writeups/volodymyr-11th-place-solution-or-simpler-is-better)
 - Front end: pyfstat generation from train timestamps/frequencies (sqrtSX 0.5e-23, Tsft 1800, tukey window), random F1/cosi/psi/phi/Alpha/Delta/h0, off-centre signals; Gaussian duplicates of nonstationary test samples; ~240K samples, adversarial validation ~0.5; preprocessing: binning (128 bins) or Laeyoung normalisation with noise injection.
 - Model: convnext_base_384_in22ft1k classification; segmentation models too. Training: Adam + ReduceLROnPlateau; augs HorizontalFlip, VerticalFlip, ChannelShuffle, ShiftScaleRotate (Y only) or Mixup; fine-tune with LR / 10 and fewer augs.
@@ -1778,6 +1816,8 @@ Front-end bullets here mean SFT handling, power summing, normalisation and signa
 - Effects: depth 10 ~ 50: 0.73x ~ 0.74x; 10 ~ 80: 0.75x; 10 ~ 100: 0.761 LB; selected LB 0.768 PB 0.771; best unselected PB 0.778 (LB 0.766).
 - Did not work: seg + cls head (0.6 * bce + 0.4 * dice, unstable), more `cosi == 0` samples, swap with random negatives, random resized crop, large-kernel stem. Not stated: compute.
 
+
+Blocks / writeups found: 14 / 14.
 
 ## BirdCLEF 2022 (`birdclef-2022`)
 
@@ -1897,7 +1937,7 @@ Rows marked "(paper)" come from Martynov & Uematsu, "Dealing with Class Imbalanc
 
 **Pipeline summary (3rd).** Two model families. CNN (slime, Group1 only): BirdCLEF 2021 2nd-place CNN (30 s crops reshaped into 6 x 5 s parts per paper-170, inference on 5 s crops), backbones tf_efficientnet_b0_ns, tf_efficientnetv2_s_in21k, resnet34, eca_nfnet_l0; front ends sr 32000 with (2048 win, 512 hop, 0 to 16000 Hz, 256 mels) or (1024 win, 320 hop, 50 to 14000 Hz, 64 mels); BCE loss on union of primary and secondary labels; 40 epochs, Adam 3e-4, cosine; augs mix-up ("the most impactful one"), background noise, spec-augment, cut-mix. SED (UEMU, both groups): tattaka 2021 4th-place SED, backbones seresnext26t_32x4d, resnet34, resnest50, tf_efficientnetv2s; front ends (2048 win, 1024 hop, 200 to 14000 Hz, 224 mels) or (1024 win, 512 hop, 50 to 14000 Hz, 128 mels); 10 to 15 s crops, 30 to 40 epochs, Adam 1e-3; loss BCE2wayloss (Group1) or BCEFocal2WayLoss (Group2); labels primary 0.9995 / secondary 0.5 / other 0.0025; augs GaussianSNR, 2021 nocall soundscapes, spec-augment, random cutmix, random power. External noise: freefield1010, aicrowd2020 and 2021 nocall (writeup); paper-170 lists freefield1010, BirdVox-DCASE-20k and previous-year data. Pseudo-labels: crop times chosen from a pretrained SED's probability distribution (OOF, 4 folds). Hand labels / oversampling for crehon, ercfra, hawgoo, hawhaw, hawpet1, maupar, puaioh. Post-processing: time-smoothing on Group1 (helped public +0.01, not private); thresholds as above. Ensemble: 8 CNN + 8 SED for Group1, 12 SED for Group2. Compute: not stated (paper notes torchaudio GPU mel gave "factor of 10" speed-up over librosa). Discrepancies: writeup "Best private LB (add some models which didn't work on public LB)" is 0.8707 / 0.8274, while paper-170 labels the 0.8707 / 0.8274 row "Lower the thresholds for Group Two birds (0.05 -> 0.03)"; paper-170 also swaps the group names (its "Group One" is the 7 rare birds).
 
-### Technique blocks, every writeup
+### Per-writeup technique blocks (ranks 1-10)
 
 #### 1. KDL (https://www.kaggle.com/competitions/birdclef-2022/writeups/kdl-1st-place-solution-models-it-s-not-all-birdnet)
 Scope: covers only vladimirsydor's models; BirdNET and the other three members' models are in the final blend but not described.
@@ -2027,6 +2067,8 @@ Two pipelines: (A) selected BirdNET submission (Private #2); (B) own models, not
 - What did not work: weighted averaging "does not bring much improvement".
 - Compute: not stated.
 
+### Per-writeup technique blocks (rank > 10)
+
 #### 11. Kakapoo (https://www.kaggle.com/competitions/birdclef-2022/writeups/kakapoo-11th-place-solution)
 - Front end: A: window 1024, hop 320, sr 32000, fmin 50, fmax 14000, power 2, mel_bins 64, top_db None; B: window 1024, hop 512, sr 32000, fmin 16, fmax 16386, power 2, mel_bins 128, top_db 80.0.
 - Model: 2021 2nd-place model via julian3833 notebook: seresnext26t_32x4d (A, B), eca_nfnet_l0 (A, B), seresnext50_32x4d (B); each "scored 0.81 on public".
@@ -2150,6 +2192,16 @@ Two pipelines: (A) selected BirdNET submission (Private #2); (B) own models, not
 #### extra. jingwora1, "Solution & Code Summary (Gold)" (https://www.kaggle.com/competitions/birdclef-2022/discussion/327744)
 - Content: table of ranks 1 to 11 with private scores, writeup links, code link for 2nd (BirdNET inference notebook) and GitHub link for 4th (https://github.com/vlomme/Birdcall-Identification-compet).
 - Not stated: any technique detail beyond the links.
+
+#### extra. Kaggle host recap, "Leaderboard Finalized - Congratulations to the Winners; Recap" (https://www.kaggle.com/competitions/birdclef-2022/discussion/327565)
+- No technical content. Facts: "1,019 participants making a submission on 807 teams", "23,352 submissions from 62 countries", "The winning submission was made in the final 16 hours!"; leaderboard cleaned of rule-violating teams. Index of solution posts (1st to 9th, 11th, 13th, 15th, 17th, 19th, 23rd, 43rd, 50th place).
+- Not stated: any technique detail.
+
+#### extra. stefankahl (host), "Best working note award. Announcing winners." (https://www.kaggle.com/competitions/birdclef-2022/discussion/333581)
+- No technical content. Five teams submitted CLEF working notes; the two awarded ($2,500 GCP credits each) were Conde & Choi, "Few-shot Long-Tailed Bird Audio Recognition" (team "Golden birds", https://arxiv.org/abs/2206.11260) and Miyaguchi et al., "Motif Mining and Unsupervised Representation Learning for BirdCLEF 2022" (team "DS@GT"). The other three: Sampathkumar & Kowerko (team "Arunodhayan"), Martynov & Uematsu (team "UEMU & slime"), Krishnan, Khandelwal & Garg. Techniques of these papers: see the CLEF 2022 working notes subsection.
+
+
+Blocks / writeups found: 25 / 25. Rank 10 (yuvaramsingh) has no writeup, so it has no block.
 
 ### Repos, papers and external links
 - KDL (1st): GitHub https://github.com/Selimonder/birdclef-2022 (README: reproduce via `5folds.sh`, background noise from christofhenkel's birdclef2021-background-noise dataset, manually chunked `maupar` dataset realsleim/maupar-fix; credits selimsef/xview3_solution and ChristofHenkel 2021 2nd-place and landmark-2021 repos); inference kernel https://www.kaggle.com/code/ivanpan/fork-of-fork-of-cls-exp-1-870246-021187-967146/notebook?scriptVersionId=96433080; tattaka 2021 SED https://www.kaggle.com/competitions/birdclef-2021/discussion/243293; ilu000 SETI stride trick https://www.kaggle.com/competitions/seti-breakthrough-listen/discussion/266385; ESC-50 https://www.kaggle.com/datasets/mmoreaux/environmental-sound-classification-50.
