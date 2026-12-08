@@ -13,7 +13,7 @@ readTime: 38
 
 > **TL;DR.** In 2013 Kaggle ran four audio contests in ten months: the Marinexplore and Cornell **Whale Detection Challenge** (245 teams), its sequel **ICML 2013 Right Whale Redux** (129 teams), the **MLSP 2013 Bird Classification Challenge** (79 teams) and the **NIPS4B 2013 bird song challenge** (32 teams). All four were won the same way: draw the sound as a spectrogram, cut real calls out of it as templates, score every clip by how well each template matches, and hand thousands of such numbers to a tree ensemble. Nick Kridler's SluiceBox won both whale contests with about 25 binary call masks and gradient boosting; Gabor Fodor (beluga) took that idea to birds and won MLSP with about 6,000 image-processed patterns; Mario Lasseck borrowed Fodor's method and won NIPS4B. Convolutional networks showed up in 7 of the 29 writeups and finished as high as 3rd, but never 1st. The other half of the story is context that was not audio at all: file order lifted the two best whale models by 0.003 to 0.008 AUC, file size and timestamp milliseconds alone scored 0.9973 before the Redux restart, and a bird's recording location scored about 0.84 with no audio. **The lesson:** before you build the model, find out what the label correlates with that is not the sound, and decide on purpose whether you are allowed to use it.
 
-This post is the series' yardstick: every later Kaggle audio contest, up to BirdCLEF 2026, replaces pieces of this recipe with learned ones. I found **29 published writeups** across the four contests (7, 6, 7 and 9) and all 29 are covered here, each with the techniques its authors actually described. The series opener, *How Kaggle audio competitions work*, explains the format; this post assumes only that you can read a picture. The sound card in the first section is the mental model: a short picture of a sound, a label that says "a call is in here somewhere", and a model that has to point at it.
+This post is the series' yardstick: every later Kaggle audio contest, up to BirdCLEF 2026, replaces pieces of this recipe with learned ones. I found **29 published writeups** across the four contests (7, 6, 7 and 9) and all 29 are covered here, each with the techniques its authors actually described. The series opener, [*How Kaggle audio competitions work*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work), explains the format; this post assumes only that you can read a picture. The sound card in the first section is the mental model: a short picture of a sound, a label that says "a call is in here somewhere", and a model that has to point at it.
 
 ## 1. The four contests, and why they belong in one post
 
@@ -685,3 +685,7 @@ Counting from the cells: tree ensembles appear in **19 of 29** writeups, model o
 - Lasseck, [LifeCLEF 2014 working note](https://ceur-ws.org/Vol-1180/CLEF2014wn-Life-Lasseck2014.pdf), which adapts the NIPS4B method
 - [Representing sound: waveforms, spectrograms and perception](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception)
 - [The mathematics of audio signals](/blog/machine-learning/audio-generation/the-mathematics-of-audio-signals)
+
+**Related posts in this series**
+
+- [How Kaggle audio competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work)

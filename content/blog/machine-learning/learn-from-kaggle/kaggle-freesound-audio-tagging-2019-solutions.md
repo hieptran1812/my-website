@@ -17,7 +17,7 @@ The recipe strip below is the series' running summary, filled with the winner's 
 
 ![Rank 1 recipe strip: six slots from front end to inference, with the winner's choices for Freesound Audio Tagging 2019](/imgs/blogs/kaggle-freesound-audio-tagging-2019-solutions-2.webp)
 
-**20 writeups found, all covered**: ten get full sections (ranks 1 to 9, plus rank 11 because rank 10 published nothing), the other ten a technique paragraph each. Kernels-only mechanics are explained in [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work); the audio version is the series opener, *How Kaggle audio competitions work*.
+**20 writeups found, all covered**: ten get full sections (ranks 1 to 9, plus rank 11 because rank 10 published nothing), the other ten a technique paragraph each. Kernels-only mechanics are explained in [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work); the audio version is the series opener, [*How Kaggle audio competitions work*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work).
 
 ## 1. The task by ear
 
@@ -540,3 +540,7 @@ Two patterns stand out. Augmentations that change what a sound *is* (pitch-warpi
 - [Representing sound: waveforms, spectrograms and perception](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception)
 - [The mathematics of audio signals](/blog/machine-learning/audio-generation/the-mathematics-of-audio-signals)
 - [How Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work)
+
+**Related posts in this series**
+
+- [How Kaggle audio competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work)

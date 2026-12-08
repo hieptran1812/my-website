@@ -333,7 +333,7 @@ Counting rules differ slightly by bank (BirdCLEF 2021 adds 9 CLEF working notes 
 
 Each competition post gives the **top 10** full subsections (what, why on this data, how implemented, what it bought), adds decision logs for ranks 1 to 3, and gives **every other writeup** a compact technique paragraph with its own numbers, then closes with a **technique matrix** (teams × techniques) and a "what did not work" section.
 
-The series has 24 posts. Published alongside this one: *the 2013 whale and bird challenges*, *Text Normalization*, *TensorFlow Speech Commands*, *Freesound Audio Tagging 2018* and *Freesound Audio Tagging 2019*. Later: Cornell Birdcall, RFCx, BirdCLEF 2021 to 2026 plus a five-year synthesis, G2Net, Bengali.AI, Brain-to-text '25, five technique posts and a closing playbook.
+The series has 24 posts. Published alongside this one: [*the 2013 whale and bird challenges*](/blog/machine-learning/learn-from-kaggle/kaggle-2013-whale-and-bird-challenges-solutions), [*Text Normalization*](/blog/machine-learning/learn-from-kaggle/kaggle-text-normalization-challenge-solutions), [*TensorFlow Speech Commands*](/blog/machine-learning/learn-from-kaggle/kaggle-tensorflow-speech-commands-solutions), [*Freesound Audio Tagging 2018*](/blog/machine-learning/learn-from-kaggle/kaggle-freesound-audio-tagging-2018-solutions) and [*Freesound Audio Tagging 2019*](/blog/machine-learning/learn-from-kaggle/kaggle-freesound-audio-tagging-2019-solutions). Later: Cornell Birdcall, RFCx, BirdCLEF 2021 to 2026 plus a five-year synthesis, G2Net, Bengali.AI, Brain-to-text '25, five technique posts and a closing playbook.
 
 ## 10. Three stories the banks tell before any model
 
@@ -417,3 +417,11 @@ Do not reach for it for audio *generation*: Kaggle has never run a text-to-speec
 - [NIPS4B 2013 proceedings](https://sabiod.lis-lab.fr/documents/NIPS4B2013_book.pdf)
 - [CEUR-WS Vol-2936, LifeCLEF 2021 working notes](https://ceur-ws.org/Vol-2936/)
 - [CEUR-WS Vol-3180, LifeCLEF 2022 working notes](https://ceur-ws.org/Vol-3180/)
+
+**Related posts in this series**
+
+- [the 2013 whale and bird challenges](/blog/machine-learning/learn-from-kaggle/kaggle-2013-whale-and-bird-challenges-solutions)
+- [Text Normalization](/blog/machine-learning/learn-from-kaggle/kaggle-text-normalization-challenge-solutions)
+- [TensorFlow Speech Commands](/blog/machine-learning/learn-from-kaggle/kaggle-tensorflow-speech-commands-solutions)
+- [Freesound Audio Tagging 2018](/blog/machine-learning/learn-from-kaggle/kaggle-freesound-audio-tagging-2018-solutions)
+- [Freesound Audio Tagging 2019](/blog/machine-learning/learn-from-kaggle/kaggle-freesound-audio-tagging-2019-solutions)

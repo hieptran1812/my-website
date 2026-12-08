@@ -17,7 +17,7 @@ readTime: 31
 
 The strip above is the series' recipe frame: six slots, from how the sound enters the model to how predictions leave it, filled with the winner's choices. Every competition post in this series fills the same six slots. This one sits in 2018, when convolutional networks on spectrograms took over keyword spotting and the fight moved from "which network" to "which data".
 
-New to spectrograms? Two primers do the groundwork: [waveforms and spectrograms](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception) and [the mathematics of audio signals](/blog/machine-learning/audio-generation/the-mathematics-of-audio-signals). The competition format itself is covered in [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work), and the series orientation, *How Kaggle audio competitions work*, ships in this wave.
+New to spectrograms? Two primers do the groundwork: [waveforms and spectrograms](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception) and [the mathematics of audio signals](/blog/machine-learning/audio-generation/the-mathematics-of-audio-signals). The competition format itself is covered in [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work), and the series orientation, [*How Kaggle audio competitions work*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work), ships in this wave.
 
 One correction first: this competition is sometimes remembered for a test-set leak, but **no writeup or forum thread documents one**. The real stories are a domain shift, test-set pseudo-labelling (allowed by the rules), synthetic padding clips in the test set, a "good bug" in the winning file, and a team removed from 4th place for breaking the merge rules.
 
@@ -586,3 +586,7 @@ The pattern: tricks that improved *validation* often failed on the *leaderboard*
 - [Improving LSTM-CTC based ASR performance in domains with limited training data (arXiv 1707.00722), cited by O'Malley for VTLP](https://arxiv.org/abs/1707.00722)
 - [Zhang et al., Hello Edge: keyword spotting on microcontrollers (arXiv 1711.07128)](https://arxiv.org/abs/1711.07128)
 - [de Andrade et al., a neural attention model for speech command recognition (arXiv 1808.08929)](https://arxiv.org/abs/1808.08929)
+
+**Related posts in this series**
+
+- [How Kaggle audio competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work)

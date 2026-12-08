@@ -15,7 +15,7 @@ readTime: 31
 
 ![Recipe strip: the six slots of the winning Cochlear.ai system](/imgs/blogs/kaggle-freesound-audio-tagging-2018-solutions-1.webp)
 
-The strip is the series frame: six slots every audio competition fills, here with the 1st-place choices. Slots one, five and six turn out nearly identical across the top ten; the real fight was in slot four, the labels. The orientation post *How Kaggle audio competitions work* and the sibling *Freesound Audio Tagging 2019* (the same task a year later, with noisier labels) are in this series; for public and private leaderboards in general, see the [LLM competitions orientation](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work).
+The strip is the series frame: six slots every audio competition fills, here with the 1st-place choices. Slots one, five and six turn out nearly identical across the top ten; the real fight was in slot four, the labels. The orientation post [*How Kaggle audio competitions work*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work) and the sibling [*Freesound Audio Tagging 2019*](/blog/machine-learning/learn-from-kaggle/kaggle-freesound-audio-tagging-2019-solutions) (the same task a year later, with noisier labels) are in this series; for public and private leaderboards in general, see the [LLM competitions orientation](https://halleywiki.com/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work).
 
 We found **21 published writeups** (8 Kaggle posts or DCASE reports linked from the competition, DCASE 2018 Task 2 technical reports from 12 more teams, and one detailed Kaggle forum post; Gyat's two documents count once), and all 21 are covered below.
 
@@ -526,3 +526,8 @@ Two of these "failures" are *public up, private down*: with a 300-clip public bo
 - [Representing sound: waveforms, spectrograms and perception](https://halleywiki.com/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception)
 - [The mathematics of audio signals](https://halleywiki.com/blog/machine-learning/audio-generation/the-mathematics-of-audio-signals)
 - [Kaggle LLM competitions: how they work](https://halleywiki.com/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work)
+
+**Related posts in this series**
+
+- [Freesound Audio Tagging 2019](/blog/machine-learning/learn-from-kaggle/kaggle-freesound-audio-tagging-2019-solutions)
+- [How Kaggle audio competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work)
