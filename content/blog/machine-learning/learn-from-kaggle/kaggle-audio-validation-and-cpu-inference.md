@@ -222,7 +222,7 @@ v2s            16.8 min/model -> fits 4
 big_teacher    84.0 min/model -> fits 0
 ```
 
-The big teacher does not fit, which is why the BirdCLEF recipe became "big teacher offline, small students online" (see "Pseudo-labelling and distillation for audio"). atfujita (BirdCLEF 2023, 4th) distilled a Google classifier too slow for 2 CPU hours; distillation alone moved private from 0.70782 to 0.72752.
+The big teacher does not fit, which is why the BirdCLEF recipe became "big teacher offline, small students online" (see [*Pseudo-labelling and distillation for audio*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-pseudo-labeling-and-distillation)). atfujita (BirdCLEF 2023, 4th) distilled a Google classifier too slow for 2 CPU hours; distillation alone moved private from 0.70782 to 0.72752.
 
 ### 3.2 Compute the front end once
 
@@ -564,7 +564,7 @@ In the order to do it on day one:
 7. **Cache the spectrogram once**, export to ONNX, then try OpenVINO and quantisation, keeping each only if validation agrees.
 8. **Time the public run, scale by the hidden-set ratio, keep about 20% margin**, and put a masking timer in the loop.
 
-The other technique posts in this wave cover what the ensembles are made of: "From waveform to picture: audio front ends on Kaggle", "Weak labels and SED heads", "Pseudo-labelling and distillation for audio" and "The audio augmentation playbook"; the capstone is "The Kaggle audio and speech playbook". For the year-by-year view, read [BirdCLEF 2021 to 2026: five years of winning recipes](/blog/machine-learning/learn-from-kaggle/birdclef-five-years-of-winning-recipes).
+The other technique posts in this wave cover what the ensembles are made of: [*front ends*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-front-ends-mel-pcen-cqt), [*weak labels and SED heads*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-weak-labels-and-sed-heads), [*pseudo-labelling and distillation*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-pseudo-labeling-and-distillation) and [*augmentation*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-augmentation-playbook); the capstone is the [*audio and speech playbook*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-speech-competitions-playbook). For the year-by-year view, read [BirdCLEF 2021 to 2026: five years of winning recipes](/blog/machine-learning/learn-from-kaggle/birdclef-five-years-of-winning-recipes).
 
 ## References
 
@@ -625,3 +625,4 @@ The other technique posts in this wave cover what the ensembles are made of: "Fr
 - [sqrt4kaido's BirdCLEF 2022 experiment notes](https://sqrt4kaido.hatenablog.com/entry/2022/05/29/034449)
 - [Representing sound: waveforms, spectrograms and perception](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception)
 - [How Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work)
+- Wave 4: [Front ends](/blog/machine-learning/learn-from-kaggle/kaggle-audio-front-ends-mel-pcen-cqt) · [Weak labels](/blog/machine-learning/learn-from-kaggle/kaggle-audio-weak-labels-and-sed-heads) · [Pseudo-labels](/blog/machine-learning/learn-from-kaggle/kaggle-audio-pseudo-labeling-and-distillation) · [Augmentation](/blog/machine-learning/learn-from-kaggle/kaggle-audio-augmentation-playbook) · [Playbook](/blog/machine-learning/learn-from-kaggle/kaggle-audio-speech-competitions-playbook)

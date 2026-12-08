@@ -301,7 +301,7 @@ Learnable front ends split the same way. In G2Net, **EventHorizon (2nd)** found 
 
 **B. Use its embedding as features.** An embedding is the vector the model computes just before its answer, a summary of what it heard. **anonamename (BirdCLEF 2023 6th)** concatenated a frozen BirdNET V2.2 embedding with their mel features: private / public 0.71 / 0.80 to 0.74 / 0.82, together with augmentation. It failed for **Team Cerberus (4th)** and **Team Unicorn (7th)** in 2024.
 
-**C. Use it as a teacher.** Train your own mel CNN to match its outputs, inheriting the knowledge but keeping your speed. **atfujita (BirdCLEF 2023 4th)** distilled the Google bird classifier: +0.0197 private. **Team Kefir (BirdCLEF 2024 1st)** used Perch pseudo-labels (+0.0244) and filtering (+0.0124). **Nikita Babych (BirdCLEF+ 2026 1st)** trained every CNN to match Perch v2's 1,536-number embedding with a cosine loss: 0.931 without Perch, 0.935+ with. **tennogh (2nd)** measured +0.02, then dropped it so their ensemble would differ. Perch v2 is used somewhere in 9 of the 2026 top 10; "Pseudo-labelling and distillation for audio" covers the teacher idea.
+**C. Use it as a teacher.** Train your own mel CNN to match its outputs, inheriting the knowledge but keeping your speed. **atfujita (BirdCLEF 2023 4th)** distilled the Google bird classifier: +0.0197 private. **Team Kefir (BirdCLEF 2024 1st)** used Perch pseudo-labels (+0.0244) and filtering (+0.0124). **Nikita Babych (BirdCLEF+ 2026 1st)** trained every CNN to match Perch v2's 1,536-number embedding with a cosine loss: 0.931 without Perch, 0.935+ with. **tennogh (2nd)** measured +0.02, then dropped it so their ensemble would differ. Perch v2 is used somewhere in 9 of the 2026 top 10; [*Pseudo-labelling and distillation for audio*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-pseudo-labeling-and-distillation) covers the teacher idea.
 
 General-sound pretraining was weaker: **Hot Pursuit (Rainforest 4th)** found "ImageNet weights beat audio-pretrained PANN weights", and **Jan Schlüter (BirdCLEF 2021 12th)** found PANNs ResNet38 "really poor" on soundscapes. **In-domain** pretraining did beat ImageNet: **volodymyr vialactea (BirdCLEF+ 2025 2nd)** pretrained on Xeno-canto birds, private 0.859 to 0.889. The same year **yokuyama & RihanPiggy (7th)** report BirdNET distillation failing.
 
@@ -423,7 +423,7 @@ Freesound 2019 banned pretrained models; that cell reads "banned".
 5. **Is it a sound-shaped signal that is not sound?** Start with raw 1D and a physics-designed band-pass; keep CQT as a second view.
 6. **Want an ensemble member that disagrees with your mel models?** Add a raw 1D model: coolz's lost to mel by 0.006 alone, but the ensemble gained 0.015 over mel.
 
-Next in the track: "Weak labels and SED heads", "The audio augmentation playbook" and "Validation and CPU inference for audio competitions"; "The Kaggle audio and speech playbook" closes the series.
+Next in the track: [*Weak labels and SED heads*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-weak-labels-and-sed-heads), [*The audio augmentation playbook*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-augmentation-playbook) and [*Validation and CPU inference for audio competitions*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-validation-and-cpu-inference); [*The Kaggle audio and speech playbook*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-speech-competitions-playbook) closes the series.
 
 ## References
 
@@ -446,6 +446,11 @@ Next in the track: "Weak labels and SED heads", "The audio augmentation playbook
 - [Brain-to-text '25](/blog/machine-learning/learn-from-kaggle/kaggle-brain-to-text-25-solutions)
 - [BirdCLEF 2021 to 2026: six years of winning recipes](/blog/machine-learning/learn-from-kaggle/birdclef-five-years-of-winning-recipes)
 - [How Kaggle audio competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work)
+- [Weak labels and SED heads](/blog/machine-learning/learn-from-kaggle/kaggle-audio-weak-labels-and-sed-heads)
+- [Pseudo-labelling and distillation for audio](/blog/machine-learning/learn-from-kaggle/kaggle-audio-pseudo-labeling-and-distillation)
+- [The audio augmentation playbook](/blog/machine-learning/learn-from-kaggle/kaggle-audio-augmentation-playbook)
+- [Validation and CPU inference for audio competitions](/blog/machine-learning/learn-from-kaggle/kaggle-audio-validation-and-cpu-inference)
+- [The Kaggle audio and speech playbook](/blog/machine-learning/learn-from-kaggle/kaggle-audio-speech-competitions-playbook)
 - [Representing sound: waveforms, spectrograms and perception](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception)
 - [how Whisper works inside](/blog/machine-learning/speech-to-text/whisper-under-the-hood)
 - [Training ASR models](/blog/machine-learning/speech-to-text/training-asr-models)
