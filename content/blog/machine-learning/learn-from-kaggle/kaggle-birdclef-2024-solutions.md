@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 28
+readTime: 29
 ---
 
 > **TL;DR.** BirdCLEF 2024 (April 3 to June 10, 2024, 974 teams, USD 50,000) asked teams to name the birds in 4-minute recordings from the Western Ghats of India: for each 5-second window, a probability for each of **182 species**. Training audio was clean, close-up Xeno-canto recordings; test audio was faint, crowded, far-field forest. The new ingredient was **8,444 unlabeled recordings from the test sites themselves**, and inference had to finish on **CPU in 120 minutes**. Seven of the top ten teams turned those recordings into training data by **pseudo-labelling**: a model (often a slower, larger one) guesses the labels, and a fast model trains on the guesses. **Team Kefir won (private 0.690391)** with small CNNs trained as single-label classifiers, scored with sigmoid and ensembled with `min()`; **adsr was 0.000037 behind**, **NVBird 0.000421**. The only top-five teams without pseudo-labels, 4th and 5th, added a model that reads the raw waveform instead. **The lesson:** unlabeled audio from the test domain is the most valuable data in the competition, and the work is deciding how far to trust the labels you give it.
@@ -344,7 +344,7 @@ Seven Kaggle writeups sit below the top ten, grouped by approach.
 
 **Earlier pipelines, reused.** **BestOverfitting (11th)** ran the 2023 4th-place model with EfficientNet B0/B1/B2 (128 mels, hop 512, secondaries at 1.0), pretrained on the first 15 seconds of 2021 to 2023 audio (2024 classes removed), then trained on 2024 plus ff1010bird no-call clips with flips, cutout and MixupV2 (ratio 0.3 to 0.7). Six models in ONNX: 0.7 public / 0.67 private, a single B2 0.68 / 0.67. Pseudo-labels, HuBERT and BirdNET distillation, heavy augmentation and extra mp3 data all failed.
 
-**Smarter pseudo-labels and distillation.** **InnerVoice (15th)** pretrained on BirdSet XCM plus 2021 to 2023, trained eca_nfnet_l0 and EfficientNet-B0 with no-call and ESC-50 noise, and picked pseudo-labels by **uncertainty**: compare one clean prediction with eight dropout-noisy ones and keep the roughly 21,000 frames whose cosine distance falls below mean minus one standard deviation. Two PyTorch models scored 0.702 / 0.666; the author regrets not using OpenVINO. **Moyashii (18th)** compared distillation losses with NFNet teachers and EfficientNet students: logit KD and DKD did not beat the plain student (0.681507 / 0.638541), while **multi-label KD**, a KL loss on both p and 1 − p per class, reached 0.695467 / 0.655356 in one setting and 0.693386 / 0.667936 in another; four students ran in OpenVINO.
+**Smarter pseudo-labels and distillation.** **InnerVoice (15th)** pretrained on BirdSet XCM plus 2021 to 2023, trained eca_nfnet_l0 and EfficientNet-B0 with no-call and ESC-50 noise, and picked pseudo-labels by **uncertainty**: compare one clean prediction with eight dropout-noisy ones and keep the roughly 21,000 frames whose cosine distance falls below mean minus one standard deviation. Two PyTorch models scored 0.702 / 0.666; the author regrets not using OpenVINO. **Moyashii (18th)** compared distillation losses with NFNet teachers and EfficientNet students: logit KD (0.674996 / 0.639671 public / private) and DKD (0.657009 / 0.629826) did not clearly beat the plain student (0.681507 / 0.638541; logit KD was ahead by 0.001 on private only, and the team listed both as not working), while **multi-label KD**, a KL loss on both p and 1 − p per class, reached 0.695467 / 0.655356 in one setting and 0.693386 / 0.667936 in another; four students ran in OpenVINO.
 
 **Public-notebook ensembles.** **aadityaporwal (25th, self-reported)** ensembled four public notebooks starting 10 days before the deadline; his CLEF note describes EfficientNet-B0 plus a pretrained B1 (0.653 private). **Sietse Schröder (31st)** averaged two public notebooks and blended 75% file average with 25% per window. A **27th-place post (self-reported, team not identified)** explains EfficientNet on 32 kHz mels with little method detail.
 
@@ -443,3 +443,10 @@ Next in this track: [BirdCLEF 2023](/blog/machine-learning/learn-from-kaggle/kag
 - [BirdCLEF+ 2026](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2026-solutions)
 - [Kaggle Cornell Birdcall Identification: training on clean birds, grading on a noisy forest](/blog/machine-learning/learn-from-kaggle/kaggle-cornell-birdcall-identification-solutions)
 - [Kaggle Rainforest Connection Species Audio Detection: what the winners did with the labels nobody gave them](/blog/machine-learning/learn-from-kaggle/kaggle-rainforest-connection-species-detection-solutions)
+
+**Primers**
+
+*Series and primer posts*
+
+- [Representing Sound: Waveforms, Spectrograms, and the Mel Scale](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception)
+- [The Mathematics of Audio Signals: Fourier, Sampling, and Convolution](/blog/machine-learning/audio-generation/the-mathematics-of-audio-signals)
