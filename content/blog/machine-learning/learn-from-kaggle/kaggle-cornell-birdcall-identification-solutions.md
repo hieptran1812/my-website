@@ -557,7 +557,7 @@ The matrix counts the top ten: noise injection 10 of 10, ensembles 9, secondary 
 - Decide how the model says "nothing here", and measure it.
 - Decide before the deadline how you will pick submissions when public and validation disagree.
 
-Next in this wave: *Rainforest Connection Species Audio Detection* (true and false positive boxes as labels) and *BirdCLEF 2021* (nocall detection and site metadata). The ancestors are [the 2013 whale and bird challenges](/blog/machine-learning/learn-from-kaggle/kaggle-2013-whale-and-bird-challenges-solutions); the noisy-label ideas trace to [Freesound 2019](/blog/machine-learning/learn-from-kaggle/kaggle-freesound-audio-tagging-2019-solutions) and [Freesound 2018](/blog/machine-learning/learn-from-kaggle/kaggle-freesound-audio-tagging-2018-solutions).
+Next in this series: [*Rainforest Connection Species Audio Detection*](/blog/machine-learning/learn-from-kaggle/kaggle-rainforest-connection-species-detection-solutions) (true and false positive boxes as labels) and [*BirdCLEF 2021*](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2021-solutions) (nocall detection and site metadata). The ancestors are [the 2013 whale and bird challenges](/blog/machine-learning/learn-from-kaggle/kaggle-2013-whale-and-bird-challenges-solutions); the noisy-label ideas trace to [Freesound 2019](/blog/machine-learning/learn-from-kaggle/kaggle-freesound-audio-tagging-2019-solutions) and [Freesound 2018](/blog/machine-learning/learn-from-kaggle/kaggle-freesound-audio-tagging-2018-solutions).
 
 ## References
 
@@ -618,3 +618,5 @@ Next in this wave: *Rainforest Connection Species Audio Detection* (true and fal
 - [BirdVox-full-night dataset](https://zenodo.org/record/1205569)
 - [Representing sound: waveforms, spectrograms and perception](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception)
 - [Kaggle audio competitions: how they work](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work)
+- [Rainforest Connection Species Audio Detection](/blog/machine-learning/learn-from-kaggle/kaggle-rainforest-connection-species-detection-solutions)
+- [BirdCLEF 2021](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2021-solutions)
