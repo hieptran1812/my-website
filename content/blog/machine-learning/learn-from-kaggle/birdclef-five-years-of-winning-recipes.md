@@ -19,7 +19,7 @@ Read the strip top to bottom. The left columns barely move; the years differ in 
 
 ## 1. Why read six years at once
 
-The companion posts on BirdCLEF 2023, BirdCLEF 2024, BirdCLEF+ 2025 and BirdCLEF+ 2026 do that for the newer years, and [BirdCLEF 2021](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2021-solutions) and [BirdCLEF 2022](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2022-solutions) are already out. One year at a time hides which ideas survived a rule change and which only worked because of a rule.
+The companion posts on [BirdCLEF 2023](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2023-solutions), [BirdCLEF 2024](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2024-solutions), [BirdCLEF+ 2025](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2025-solutions) and [BirdCLEF+ 2026](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2026-solutions) do that for the newer years, and [BirdCLEF 2021](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2021-solutions) and [BirdCLEF 2022](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2022-solutions) are already out. One year at a time hides which ideas survived a rule change and which only worked because of a rule.
 
 A quick picture of the task for anyone new to audio. A **soundscape** is what a recorder strapped to a tree hears: a minute (or ten) of wind, insects, rain, distant birds, a passing truck. A **focal recording** is what a birder uploads to Xeno-canto: one loud bird, close to the microphone. Training data is mostly focal; test data is all soundscape. Both become a **spectrogram**: time left to right, pitch bottom to top, loudness as brightness. If that picture is new to you, [the waveforms and spectrograms primer](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception) builds it from scratch, and [how Kaggle audio competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work) explains the competition machinery.
 
@@ -455,3 +455,12 @@ Each failure worked somewhere else: distillation failed for adsr in 2023 and won
 - Xie et al., Self-training with Noisy Student improves ImageNet classification: [arXiv 1911.04252](https://arxiv.org/abs/1911.04252)
 - Huang et al., Deep Networks with Stochastic Depth: [arXiv 1603.09382](https://arxiv.org/abs/1603.09382)
 - Perch 2.0: [arXiv 2508.04665](https://doi.org/10.48550/arXiv.2508.04665)
+- [How Kaggle audio competitions work: from whale calls to soundscapes](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work)
+- [Kaggle BirdCLEF 2021: how the winners learned to hear silence](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2021-solutions)
+- [Kaggle BirdCLEF 2022: what to do with a bird that has five recordings](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2022-solutions)
+- [BirdCLEF 2023](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2023-solutions)
+- [BirdCLEF 2024](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2024-solutions)
+- [BirdCLEF+ 2025](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2025-solutions)
+- [BirdCLEF+ 2026](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2026-solutions)
+- [Kaggle Cornell Birdcall Identification: training on clean birds, grading on a noisy forest](/blog/machine-learning/learn-from-kaggle/kaggle-cornell-birdcall-identification-solutions)
+- [Kaggle Rainforest Connection Species Audio Detection: what the winners did with the labels nobody gave them](/blog/machine-learning/learn-from-kaggle/kaggle-rainforest-connection-species-detection-solutions)

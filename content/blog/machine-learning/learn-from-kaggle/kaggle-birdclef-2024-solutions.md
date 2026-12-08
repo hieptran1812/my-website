@@ -389,7 +389,7 @@ The matrix makes the pattern visible. **Pseudo-labels on the soundscapes: 7 of 1
 - Compare ONNX and OpenVINO on score, not only speed.
 - Build a test proxy (synthetic mixtures, a public/private correlation check).
 
-Next in this track: BirdCLEF 2023 shows where several of these pipelines came from, BirdCLEF+ 2025 and BirdCLEF+ 2026 carry the recipe into more taxa and a shorter clock, and "BirdCLEF: five years of winning recipes" lines up every year's strip. Before this one, see how [BirdCLEF 2021](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2021-solutions) learned to detect silence and how [Rainforest Connection](/blog/machine-learning/learn-from-kaggle/kaggle-rainforest-connection-species-detection-solutions) handled labels nobody gave.
+Next in this track: [BirdCLEF 2023](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2023-solutions) shows where several of these pipelines came from, [BirdCLEF+ 2025](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2025-solutions) and [BirdCLEF+ 2026](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2026-solutions) carry the recipe into more taxa and a shorter clock, and [BirdCLEF: five years of winning recipes](/blog/machine-learning/learn-from-kaggle/birdclef-five-years-of-winning-recipes) lines up every year's strip. Before this one, see how [BirdCLEF 2021](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2021-solutions) learned to detect silence and how [Rainforest Connection](/blog/machine-learning/learn-from-kaggle/kaggle-rainforest-connection-species-detection-solutions) handled labels nobody gave.
 
 ## References
 
@@ -434,3 +434,12 @@ Next in this track: BirdCLEF 2023 shows where several of these pipelines came fr
 - [Liu et al., EfficientViT: memory-efficient vision transformer (arXiv 2305.07027)](https://arxiv.org/pdf/2305.07027)
 - [AVES, animal vocalization encoder (Earth Species Project)](https://github.com/earthspecies/aves)
 - [Ruan et al., Optimal Representations for Covariate Shift (arXiv 2201.00057)](https://arxiv.org/pdf/2201.00057)
+- [BirdCLEF: five years of winning recipes](/blog/machine-learning/learn-from-kaggle/birdclef-five-years-of-winning-recipes)
+- [How Kaggle audio competitions work: from whale calls to soundscapes](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work)
+- [Kaggle BirdCLEF 2021: how the winners learned to hear silence](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2021-solutions)
+- [Kaggle BirdCLEF 2022: what to do with a bird that has five recordings](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2022-solutions)
+- [BirdCLEF 2023](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2023-solutions)
+- [BirdCLEF+ 2025](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2025-solutions)
+- [BirdCLEF+ 2026](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2026-solutions)
+- [Kaggle Cornell Birdcall Identification: training on clean birds, grading on a noisy forest](/blog/machine-learning/learn-from-kaggle/kaggle-cornell-birdcall-identification-solutions)
+- [Kaggle Rainforest Connection Species Audio Detection: what the winners did with the labels nobody gave them](/blog/machine-learning/learn-from-kaggle/kaggle-rainforest-connection-species-detection-solutions)

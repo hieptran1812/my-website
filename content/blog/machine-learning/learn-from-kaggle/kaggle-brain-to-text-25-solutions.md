@@ -505,7 +505,7 @@ Few writeups report failures, so every item has an owner.
 - Choose final submissions on validation WER you trust, not public WER.
 - Write the method up. Here, the teams who did are the only ones anyone can learn from.
 
-Next in this wave: BirdCLEF 2023, BirdCLEF 2024, BirdCLEF+ 2025, BirdCLEF+ 2026, and "BirdCLEF: five years of winning recipes". The other speech competitions covered so far are the [TensorFlow Speech Commands solutions](/blog/machine-learning/learn-from-kaggle/kaggle-tensorflow-speech-commands-solutions) and the [Text Normalization Challenge solutions](/blog/machine-learning/learn-from-kaggle/kaggle-text-normalization-challenge-solutions).
+Also in this series: [BirdCLEF 2023](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2023-solutions), [BirdCLEF 2024](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2024-solutions), [BirdCLEF+ 2025](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2025-solutions), [BirdCLEF+ 2026](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2026-solutions) and [BirdCLEF: five years of winning recipes](/blog/machine-learning/learn-from-kaggle/birdclef-five-years-of-winning-recipes). The other speech competitions covered so far are the [TensorFlow Speech Commands solutions](/blog/machine-learning/learn-from-kaggle/kaggle-tensorflow-speech-commands-solutions) and the [Text Normalization Challenge solutions](/blog/machine-learning/learn-from-kaggle/kaggle-text-normalization-challenge-solutions).
 
 ## References
 
@@ -543,3 +543,11 @@ Next in this wave: BirdCLEF 2023, BirdCLEF 2024, BirdCLEF+ 2025, BirdCLEF+ 2026,
 - [Representing sound: waveforms, spectrograms and perception](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception)
 - [CTC vs RNN-T vs attention: ASR alignment](/blog/machine-learning/speech-to-text/ctc-vs-rnnt-vs-attention-asr-alignment)
 - [Training ASR models](/blog/machine-learning/speech-to-text/training-asr-models)
+- [BirdCLEF: five years of winning recipes](/blog/machine-learning/learn-from-kaggle/birdclef-five-years-of-winning-recipes)
+- [Kaggle Bengali.AI Speech Recognition: why cleaning the labels beat every model choice](/blog/machine-learning/learn-from-kaggle/kaggle-bengali-speech-recognition-solutions)
+- [BirdCLEF 2023](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2023-solutions)
+- [BirdCLEF 2024](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2024-solutions)
+- [BirdCLEF+ 2025](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2025-solutions)
+- [BirdCLEF+ 2026](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2026-solutions)
+- [Kaggle TensorFlow Speech Recognition Challenge: the words that were not on the list](/blog/machine-learning/learn-from-kaggle/kaggle-tensorflow-speech-commands-solutions)
+- [Kaggle Text Normalization 2017: how the English and Russian winners taught a speech engine to read](/blog/machine-learning/learn-from-kaggle/kaggle-text-normalization-challenge-solutions)

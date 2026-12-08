@@ -405,7 +405,7 @@ Read the matrix by rows. **Mixup: 9 of 10.** **Pretraining on past years: 8 of 1
 
 **If you enter a competition like this:** compute the per-window time budget on day one and time every model on the submission machine; export early and benchmark ONNX, OpenVINO and TorchScript yourself; compute the spectrogram once for all models; count files per class and read the download script; pretrain on past species, but test without it once; prefer real soundscape backgrounds to synthetic noise; distil any strong public model too slow to submit; and add a timer that masks unfinished work, so a slow machine costs points rather than the submission.
 
-Next in this wave: BirdCLEF 2024, BirdCLEF+ 2025 and BirdCLEF+ 2026, where the clock tightens further, then "BirdCLEF: five years of winning recipes".
+Next in this series: [BirdCLEF 2024](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2024-solutions), [BirdCLEF+ 2025](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2025-solutions) and [BirdCLEF+ 2026](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2026-solutions), where the clock tightens further, then [BirdCLEF: five years of winning recipes](/blog/machine-learning/learn-from-kaggle/birdclef-five-years-of-winning-recipes).
 
 ## References
 
@@ -465,3 +465,7 @@ Next in this wave: BirdCLEF 2024, BirdCLEF+ 2025 and BirdCLEF+ 2026, where the c
 - [Kaggle Cornell Birdcall Identification solutions](/blog/machine-learning/learn-from-kaggle/kaggle-cornell-birdcall-identification-solutions)
 - [Kaggle BirdCLEF 2021 solutions](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2021-solutions)
 - [Kaggle BirdCLEF 2022 solutions](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2022-solutions)
+- [BirdCLEF: five years of winning recipes](/blog/machine-learning/learn-from-kaggle/birdclef-five-years-of-winning-recipes)
+- [BirdCLEF 2024](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2024-solutions)
+- [BirdCLEF+ 2025](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2025-solutions)
+- [BirdCLEF+ 2026](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2026-solutions)
