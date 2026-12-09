@@ -260,7 +260,7 @@ With the 22 table rows and the teams named in sections 4 to 9, that covers the w
 7. **Compute what the rules determine; learn the rest.**
 8. **Fit the net to the step budget.**
 
-Training and testing these networks is the subject of this wave's sibling posts, "Self-play, leagues and opponent pools" and "Reward design and credit assignment".
+Training and testing these networks is the subject of this wave's sibling posts, [*Self-play, leagues and opponent pools*](/blog/machine-learning/learn-from-kaggle/game-agents-self-play-leagues-and-opponent-pools) and [*Reward design and credit assignment*](/blog/machine-learning/learn-from-kaggle/game-agents-reward-design-and-credit-assignment).
 
 ## References
 
@@ -282,3 +282,5 @@ Training and testing these networks is the subject of this wave's sibling posts,
 **Series posts.** [How Kaggle simulation competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-simulation-competitions-how-they-work) · [Lux AI Season 3](/blog/machine-learning/learn-from-kaggle/kaggle-lux-ai-season-3-solutions) · [Orbit Wars](/blog/machine-learning/learn-from-kaggle/kaggle-orbit-wars-solutions) · [Pokémon TCG AI Battle](/blog/machine-learning/learn-from-kaggle/kaggle-pokemon-tcg-ai-battle-solutions)
 
 **RL background.** [Credit assignment](/blog/machine-learning/reinforcement-learning/the-credit-assignment-problem) · [Function approximation](/blog/machine-learning/reinforcement-learning/function-approximation-why-tables-dont-scale) · [Multi-agent RL fundamentals](/blog/machine-learning/reinforcement-learning/multi-agent-rl-fundamentals)
+
+**Wave 4 posts.** [Self-play](/blog/machine-learning/learn-from-kaggle/game-agents-self-play-leagues-and-opponent-pools) · [Rewards](/blog/machine-learning/learn-from-kaggle/game-agents-reward-design-and-credit-assignment)

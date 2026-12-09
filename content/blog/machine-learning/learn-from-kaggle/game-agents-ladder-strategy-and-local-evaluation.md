@@ -351,7 +351,7 @@ The matrix covers the 24 teams whose writeups describe a ladder practice clearly
 - Leave time and memory margin for a post-deadline environment change.
 - If you lead and replays are public, decide early whether to blur what the ladder shows.
 
-The sibling posts "Self-play, leagues and opponent pools" and "Rules, search or RL: the Kaggle game-agents playbook" pick up how leagues are built for training and how ladder craft fits into choosing a family; the multi-agent background is in [multi-agent RL fundamentals](/blog/machine-learning/reinforcement-learning/multi-agent-rl-fundamentals).
+The sibling posts [*Self-play, leagues and opponent pools*](/blog/machine-learning/learn-from-kaggle/game-agents-self-play-leagues-and-opponent-pools) and [*Rules, search or RL: the Kaggle game-agents playbook*](/blog/machine-learning/learn-from-kaggle/rules-search-or-rl-kaggle-game-agents-playbook) pick up how leagues are built for training and how ladder craft fits into choosing a family; the multi-agent background is in [multi-agent RL fundamentals](/blog/machine-learning/reinforcement-learning/multi-agent-rl-fundamentals).
 
 ## References
 
@@ -360,3 +360,5 @@ The sibling posts "Self-play, leagues and opponent pools" and "Rules, search or 
 **Series posts.** [Hub](/blog/machine-learning/learn-from-kaggle/kaggle-simulation-competitions-how-they-work) · [Chess](/blog/machine-learning/learn-from-kaggle/kaggle-efficient-chess-ai-solutions) · [Rock Paper Scissors](/blog/machine-learning/learn-from-kaggle/kaggle-rock-paper-scissors-solutions) · [20 Questions](/blog/machine-learning/learn-from-kaggle/kaggle-llm-20-questions-solutions) · [Orbit Wars](/blog/machine-learning/learn-from-kaggle/kaggle-orbit-wars-solutions) · [Hungry Geese](/blog/machine-learning/learn-from-kaggle/kaggle-hungry-geese-solutions) · [Lux S1](/blog/machine-learning/learn-from-kaggle/kaggle-lux-ai-season-1-solutions) · [Maze Crawler](/blog/machine-learning/learn-from-kaggle/kaggle-maze-crawler-solutions) · [Imitation from replays](/blog/machine-learning/learn-from-kaggle/game-agents-imitation-learning-from-replays)
 
 **Background.** [Nash equilibria for MARL](/blog/machine-learning/reinforcement-learning/nash-equilibria-and-game-theory-for-marl) · [Exploration vs exploitation](/blog/machine-learning/reinforcement-learning/exploration-vs-exploitation-the-core-tension) · [Multi-agent RL fundamentals](/blog/machine-learning/reinforcement-learning/multi-agent-rl-fundamentals) · [A/B testing for recommenders](/blog/machine-learning/recommendation-systems/ab-testing-recommenders)
+
+**Wave 4 posts.** [Self-play](/blog/machine-learning/learn-from-kaggle/game-agents-self-play-leagues-and-opponent-pools) · [Playbook](/blog/machine-learning/learn-from-kaggle/rules-search-or-rl-kaggle-game-agents-playbook)
