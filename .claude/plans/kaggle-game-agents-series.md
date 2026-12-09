@@ -3,7 +3,7 @@
 **Subcategory:** `learn-from-kaggle` (EXISTING folder, renders "Learn from Kaggle"; holds the AIMO-2 solutions post)
 **Path:** `content/blog/machine-learning/learn-from-kaggle/<slug>.md`
 **frontmatter:** `category: "machine-learning"` · `subcategory: "Learn from Kaggle"`
-**Size:** **24 posts, 5 tracks (A to E) + capstone, 4 waves of 6.** **STATUS 2026-12-05: Waves 1–2 SHIPPED (12/24: A1, B1–B7, C1–C4). PAUSED by user after W2; W3 next (D1–D5, E1). Agent brief: `.claude/plans/kaggle-game-agents-agent-brief.md`.**
+**Size:** **24 posts, 5 tracks (A to E) + capstone, 4 waves of 6.** **STATUS 2026-12-05: Waves 1–2 SHIPPED (12/24: A1, B1–B7, C1–C4). W3 dispatched 2026-12-09 (D1–D5, E1). Agent brief: `.claude/plans/kaggle-game-agents-agent-brief.md`.**
 **Language:** English (repo convention, verify gate enforces it). Request came in VN: *tổng hợp writeup cho từng cuộc thi, giải thích dễ hiểu, rút ra bài học.*
 **Skill:** `blog-writer` (ML engine).
 
