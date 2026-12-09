@@ -276,7 +276,7 @@ I found 47 solution writeups: 29 linked from the leaderboard and 18 more in the 
 - Time inference on a slow CPU early and keep a fallback model.
 - Anchor PPO with a KL term and anneal entropy on purpose.
 
-Background: [Nash equilibria for MARL](/blog/machine-learning/reinforcement-learning/nash-equilibria-and-game-theory-for-marl), [the credit assignment problem](/blog/machine-learning/reinforcement-learning/the-credit-assignment-problem). Coming next: *Lux AI Season 3*, *Pokémon TCG AI Battle*, *Kaggriculture*, *Maze Crawler*, *Imitation learning from replays*.
+Background: [Nash equilibria for MARL](/blog/machine-learning/reinforcement-learning/nash-equilibria-and-game-theory-for-marl), [the credit assignment problem](/blog/machine-learning/reinforcement-learning/the-credit-assignment-problem). Also in this wave: [*Lux AI Season 3*](/blog/machine-learning/learn-from-kaggle/kaggle-lux-ai-season-3-solutions), [*Pokémon TCG AI Battle*](/blog/machine-learning/learn-from-kaggle/kaggle-pokemon-tcg-ai-battle-solutions), [*Kaggriculture*](/blog/machine-learning/learn-from-kaggle/kaggle-kaggriculture-solutions), [*Maze Crawler*](/blog/machine-learning/learn-from-kaggle/kaggle-maze-crawler-solutions), [*Imitation learning from replays*](/blog/machine-learning/learn-from-kaggle/game-agents-imitation-learning-from-replays).
 
 ## References
 
@@ -302,3 +302,5 @@ Background: [Nash equilibria for MARL](/blog/machine-learning/reinforcement-lear
 **Libraries and papers**
 - [PufferLib](https://github.com/pufferai/pufferlib) (2nd), [Ettin encoders](https://huggingface.co/blog/ettin) (2nd's ModernBERT config), [OpenSkill](https://crates.io/crates/openskill)
 - Schulman et al., [Proximal Policy Optimization](https://arxiv.org/abs/1707.06347); Espeholt et al., [IMPALA and V-trace](https://arxiv.org/abs/1802.01561); Vinyals et al., [AlphaStar and PFSP](https://www.nature.com/articles/s41586-019-1724-z); Dettmers et al., [QLoRA and NF4](https://arxiv.org/abs/2305.14314); Ying et al., [Graphormer attention biases](https://arxiv.org/abs/2106.05234); Sutton, [The Bitter Lesson](http://www.incompleteideas.net/IncIdeas/BitterLesson.html)
+
+**Posts linked above.** [Lux S3](/blog/machine-learning/learn-from-kaggle/kaggle-lux-ai-season-3-solutions) · [PTCG](/blog/machine-learning/learn-from-kaggle/kaggle-pokemon-tcg-ai-battle-solutions) · [Kaggriculture](/blog/machine-learning/learn-from-kaggle/kaggle-kaggriculture-solutions) · [Maze Crawler](/blog/machine-learning/learn-from-kaggle/kaggle-maze-crawler-solutions) · [Imitation](/blog/machine-learning/learn-from-kaggle/game-agents-imitation-learning-from-replays)
