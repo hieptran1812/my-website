@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 27
+readTime: 48
 ---
 
 > **TL;DR.** In Make Data Count, Finding Data References (2025), 1,282 teams had to list every research dataset a scientific paper cites and tag it Primary (made for this paper) or Secondary (reused). Ali and Kea won with a private F1 of 0.79732. Their candidates came from the very corpora the hidden labels were built from, their DOI typing was a CatBoost model on registry metadata, and their LLM, a 0-shot Qwen2.5-Coder-32B, only typed accession IDs. The decisive lever was **retrieval from the label source**: 14 of the 15 top-20 writeups looked their DOIs up there, and the one that did not finished 20th. The one lesson: before you choose a model, find out how the labels were made.
@@ -88,22 +88,26 @@ The spread from 1st to 13th is 0.066 F1, smaller than any top team's public-to-p
 
 ![Technique matrix for the top 20: 14 of 15 writeups looked DOIs up in the citation corpus, 13 looked accessions up in Europe PMC mined terms, 12 used author or metadata overlap, 12 used an LLM in the type decision, only 5 fine-tuned one, and five columns are question marks for teams with no writeup](/imgs/blogs/kaggle-make-data-count-solutions-5.webp)
 
-Read the matrix top down and it tells the story in order of importance.
+Read the matrix top down and it tells the story in order of importance. Each row below gets what it is, why it paid here, and how much weight I put on it.
 
-**Table stakes.** Fourteen of 15 writeups took DOI candidates from the Data Citation Corpus or the DataCite dump; 13 took accession candidates from Europe PMC's mined terms (11th did not say; 20th did not). All kept a candidate only if the ID literally appeared in the text. Thirteen filtered families the labels never contain: `GCA_` assemblies, `HGNC:` gene names, `GO:` terms, `RRID:` IDs, figshare and HEPData DOIs. Three said they probed the leaderboard to pick families (1st, 6th, 10th).
+**Table stakes: lookup in the label source.** Fourteen of 15 writeups took DOI candidates from the Data Citation Corpus or the DataCite dump; 13 took accession candidates from Europe PMC's mined terms (11th did not say; 20th did not). All kept a candidate only if the ID literally appeared in the text. *Why it paid:* the answer key was generated from these two sources, so a lookup reproduces both the key's hits and its misses; 1st place's DOI lookup reached 0.935 mention F1 on train, 2nd place's 0.964 and 0.98. *Assessment:* this is most of the score (the ladder in section 6 puts the step from model extraction to lookup at 0.087 private), it costs a download and a join, and it is entirely specific to this host. On new papers not yet in any corpus it is worth nothing, which is STORM's fairness point in section 9.
 
-**The type decision.** Nine of 15 typed most accessions by rule: default Secondary, a BioSample (`SAMN`) rule for Primary (2nd place's final accession typing is not stated, so it counts as unknown). Twelve of 15 typed DOIs with author or metadata overlap. That is the consensus insight: for a DOI, the strongest Primary signal is **ownership** (do the dataset's authors overlap the paper's?), not the sentence around it.
+**Family filters.** Thirteen writeups dropped families the labels never contain: `GCA_` assemblies, `HGNC:` gene names, `GO:` terms, `RRID:` IDs, figshare and HEPData DOIs. Three said they probed the leaderboard to choose families (1st, 6th, 10th). *Why it paid:* the host filtered the miner's output before labelling, and every unfiltered family is pure false positives; 10th place's single prefix was worth 0.08. *Assessment:* the coarse filters (gene names, ontology terms) are principled and transfer to any data-citation tool; the fine ones tuned on the public split are where the shake-up landed, including the winner's 0.090 accession-lane fall.
 
-**The models.** Twelve of 15 used an LLM somewhere in the type decision; three of the top 10 used none (3rd used DeBERTa, 6th and 10th only rules). Only 5 fine-tuned an LLM (2nd, 4th, 7th, 8th, 20th) and 6 prompted one zero-shot (1st, 5th, 8th, 9th, 12th, 20th). Three trained on synthetic or teacher-LLM labels (4th, 7th, 20th). Named LLMs were nearly always Qwen2.5.
+**The type decision: default plus a few rules.** Nine of 15 typed most accessions by rule: default Secondary, a BioSample (`SAMN`) rule for Primary (2nd place's final accession typing is not stated, so it counts as unknown). *Why it paid:* most accession families in the labels are overwhelmingly reused, and new BioSamples are almost always the paper's own deposit; Hzwlf's all-SAMN-Primary rule beat his LLM classifier 0.660 to 0.600. *Assessment:* a rule here is not laziness; with labels this noisy it is the variance-minimising choice, and only 1st, 5th and 8th place beat it with a model, each by giving the model richer context.
 
-**What separated the top 5.** All five spent model capacity on the hard calls (DOIs and SAMN) *and* fed the model real metadata: Crossref and DataCite fields for CatBoost, DataCite abstracts for MedGemma, titles for DeBERTa, registry metadata in Qwen prompts. Ranks 6 and 10 stopped at rules and still took gold. Ranks 11 to 15 layered LLMs over hand rules that fit the public 30%.
+**Ownership for DOIs.** Twelve of 15 typed DOIs with author or metadata overlap. *Why it paid:* a DOI is a registry record with named creators, and "did the paper's authors make this?" is the definition of Primary. *Assessment:* the single most transferable signal in the competition and the cheapest; it gave the winners their 0.87 type F1 with a tree, and 7th place's unselected extension of it to GISAID was worth +0.019.
 
-**Contradictory findings.**
+**The models.** Twelve of 15 used an LLM somewhere in the type decision; three of the top 10 used none (3rd used DeBERTa, 6th and 10th only rules). Only 5 fine-tuned an LLM (2nd, 4th, 7th, 8th, 20th) and 6 prompted one zero-shot (1st, 5th, 8th, 9th, 12th, 20th). Three trained on synthetic or teacher-LLM labels (4th, 7th, 20th). Named LLMs were nearly always Qwen2.5, usually 32B with AWQ under vLLM, the size that fits Kaggle's two T4s. *Assessment:* models bought the last 0.03 to 0.05 (2nd place measured 0.047), which is the whole gap between 13th and 1st, so they mattered for the prize and little for the medal. Fine-tuning versus prompting made no consistent difference; what the model was shown made a large one.
 
-- *Drop accessions in articles with DOIs.* Helped 1st and 2nd; 4th used a conditional version; 3rd dropped the DOIs instead; 13th's unselected mutual-exclusivity submission would have been gold. 9th says it lowered his score.
-- *Fine-tune or prompt.* Fine-tuning helped 8th, and synthetic warm-up gave 4th about +0.02; 13th says fine-tuning did not work, and 9th found GPT-5, Claude 4 and Grok 3 no better than zero-shot Qwen2.5-32B, so skipped it.
-- *Bigger models.* 12th ran Qwen2.5-72B and 4th sent its hardest cases to 72B; 13th and 9th found 72B no better.
-- *LLMs for accession type.* 1st and 8th used one; 12th lists it as a failure and 9th chose a rule because the labels were too noisy to learn.
+**What separated the top 5.** All five spent model capacity on the hard calls (DOIs and SAMN) *and* fed the model real metadata: Crossref and DataCite fields for CatBoost, DataCite abstracts for MedGemma, titles for DeBERTa, registry metadata in Qwen prompts. Ranks 6 and 10 stopped at rules and still took gold. Ranks 11 to 15 layered LLMs over hand rules that fit the public 30%. *Assessment:* "metadata into the model" is the pattern to copy; "LLM over hand rules picked on public" is the pattern that fell.
+
+**Contradictory findings.** Each is a case where the same technique helped one team and hurt another, and the reason is usually that it encodes a property of the split rather than of the task.
+
+- *Drop accessions in articles with DOIs.* Helped 1st and 2nd; 4th used a conditional version (data-availability DOIs, or Primary DOI probability over 0.8); 3rd dropped the DOIs instead and also gained; 13th's unselected mutual-exclusivity submission would have been gold. 9th says it lowered his score. *Assessment:* the training labels almost never hold both kinds in one article, so the switch is real for this key, but which side to drop depends on your type accuracy per side. Pure competition artefact.
+- *Fine-tune or prompt.* Fine-tuning helped 8th, and synthetic warm-up gave 4th about +0.02; 13th says fine-tuning did not work, and 9th found GPT-5, Claude 4 and Grok 3 no better than zero-shot Qwen2.5-32B, so skipped it. *Assessment:* with 524 noisy PDFs, gradient updates mostly fit noise; fine-tuning paid only where someone made more labels first (4th, 7th).
+- *Bigger models.* 12th ran Qwen2.5-72B and 4th sent its hardest cases to 72B; 13th and 9th found 72B no better, and NeoNa (27th) found 14B "much better than 32B for IDs". *Assessment:* size was not the constraint; context and label noise were. The cascade is the only form in which 72B clearly earned its time.
+- *LLMs for accession type.* 1st and 8th used one; 12th lists it as a failure and 9th chose a rule because the labels were too noisy to learn. *Assessment:* it works only with a smoothing rule (1st's family majority) or table context (8th); a bare snippet prompt does not beat the default-Secondary rule.
 
 ## 6. Where the points came from
 
@@ -129,19 +133,58 @@ None of this makes LLMs useless. The last 0.05 separates 1st from 13th, and that
 
 Kea Kohv and Ali Salhi started from the host's description of where labels came from: if the answer key was made by a citation corpus and a text miner, the best candidate generator *is* that corpus and that miner. No extractor agrees with an NER system's misses better than the NER system. Then they split the problem, because a DOI's type is about *who made the dataset*, a metadata question, while an accession's type is about *how the paper talks about it*, a language question. Each half got a different model.
 
+### The pipeline, end to end
+
+The solution has two steps per identifier kind: decide which IDs to emit for an article, then type each one. PDFs became plain text through PyMuPDF, like most of the field, and the text was cleaned of stray whitespace and Unicode-normalised before any matching, because a DOI broken across a PDF line is invisible to an exact string search. The DOI lane runs first. The accession lane runs second and only on articles where the DOI lane emitted nothing. The whole thing took **29 minutes on the 524 training PDFs** (13 for the DOI lane, 16 for accessions), CatBoost training included; the writeup reports no test-time figure, so the honest statement is that it fit the 9-hour notebook with a lot of room, and the team says they never bothered optimising it.
+
 ### The mechanism: DOIs
 
-Text came from PyMuPDF, with whitespace cleaning and Unicode normalisation. DOI candidates were Data Citation Corpus v4.1 pairs with source DataCite, kept only if the DOI appeared in the PDF or XML. On train: 321 predictions, 302 true positives, 19 false positives, 23 misses. The full DataCite dump gave 100% recall but more false positives.
+DOI candidates were Data Citation Corpus v4.1 pairs whose source is DataCite. They picked v4.1 over v3 because it scored slightly better against the training labels. A candidate survived only if the DOI appeared in the article's PDF or XML text.
 
-For type they threw the text away. Article metadata came from Crossref (authors, title, year, publisher, journal), dataset metadata from DataCite (authors, year). Features compared titles, authors and years, with publisher, journal and repository as categoricals and the DOI count per article. The model was a **6-fold CatBoost**, stratified by type and grouped by article, with out-of-fold type F1 0.87. Qwen for DOI type, even with metadata and a snippet, lost; so did Qwen as a CatBoost reviewer, and so did article-context features. For DOIs, the language model had nothing to add that a table of author overlaps did not already say. (For gradient boosting's failure modes on small tabular data, see [debugging gradient boosting and class imbalance](/blog/machine-learning/debugging-training/gradient-boosting-and-imbalance-debugging).)
+![The 1st place DOI lane on train drawn to scale: of 325 gold DOIs, 302 found and 23 missed, plus 19 extra predictions; F1 bars for detection 0.935, type 0.87 on the true positives and end to end 0.82](/imgs/blogs/kaggle-make-data-count-solutions-19.webp)
+
+On train that rule produced 321 predictions against 325 gold, non-missing dataset DOIs: 302 true positives, 19 false positives, 23 misses. Precision is 302/321 = 0.941, recall 302/325 = 0.929, mention-level F1 **0.935**. The misses are pairs the corpus never recorded; the false positives are mostly version mismatches (`.v1` against `.v2`) or label errors. The DataCite dump would have lifted recall to 100%, and they tried it, but it added more false positives than true ones in cross-validation, so they stayed with the corpus. That is the first quiet decision in this solution: they optimised F1 against the label generator, not recall against the truth.
+
+For type they threw the text away. Article metadata came from Crossref (authors, title, year, publisher, journal), dataset metadata from DataCite (authors, year). Features compared article and dataset titles, author lists and years, with publisher, journal and repository as categoricals and the number of DOI predictions per article as a count. The model was a **6-fold CatBoost**, stratified by type and grouped by article, because the test held unseen articles and a random split would leak an article's other DOIs into validation. Title and author similarity were the top features. Out-of-fold type F1 on the 302 true positives was **0.87**; folding in the detection errors, the end-to-end DOI triple F1 was **0.82**.
+
+Why metadata beat language here: a DOI is a deposit with a registry record. Whether the paper's authors made it is written in the record (the dataset's creators) and in the paper's byline, and comparing two author lists is a tabular job a gradient-boosted tree does well on 300 rows. The sentence around the DOI is often a bare "data are available at doi:..." that reads the same for an owner and a re-user. Qwen for DOI type, even with the same metadata plus a snippet, lost to CatBoost; Qwen as a reviewer of CatBoost's predictions did not help; DataCite relation types such as `IsSupplementTo` and article-context features added nothing they could measure. (For gradient boosting's failure modes on small tabular data, see [debugging gradient boosting and class imbalance](/blog/machine-learning/debugging-training/gradient-boosting-and-imbalance-debugging).)
 
 ### The mechanism: accessions
 
-Accession candidates came from corpus v4.1 rows with source `eupmc` plus the raw Europe PMC mined terms (Cellosaurus, for one, is missing from the corpus but present in the labels), through a hand-chosen family whitelist (ArrayExpress, InterPro, ChEMBL, UniProt, PDB, BioSample, GEO and others; ENA only with prefix filters). They predicted accessions only for articles with **no** predicted DOI, a leaderboard gain against public advice.
+The team did not extract accessions at all. Candidates came from two sources joined on article ID: corpus v4.1 rows with source `eupmc`, and the raw Europe PMC text-mined-terms files the corpus is built from. They needed both because the corpus is a filtered subset: Cellosaurus is missing from the corpus but present in the test labels, while the corpus's Protein Data Bank rows are far fewer than Europe PMC's and agree *better* with the labels. So each family was taken from whichever source matched the labels, chosen on train and on leaderboard submissions. The final whitelist has 31 corpus families (ArrayExpress, InterPro, ChEMBL, UniProt, PDB, BioSample, GEO and others) and 27 Europe PMC families; on the corpus side it leaves out genome assemblies, EGA, AlphaFold, HGNC, dbSNP and DOI-style repositories such as Dryad and PANGAEA. The European Nucleotide Archive hurt unfiltered and helped once restricted to prefixes such as `SR`, `ERR`, `CP`, `KX` and `K` plus five digits. They kept the casing Europe PMC mined, and kept an ID only if it occurred in the article.
 
-Type went to **Qwen2.5-Coder-32B**, AWQ-quantised and served with vLLM, prompted zero-shot on the context snippet; Coder beat the base model. A `MultipleChoiceLogitsProcessor` forced the output to A or B, [constrained decoding](/blog/machine-learning/inference-engineering/constrained-decoding-from-first-principles-masking-logits-with-an-fsm) in its simplest form. For BioSample IDs the prompt added article title, authors and year plus the BioSample submitter and date from the NCBI API. A final rule set each family's type to its majority within the article. AWQ is what fit 32B into the notebook; see [weight-only quantization with GPTQ and AWQ](/blog/machine-learning/edge-ai/llm-quantization-weight-only-gptq-awq).
+![Illustrative article in the 1st place accession lane: an HGNC term is dropped by the family whitelist, Qwen2.5-Coder-32B votes A or B per GEO and BioSample mention, and the family-majority rule flips the one GEO B to Primary](/imgs/blogs/kaggle-make-data-count-solutions-21.webp)
 
-Validation dropped sparsely labelled articles, following mccocoful; correlation with the leaderboard stayed shaky. They used submissions to learn which accession families existed in the public test.
+Type went to **Qwen2.5-Coder-32B**, AWQ-quantised and served with vLLM, prompted zero-shot with a very simple prompt and the context snippet around the ID. The Coder variant classified better than the base model. A `MultipleChoiceLogitsProcessor` forced the output to A or B, [constrained decoding](/blog/machine-learning/inference-engineering/constrained-decoding-from-first-principles-masking-logits-with-an-fsm) in its simplest form, so there was nothing to parse. For BioSample IDs the prompt also carried the article title, authors and year from Europe PMC plus the BioSample submitter name and date from the NCBI API. The aim was insurance: other teams forced every SAMN to Primary, and the winners wanted a model that could still say Secondary if the private split held reused BioSamples. It tied on public and cost 0.001 on private; the insurance was not needed. A final rule set each family's type to its majority within the article, since a paper that deposits one GEO series usually deposits its siblings. AWQ is what fit 32B into the notebook; see [weight-only quantization with GPTQ and AWQ](/blog/machine-learning/edge-ai/llm-quantization-weight-only-gptq-awq).
+
+The last structural choice was **no accessions for articles with a predicted DOI**. Public advice said the opposite, and 9th found it lowered his score, but it raised the winners' leaderboard. It fits the label process: an article seems to have been labelled from one source or the other, rarely both.
+
+### Validation, ablation and what each lane is worth
+
+Some training articles were sparsely labelled: once a labeller marked one ID "Missing", the article got no other labels, so every correct prediction there counted as a false positive. Following mccocoful, the team dropped those articles from local F1. The adjusted score tracked the leaderboard better, for DOIs more than accessions, but never reliably, so leaderboard submissions decided which accession families the public test contained.
+
+![Grouped bars for 1st place by lane: DOI-only scores 0.573 adjusted train, 0.362 public, 0.350 private; accession-only 0.611, 0.754, 0.664; full solution 0.889, 0.890, 0.797; runtimes 13, 16 and 29 minutes](/imgs/blogs/kaggle-make-data-count-solutions-20.webp)
+
+| Lane | Runtime (train) | Train F1, adjusted | Public | Private |
+|---|---|---|---|---|
+| DOI only | 13 min | 0.573 | 0.362 | 0.350 |
+| Accession only | 16 min | 0.611 | 0.754 | 0.664 |
+| Full solution | 29 min | 0.889 | 0.890 | 0.797 |
+
+Three readings. First, accessions carry the leaderboard: by the team's estimate about 70% of the scored rows, and the accession lane alone reaches 0.664 private against 0.350 for DOIs. Second, the DOI lane generalised and the accession lane did not: DOI-only lost 0.012 from public to private, accession-only lost 0.090. The family whitelist was partly tuned on public submissions, and that is where the shake-up hit even the winner. Third, the full solution's public-to-private drop (0.093) is almost exactly the accession lane's, which says the winners did not out-generalise the field; they fell as far as everyone else from a higher starting point, because both of their lanes started from the label source.
+
+### Why it beat 2nd place
+
+The gap was 0.011 (0.79732 against 0.78648), and no shared ablation isolates it, so this is inference from the two writeups. Both teams used the label sources for candidates. The differences sit in typing. For DOIs, 2nd place fed MedGemma-4B a 2,048-token text context built around the dataset's abstract; 1st place did not read the text and compared metadata, the signal 2nd place's model had to infer from prose. For accessions, 2nd place relied on rules (SAMN and EMDB Primary), with a BiomedBERT accession model whose role in the final blend is not stated; 1st place asked a 32B model about every mention and smoothed it with the family majority. 1st place also used a newer corpus (v4.1 against v2). If one choice deserves the credit, it is the DOI typer: 2nd place's own ladder shows that most of their model gain came from the DOI model (0.739 to 0.784), the stage where the winners had a structurally better input.
+
+### What the winners tried that failed
+
+- **Qwen for DOI type** with metadata and snippet, and Qwen as a reviewer of CatBoost: both worse. The model was being asked to rediscover an author-overlap feature the tree already had exactly.
+- **DataCite relation types** (`IsSupplementTo` and similar) as DOI features: no gain; they note they may not have pushed it. 2nd place made the same relation a Primary rule and kept it, so the signal is real but already covered by author overlap.
+- **Article-context features for DOIs:** no gain, the same lesson as the Qwen result.
+- **A fancier accession prompt**, article metadata in it, or the prompt written in Chinese: none helped. With noisy labels, prompt variance was below the leaderboard's noise floor.
+- **Marker for PDF parsing:** better text, too slow for the notebook.
+- **Metadata for PDB and BioProject prompts:** started, ran out of submissions. They name it as the obvious next step.
 
 ### A toy version
 
@@ -202,83 +245,174 @@ one type flipped     TP,FP,FN,F1 = (3, 1, 1, 0.75)
 
 The extractor finds every real dataset and still loses 0.27 F1, because the gene ID, the GO term and the methods-paper DOI all look like datasets to a regex. The lookup never sees them. The real lookup was not perfect (19 false positives and 23 misses on DOIs), but its errors were the label's own errors, the only kind the metric forgives.
 
+The second half of the trick is the type step. Here it is in miniature, again illustrative, not the team's code: three metadata features decide a DOI without reading a sentence, and the family majority cleans up per-mention LLM votes.
+
+```python
+# Illustrative toy, not the team's code: 1st place's two type decisions in miniature.
+# DOI lane: type from metadata alone (who made the dataset?), no sentence read.
+# Accession lane: per-mention LLM votes, then each family takes its majority within the article.
+from collections import Counter
+
+def surnames(names):
+    return {n.split(",")[0].strip().lower() for n in names}
+
+def doi_features(paper, dataset):
+    a, b = surnames(paper["authors"]), surnames(dataset["authors"])
+    overlap = len(a & b) / len(b)                       # share of dataset authors on the paper
+    ta, tb = set(paper["title"].lower().split()), set(dataset["title"].lower().split())
+    title_sim = len(ta & tb) / len(ta | tb)             # Jaccard on title words
+    year_gap = paper["year"] - dataset["year"]
+    return round(overlap, 2), round(title_sim, 2), year_gap
+
+paper = {"authors": ["Barbieux, M", "Uitz, J", "Organelli, E", "Claustre, H"],
+         "title": "particulate backscattering and chlorophyll from a global argo database", "year": 2018}
+own   = {"authors": ["Organelli, E", "Barbieux, M", "Claustre, H"],
+         "title": "a global bio-optical database from argo float measurements", "year": 2016}
+other = {"authors": ["Smith, A", "Lee, K"],
+         "title": "world ocean atlas temperature climatology", "year": 2013}
+for name, d in [("own deposit", own), ("reused atlas", other)]:
+    ov, ts, gap = doi_features(paper, d)
+    guess = "Primary" if ov >= 0.3 or ts >= 0.3 else "Secondary"   # stand-in for the CatBoost split
+    print(f"{name:13s} author_overlap={ov:.2f} title_jaccard={ts:.2f} year_gap={gap}  -> {guess}")
+
+llm_votes = {"GSE70001": "A", "GSE70002": "A", "GSE70003": "B", "SAMN0100001": "A"}   # A=Primary, B=Secondary
+family = lambda acc: "GEO" if acc.startswith("GSE") else "BioSample"
+majority = {f: Counter(v for a, v in llm_votes.items() if family(a) == f).most_common(1)[0][0]
+            for f in {family(a) for a in llm_votes}}
+for acc, v in llm_votes.items():
+    final = majority[family(acc)]
+    flag = "  (flipped by family majority)" if final != v else ""
+    print(f"{acc:12s} llm={v} final={'Primary' if final == 'A' else 'Secondary'}{flag}")
+```
+
+```console
+own deposit   author_overlap=1.00 title_jaccard=0.42 year_gap=2  -> Primary
+reused atlas  author_overlap=0.00 title_jaccard=0.00 year_gap=5  -> Secondary
+GSE70001     llm=A final=Primary
+GSE70002     llm=A final=Primary
+GSE70003     llm=B final=Primary  (flipped by family majority)
+SAMN0100001  llm=A final=Primary
+```
+
+The first two lines are the whole argument for CatBoost on DOIs: a dataset whose authors are the paper's authors is Primary, and that fact lives in two registry records, not in the sentence "data are available at...". The real model learned thresholds over many such features from 302 labelled pairs. The last four lines show the family rule doing what a per-mention model cannot: one GEO series voted Secondary from a thin snippet, and the article's other two GEO series outvote it.
+
+**Assessment.** Retrieval from the label source carries most of this win, and every top-10 team had it, so it explains the gold band, not first place. What separated Ali and Kea was routing each sub-problem to the cheapest tool that could see its signal: a tree on author overlap for DOIs (0.87 OOF type F1 from 302 examples, no GPU), a constrained 32B model for accession context, and a one-line majority rule to stabilise it. That routing transfers to any extraction job: ask what evidence decides the label, then pick the model that can read that evidence. The fragile part is the hand-picked family whitelist and the "no accessions when DOIs exist" switch, both chosen partly by leaderboard probing and both specific to how this host built its labels; the 0.090 public-to-private fall of the accession lane is the price of that fit. The durable part is the DOI lane, which lost only 0.012 and would work unchanged on next year's papers as long as DataCite keeps recording deposits.
+
 ## 8. The top 10, one by one, then every other writeup
 
 1st place is section 7. Here are ranks 2 to 10, each with what they did, why it worked here, how it ran and what it bought, followed by the rest of the field.
 
 ### 2nd: Mohsin and Nikhil, recall first, rules second, models last
 
-They built for **100% candidate recall**, then filtered. DOIs: the Data Citation Corpus (v2 validated best) and the DataCite Public Data File 2024, a superset that alone gave 100% recall; drop figshare, CCDC and HEPData (tagged Missing in train); keep IDs a whitespace-tolerant regex finds in the text; strip Dryad version tags. That reached 0.964 type-agnostic F1 on train. Accessions: Europe PMC mined terms minus `:`-style families and a few others, minus accessions in articles with a DOI, plus a rule for SAMN IDs in an online-only table: 0.98.
+**What.** They noticed early that the labels looked machine-made (some accessions from one table were labelled and their neighbours not, and Dryad versions appeared that were not in the paper), and went hunting for the machine. DOIs: the Data Citation Corpus (v2 validated best) plus the DataCite Public Data File 2024, a superset that alone gave **100% candidate recall** on train. Precision came from three cuts: drop figshare, CCDC and HEPData (tagged Missing in train), keep only IDs a whitespace-tolerant regex finds in the PDF or XML, and strip Dryad version tags. That reached **0.964** type-agnostic F1 on train. Accessions: Europe PMC mined terms, again 100% recall, minus families the labels never contain (`hgnc`, `gca`, `go`, `rrid`, then every other `:`-style family such as ChEBI and EFO), minus accessions in articles with a DOI. The 29 remaining false positives included 25 SAMN IDs from one article's online-only table, so a rule removed those (+0.003 public, +0.004 private). Stage-one accession F1: **0.98**.
 
-Then the rules: SAMN and EMDB are Primary; for a DOI cited by several papers, the earliest citer is Primary; an `isSupplementTo` relation is Primary; more than four same-repository DOIs together are Secondary. Gold already. Then models: Mohsin fine-tuned **MedGemma-4B with LoRA** for DOI type on at most 2,048 tokens, the first match's context plus the top three 1,024-character BM25 chunks retrieved against the dataset's DataCite abstract (0.784 private). Nikhil trained two **BiomedBERT** classifiers that masked every other ID as "other dataset id", with batch size 256 for stability. The LLM's key input was the dataset's abstract, fetched from a registry: ownership again, phrased as text. For LoRA mechanics, see [debugging LoRA and PEFT](/blog/machine-learning/debugging-training/debugging-lora-and-peft).
+Then four type rules: SAMN and EMDB are Primary; for a DOI cited by several papers, the earliest citer by publication date is Primary and the rest Secondary; an `isSupplementTo` relation in DataCite is Primary; more than four same-repository DOIs, or more than four DOIs around the mention, are Secondary. Score: **0.869 public, 0.739 private**, gold with no model.
 
 ![Second place private F1 ladder: lookup plus five rules scores 0.739, already gold; MedGemma-4B LoRA lifts it to 0.784 and BiomedBERT to 0.786](/imgs/blogs/kaggle-make-data-count-solutions-9.webp)
 
-What it bought: the bars above are one team's own ladder. Recall work and five rules were gold; both models together added 0.047.
+Then the models. Mohsin fine-tuned **MedGemma-4B with LoRA** for DOI type on at most 2,048 tokens: the context around the first match plus the top three 1,024-character chunks of the paper ranked by BM25 against the dataset's DataCite abstract. With that model and only the `isSupplementTo` rule kept, the team scored 0.880 public and **0.784 private**. Nikhil trained two **BiomedBERT** classifiers, one per ID kind, on competition labels plus Roderic Page's. Small data made them unstable (one fold converged at epoch 2, another not after 10), and three tricks fixed it: replace every other ID with "other dataset id" and mark the target, a batch size of 256, and thresholds picked on multi-seed averaged out-of-fold predictions. The DOI model used a 150-character window, the accession model 300, because DOIs overfit on wider context. Mohsin's own accession model scored 0.91 out of fold and much lower on the leaderboard, which he reads as a bug or overfit. For LoRA mechanics, see [debugging LoRA and PEFT](/blog/machine-learning/debugging-training/debugging-lora-and-peft).
+
+**Why it worked.** Recall was free once the sources were found, so all effort went into precision cuts that mirror the label process. The BM25 retrieval against the dataset abstract is the clever bit: it finds the paragraph where the paper describes *that* dataset, which is where ownership shows.
+
+**Assessment.** The models were worth 0.047 on top of a 0.739 rule base, and almost all of it (0.045) came from the DOI model. This is the most honest ladder in the competition and the best template for real work: measure the rule baseline, then make every model pay for itself. Compared with 1st place, the weak point is that MedGemma had to infer authorship from prose that CatBoost read directly from registry fields.
 
 ### 3rd: BRBR, an encoder, stabilised
 
-Arc144 and tomirol matched regex candidates against the 2024 DataCite dump and Europe PMC terms, took metadata from the 2025 Crossref dump, and dropped figshare DOIs, `GCA_`, `HGNC:` and `rs` IDs. When an article had both kinds, they dropped the DOIs, the mirror of 1st place's choice, and also a gain. Rules first: Dryad DOIs and SAMN Primary; a DOI whose title or authors resemble the paper's Primary; an accession cited more than five times in Europe PMC Secondary; a DOI with five or more citations Secondary.
+**What.** Arc144 and tomirol matched regex candidates against the 2024 DataCite dump and Europe PMC terms, falling back to the XML only when the PDF text had no hit, took article metadata from the 2025 Crossref dump, and dropped figshare DOIs, `GCA_`, `HGNC:` and `rs` IDs. When an article had both kinds, they dropped the DOIs, the mirror of 1st place's choice, and also a leaderboard gain. Rules came first: Dryad DOIs and SAMN Primary; a DOI whose title or author list is close to the paper's by string edit distance is Primary; an accession cited more than five times in Europe PMC is Secondary; a DOI with five or more citations is Secondary.
 
 ![Third place triage of five illustrative candidates: Dryad, SAMN, title-match and Europe PMC citation-count rules decide four, a 6-fold DeBERTa-v3-large decides the rest](/imgs/blogs/kaggle-make-data-count-solutions-10.webp)
 
-The rest went to a **6-fold DeBERTa-v3-large** (StratifiedGroupKFold by type and article) reading a 1,000-character context, the article's first 500 characters and titles. Qwen2.5-7B with a classification head was unstable; DeBERTa was faster and better once stabilised with gradient clipping and a weight EMA (decay 0.9995). A podium finish with no LLM in the final pipeline is the cleanest evidence for this post's thesis: once the rules have taken the easy rows, an encoder is enough for the rest.
+The rest went to a **6-fold DeBERTa-v3-large** (StratifiedGroupKFold by type and article) with a binary head, reading the 1,000 characters around the citation, the article's first 500 characters, and paper and dataset titles. Two T4s ran two folds at a time and the six predictions were averaged. Qwen2.5-7B with a classification head was unstable throughout training; DeBERTa was faster and better once stabilised with gradient clipping and a weight EMA (decay 0.9995, starting after 50 steps), which the writeup credits with much smoother curves on the small, noisy set.
+
+**Why it worked.** They put effort on typing because of the metric: a found dataset with the wrong type is two errors, while a missed one is one. Citation counts are a cheap prior for reuse (a widely cited dataset is rarely this paper's own), and the title and author match is the ownership signal every top team found. A classification head also gave them a tunable threshold, which a generative zero-shot model does not.
+
+**Assessment.** A podium with no LLM in the final pipeline is the cleanest evidence for this post's thesis: once rules have taken the easy rows, a DeBERTa-large encoder is enough for the rest, and its 6-fold ensemble beat zero-shot prompting in their tests. EMA plus clipping is the most transferable trick in the competition for anyone fine-tuning on a few hundred noisy rows. The drop-DOIs choice, opposite to 1st and 2nd place, shows how competition-specific that switch was: both directions helped because the label sets barely overlap, not because either ID kind matters more.
 
 ### 4th: NVIDIA, an agent as labeller and a cascade as budget
 
-Raja Biswas, Ahmet Erdem and David took candidates from corpus v3.0 (minus the czi source, HEPData, CCDC and figshare) and Europe PMC terms (minus GCA, GO, HGNC, RRID and NCT). Their distinctive move was the labels: a tool-calling agent with keyword and semantic search read Europe PMC articles of 50,000 tokens and more and wrote synthetic labels ([agent thread](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606752)). Qwen2.5 models warmed up on those before fine-tuning on the 524 training PDFs, worth about +0.02. Inputs were the first 1,400 characters, mention snippets, the data-availability section and table headers, with IDs masked as `<mask_i>`.
+**What.** Raja Biswas, Ahmet Erdem and David took DOIs from corpus v3.0 (minus the `czi` source, HEPData, CCDC and figshare) and accessions from Europe PMC terms (minus GCA, GO, HGNC, RRID and NCT), both kept only if present in the text, with a regex plus LLM-filter fallback for articles the corpora missed. Their distinctive move was the labels. A tool-calling agent with keyword and semantic search tools read Europe PMC open-access articles, some over 50,000 tokens, gathered evidence and wrote synthetic type labels ([agent thread](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606752)). Qwen2.5 models warmed up on that set before fine-tuning on the 524 training PDFs, which consistently improved local validation and the leaderboard by about **+0.02**. A few more models were trained with Qwen2.5-72B pseudo-labels for ensemble diversity; mentions were capped at 24 per article so tables of 32+ accessions did not dominate; IDs were masked as `<mask_i>`; checkpoints were averaged with EMA. One model typed both DOIs and accessions from the first 1,400 characters, mention snippets, the data-availability section, snippets around other DOIs and, for long tables, headers and footers.
 
 ![Fourth place uncertainty cascade drawn as a funnel: Qwen2.5-14B sees every candidate, the uncertain 50 percent of DOIs and 20 percent of accessions go to Qwen2.5-32B, and the hardest 10 percent go to Qwen2.5-72B](/imgs/blogs/kaggle-make-data-count-solutions-7.webp)
 
-The cascade is the one idea here purely about fitting LLMs into a budget: 14B labels everything, its uncertain half of DOIs and fifth of accessions go to 32B, and only the hardest 10% reach 72B. It took public 1st (0.91837) and private 4th (0.76788): the strongest modelling in the field, on labels that rewarded agreeing with a text miner.
+At inference, nine families that the synthetic labels showed to be mostly reused (CATH, AlphaFold, Cellosaurus, ChEMBL, dbGaP, IGSR, Pfam, Reactome, RefSeq) were set to Secondary without a model call. Accessions were removed when the article had DOIs in its data-availability section or its Primary DOI probabilities summed above 0.8, a soft version of 1st place's switch. Then the cascade: fine-tuned 14B labels everything, its uncertain half of DOIs and fifth of accessions go to fine-tuned 32B, and only the hardest 10% reach fine-tuned 72B.
+
+**Why it worked.** With 524 noisy PDFs, data was the binding constraint, and an agent that can search a 50k-token article is a better labeller than any snippet classifier. The cascade spends 72B compute only where 14B hesitates, which is how a 72B model fits a 9-hour notebook.
+
+**Assessment.** The strongest modelling in the field took public 1st (0.91837) and private 4th (0.76788): it fell 0.150, more than the winners' 0.094. My reading is that agent labels taught the models what a careful reader thinks, while the answer key rewarded agreeing with a text miner, so the extra skill had less to buy. The agent-as-labeller and the cascade are the two ideas here most worth carrying into production, where the labels are what a careful reader thinks.
 
 ### 5th: cm391, rebuild what the labeller saw
 
-mccocoful titled his post "standing on the shoulders of giants": mid-competition, keakohv (half of the eventual winners) described the DOI lookup in a public comment, and a host comment confirmed where accession labels came from. He rebuilt around that. His CPU-only lookup with a family filter scored 0.70 private on its own. Then he reconstructed the human labeller's view: in the XML, find the element holding the ID, collect every place its tag id is referenced, and for tables keep only the matching row.
+**What.** mccocoful titled his post "standing on the shoulders of giants". Mid-competition, keakohv (half of the eventual winners) described the DOI lookup in a public comment, and a host comment confirmed that mentions came from the citation corpus and Europe PMC and that labellers typed from the PDF. He downloaded every accession, built an article-to-dataset table, and filtered the families that appear in train articles but never in the labels (the hardest was Europe PMC's generic `gen` file, solved by dropping every prefix that hit train but not the labels). That CPU-only notebook scored **0.82 public, 0.70 private** and he published it.
+
+Then he reconstructed the human labeller's view from the XML: find the element holding the ID, and if it has a tag id, collect every place that id is referenced. That rescues IDs that sit only in a table or the reference list. For a table he kept only the row containing the ID.
 
 ![Illustrative paper XML for fifth place: only the matching table row and the sentences citing Table 2, plus registry metadata, go into the Owner, User or None prompt](/imgs/blogs/kaggle-make-data-count-solutions-11.webp)
 
-Only DOIs and SAMN went to the LLM, because they split roughly 50/50; most other families are simply Secondary. Registry metadata joined the prompt, with an Owner / User / None rubric ("usually one author overlap is enough to assume Owner"). Qwen2.5-32B-AWQ and Qwen3-32B-AWQ answered in `\boxed{}` and voted with his rules. No training at all: the gain came from context, not weights.
+Only DOIs and SAMN went to the LLM, because they split roughly 50/50; most other families are simply Secondary. Registry metadata for both sides (dataset title and authors, article title, authors and date) joined the prompt, with an Owner / User / None rubric ("usually one author overlap is enough to assume Owner"). Qwen2.5-32B-Instruct-AWQ and Qwen3-32B-AWQ answered in `\boxed{}` and majority-voted with his CPU rules. A last filter dropped accessions in articles whose DOI also appears in Europe PMC's mined terms; it did not move the leaderboard, but he trusted his CV, which he says stayed stable all competition.
+
+**Why it worked.** The labellers decided type by reading the PDF around the ID. Giving the model exactly what they read, the referencing sentence and the right table row, instead of a fixed character window, aligns the model's evidence with the label's. The metadata line about one author overlap is the ownership signal again, stated as an instruction.
+
+**Assessment.** No training at all: the gain came from context, not weights, and two prompted 32B models plus rules reached the money. This is the most transferable solution for practitioners without GPUs to fine-tune on, and his public CPU notebook seeded much of the gold band. Its limit is that it depends on structured XML, which not every article had.
 
 ### 6th: Team, a rule list in the right order
 
-cakiki, conormacamhlaoibh and samson8 (public 2nd) took DOIs and `eupmc` accessions from corpus v4, kept a DOI only if its unnormalised form appeared in the PDF (also matching unversioned Dryad, Zenodo and F1000 forms), and typed everything with **ordered rules**, no model.
+**What.** cakiki, conormacamhlaoibh and samson8 (public 2nd) took all DOIs and the `eupmc` accessions from corpus v4 (minus GCA, HGNC and dbGaP) plus Europe PMC terms (minus GO, RRID and OMIM). A DOI was kept only if its unnormalised form appeared in the PDF; for Dryad, Zenodo and F1000 they also accepted the unversioned DOI, the equivalent Zenodo record URL or the base record. Accessions could match PDF or XML, SAMN only the PDF. eLife articles got special handling from a train observation. Everything was typed by **ordered rules**, no model.
 
 ![Sixth place rule sieve: a DOI falls through seven ordered rules, four Secondary then three Primary, and the first rule that fires wins; no model](/imgs/blogs/kaggle-make-data-count-solutions-12.webp)
 
-Order is the design: a later rule never overrides an earlier one, so "cited earlier by another article" beats a deposit phrase. Accessions defaulted to Secondary, SAMN Primary. Probing showed some families (NCT, EudraCT, EBiSC, ChEBI, EFO) lived only in the private split; both final submissions scored the same private, so those articles were sparsely labelled. Private 0.75866 with a page of rules.
+DOIs default to Primary. Four rules make them Secondary: a later citer of a DOI that several articles cite on different dates; a DOI that occurs only in the reference section; more than four DOIs in the article; paper authors that do not overlap the reference printed right after the DOI. Three make them Primary: a Dryad, Zenodo or F1000 DOI; paper authors named in the same sentence (a self-citation); a deposit phrase such as "we have deposited" in that sentence. The writeup says the rules are checked in this order; the figure shows the first-match reading. Accessions default to Secondary and become Primary for SAMN (one final submission) or SAMN near a BioSample or BioProject phrase (the other), and for any accession sharing a sentence with a deposit phrase.
+
+**Why it worked.** Each rule encodes one label-process fact: time (first citer owns), location (reference-list mentions are reuse), crowding (many DOIs means a survey of others' data) and ownership (author overlap, deposit verbs). Probing also showed some families (NCT, EudraCT, EBiSC, ChEBI, EFO) lived only in the private split; both final submissions scored the same private, so those articles were sparsely labelled.
+
+**Assessment.** Private 0.75866 with a page of rules, ahead of four LLM-heavy gold teams, and every rule is auditable. It fell from public 2nd, so some rule choices fit the public 30%, but less than the LLM layers of ranks 11 to 15. For production data-citation tooling, this is the version you would ship first.
 
 ### 7th: 反卷局重新起航, Gemini as teacher
 
-Recall came from corpus v4 DOIs and Europe PMC accessions, with filters for `GCA_`, `GO:`, `HGNC:`, `RRID:`, NCT and IDs containing `/` or `:`; accessions only, SAMN Primary, scored 0.783 public. DOI type used author overlap where authors were available, else a 7B model. For accessions they had Gemini label corpus v4 mentions plus train, distilled that into 7B and 14B classifiers (family and recipe not stated) and voted three models.
+**What.** Recall came from corpus v4 DOIs (kept if present in the article) and Europe PMC accessions, which they found contained every training accession. Filters dropped `GCA_`, `GO:`, `HGNC:`, `RRID:`, NCT, purely numeric IDs and anything containing `/` or `:`. Submitting accessions only, with SAMN Primary and everything else Secondary, scored **0.783 public**. DOI type used author overlap where both author lists could be fetched; otherwise a 7B model distilled from Gemini labels on corpus v4 read the context. For accessions, Gemini labelled corpus v4 mentions plus train, and they distilled that into 7B and 14B classifiers (family and recipe not stated) and voted three models.
 
 ![Seventh place: Gemini labels distilled into three local classifiers; illustrative votes show the two strategies disagreeing on SAMN and EPI IDs](/imgs/blogs/kaggle-make-data-count-solutions-13.webp)
 
-Strategy 2 won private and strategy 1 won public, and they kept the private one. An unselected `EPI_` author lookup would have scored 0.771 private, above their final 0.75232.
+Two vote strategies. Strategy 1 fixes SAMN to Primary and GISAID `EPI` IDs to Secondary and takes the majority on the rest. Strategy 2 makes SAMN Primary if any model says so and EPI Secondary if any model says so. Strategy 1 won public, strategy 2 won private, and they kept strategy 2. An unselected run that looked up authors for `EPI_` IDs scored 0.850 public and **0.771 private**, above their final 0.75232.
+
+**Why it worked.** Like 4th place, they solved label scarcity with a strong external model as labeller, and kept only the distilled small models inside the notebook. The author lookup again carried the DOIs.
+
+**Assessment.** The unselected EPI run is the lesson: the author-ownership signal, extended to one more family, was worth more (about +0.019 private) than the whole distillation stack's vote tuning. Distilling a frontier model into 7B and 14B classifiers is a sound recipe when an API is allowed offline and not at inference, but here its labels shared the problem of 4th place's agent: they describe what a reader thinks, not what the text miner recorded.
 
 ### 8th: zhang2dog, give the model the table
 
-A whitespace-tolerant DOI regex filtered by the Data Citation Corpus fed a **fine-tuned Qwen2.5-32B-Instruct** reading the abstract, data section and DOI context; fine-tuning raised the leaderboard (recipe not stated). Accessions came from a long family regex filtered by Europe PMC and went to the same model, prompted rather than tuned.
+**What.** A solo entry with the shortest writeup in the top 10. DOIs: a whitespace-tolerant regex (`10\s*\.\s*\d{4,9}\s*/\s*\S+`) extracted candidates, the Data Citation Corpus filtered them, and a **fine-tuned Qwen2.5-32B-Instruct** typed them from the abstract, data section and DOI context; fine-tuning raised the leaderboard (recipe not stated). Accessions: a long regex covering more than 25 families (ArrayExpress, BioSample, GEO, PDB, ChEMBL, GISAID, RefSeq, the ENA and GenBank patterns, with families such as HGNC, ChEBI and NCT commented out) extracted candidates, Europe PMC filtered them, and the same 32B model, prompted rather than tuned, typed them.
 
 ![Illustrative table with an accession in one row: caption, headers, footnote and three rows either side, plus abstract and data section, go to Qwen2.5-32B-Instruct](/imgs/blogs/kaggle-make-data-count-solutions-14.webp)
 
-Why it mattered: many accessions sit in tables with no sentence around them, so a context window of prose says nothing. Caption, headers, footnote and the neighbouring rows say what the column is. Prompt engineering of this kind is what he credits for the accession gain.
+The accession prompt is the distinctive part. Besides the sentence context, abstract and data section, it carried **table information**: caption, footnote, headers, and three rows before and after the row holding the ID. He credits prompt engineering of this kind for the accession gain.
+
+**Why it worked.** Many accessions sit in tables with no sentence around them, so a prose window says nothing about whether the paper produced them. Caption and headers say what the column is ("Samples sequenced in this study" against "Reference genomes used"), and neighbouring rows show whether the ID is one of a batch the authors generated.
+
+**Assessment.** Regex-then-filter is equivalent to corpus lookup in outcome: the filter, not the regex, decides precision, so his candidates were close to everyone else's. His edge was table-aware context, the same insight as 5th place's matching table row, arrived at independently. The writeup reports no ablation, so how much of 0.74574 the table context carries is unknown. It is the cheapest idea here to transfer: any document classifier that sees table cells should see the caption and headers too.
 
 ### 9th: Geremie Yeo, a rule and an embedding gate
 
-Solo gold. For accessions (corpus v4 `eupmc` rows) he decided the labels were too noisy to learn and wrote a rule: Primary if the sentence contains "deposit" or "submit", which captures about 95% of Primary. False hits were removed by a gate.
+**What.** Solo gold. For accessions (corpus v4 `eupmc` rows) he read most training PDFs, found no pattern a classifier could learn from such noisy labels, and wrote a rule: Primary if the sentence containing the ID says "deposit" or "submit", which captures about **95%** of Primary accessions. False hits, where the keyword appears but the sentence is about something else, were removed by an embedding gate.
 
 ![Ninth place embedding gate: cosine similarity to a seed deposition sentence, threshold 0.667; deposit sentences stay Primary, table noise and submitted false hits fall below](/imgs/blogs/kaggle-make-data-count-solutions-15.webp)
 
-The 0.667 threshold was tuned to match every such training sentence without matching table noise. He also capped ENA and protein predictions at 64 per article and deleted IDs inside printed ranges such as `KT123456-KT123489`. DOIs (corpus v3) went through a zero-shot Qwen2.5 chain: 7B extracts links, 32B extracts title, authors and year, 32B decides data versus literature, then Primary versus Secondary on metadata plus 500 characters. GPT-5, Claude 4 and Grok 3 scored no better on his validation, so he skipped fine-tuning. He was stuck at 0.64 public for a week and reached 0.82 in five days by debugging, not by changing models ([code](https://github.com/bogoconic1/9th-place-kaggle-mdc-finding-data-references)).
+The gate embeds the sentence with Qwen3-Embedding-0.6B and compares it with a seed sentence copied from a real deposition statement ("The following information was supplied regarding the deposition of DNA sequences... GenBank: PRJNA664798. BioSample: SAMN16233641..."). He set the threshold at 0.667 so that it matched every training sentence of the "deposited in X under accession Y" form but nothing from tables, he explained in the comments. Training articles with 74, 89 and 111 false positives from ENA and protein IDs led him to cap those predictions at 64 per article, and IDs inside a printed range such as `KT123456-KT123489` were deleted. DOIs (corpus v3) went through a zero-shot Qwen2.5 chain: 7B extracts the DOI links with context, 32B extracts title, authors and year from the paper's start, 32B decides data versus literature, then 32B decides Primary versus Secondary; Dryad is always Primary.
+
+**Why it worked.** The rule matches how depositing authors write, and the gate turns "contains a keyword" into "reads like a deposition statement", which is a better proxy for what the labellers marked Primary. Testing frontier models first was a cheap ceiling check: GPT-5, Claude 4 and Grok 3 scored no better than Qwen2.5-32B on his validation, so fine-tuning could not be the lever and he spent the time on context instead.
+
+**Assessment.** His final pick scored 0.797 public and 0.745 private; the other selected run, forcing all BioSample and BioModels to Primary, had 0.853 public and only 0.729 private, a public-fit trap he avoided by one choice. Best unselected: 0.750. He was stuck at 0.64 public for a week and reached 0.82 in five days by debugging, not by changing models ([code](https://github.com/bogoconic1/9th-place-kaggle-mdc-finding-data-references)). The embedding gate is the transferable idea: a one-shot semantic filter on top of a keyword rule, with one hyperparameter you can tune by eye.
 
 ### 10th: Khoi Nguyen, nothing beat probing
 
-DOIs from corpus v3, accessions from v4's Europe PMC rows, otherwise known prefixes, all SAMN Primary, no model.
+**What.** The shortest pipeline in the top 10, about 120 words of writeup. All DOIs from corpus v3; all accessions from corpus v4's `eupmc` rows; for an article missing from v4, match known prefixes in the text. All SAMN Primary. No model.
 
 ![Tenth place prefix whitelist: all SAMN Primary, and striking one unknown prefix gave +0.08 on both boards; public 19th to private 10th with no model](/imgs/blogs/kaggle-make-data-count-solutions-16.webp)
 
-Removing one prefix he could not identify was worth +0.08 on both boards. He climbed from public 19th to private 10th, so these probes generalised, unlike the whitelists that sank the public leaders.
+The work went into the prefix list for the fallback matcher. One accession prefix, the most common new one in his submission and one he could not identify, was worth **+0.08** on both boards when removed. The second most common new prefix was a "good" one he whitelisted. He says he built several modelling approaches and none beat probing.
+
+**Why it worked.** In articles the corpus did not cover, a prefix matcher is a stand-in for the text miner, and the label key only rewards the families the miner tagged. One prolific prefix the miner ignored added a block of false positives across many articles, so deleting it moved F1 by 0.08, more than the whole model contribution in 2nd place's ladder (0.047).
+
+**Assessment.** Probing is normally the thing that sinks you in a shake-up, yet he climbed from public 19th to private 10th, so these probes generalised. My explanation is the size of the effect: a 0.08 shift on both boards is a structural fact about the label source, not noise in a 30% split, while the whitelists that sank the public leaders chased differences of a few thousandths. The transferable rule: trust a probe when its effect is large and agrees on both splits. Nothing here survives contact with a different labelling process, which is also true of every solution above it.
 
 ### Two signals the top 10 shared
 
@@ -316,15 +450,20 @@ STORM (22nd) raised the fairness question: corpus lookup cannot work for new pap
 
 ## 10. What did not work
 
-Aggregated across the writeups, with who reported it (fine-tuning, model size and dropping accessions are the contested items in section 5; per-team failures are in section 8):
+Aggregated across the writeups, with who reported it, why it failed here, and whether the failure generalises (fine-tuning, model size and dropping accessions are the contested items in section 5; per-team failures are in section 8):
 
-- **Regex extraction without external data:** 13th, 20th, 22nd. The most consistent negative result.
-- **An LLM for DOI type**, with metadata and snippet, or as a CatBoost reviewer: 1st.
-- **An LLM for accession type:** 12th; 9th chose a rule because the labels were too noisy.
-- **Reasoning before the answer, chunked NER sweeps, semantic search for context, publication versus dataset date:** 9th.
-- **DataCite relation types, article-context features, fancier or Chinese prompts, article metadata in the accession prompt:** 1st (kept only for SAMN, where it scored 0.001 private below simply forcing SAMN to Primary).
-- **The Marker PDF parser:** 1st and 9th. **Fixing DOI version suffixes, GPT-OSS labelling:** 13th.
-- **Choosing the final submission by public score:** 7th, 9th, 11th and 13th.
+- **Regex extraction without external data** (13th, 20th, 22nd). Extractors found real datasets the key never recorded, and each of those is a false positive. STORM measured it: 0.613 private for pure ML extraction, 0.647 with the corpus as a filter, against 0.70 for a model-free lookup. The most consistent negative result, and specific to a machine-made key; on a human-made key the extractor would win.
+- **An LLM for DOI type** (1st), with metadata and snippet, or as a CatBoost reviewer. The model had to rediscover author overlap from text that a tree read exactly from registry fields. This failure transfers: when the deciding evidence is structured, a language model adds variance, not signal.
+- **An LLM for accession type** (12th; 9th chose a rule). Snippets around accessions are often table cells or bare lists, and with labels this noisy the model fits noise. It worked for 1st and 8th only with smoothing or table context, so the failure is "LLM on a thin snippet", not "LLM".
+- **Reasoning before the answer** (9th). He gives no reason; the likely one is that free-text reasoning gave the model room to argue itself into a label the text miner's key did not hold, and cost tokens in a 9-hour budget. Expected to help on a human-made key; did not here.
+- **Chunked NER sweeps with a 32B model** (9th). A 2,048-token sweep improved neither CV nor LB; it finds more IDs, which is the wrong direction when recall beyond the miner is penalised. Same root cause as regex extraction.
+- **Semantic or keyword search to build context** (9th), against 2nd place's BM25-against-abstract retrieval, which worked. The difference is the query: 2nd place searched with the dataset's own abstract, a sharp query; generic search returned generic paragraphs.
+- **Publication date versus dataset creation date** (9th). Deposits are often created years before the paper and reused within months, so the date gap is noisy. The *citation-order* version (earliest citer is Primary; 2nd, 6th) and 12th's three-year BioSample rule did work, because they compare against other papers, not one date.
+- **DataCite relation types and article-context features for DOIs** (1st). Already covered by author overlap; 2nd place's `isSupplementTo` rule survived as the one rule kept beside MedGemma, so the relation carries a little signal at the margin.
+- **Fancier, Chinese, or metadata-enriched accession prompts** (1st; kept only for SAMN, where it scored 0.001 private below simply forcing SAMN to Primary). Prompt changes moved scores by less than the leaderboard noise; not worth submissions.
+- **The Marker PDF parser** (1st and 9th). Better text, too slow for the notebook, and the lookup made text quality matter only for the "appears in text" check, which whitespace normalisation already solved.
+- **Fixing DOI version suffixes, GPT-OSS labelling** (13th). 13th gives no reason; my guess is that the key recorded versions as the corpus had them, so "fixing" them broke exact matches. Teacher labels from another model had 4th's and 7th's problem of describing a reader, not the miner.
+- **Choosing the final submission by public score** (7th, 9th, 11th and 13th). Each left a better private run unselected; 7th by 0.019, 13th by a gold medal. With noisy partial labels on a 30% split, local validation on fully labelled articles was the better selector, and that lesson transfers to every competition.
 
 ## 11. Lessons that transfer
 
@@ -348,47 +487,65 @@ For the rest of this track, see [Santa 2024's perplexity puzzle](/blog/machine-l
 
 ## References
 
+Ranks and private F1 scores come from the final Kaggle leaderboard; every method, number and ablation comes from the team's own writeup or its comments.
+
 **Competition**
 
-- [Make Data Count, Finding Data References: competition overview](https://www.kaggle.com/competitions/make-data-count-finding-data-references)
+- [Overview](https://www.kaggle.com/competitions/make-data-count-finding-data-references)
+- [All writeups](https://www.kaggle.com/competitions/make-data-count-finding-data-references/writeups)
+- [Updated labels and metric](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/589314)
+- [Data quality](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/584899)
+- [Host on label sources](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/584337)
+- [Roderic Page's labels](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/586075)
+- [Train vs test labels](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/584792)
+- [My rule-based method beats my LLM attempts](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/598550)
+- [keakohv's DOI lookup comment](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/600330)
 
-**Writeups by rank**
+**Top-team writeups**
 
-- 1st, Ali / Kea: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606853), [earlier DOI comment](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/600330)
-- 2nd, Mohsin and Nikhil: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606786)
-- 3rd, BRBR: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606879)
-- 4th, [NVIDIA] Raja & Ahmet & David: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606921), [agent thread](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606752)
-- 5th, cm391: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606769)
-- 6th, Team: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606867)
-- 7th, 反卷局重新起航: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606757)
-- 8th, zhang2dog: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606768)
-- 9th, flash attention: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606743)
-- 10th, Khoi Nguyen: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606740)
-- 11th, Have Hope: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606940)
-- 12th, choya & Okumura & takai: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606745)
-- 13th, RB, NB, BD: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606979)
-- 14th, 16th, 17th, 18th, 19th (Takashi Someya, Viktoria, wolf, hamlet, Ebi): no writeup found
-- 15th, idk: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606751)
-- 20th, Kawsar Hossain: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606746)
-- 21st, M & K (forum post, not a writeup): [alternative approaches](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606764)
-- 22nd, STORM: [pure ML vs corpus](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606794)
-- Titled 22nd (rank unverified), Muhammad Ibrahim's team: [regex, SciDeBERTa and a label-mimic filter](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606822)
-- 24th, RegExperts: [solution summary](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606851)
-- 27th, NeoNa: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606852)
-- 40th, Imdadul hasan hamim: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606923)
-- 94th, rai.two: [regex and SciBERT](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606811)
-- 97th, Skywill: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606782)
-- 124th, Kirderf: [writeup](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/608826)
-- All writeups: [writeups tab](https://www.kaggle.com/competitions/make-data-count-finding-data-references/writeups)
+| Rank | Team | Writeup |
+| --- | --- | --- |
+| 1st | Ali / Kea | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606853) · [code](https://www.kaggle.com/code/keakohv/mdc-1st-place-solution-catboost-and-qwen/notebook?scriptVersionId=262235918) |
+| 2nd | Mohsin and Nikhil | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606786) |
+| 3rd | BRBR | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606879) |
+| 4th | [NVIDIA] Raja & Ahmet & David | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606921) · [agent thread](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606752) · [code](https://github.com/rbiswasfc/mdc-4th-place-solution) · [agent demo](https://www.kaggle.com/code/conjuring92/mdc-tool-calling-agent-demo) |
+| 5th | cm391 | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606769) · [CPU notebook](https://www.kaggle.com/code/mccocoful/mdc-cpu-submission) |
+| 6th | Team | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606867) |
+| 7th | 反卷局重新起航 | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606757) |
+| 8th | zhang2dog | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606768) |
+| 9th | flash attention | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606743) · [code](https://github.com/bogoconic1/9th-place-kaggle-mdc-finding-data-references) · [notebook](https://www.kaggle.com/code/yeoyunsianggeremie/9-mdc-final-solution-notebook) |
+| 10th | Khoi Nguyen | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606740) |
+| 11th | Have Hope | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606940) |
+| 12th | choya & Okumura & takai | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606745) |
+| 13th | RB, NB, BD | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606979) |
+| 14th | Takashi Someya | no writeup |
+| 15th | idk | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606751) |
+| 16th to 19th | Viktoria, wolf, hamlet, Ebi | no writeup |
+| 20th | Kawsar Hossain | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606746) |
+| 21st | M & K | [alternative approaches](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606764) |
+| 22nd | STORM | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606794) |
+| unverified | Muhammad Ibrahim's team | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606822) |
+| 24th | RegExperts | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606851) |
+| 27th | NeoNa | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606852) |
+| 40th | Imdadul hasan hamim | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606923) |
+| 94th | rai.two | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606811) |
+| 97th | Skywill | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/606782) |
+| 124th | Kirderf | [discussion](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/608826) |
 
-**Code**
+**Code and earlier work**
 
-- 1st, Ali / Kea: [CatBoost and Qwen notebook](https://www.kaggle.com/code/keakohv/mdc-1st-place-solution-catboost-and-qwen/notebook?scriptVersionId=262235918)
-- 4th, NVIDIA team: [rbiswasfc/mdc-4th-place-solution](https://github.com/rbiswasfc/mdc-4th-place-solution), [tool-calling agent demo](https://www.kaggle.com/code/conjuring92/mdc-tool-calling-agent-demo)
-- 5th, cm391: [CPU submission notebook](https://www.kaggle.com/code/mccocoful/mdc-cpu-submission)
-- 9th, flash attention: [final notebook](https://www.kaggle.com/code/yeoyunsianggeremie/9-mdc-final-solution-notebook), [bogoconic1/9th-place-kaggle-mdc-finding-data-references](https://github.com/bogoconic1/9th-place-kaggle-mdc-finding-data-references)
-- Roderic Page: [make-data-count-training-data](https://github.com/rdmpage/make-data-count-training-data)
+- [Roderic Page's training labels](https://github.com/rdmpage/make-data-count-training-data)
 
-**Papers and other sources**
+**Related posts on this blog**
 
-- Forum threads: [updated labels and metric](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/589314), [data quality](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/584899), [host on label sources](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/584337), [Roderic Page's labels](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/586075), [train vs test labels](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/584792), [rules beat LLM](https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/598550)
+- [How Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work)
+- [Debugging gradient boosting and class imbalance](/blog/machine-learning/debugging-training/gradient-boosting-and-imbalance-debugging)
+- [Constrained decoding from first principles](/blog/machine-learning/inference-engineering/constrained-decoding-from-first-principles-masking-logits-with-an-fsm)
+- [Weight-only quantization with GPTQ and AWQ](/blog/machine-learning/edge-ai/llm-quantization-weight-only-gptq-awq)
+- [Debugging LoRA and PEFT](/blog/machine-learning/debugging-training/debugging-lora-and-peft)
+- [vLLM deep dive](/blog/machine-learning/inference-frameworks/vllm-deep-dive)
+- [Santa 2024's perplexity puzzle](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2024-perplexity-puzzle-solutions)
+- [Drawing with LLMs](/blog/machine-learning/learn-from-kaggle/kaggle-drawing-with-llms-solutions)
+- [Jigsaw's agile community rules](/blog/machine-learning/learn-from-kaggle/kaggle-jigsaw-agile-community-rules-solutions)
+- [Deep Past's Akkadian translation](/blog/machine-learning/learn-from-kaggle/kaggle-deep-past-akkadian-translation-solutions)
+- [PII Data Detection](/blog/machine-learning/learn-from-kaggle/kaggle-pii-data-detection-solutions)

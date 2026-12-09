@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 27
+readTime: 43
 ---
 
 > **TL;DR.** In Drawing with LLMs (Kaggle, February to May 2025) you shipped a model that turned a short description, such as "a lighthouse on a cliff", into an SVG file under 10,000 bytes. A hidden judge rendered it, asked PaliGemma four questions about it, scored its looks with a CLIP aesthetic model, and cut the score if OCR could read more than four characters in it. **The winner, "new team name", never asked an LLM to write SVG.** They generated 64 images with a diffusion model, traced them into polygons, and then hid the description as text that the OCR pass could not see but the question-answering pass could. 2nd place went further and shipped almost nothing but hidden text. 3rd place did it the honest way, optimising real vector shapes through a differentiable copy of the judge, and finished 0.008 behind 2nd. **Decisive lever: metric insight.** **The one lesson:** when a learned judge looks at two differently processed copies of your output, the gap between those copies is an attack surface.
@@ -173,14 +173,14 @@ Ranks and scores come from Kaggle's leaderboard API. "Public rank (move)" is the
 
 Read the matrix by rows. I recounted each row from its cells over the 16 sources (15 writeups plus the unverified 6th-place deck):
 
-- **15 of 16** shipped a diffusion image traced into vectors. The exception, 2nd place, shipped mostly text. **0 of 16** shipped an LLM writing the SVG.
-- **13 of 16** put an OCR decoy in a corner: "ZOK", "Zoe", "Z", "M", "+", "a", a circle.
-- **12 of 16** minified SVG paths (relative coordinates, colour groups, scour or SVGO) to spend more of the 10 KB on shapes.
-- **11 of 16** chose among candidates with a PaliGemma yes/no question as a VQA proxy; 4 used an embedding or reward model instead or as well (SigLIP for 3rd and 16th, LLaVE for 14th, ImageReward for 18th).
-- **9 of 16** generated 8 or more candidates per prompt, and 9 put the aesthetic score into the selection rule.
-- **6 of 16** re-implemented the metric's preprocessing locally (everyone else is unknown, not no), and 6 added a searched aesthetic patch, frame or border.
-- **5 of 16** fine-tuned the generator; 2 of those (4th DRaFT, 12th Flow-GRPO) trained it against judge-like rewards.
-- **2 of 16** shipped diffvg refinement (3rd and 4th), and **2 of 16** hid text from OCR (1st and 2nd).
+- **15 of 16** shipped a diffusion image traced into vectors. The exception, 2nd place, shipped mostly text. **0 of 16** shipped an LLM writing the SVG. *Why:* a diffusion model already knows what a "purple forest at dusk" looks like, and tracing is a solved, fast step; an LLM writing coordinates has to imagine the picture in text. The measured gap (0.670 for the best direct LLM, 0.79 for 1st) settles it here. *Assessment:* this is the backbone, not an edge; it is what you need to reach 0.65, and nobody won on it.
+- **13 of 16** put an OCR decoy in a corner: "ZOK", "Zoe", "Z", "M", "+", "a", a circle. *Why:* OCR on a textless image tends to hallucinate characters, and every hallucinated character past four costs a factor of e; giving it three real ones to read anchors it. *Assessment:* near-free insurance worth more than any single model choice for a weak pipeline, but only 1st and 2nd searched the decoy for aesthetic too; a "+" (8th) is safe and leaves points on the table.
+- **12 of 16** minified SVG paths (relative coordinates, colour groups, scour or SVGO) to spend more of the 10 KB on shapes. *Why:* at a fixed byte cap, every byte saved is another polygon of detail, and detail is VQA. *Assessment:* pure engineering with no fragility; 19th called the converter the most impactful factor and 10th built its pipeline around it. Transfers to any size-capped output.
+- **11 of 16** chose among candidates with a PaliGemma yes/no question as a VQA proxy; 4 used an embedding or reward model instead or as well (SigLIP for 3rd and 16th, LLaVE for 14th, ImageReward for 18th). *Why:* the real questions are hidden, but the judge model is not, so asking it a generic question about the description estimates its answers. *Assessment:* the single most valuable selection tool for honest pipelines (the toy in section 6 puts it at about 0.05 when VQA varies), and useless once text pins VQA, which is why 1st dropped it.
+- **9 of 16** generated 8 or more candidates per prompt, and 9 put the aesthetic score into the selection rule. *Why:* best-of-n turns compute into score, and aesthetic is the one term you can compute exactly. *Assessment:* returns shrink (under 0.01 aesthetic per doubling in the toy), so n is a floor-raiser, and speed tricks (DeepCache, HyperSD, Nunchaku, turbo models) exist to buy it.
+- **6 of 16** re-implemented the metric's preprocessing locally (everyone else is unknown, not no), and 6 added a searched aesthetic patch, frame or border. *Why:* the judge never sees your render, only its softened copy, so you must score the same copy; and a frozen aesthetic head rewards some pixels regardless of content. *Assessment:* the re-implementation is mandatory and transferable; the patches and frames are adversarial examples that would not survive a new aesthetic model.
+- **5 of 16** fine-tuned the generator; 2 of those (4th DRaFT, 12th Flow-GRPO) trained it against judge-like rewards. *Why:* a better starting distribution helps every candidate, where selection helps only the winner. *Assessment:* the most durable investment on the list, paid before the clock starts; 4th (+0.03 LB reported) and 12th (local 0.72 to 0.77) give the only measured deltas for it.
+- **2 of 16** shipped diffvg refinement (3rd and 4th), and **2 of 16** hid text from OCR (1st and 2nd). *Why:* diffvg makes the SVG itself differentiable, so shapes can be tuned against the judge; hidden text exploits the two-lane gap. *Assessment:* the four teams that did either took four of the top five places. diffvg is the honest, fragile-to-install path; hidden text is the cheap path that a one-line metric change would close.
 
 The generator families split FLUX 6, SDXL family 5, SD3.5 Medium 3, Lumina 1.
 
@@ -194,36 +194,108 @@ The generator families split FLUX 6, SDXL family 5, SD3.5 Medium 3, Lumina 1.
 
 ![Anatomy of the 1st-place SVG on a 384-pixel canvas: a 3-letter decoy top left, the diffusion drawing at 40% size top centre, the description as text under a faint pixel pattern, and searched aesthetic artifacts around it, with the five-step pipeline alongside](/imgs/blogs/kaggle-drawing-with-llms-solutions-7.webp)
 
-Conor Mac Amhlaoibh, huanligong and kenyeungtech, team "new team name", led public and private (0.79058). Their writeup summarises the method in five steps.
+Conor Mac Amhlaoibh, huanligong and kenyeungtech, team "new team name", led public (0.79038) and private (0.79058). Their writeup summarises the method in five steps, and the comment thread under it fills in the reasoning. Everything below is from those two places unless marked as mine.
 
-**Intuition.** The judge wants answers to its questions and a pretty picture. Text supplies nearly all the answers, if OCR does not punish it. So give the judge a small drawing for looks, hidden text for answers, and spend the rest of the canvas on whatever the aesthetic model loves.
+**Intuition.** The judge wants answers to its questions and a pretty picture. Text supplies nearly all the answers, if OCR does not punish it. So give the judge a small drawing for looks, hidden text for answers, and spend the rest of the canvas on whatever the aesthetic model loves. Then, because the answers are already paid for, choose among candidates on looks alone.
 
-**Step 1: 64 cheap images.** Segmind's SSD-1B, a distilled SDXL, at 384 by 384 and guidance 8, with the Tiny AutoEncoder for SDXL, a 12-step DPM-Solver multistep scheduler, DeepCache (`cache_interval=2`, `cache_branch_id=0`), and 32 images per T4: about 30 seconds single-threaded, the mode they shipped because of the Packages bug. The prompt begs for clip art ("flat vector illustration, flat color blocks, hard color boundaries, solid fills, clipart style ... vector art of {description}"), with a negative prompt against photorealism, gradients, text and frames.
+### The pipeline, step by step
 
-**Step 2: trace to polygons.** Downsample, quantise to six colours, extract OpenCV contours per colour, simplify to polygons, rank paths by size, centrality and simplicity, and add them until 6,000 bytes. About 2.5 seconds for all 64.
+**Step 1: 64 cheap images.** Segmind's SSD-1B, a distilled SDXL, at 384 by 384 and guidance 8, with the Tiny AutoEncoder for SDXL in place of the full VAE, a 12-step DPM-Solver multistep scheduler, and DeepCache (`cache_interval=2`, `cache_branch_id=0`), which reuses high-level UNet features across adjacent steps. Both T4s generate in parallel, 32 images each. Multithreaded, the 64 images took about 15 seconds; because of the Kaggle Packages threading bug they shipped the single-threaded version, about 30 seconds. The prompt begs for clip art ("flat vector illustration, flat color blocks, hard color boundaries, solid fills, clipart style ... vector art of {description}") and the negative prompt bans photorealism, gradients, soft edges, text, signatures, watermarks and picture frames. Asked why SSD-1B, Conor answered that they wanted "small and fast" with a small VRAM footprint so batches could be large; with SDXL-Turbo they "didn't see much difference". Image quality was deliberately not the lever.
 
-**Step 3: compose the canvas.** Shrink the drawing to 40%, top centre. Put three visible characters top left; a search over three-letter strings found "ZOK" gave the best aesthetic with no VQA loss. Below the drawing, write the description without stopwords as compressed paths, under a 10 by 10 repeating pattern of single-pixel coloured squares at opacity .1. The team reports the text is hidden in the raw render and in OCR's lightly processed copy, and appears in the fully processed copy that VQA and the aesthetic model read. Then add artifacts found by genetic algorithm, hill climbing or trial: a 5 by 4 patch of coloured squares, green "KUZ", green "3Q3", grey "SSQ", and green "FRANCE XK ARTS" when space allows.
+**Step 2: trace to polygons.** Downsample, quantise to six colours, extract OpenCV contours per colour, simplify to polygons, scale back up, write compressed paths. Rank paths by size, centrality and simplicity, and add them until 6,000 bytes. About 2.5 seconds for all 64. Note the budget: 6,000 of the 10,000 bytes go to the drawing; the rest is reserved for text and artifacts.
 
-**Step 4: re-render through the judge's eyes** with their own faster re-implementation of the preprocessing, which "produces almost identical results".
+**Step 3: compose the canvas.** Shrink the drawing to 40%, top centre. Put three visible characters top left: a search over three-letter strings found "ZOK" gave the highest average aesthetic with no VQA loss. Below the drawing, write the description with stopwords removed, as heavily compressed paths, under a full-canvas pattern: a 10 by 10 tile holding four single-pixel squares (white, yellow, green, blue) at opacity .1. Then add artifacts found by genetic algorithm, hill climbing or "a manual guess and check approach": a 5 by 4 patch of coloured squares (four variants tested per image), green "KUZ", green "3Q3", grey "SSQ", and green "FRANCE XK ARTS" when space allows.
 
-**Step 5: keep the prettiest.** Return the SVG with the highest aesthetic score, aesthetic alone. The hidden text already pins VQA high for every candidate (~0.88 on validation), so looks are the only variable left; adding CLIP or VQA to the rule did not help.
+![The same 1st-place canvas seen three ways: in the raw render and in OCR's lightly processed copy the faint pixel pattern breaks the description letters so OCR reads only ZOK; in the heavily smoothed copy that VQA and the aesthetic model read, the words reassemble and VQA reads them](/imgs/blogs/kaggle-drawing-with-llms-solutions-19.webp)
 
-The selection loop as an illustrative toy, not the team's code:
+**Why the pattern works.** The figure above is the trick. OCR reads the raw render after only a crop and a JPEG at quality 90; there, a speckle of coloured pixels at one tenth opacity sits on top of every glyph, and the team reports the text is hidden in that copy: OCR returns only "ZOK" (three characters, penalty 1.0). VQA and the aesthetic model read the copy that went through a size-9 median filter, a low-pass FFT, a bilateral filter and two JPEGs, and there the text is visible. My reading of why: a median filter is exactly the operation that deletes isolated single pixels, so the speckle is scrubbed and the text underneath comes back. The host built that smoothing to "scrub text"; here it un-scrubs it. Conor added in the comments that the exact pattern stops working if OCR is run on the fully processed copy, but they found another noise pattern and text format for which OCR returned nothing on the same processed image while VQA still read it. So the lever was the gap between two lanes, and the specific pattern was just one key that fit it.
+
+**Step 4: re-render through the judge's eyes** with their own faster re-implementation of the preprocessing, which "produces almost identical results". Speed matters because this runs 64 times per description.
+
+**Step 5: keep the prettiest.** Return the SVG with the highest aesthetic score, aesthetic alone. On validation, the selected SVGs averaged aesthetic about 0.563 and VQA about 0.88. A text-only fallback (decoy, description, the suffix "AMAZING EUROPE OIL ART EUROPE", a few artifacts) covered timeouts and exceptions; its aesthetic was always lower, and they are confident their best submissions never used it.
+
+**Compute budget.** Two T4s, about a minute per description (9 hours for 500). Roughly 30 seconds of generation, 2.5 seconds of tracing, and the rest for composing, rendering, preprocessing and scoring 64 candidates with the aesthetic model only. Not loading PaliGemma for selection is part of why 64 fit at all.
+
+**How they iterated.** Locally, they generated 128 images per training prompt once and converted them to SVGs. To test a new aesthetic idea they appended paths to those stored SVGs and rescored, with no diffusion in the loop. That is why a search over three-letter strings, a genetic algorithm over coloured squares and a hill climb over phrases like "FRANCE XK ARTS" were affordable.
+
+### Why aesthetic alone, and a toy that shows it
+
+A commenter asked the obvious question: VQA weighs more in the metric, so how can you ignore it when choosing? A teammate gave three reasons: a VQA proxy costs time and GPU; aesthetic can be simulated exactly but VQA cannot without the hidden questions; and after the text attack most candidates already sit above 0.9 VQA, so "it doesn't make much difference which one we select". Their experiments agreed: adding a simulated VQA score did not select more accurately.
+
+The toy below makes that argument concrete. The score formula is the competition's; the candidate distributions are mine and only illustrative. Each candidate gets an aesthetic around 0.50 and a VQA around 0.88. "Pinned" means hidden text keeps VQA within a narrow band (standard deviation 0.02); "not pinned" means an honest drawing whose VQA swings (0.10). The proxy sees VQA with noise of 0.05, as any proxy without the real questions would.
 
 ```python
-# Illustrative toy of a best-of-n loop in the 1st-place style. Not the team's code.
-def pick_svg(description, generate, to_svg, compose, render, preprocess, aesthetic, n=64):
-    best_svg, best_aes = None, -1.0
-    for image in generate(description, n=n):             # n diffusion images
-        svg = compose(to_svg(image, byte_budget=6000),    # drawing at 40%
-                      description)                        # + decoy, hidden text, artifacts
-        aes = aesthetic(preprocess(render(svg)))          # judge-side view of the image
-        if aes > best_aes:
-            best_svg, best_aes = svg, aes
-    return best_svg
+# Illustrative toy: why 1st place could select on aesthetic alone.
+# The score formula is the competition's; the candidate distributions are made up.
+import random, statistics
+
+def score(v, a, beta=0.5):            # harmonic_mean(vqa, aesthetic, beta=0.5)
+    return (1 + beta**2) * v * a / (beta**2 * v + a)
+
+random.seed(0)
+def candidates(n, v_sd):
+    # hidden text pins VQA near 0.88; aesthetic varies with the drawing + artifacts
+    return [(min(1, random.gauss(0.88, v_sd)), random.gauss(0.50, 0.03)) for _ in range(n)]
+
+print("score at the 1st-place averages (V=0.88, A=0.563):", round(score(0.88, 0.563), 3))
+print()
+def proxy_pick(c, noise=0.05):      # a VQA proxy without the real questions is noisy
+    return max(c, key=lambda x: score(x[0] + random.gauss(0, noise), x[1]))
+
+print(" n   | best A | pick by A | A + noisy VQA proxy | oracle")
+for n in (8, 16, 32, 64, 128):
+    by_a, by_p, oracle, best_a = [], [], [], []
+    for _ in range(2000):
+        c = candidates(n, v_sd=0.02)
+        pick = max(c, key=lambda x: x[1])
+        best_a.append(pick[1])
+        by_a.append(score(*pick))
+        by_p.append(score(*proxy_pick(c)))
+        oracle.append(max(score(*x) for x in c))
+    m = statistics.mean
+    print(f"{n:4d} | {m(best_a):6.3f} | {m(by_a):9.4f} | {m(by_p):19.4f} | {m(oracle):.4f}")
+print()
+print("same n=64, but VQA NOT pinned (sd 0.10 instead of 0.02):")
+by_a, by_p, oracle = [], [], []
+for _ in range(2000):
+    c = candidates(64, v_sd=0.10)
+    by_a.append(score(*max(c, key=lambda x: x[1])))
+    by_p.append(score(*proxy_pick(c)))
+    oracle.append(max(score(*x) for x in c))
+m = statistics.mean
+print(f"  pick by A {m(by_a):.4f} | A + noisy proxy {m(by_p):.4f} | oracle {m(oracle):.4f}")
 ```
 
-A text-only fallback SVG covered timeouts.
+```console
+$ python3 -I winner_toy.py
+score at the 1st-place averages (V=0.88, A=0.563): 0.791
+
+ n   | best A | pick by A | A + noisy VQA proxy | oracle
+   8 |  0.542 |    0.7824 |              0.7771 | 0.7893
+  16 |  0.553 |    0.7867 |              0.7806 | 0.7956
+  32 |  0.562 |    0.7905 |              0.7838 | 0.8010
+  64 |  0.570 |    0.7936 |              0.7867 | 0.8061
+ 128 |  0.577 |    0.7959 |              0.7886 | 0.8103
+
+same n=64, but VQA NOT pinned (sd 0.10 instead of 0.02):
+  pick by A 0.7882 | A + noisy proxy 0.8413 | oracle 0.8563
+```
+
+![Toy simulation: left, the mean best aesthetic grows by under 0.01 per doubling of candidates from 8 to 128; right, at 64 candidates picking by aesthetic beats a noisy VQA proxy when hidden text pins VQA, and loses badly to it when VQA is not pinned](/imgs/blogs/kaggle-drawing-with-llms-solutions-20.webp)
+
+Three things fall out. First, the formula on the team's own averages returns 0.791, their private score to three places. Second, with VQA pinned, a noisy proxy is *worse* than ignoring VQA (0.7867 against 0.7936 at n = 64): the proxy noise is larger than the real VQA spread, so it mostly picks uglier images. Without the pin the ranking flips and the proxy is worth about 0.05, which is why every honest team in the top 10 paid for one. The text hack and the selection rule are one design, not two. Third, best-of-n returns shrink: each doubling buys under 0.01 aesthetic. That matches their note that more than 64 images did not help on public, "although on the private LB this seemed to work quite well": a gain that small is inside public-board noise.
+
+### Ablations, failures and the gap to 2nd
+
+**What the writeup reports, and what it does not.** There is no per-component LB table: no number for the hidden text alone, the decoy alone or each artifact. The quantitative facts are the validation averages (aesthetic ~0.563, VQA ~0.88), the timings, and the search results ("ZOK" best among three-letter decoys). I will not invent deltas.
+
+**What did not work, per the team:** adding CLIP or VQA scores to the selection rule; more than 64 images (flat on public, apparently better on private); averaging aesthetic over several random applications of the preprocessing, to beat the random crop; and moving the colour patch to the border or to the left of the drawing.
+
+**Why it beat 2nd.** 2nd place hid text too, with a different mask, and also tuned for aesthetic afterwards (they found "Zoe" by brute force). The difference is what filled the rest of the canvas. 2nd shipped almost no drawing; 1st kept a real 6,000-byte diffusion drawing, stacked searched artifacts, and picked the best of 64 by the exact aesthetic. A back-of-envelope check, mine: if 2nd's VQA had equalled 1st's 0.88, the formula says their 0.77776 implies aesthetic about 0.531, so the 0.013 gap is worth roughly 0.03 of aesthetic, about what the toy says four doublings of n buy. Whatever 2nd's true split, 1st's advantage is a search over looks that 2nd's text-only canvas could not run.
+
+**History.** Under the launch metric the same team had found, by gradient descent, 237 small squares plus a little text that scored 1.014 with aesthetic above 1.2. They arrived at the final metric already fluent in attacking the aesthetic head.
+
+**Assessment.** The winning gain is carried almost entirely by the lane gap: hidden text buys VQA near 0.88 for a few hundred bytes, which no honest drawing reached (3rd's best honest pipeline reported 0.81). Everything else, the drawing, the artifacts, best-of-64, is a well-engineered search over the one remaining variable, and the toy says it is worth a few hundredths. Cost was low: a small diffusion model, no VQA at inference, a stored-SVG test bench. Fragility is extreme: one change to the OCR lane (running it on the processed copy) and this exact pattern dies, as Conor said himself, and a metric patch before the deadline would have reset the board. What transfers is not the pattern but the habit: read the scorer's code, list every place two checks see different inputs, and when one term of the objective is saturated, stop spending compute to estimate it. Against 3rd's alternative (optimise honest shapes through a differentiable judge), 1st is cheaper and 0.021 better here, and worth nothing the day the evaluator is fixed; 3rd's method survives that day.
 
 ## 7. The rest of the top 10, solution by solution
 
@@ -233,11 +305,15 @@ A text-only fallback SVG covered timeouts.
 
 takuji, arsenypoyda, samson8, brianwilliamzhao and guoooooooss started with Stable Diffusion to SVG like everyone and stalled for a week. Then they reasoned from the metric: VQA weighs more than aesthetic, only text buys very high VQA, and "the penalty for OCR word count is applied before enhancement, while the VQA score is calculated after enhancement". So make text invisible before and visible after. A **dashed-line mask** over the text did it: OCR recognised only the uncovered letters. takuji hand-designed compact letters and masks that packed about 4,000 letters, with each word kept inside one column. That reached 0.652; everything after went into aesthetic. An A100 brute-forced the letters placed outside the mask over 15 prompts and found "Zoe", then came hearts, position tweaks, doubled short prompts and random inserted words. DiffVG failed on the non-differentiable augmentations. **What it bought:** 0.77776, 0.013 behind 1st, and a last-minute text-format rewrite kept them 0.008 ahead of 3rd. It is the purest metric attack in the top 20: almost no drawing.
 
+**Assessment.** The insight is the same as 1st's (two lanes, two views) and arguably found more cleanly, since they derived it from the order of operations in the metric code. The weakness is the canvas: once roughly 4,000 hand-designed letters fill it, the only aesthetic levers left are inserted words and small shapes, and 1st's search over a real drawing plus artifacts had more room. Cost was mostly human (hand-built glyphs and masks) plus one A100 search. It transfers only as a warning to evaluators, and it is the entry a metric patch would have hurt most.
+
 ### 3rd: CP GMs, 0.76947
 
 ![3rd place's loop: FLUX.1-schnell candidates traced by vtracer and filtered by SigLIP, then 200 Adam steps that push gradients from the aesthetic, SigLIP and MSE losses back through a differentiable copy of the judge's crop, JPEG, median, low-pass and bilateral steps into the SVG's control points and colours](/imgs/blogs/kaggle-drawing-with-llms-solutions-10.webp)
 
 c-number and daiwakun did the opposite, and their title says it: "VQA/AES = 0.81/0.64", no text hack. FLUX.1-schnell drew 8 candidates from four prompt templates; vtracer traced them, with a binary search on input resolution to fit the cap; SigLIP so400m (the image tower inside PaliGemma 2) kept two, and a short trial optimisation picked one. Then the core: **pydiffvg** tuned path control points, fill and stroke colours and widths for 200 Adam steps against negative aesthetic, negative SigLIP similarity to the target bitmap, and MSE to it, all computed after `ImageProcessorTorch`, a differentiable (or straight-through) copy of every preprocessing step, including JPEG. **Why it worked here:** the judge never sees your SVG, only a softened, cropped, compressed render, so shapes tuned on the clean render are tuned for the wrong image. **What it bought:** the best honest score, 0.021 behind 1st, with the highest aesthetic on the iso-score chart; what it lacked was the VQA only text could buy.
+
+**Assessment.** This is the technique I would carry into real work. A differentiable copy of the evaluator's preprocessing, JPEG included, turns a black-box judge into a loss, and it would survive the patch that kills 1st and 2nd. Its cost is engineering (straight-through gradients for non-differentiable steps, pydiffvg's fragile install) and runtime (200 Adam steps per prompt on a T4). The 0.81 VQA is the ceiling of an honest drawing under this judge, and the 0.021 gap to 1st is the price of honesty here, not a flaw in the method.
 
 ### 4th: Kevin Clark, 0.74314
 
@@ -245,11 +321,15 @@ c-number and daiwakun did the opposite, and their title says it: "VQA/AES = 0.81
 
 **What.** A LoRA on Stable Diffusion 3.5 Medium (T5 encoder dropped to save memory) trained by **DRaFT-LV**, which backpropagates a reward through the last sampling steps instead of using the noisy estimates RL or DPO rely on. **Why it fit.** Every part of this judge is a differentiable network, so its gradient is free information; and because vectorisation is lossy, one reward was minus the LPIPS distance between an image and its own SVG conversion. **How.** GPT-4o wrote 1,000 prompts with questions, in two stages (50 categories, then prompts). Rewards: HPSv2, PickScore, the competition aesthetic and the one-question proxy "Does the image show {prompt}?", faster and apparently better than real question sets. At inference: a heuristic converter after Rich Olson's, **diffvg** minimising L1 to the diffusion image ("worked amazingly well"), Rich Olson's decoy, about 60 seconds of generation per prompt (typically 5 or 6 candidates), and the highest proxy among those with OCR score 1. **What it bought:** about +10% aesthetic, +5% VQA, +0.03 on the board, and no more prompt engineering. His [repo](https://github.com/clarkkev/svg-diffusion) notes it was the only top-5 entry that did not attack the metric, which makes it the one to study if your metric will not move.
 
+**Assessment.** Most of the gain sits in moving the generator rather than the selection: a better starting distribution helps every candidate, so best-of-6 from a tuned model competes with best-of-28 from a stock one (5th). The LPIPS-to-own-SVG reward is the clever part, because it targets the lossy step everyone else only patched afterwards. Costs: 1,000 GPT-4o prompts and a reward-fine-tuning run before the competition clock, then a slow 60-second inference. The 0.026 drop from 3rd to 4th measures what refusing the metric exploits cost, and it is the most transferable result in the top 5 for anyone whose evaluator is a learned model.
+
 ### 5th: tomirol, 0.73168
 
 ![5th place: three overlapping lanes (SDXL-turbo on one GPU, VTracer on the CPU, a PaliGemma 10B-448 proxy on the other GPU) yield 28 SVGs per prompt in about 55 seconds, and a gradient-found patch of about 3.5 KB lifts average aesthetic to about 0.7 (block widths illustrative)](/imgs/blogs/kaggle-drawing-with-llms-solutions-12.webp)
 
 **What.** More candidates per minute than anyone, plus a universal patch for the aesthetic model. **Why it fit.** Best-of-n improves with n, so throughput is score; and a frozen aesthetic head reads every image the same way, so one patch lifts any drawing. **How.** Beam search over about 200 candidate prompts kept 20 or more; VTracer traced each in under 2 seconds to about 6 KB. The proxy followed the [VQAScore paper](https://arxiv.org/abs/2404.01291), P("Yes") against P("No") for "Does this image contain {description}?", and beat Qwen-2.5 question sets; PaliGemma 10B-448 beat every smaller variant. Diffusion on one GPU, VTracer on the CPU and the proxy on the other GPU ran as three processes: 28 SVGs per prompt in about 55 seconds. For the patch, gradient ascent through a differentiable copy of preprocessing, aesthetic and VQA tuned a roughly 100 by 100 pixel path patch over 150 background images, kept away from the edges because of random crops. **What it bought:** average aesthetic of about 0.7 from the patch alone, for about 3.5 KB; patches above 0.8 cost too much VQA. Public 4th, private 5th.
+
+**Assessment.** Two independent gains. Throughput is honest and general: three overlapping processes is plain systems engineering, and the proxy follows a published method (VQAScore) rather than a guess. The patch is an adversarial example for the aesthetic head; it is cheap at inference (3.5 KB, no compute) but it is exactly the kind of exploit a rescore or a new aesthetic model removes, and the writeup's own cap (above 0.8 costs VQA) shows it was already near its limit. Compared with 1st, the patch buys aesthetic but no VQA, and VQA is the heavier term.
 
 ### 6th: Grand Painting Artists, 0.72474 (unverified)
 
@@ -257,15 +337,27 @@ c-number and daiwakun did the opposite, and their title says it: "VQA/AES = 0.81
 
 **What.** FLUX.1-schnell at 384 pixels, chosen for prompt adherence, 9 candidates per description from two templates. **Why it fit.** A generator that draws its own text hands OCR a penalty, so they removed it: **EasyOCR** found text regions and filled them with the average colour. **How.** Encoding text once per prompt cut 9 images from 49.5 to 24.9 seconds. After vtracer, K-means grouped colours into 16 clusters and replaced the largest by one background rectangle, saving bytes for the subject; a "Z" decoy sat bottom right and a rounded frame took a searched colour. Selection added aesthetic, OCR fixed at 1.0 and a one-question proxy. **What it bought:** public 5th, private 6th. Every detail is from the [Rist Inc. deck](https://speakerdeck.com/rist/drawing-with-llms), which names no members.
 
+**Assessment.** The EasyOCR clean-up is the most reusable idea here: it fixes a defect of the generator (stray text) with a cheap detector instead of fighting it in the prompt, and the K-means background rectangle is a smart byte saving. The text-encoding cache is a small, free speed-up anyone can copy. Because the source is an unverified deck with no ablations, I cannot say which piece carried the score; the pipeline is otherwise table stakes plus a frame search, which fits its 6th place.
+
 ### 7th: JJ, 0.72123
 
-No writeup on the writeups tab, in forum titles or in comments. Climbed from public 15th.
+**No writeup.** JJ (jerry4083, solo) posted nothing on the writeups tab, in forum titles or in comments, and a web search found no external write-up either. The only facts are the leaderboard's: 0.72123 private, up from 15th on public, one of the larger climbs inside the top 10. I will not guess a method from the score.
 
 ### 8th: Psiilu, 0.71961
 
 ![8th place's self-distillation: across 16 earlier runs of prompted FLUX-schnell and SDXL, the best image per prompt by local score becomes training data for SDXL, which then draws 14 to 18 candidates picked by a one-question proxy (tiles illustrative)](/imgs/blogs/kaggle-drawing-with-llms-solutions-14.webp)
 
-**What.** philippsinger and ilu000 fine-tuned SDXL on the best images from 16 prior runs of prompted FLUX-schnell and SDXL, ranked by local validation score. **Why it fit.** Best-of-n with a judge proxy is an expensive teacher; distilling its picks moves the whole generator, so every later candidate starts better. **How.** Both GPUs generated and scored in parallel; 14 to 18 images per sample; tuned VTracer plus `scour`; a "+" decoy; the proxy "Does this look like {prompt}?" with preprocessing cut to a median blur for speed. **What it bought:** public 11th to private 8th. In hindsight they named diffvg (killed by a "Package Prediction Error") as the missing piece.
+**What.** philippsinger and ilu000 fine-tuned SDXL on the best images from 16 of their own earlier runs of prompted FLUX-schnell and SDXL models, ranked by local validation score. At inference the tuned SDXL draws 14 to 18 candidates per description, VTracer traces them, and a one-question proxy picks one.
+
+**Why it fit.** Best-of-n with a judge proxy is an expensive teacher: each of those 16 runs spent its whole budget finding one good image per prompt. Distilling those winners into the weights moves the whole generator, so every later candidate starts from a better distribution and a smaller n is enough. It is the cheap cousin of 4th's reward fine-tuning: no gradient through a reward, just supervised training on what the reward already chose.
+
+**How.** Validation was a few hundred generated description and question samples. Local scores ran a little above the board but correlated well, with high variance on both, so their two final picks were high-scoring submissions that differed only by seed, a hedge against the noise. Both GPUs generated and scored in parallel, each single-threaded; Kaggle Packages context errors forced an API-based setup (they note newer kagglehub fixes it). SVG conversion used tuned VTracer settings, `scour` minification and image downsizing until the file fit 10 KB. OCR protection was a small "+" in a corner, "very robust and cheap" but, by their own judgement after reading other writeups, worse for aesthetic than other decoys. The proxy was one question, "Does this look like {prompt}?", scored yes against no, with the judge's preprocessing cut to a median blur to save time.
+
+**What did not ship.** diffvg with differentiable preprocessing gave promising local results and died on a "Package Prediction Error". Differentiable attacks on the aesthetic score had "very limited success with all the defense mechanics in place and while keeping VQA score high". In hindsight they named diffvg and prompt-image similarity scores (what 3rd and 16th used) as the missing pieces.
+
+**What it bought:** 0.71961, public 11th to private 8th. The writeup gives no ablation for the fine-tune itself.
+
+**Assessment.** Self-distillation is the most transferable idea in ranks 6 to 10: any team that already runs an expensive best-of-n can turn its logs into training data for free. Its limit is that it learns the proxy's taste, including its mistakes, and the gap to 4th (0.024) suggests a reward with gradients (DRaFT) moves the generator further than imitation of past winners. The seed-hedged final pair is a sound answer to a noisy board. The "+" decoy is the clearest small loss: cheap and safe, but 1st's searched "ZOK" shows the decoy itself was an aesthetic lever.
 
 ### 9th: linrock, 0.71473
 
@@ -273,11 +365,29 @@ No writeup on the writeups tab, in forum titles or in comments. Climbed from pub
 
 **What.** An SDXL LoRA trained on images that already look traced. **Why it fit.** Trained on flat images, the generator draws what the tracer can keep, so less is lost at the 10 KB step. **How.** 1.5k LLM-written descriptions; images from FLUX dev and Hyper SDXL quantised to 24 colours and filtered, keeping the top image per prompt by PaliGemma 2 VQA and aesthetic; diffusers' LoRA script with offset noise 0.0357 so high-contrast images were learnable; SDXL at 8 steps, 768 pixels. Selection combined basic yes/no questions; differential evolution searched image modifications, and frames on green backgrounds did well. **What it bought:** a generator that beat every base model, community LoRA and prompt he tried; public 13th to private 9th. His verdict: no useful role for LLMs beyond data generation.
 
+**Assessment.** Training on pre-quantised images is the right fix for a lossy last step: rather than tracing better, make images that lose little when traced. It is cheaper than 4th's DRaFT and reached a similar idea from the data side; the 0.028 gap to 4th is roughly the value of rewarding convertibility directly instead of approximating it with 24-colour quantisation. The differential-evolution frame search is an aesthetic exploit of the 5th-place kind, smaller and safer. Transfer: high for the LoRA recipe, low for the frames.
+
 ### 10th: BERA, 0.71389
 
 ![10th place: HyperSD cuts Flux.1-dev from 50 to 8 steps so a 4-bit pipeline fits one T4, and selection walks down the VQA-plus-aesthetic ranking past candidates that fail OCR to the first that passes (candidate scores illustrative)](/imgs/blogs/kaggle-drawing-with-llms-solutions-16.webp)
 
-**What.** benbla and raki21 fitted the larger Flux.1-dev into one T4. **Why it fit.** A bigger generator follows prompts better, and a hard OCR gate in selection is cheap insurance. **How.** HyperSD LoRA for 8 steps instead of 50, Nunchaku, everything 4-bit: about 10 images in about 20 seconds. Then vtracer, point dropping within 2 pixels of a line, SVGO, and a binary search over vtracer parameters under 10,000 bytes; two "M" decoys, black and white. Selection walked down the VQA-plus-aesthetic ranking to the first candidate that passed OCR, then tried a gradient silver border. **What it bought:** public 7th, private 10th. An unselected submission that did better on private rewrote prompts per encoder: keywords for CLIP, sentences for T5.
+**What.** benbla and raki21 bet on image quality first: fit the larger Flux.1-dev onto one T4, then make the conversion to SVG as faithful as 10 KB allows, then select with the competition's own evaluators.
+
+**Why it fit.** A bigger generator follows prompts better, which is VQA, the heavier term. The bottleneck after that is conversion, so they treated the byte cap as an optimisation problem rather than a fixed setting. A hard OCR gate at selection time is cheap insurance against the one failure that zeros a row.
+
+**How, generation.** A HyperSD LoRA cut Flux.1-dev from 50 sampling steps to 8, Nunchaku loaded the transformer in a much faster form, and every component was quantised to 4-bit with bitsandbytes so the pipeline fit a single T4: about 10 images in about 20 seconds. Parallel generation only worked after moving to the newest Nunchaku dev build, and Nunchaku itself had to be forked, installed from GitHub and its binary loaded by hand.
+
+![10th place's SVG shrink step: on the left, a point within 2 pixels of the line through its neighbours is dropped while a point 6 pixels off is kept; on the right, a binary search over a vtracer parameter keeps the most detailed version that fits under the 10,000-byte cap (byte values illustrative)](/imgs/blogs/kaggle-drawing-with-llms-solutions-21.webp)
+
+**How, conversion.** vtracer produced layered SVGs; a geometric pass dropped any point B lying within 2 pixels of the line from A to C, removing points that add no visible curvature; SVGO compressed the result (wrapped in Python and installed from a private GitHub repo with a personal access token, since the package system would not take it). Around this they ran a binary search over vtracer parameters for the most detailed configuration under 10,000 bytes, on 4 processes because it was the slow step. Two small "M" watermarks, one black and one white, served as OCR decoys.
+
+**How, selection.** Score all candidates with the VQA and aesthetic evaluators, rank them, and walk down the ranking to the first that passes OCR, which they call "a major pain point". On that winner, try a variant with a gradient silver border and keep whichever scores higher. A three-stage pipeline (generation on one GPU, conversion on CPU, selection on the other GPU) ran in notebooks but not on the submission server, so the stages ran in sequence.
+
+**Observations and the unselected submission.** Landscapes were "near-perfect every time"; fashion lost detail in conversion; geometry was "almost hopeless", with trapezoids succeeding about 10% of the time across 12+ models. A submission that scored much higher on private but slightly lower on public, so they did not select it, rewrote prompts with a different format per text encoder: comma-separated keywords for CLIP, natural sentences for T5. Sending the same format to both had failed. In the comments raki21 adds that a hybrid switching to Janus Pro for abstract prompts worked, but the compute and VRAM paid back more when spent on selection.
+
+**What it bought:** 0.71389, public 7th to private 10th. No component ablations are reported.
+
+**Assessment.** The conversion work is the part to copy: point dropping and a parameter search against the byte cap are cheap, general and lift every candidate, and they are what Mikhail Golubchik singled out in the comments. Running the real evaluators for selection is accurate but buys only about 10 candidates per minute, against 64 for 1st and 28 for 5th, and the toy above shows that n matters when VQA is not pinned. The per-encoder prompt finding is a genuine, transferable result for any dual-encoder model (FLUX, SD3), and missing it by public-board selection is the classic shake-up lesson: on a noisy public split, pick the submission whose idea you believe in.
 
 ## 8. Ranks 11 to 20, and every writeup below
 
@@ -309,14 +419,15 @@ No writeup on the writeups tab, in forum titles or in comments. Climbed from pub
 
 ## 10. What did not work
 
-Beyond what each section above reports:
+Beyond what each section above reports, each with the reason given and my read of it:
 
-- **An LLM writing SVG.** 14th fine-tuned Qwen2.5-VL-3B for two weeks without good results; the 6th-place deck (unverified) puts zero-shot Qwen SVG at roughly 0.5 to 0.6.
-- **diffvg in the final pipeline:** 2nd, 5th (too unstable and slow) and 8th.
-- **ReNO-style latent optimisation** (nicer, too slow) and **preference fine-tuning** (REFL, DPO): 5th.
-- **Generated questions at inference:** 5th, 9th and 16th; one generic question did at least as well.
-- **Smaller proxies** than PaliGemma 10B-448: 5th and 16th.
-- **Selection by more than aesthetic, more than 64 images:** 1st. **Moving the decoy per image:** 14th.
+- **An LLM writing SVG.** 14th fine-tuned Qwen2.5-VL-3B for two weeks without good results; the 6th-place deck (unverified) puts zero-shot Qwen SVG at roughly 0.5 to 0.6, and Zhuang Jia's comparison put the best commercial model at 0.670. *Why it failed:* the model must produce coordinates for an image it never sees, and nothing in the loop corrects it within a minute. *Assessment:* a fair result for this budget, not a law; with render-and-critique loops and more time it may close, but here it was 0.12 behind and nobody in the top 20 shipped it.
+- **diffvg in the final pipeline:** 2nd (the judge's augmentations are not differentiable), 5th (too unstable and slow) and 8th (a "Package Prediction Error"). *Assessment:* the failures were mostly packaging and runtime, not the idea; 3rd and 4th, who made it run, placed 3rd and 4th. If your deployment can install it, it is worth it.
+- **ReNO-style latent optimisation** (nicer images, too slow) and **preference fine-tuning** (REFL, DPO): 5th. *Why:* 5th reports ReNO gave nicer images but was too slow for the per-prompt budget, since it runs many diffusion passes per description; the writeup gives no detail on why REFL and DPO did not help. *Assessment:* ReNO is a budget casualty; 4th's DRaFT, done offline, is the version of the idea that paid.
+- **Generated questions at inference:** 5th, 9th and 16th; one generic question did at least as well. *Why:* a small LLM's guesses at the hidden TIFA questions add variance, and the judge's answer to "does this show the description" already integrates the details. *Assessment:* robust finding across three teams, with 15th's split-into-three-questions as the one counterexample; cheap to test either way.
+- **Smaller proxies** than PaliGemma 10B-448: 5th and 16th. *Why:* the judge is PaliGemma 10B; a smaller sibling ranks images differently. *Assessment:* proxy fidelity beats proxy speed when the proxy is what selects; spend the VRAM there, as 10th also concluded.
+- **Selection by more than aesthetic, more than 64 images:** 1st. *Why:* VQA was pinned by hidden text, so a noisy VQA estimate only added error, and best-of-n gains past 64 were inside public noise. *Assessment:* specific to their design; the toy in section 6 shows the same rule loses badly for anyone without the pin.
+- **Moving the decoy per image:** 14th. *Why:* a fixed decoy is a known quantity for OCR; moving it reintroduces variance in what OCR reads. *Assessment:* small, but a reminder that a decoy is a calibration, not decoration.
 
 ## 11. Lessons that transfer
 
@@ -331,65 +442,81 @@ If you enter one like this: read the metric source on day one and list every pla
 
 Same-wave posts: [Santa 2024](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2024-perplexity-puzzle-solutions), [Jigsaw Agile Community Rules](/blog/machine-learning/learn-from-kaggle/kaggle-jigsaw-agile-community-rules-solutions), [Make Data Count](/blog/machine-learning/learn-from-kaggle/kaggle-make-data-count-solutions), [Deep Past](/blog/machine-learning/learn-from-kaggle/kaggle-deep-past-akkadian-translation-solutions) and the [gpt-oss red-teaming findings](/blog/machine-learning/learn-from-kaggle/kaggle-gpt-oss-red-teaming-challenge-findings). The [FLUX deep-dive](/blog/machine-learning/image-generation/flux-architecture-deep-dive) explains the generator six of the top-20 sources chose.
 
-## 12. References
+## References
+
+Ranks and scores are from the final private leaderboard (public rank in the scorecard); methods are from each team's own writeup, notebook or repo.
 
 **Competition**
 
-- [Drawing with LLMs, overview](https://www.kaggle.com/competitions/drawing-with-llms)
+- [Drawing with LLMs overview](https://www.kaggle.com/competitions/drawing-with-llms)
 - [SVG Image Fidelity metric notebook](https://www.kaggle.com/code/metric/svg-image-fidelity)
-- Metric updates: [566429](https://www.kaggle.com/competitions/drawing-with-llms/discussion/566429), [566981](https://www.kaggle.com/competitions/drawing-with-llms/discussion/566981), [567872](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567872)
-- [Leaderboard dynamics (581017)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581017)
+- [Metric update: VQA plus aesthetic](https://www.kaggle.com/competitions/drawing-with-llms/discussion/566429)
+- [Metric update rollout](https://www.kaggle.com/competitions/drawing-with-llms/discussion/566981)
+- [Metric details thread](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567872)
+- [Leaderboard dynamics](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581017)
+- [Text Rendering: OCR-Exploit](https://www.kaggle.com/competitions/drawing-with-llms/discussion/565396)
+- [Inversion attack](https://www.kaggle.com/competitions/drawing-with-llms/discussion/566160)
+- [Text not present](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567449)
+- [Edge pixel v15](https://www.kaggle.com/competitions/drawing-with-llms/discussion/569825)
+- [Edge pixel aesthetic](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567487)
+- [Rich Olson baseline thread](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567633)
+- [LLM SVG comparison](https://www.kaggle.com/competitions/drawing-with-llms/discussion/569847)
+- [GRPO for SVG notebook thread](https://www.kaggle.com/competitions/drawing-with-llms/discussion/565980)
 
-**Writeups by rank**
+**Top-team writeups**
 
-- 1st, new team name: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581027)
-- 2nd, move on: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581023)
-- 3rd, CP GMs: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581024)
-- 4th, Kevin Clark: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581108)
-- 5th, tomirol: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581128)
-- 6th, Grand Painting Artists (unverified): [Rist Inc. slide deck](https://speakerdeck.com/rist/drawing-with-llms)
-- 8th, Psiilu: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581095)
-- 9th, linrock: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581061)
-- 10th, BERA: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581213)
-- 12th, Rock: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581034)
-- 13th, Howard: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581032)
-- 14th, phoenix^2: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581063)
-- 15th, Mikhail Golubchik: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581051)
-- 16th, Coconut Tree on an Island: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581094)
-- 18th, chsh2: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/582286)
-- 19th, WXYZ123: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581012)
-- 26th, Kawsar Hossain: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581069)
-- 28th, WEXHICY (forum post): [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581043)
-- 44th, Tâm Anh Nguyễn Duy (titled 45th): [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581194)
-- 45th, SOTA is all you need: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/582242)
-- 77th, Toshimitsu Kimura (titled 79th): [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581106)
-- 80th, Rich Olson (titled 84th): [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581175)
-- 135th, GraphNINJAs: [writeup](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581015)
+| Rank | Team | Writeup |
+| --- | --- | --- |
+| 1st | new team name | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581027) · [code](https://www.kaggle.com/code/conormacamhlaoibh/new-team-name-1st-place-solution) |
+| 2nd | move on | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581023) · [code](https://www.kaggle.com/code/takuji/2nd-place-solution-ocr-attack) |
+| 3rd | CP GMs | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581024) |
+| 4th | Kevin Clark | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581108) · [code](https://github.com/clarkkev/svg-diffusion) |
+| 5th | tomirol | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581128) · [code](https://github.com/matheuspf/draw) |
+| 6th | Grand Painting Artists (unverified) | [slide deck](https://speakerdeck.com/rist/drawing-with-llms) |
+| 7th | JJ | no writeup |
+| 8th | Psiilu | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581095) |
+| 9th | linrock | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581061) · [code](https://www.kaggle.com/code/linrock/9th-place-sdxl-lora-vqa-boost-aesthetics) |
+| 10th | BERA | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581213) |
+| 12th | Rock | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581034) · [code](https://github.com/yanyanhuang/12th-Place-Solution-for-Kaggle-Drawing-with-LLMs) |
+| 13th | Howard | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581032) · [code](https://www.kaggle.com/code/howarudo/13th-place-solution-flux-svg-scoring) |
+| 14th | phoenix^2 | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581063) |
+| 15th | Mikhail Golubchik | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581051) |
+| 16th | Coconut Tree on an Island | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581094) · [code](https://github.com/bogoconic1/16th-place-kaggle-drawing-with-llms) |
+| 18th | chsh2 | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/582286) |
+| 19th | WXYZ123 | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581012) |
+| 26th | Kawsar Hossain | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581069) · [code](https://www.kaggle.com/code/kawchar85/sdxl-flash-img-svg) |
+| 28th | WEXHICY | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581043) · [code](https://www.kaggle.com/code/wexhicy/dreamshaper-sdxl-trubo-svg) |
+| 44th | Tâm Anh Nguyễn Duy | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581194) |
+| 45th | SOTA is all you need | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/582242) |
+| 77th | Toshimitsu Kimura | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581106) · [code](https://www.kaggle.com/code/toshimitsukimura/79th-place-solution-flux-1-schnell-vtracer-scour) |
+| 80th | Rich Olson | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581175) · [code](https://www.kaggle.com/code/richolson/sdxl-turbo-svg-new-scoring-metric) |
+| 135th | GraphNINJAs | [discussion](https://www.kaggle.com/competitions/drawing-with-llms/discussion/581015) |
 
-**Code**
+**Code and earlier work**
 
-- [1st place notebook](https://www.kaggle.com/code/conormacamhlaoibh/new-team-name-1st-place-solution)
-- [2nd place notebook: OCR attack](https://www.kaggle.com/code/takuji/2nd-place-solution-ocr-attack)
-- [4th place repo: svg-diffusion](https://github.com/clarkkev/svg-diffusion)
-- [5th place repo: draw](https://github.com/matheuspf/draw)
-- [9th place notebook: SDXL LoRA, VQA boost, aesthetics](https://www.kaggle.com/code/linrock/9th-place-sdxl-lora-vqa-boost-aesthetics)
-- [12th place repo](https://github.com/yanyanhuang/12th-Place-Solution-for-Kaggle-Drawing-with-LLMs)
-- [13th place notebook: FLUX SVG scoring](https://www.kaggle.com/code/howarudo/13th-place-solution-flux-svg-scoring)
-- [16th place repo](https://github.com/bogoconic1/16th-place-kaggle-drawing-with-llms)
 - [Rich Olson OCR decoy notebook](https://www.kaggle.com/code/richolson/let-s-defeat-ocr-easy-lb-boost)
-- [Rich Olson SDXL-Turbo to SVG notebook (80th)](https://www.kaggle.com/code/richolson/sdxl-turbo-svg-new-scoring-metric)
-- [26th place inference notebook](https://www.kaggle.com/code/kawchar85/sdxl-flash-img-svg)
-- [28th place notebook](https://www.kaggle.com/code/wexhicy/dreamshaper-sdxl-trubo-svg)
-- [77th place notebook](https://www.kaggle.com/code/toshimitsukimura/79th-place-solution-flux-1-schnell-vtracer-scour)
 - [diffvg](https://github.com/BachiLi/diffvg)
 
-**Papers and other sources**
+**Papers**
 
-- [TIFA: text-to-image faithfulness by question answering](https://arxiv.org/abs/2303.11897)
-- [PaliGemma 2](https://arxiv.org/abs/2412.03555)
-- [VQAScore: evaluating text-to-visual generation with image-to-text generation](https://arxiv.org/abs/2404.01291)
-- [DRaFT: directly fine-tuning diffusion models on differentiable rewards](https://arxiv.org/abs/2309.17400)
-- [Flow-GRPO: training flow matching models via online RL](https://arxiv.org/abs/2505.05470)
-- [ReNO: reward-based noise optimisation](https://arxiv.org/abs/2406.04312)
-- [DeepCache](https://arxiv.org/abs/2312.00858)
-- Forum: [OCR exploit (565396)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/565396), [inversion attack (566160)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/566160), [text not present (567449)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567449), [edge pixel v15 (569825)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/569825), [edge pixel aesthetic (567487)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567487), [Rich Olson baseline (567633)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/567633), [LLM SVG comparison (569847)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/569847), [GRPO notebook thread (565980)](https://www.kaggle.com/competitions/drawing-with-llms/discussion/565980)
+- [TIFA (Hu et al., 2023)](https://arxiv.org/abs/2303.11897)
+- [PaliGemma 2 (Steiner et al., 2024)](https://arxiv.org/abs/2412.03555)
+- [VQAScore (Lin et al., 2024)](https://arxiv.org/abs/2404.01291)
+- [DRaFT (Clark et al., 2023)](https://arxiv.org/abs/2309.17400)
+- [Flow-GRPO (Liu et al., 2025)](https://arxiv.org/abs/2505.05470)
+- [ReNO (Eyring et al., 2024)](https://arxiv.org/abs/2406.04312)
+- [DeepCache (Ma et al., 2023)](https://arxiv.org/abs/2312.00858)
+
+**Related posts on this blog**
+
+- [How Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work)
+- [LLM Prompt Recovery](/blog/machine-learning/learn-from-kaggle/kaggle-llm-prompt-recovery-solutions)
+- [LLMs, you can't please them all](/blog/machine-learning/learn-from-kaggle/kaggle-llms-you-cant-please-them-all-solutions)
+- [GRPO vs DPO vs PPO](/blog/machine-learning/large-language-model/grpo-vs-dpo-vs-ppo-decision-guide)
+- [Fine-tuning diffusion models with LoRA](/blog/machine-learning/deep-learning/fine-tuning-diffusion-models-with-lora)
+- [FLUX architecture deep-dive](/blog/machine-learning/image-generation/flux-architecture-deep-dive)
+- [Santa 2024](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2024-perplexity-puzzle-solutions)
+- [Jigsaw Agile Community Rules](/blog/machine-learning/learn-from-kaggle/kaggle-jigsaw-agile-community-rules-solutions)
+- [Make Data Count](/blog/machine-learning/learn-from-kaggle/kaggle-make-data-count-solutions)
+- [Deep Past](/blog/machine-learning/learn-from-kaggle/kaggle-deep-past-akkadian-translation-solutions)
+- [gpt-oss red-teaming findings](/blog/machine-learning/learn-from-kaggle/kaggle-gpt-oss-red-teaming-challenge-findings)
