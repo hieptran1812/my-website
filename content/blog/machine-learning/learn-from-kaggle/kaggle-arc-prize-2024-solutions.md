@@ -8,10 +8,10 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 41
+readTime: 75
 ---
 
-> **TL;DR.** ARC Prize 2024 (June to November 2024, 1,427 teams) asked an offline Kaggle notebook to solve 100 hidden ARC-AGI-1 puzzles in 12 hours: look at two to five input/output grid pairs, infer the rule, and draw the exact output grid for a new input, with two attempts. **The ARChitects** won with 53.5% by taking Mistral-NeMo-Minitron-8B, shrinking its vocabulary to 64 tokens so each grid cell is one token, pretraining on hundreds of thousands of synthetic tasks, then **fine-tuning a LoRA on the hidden tasks' own demonstrations at test time**, enumerating every answer above a probability cutoff and keeping the two that stayed most probable across eight rotated and flipped views of the task. Second and third tied at 40: a 0.5B model with the same test-time training idea, and a solver library with no ML at all, pruned against the leaderboard. **The lesson:** on genuinely new tasks, the model has to learn at inference time. A frozen model, however large, was not enough.
+> **TL;DR.** ARC Prize 2024 (June to November 2024, 1,427 teams) asked an offline Kaggle notebook to solve 100 hidden ARC-AGI-1 puzzles in 12 hours: look at two to five input/output grid pairs, infer the rule, and draw the exact output grid for a new input, with two attempts. **The ARChitects** won with 53.5% by taking Mistral-NeMo-Minitron-8B, shrinking its vocabulary to 77 single-character tokens so each grid cell is one token, pretraining on hundreds of thousands of synthetic tasks, then **fine-tuning a LoRA on the hidden tasks' own demonstrations at test time**, enumerating every answer above a probability cutoff and keeping the two that stayed most probable across eight rotated and flipped views of the task. Second and third tied at 40: a 0.5B model with the same test-time training idea, and a solver library with no ML at all, pruned against the leaderboard. **The lesson:** on genuinely new tasks, the model has to learn at inference time. A frozen model, however large, was not enough.
 
 ![Lever strip: ARC Prize 2024 was decided on test-time compute, test-time training plus augmentation scoring](/imgs/blogs/kaggle-arc-prize-2024-solutions-1.webp)
 
@@ -74,7 +74,7 @@ Scores are % of the 100 hidden tasks. Public-rank move is "none" everywhere beca
 | Rank | Team | Private | Public-rank move | Key idea | Source |
 |---|---|---|---|---|---|
 | (n/r) | MindsAI | 55.5 | none | Test-time fine-tuning, AIRV; not open-sourced, not ranked | report |
-| 1 | the ARChitects | 53.5 | none | Minitron-8B, 64-token vocab, test-time LoRA, DFS, stability scoring | [paper](https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf) |
+| 1 | the ARChitects | 53.5 | none | Minitron-8B, 77-token vocab, test-time LoRA, DFS, stability scoring | [paper](https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf) |
 | 2 | Guillermo Barbadillo | 40.00 | none | Qwen2.5-0.5B, one LoRA per task, AIRV, plus 2020 DSL | [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/guillermo-barbadillo-2nd-place-solution-for-the-ar) |
 | 3 | alijs | 40.00 | none | 26-task notebook plus hand-written functions pruned on the leaderboard; no ML | [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/alijs-3rd-place-solution) |
 | 4 | William Wu | 37.00 | none | DSL search, decision trees, CNNs, vote; no LLM | [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/william-wu-4th-place-solution) |
@@ -108,7 +108,7 @@ Read the matrix by rows. Counted from its cells, across all 10 writeups:
 - **8 of 10 ensembled with the 2020 DSL lineage** (icecuber and other 2020 winners): ranks 2, 3, 4, 5, 13, 21, 34 and 61. Only the winner had no classical component; Ouellette's writeup does not say.
 - **5 of 10 had a transformer or LLM in the final pipeline** (1, 2, 13, 34, 61), but only **3 of 10 trained it at test time** (1, 2, 13), and those three are also the only ones with augmentation voting or stability scoring.
 - **4 of 10 trained on synthetic or generated tasks** (1, 2, 13, 61).
-- **3 of 10 built a custom grid vocabulary**: 64 symbols for rank 1, 19 for rank 13, an 11-entry patch embedding for rank 61.
+- **3 of 10 built a custom grid vocabulary**: 77 tokens for rank 1, 19 for rank 13, an 11-entry patch embedding for rank 61.
 - **2 of 10 tuned or probed against the leaderboard** (3, 5); rank 2 used extra submissions only as compute.
 - **2 of 10 had a model write programs** (61, 1055), and neither came near the top 20 on the board.
 
@@ -132,11 +132,40 @@ The title says it: every stage looks at the task from several symmetric views, a
 
 ### A tokenizer built for grids
 
-A general tokenizer chops `0 0 8 8` into unpredictable pieces. The ARChitects shrank the tokenizer and embeddings to **64 symbols**, so every cell is exactly one token (see [task-specialised tokenizer design](/blog/machine-learning/large-language-model/task-specialized-tokenizer-design)). A 30 by 30 grid then costs 900 tokens plus row breaks, which is what makes 8,000 tokens enough for a whole task.
+A general tokenizer chops `0 0 8 8` into unpredictable pieces. The ARChitects cut the tokenizer and embeddings from over 120,000 entries to a few dozen, so every cell is exactly one token (see [task-specialised tokenizer design](/blog/machine-learning/large-language-model/task-specialized-tokenizer-design)). The paper says "64 or less tokens"; the released 53.5 model's [config](https://huggingface.co/da-fr/Mistral-NeMo-Minitron-8B-ARChitects-Full-bnb-4bit) has `vocab_size` 77 (73 printable characters, the newline and three specials). A 30 by 30 grid then costs 900 tokens plus row breaks, which is what makes 8,000 tokens enough for a whole task.
+
+![One cell, one token: a 3 by 3 grid, an illustrative BPE split, and the ARChitects' one-character-per-token format](/imgs/blogs/kaggle-arc-prize-2024-solutions-28.webp)
+
+The surgery is short. This is the core of the tokenizer cut in their [model_tools.py](https://github.com/da-fr/arc-prize-2024/blob/main/training_code/model_tools.py#L150-L158) (Apache-2.0, Copyright 2024 Daniel Franzen and Jan Disselhoff):
+
+```python
+    # build mapping from old to new id
+    mapping = {old: new for new, old in enumerate(sorted(keep_indices))}
+
+    # update tokenizer info
+    tok_json['model']['vocab'] = {k: mapping[v] for k, v in tok_json['model']['vocab'].items() if v in mapping}
+    tok_json['model']['merges'] = []
+    tok_json['added_tokens'] = [{**t, 'id': mapping[t['id']]} for t in tok_json['added_tokens'] if t['id'] in mapping]
+    tok_json['added_tokens'] = sorted(tok_json['added_tokens'], key=lambda t: t['id'])
+    get_or_map_special_tokens(tok_json.get('post_processor'), mapping)
+```
+
+Line by line: the first line renumbers the kept token IDs densely, 0 to 76. The vocab line drops every entry not kept. **`merges = []` is the line that matters**: with no BPE merge rules left, `008` can never fuse into one token, so cell boundaries and token boundaries coincide. The last three lines remap the special tokens. A companion function then copies only the kept rows of the input-embedding and LM-head matrices, so the pretrained embedding of the character `8` survives. The format around the grids, from [run_finetuning_Nemo-full.py](https://github.com/da-fr/arc-prize-2024/blob/main/training_code/run_finetuning_Nemo-full.py#L44-L58): a 48-letter pre-prompt (A to Z and a to z without I, O, i, o) once per task, `I` before each input, `\n+/-=O` between input and output, newline plus EOS after each output. The paper found the pre-prompt letters "surprisingly" helpful as a learned computational buffer, and "could not clearly determine" whether the `+/-=` filler helped, yet it stayed in the shipped format.
 
 ### Data: replace the training set with generators
 
 The 400 public training tasks are too few. They replaced them with **Re-ARC**, Michael Hodel's procedural generators that produce unlimited fresh examples of each training rule, then added 75% of the public evaluation set, ConceptARC, and **ARC-Heavy** (BARC's roughly 200k LLM-generated tasks, covered in section 10). The 53.5 submission used "Nemo-full", trained on 368k examples without ARC-Heavy; "Nemo-heavy", trained on 531,318 examples (257,600 Re-ARC, 51,200 public evaluation, 22,528 ConceptARC and 200,000 ARC-Heavy), scored 56.5 in a run that finished after the deadline.
+
+The paper's Table 3 gives each model's mix as epochs times tasks:
+
+| Model | Re-ARC | Public evaluation | ConceptARC | ARC-Heavy |
+| --- | --- | --- | --- | --- |
+| Llama-rearc (3B) | 368 x 400 | none | none | none |
+| Llama-mix, Nemo-mix | 368 x 400 | 64 x 300 | 64 x 176 | none |
+| Nemo-full (the 53.5 model) | 736 x 400 | 128 x 400 | 128 x 176 | none |
+| Nemo-heavy (56.5, late) | 644 x 400 | 128 x 400 | 128 x 176 | 1 x 200k |
+
+The Nemo-full arithmetic checks: ${736 \times 400 + 128 \times 400 + 128 \times 176 = 368{,}128}$, the "368k" in their timeline. (The repo's retraining script for Nemo-full uses 644 Re-ARC epochs, the Nemo-heavy figure; the paper's table is the internally consistent number.) Two things stand out. The "mix" models hold out 100 evaluation tasks, which is why every offline number in this section is on 100 tasks; Nemo-full trains on all 400, so it has no clean offline score at all. And Re-ARC dominates by volume: about 80% of Nemo-full's examples are procedurally generated variants of the 400 training rules.
 
 Augmentation runs through every stage: the 8 symmetries of the square (the D8 group), colour permutations, and shuffled demonstration order. A rotated task is still a valid task with the rotated answer, so the model never sees the same sequence twice.
 
@@ -148,9 +177,95 @@ On Kaggle, a **second LoRA of rank 64** is trained on the hidden tasks' demonstr
 
 There is no leakage: the demonstrations are part of the task's input, and training on them is what a human does when studying examples ([LoRA debugging checklist](/blog/machine-learning/debugging-training/debugging-lora-and-peft)).
 
+The paper's Table 4 lists both trainings side by side:
+
+| Setting | Initial (local, H100) | Test-time (on Kaggle) |
+| --- | --- | --- |
+| Batch size x gradient accumulation | 4 x 2 | 2 x 2 |
+| LoRA rank / alpha | 256 / 24 | 64 / 16 |
+| Learning rate, LoRA / embeddings | 1e-4 / 1e-5 | 1e-4 / 1e-5 |
+| Epochs | per data table | 32 |
+| Schedule, warmup | cosine, 25% | cosine, 100 steps |
+| Weight decay | off | 0.01 |
+| Weights | 4-bit | 4-bit |
+| Loss on the first output | no | yes |
+
+"32 epochs" and the text's "4 epochs" are the same thing: the [submitted notebook](https://github.com/da-fr/arc-prize-2024/blob/main/kaggle_notebooks/arc-prize-2024_kaggle.ipynb) sets `train_epochs = 4` as a multiplier on 8 dihedral copies of each task. Here is the test-time LoRA in the repo's local reproduction, [run_evaluation_Llama-rearc_with_ttt.py](https://github.com/da-fr/arc-prize-2024/blob/main/training_code/run_evaluation_Llama-rearc_with_ttt.py#L59-L80) (Apache-2.0):
+
+```python
+if retrain:
+    # create lora model
+    model = FastLanguageModel.get_peft_model(
+        model=model,
+        target_modules=['q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj',
+                        'embed_tokens', 'lm_head'],
+        r=64,
+        lora_alpha=16,
+        lora_dropout=0,
+        bias="none",
+        use_gradient_checkpointing=True,
+        random_state=42,
+        use_rslora=True,
+        loftq_config=None,
+    )
+
+    # augment data set and transform to list (eventually removing examples to stay below the max. token count)
+    train_aug_opts = dict(tp=True, rt=True, perm=True, shfl_ex=True, seed=0)
+    train_dataset_augment = arc_eval_set.remove_test_data().repeat(n=48, seed=0).augment(**train_aug_opts)
+    train_dataset_as_list = train_dataset_augment.as_list(len_name='text', **fmt_opts)
+
+    # run test-time training
+    FastLanguageModel.for_training(model)
+```
+
+What each part does. `target_modules` puts the adapter on every attention and MLP projection **and on the embeddings and LM head**: a vocabulary of 77 single characters is cheap to adapt, and per-task colour statistics live there. `use_rslora=True` scales the update by $\alpha/\sqrt{r}$ instead of $\alpha/r$, which keeps rank 64 from damping its own learning rate. The data line is the whole idea in one expression: `remove_test_data()` keeps only the demonstration pairs (the test outputs are unknown anyway), `repeat(n=48)` makes 48 copies, and `augment(tp, rt, perm, shfl_ex)` gives each copy a random transpose, rotation, colour permutation and demonstration order. One adapter is trained on all tasks at once. The Kaggle notebook keeps the same LoRA with `n=4`, a 4,224-token training cap, and splits the shuffled test set in two halves with one adapter per T4. A per-task variant (`prime_on_single_task`) exists in the notebook and is switched off, which matches the paper's "discarded" note.
+
 ### Generation: enumerate, do not sample
 
 Greedy decoding returns one answer; sampling returns noisy duplicates. With exact match you want **every answer plausible enough to rank**. The ARChitects wrote a depth-first search that enumerates every completion whose cumulative probability stays above a cutoff (their figure uses 5%), reusing the KV cache along each branch, and runs it on the original and augmented versions of each task. It scored better and ran faster than sampling.
+
+The real implementation is 30 lines of recursion, [inference_tools.py](https://github.com/da-fr/arc-prize-2024/blob/main/training_code/inference_tools.py#L49-L82) (Apache-2.0):
+
+```python
+def explore(model, logits, path, eos, max_new_tokens, max_score, pos, cache, score=0.0):
+    first_token_logits, logits = logits[0], (logits[1:] if len(logits) > 1 else None)
+    softmax = list(enumerate(-first_token_logits.detach().float().log_softmax(-1).cpu()))
+
+    if len(path):  # follow precomputed path first
+        softmax[0], softmax[path[0]], path = softmax[path[0]], softmax[0], path[1:]
+
+    return_suffixes = []
+    for i, s in softmax:  # loop over all possible tokens
+        next_score = score + s.item()
+        if next_score < max_score:  # check if still below the score limit, otherwise stop exploration
+            if i == eos:  # candidate found, append to suffixes (tokens are aggregated on backward pass)
+                suffixes = [([], next_score)]
+            elif max_new_tokens > 1:  # check if still below token limit, otherwise stop exploration
+                if logits is None:  # if not following the initial guess, calculate logits to pass to explore function
+                    if pos < cache[0][0][0].shape[2]:  # cut back key-value-cache when backtracking
+                        cache[0] = tuple(tuple(c[:, :, :pos] for c in l) for l in cache[0])
+                    logits, cache[0] = model(
+                        input_ids=torch.full((1, 1), i, device=model.device),
+                        position_ids=torch.full((1, 1), pos, device=model.device),
+                        past_key_values=cache[0],
+                    )[:2]
+                    logits = logits[0]  # unbatch
+                # explore suffixes
+                suffixes = explore(model, logits, path, eos, max_new_tokens-1, max_score, pos+1, cache, next_score)
+            else: suffixes = []
+
+            # update suffixes
+            for suffix in suffixes:
+                suffix[0].append(i)
+            return_suffixes.extend(suffixes)
+
+        logits = None
+    return return_suffixes
+```
+
+Read it in four pieces. **Scores are negative log-probabilities**, so a running sum replaces a running product, and the cutoff is `max_score = -log(min_prob)`: a 10% cutoff is 2.30 nats. **The warm start** (`path`): before the search, one forward pass runs over the prompt plus the best answer found so far (from an earlier augmentation), which yields logits for every position at once; the swap on line 6 makes the loop try that answer's token first, so the first descent costs no extra forward passes. **The prune** is `if next_score < max_score`: a branch is abandoned the moment its accumulated cost passes the budget, and because the loop runs over all 77 tokens, every sibling below the cutoff is visited. **The KV-cache rewind** is the engineering trick: when the search backtracks to position `pos`, it slices every cached key and value tensor back to `pos` instead of copying the cache per branch, so memory stays at one sequence, unlike beam search, which holds one cache per beam. Unsloth had no dynamic cache, so they pruned it by hand. Suffixes are built on the way back up (`suffix[0].append(i)`), and the caller reverses them.
+
+The cutoff is set to `min_prob=0.17` in the [submitted notebook](https://github.com/da-fr/arc-prize-2024/blob/main/kaggle_notebooks/arc-prize-2024_kaggle.ipynb), while the paper's Table 7 lists 14% for the 53.5 run: one of the two is a later edit, so read it as a 14 to 17% cutoff.
 
 ### Selection: the model as its own judge
 
@@ -158,7 +273,35 @@ Then each candidate is re-scored: transform the task and the candidate under the
 
 ![Two candidates under eight views: the one that collapses on rotations loses on summed log-probability](/imgs/blogs/kaggle-arc-prize-2024-solutions-8.webp)
 
-In the figure, Ay1 beats Ax1 on the original view (0.165 against 0.1375) but drops to 0.02 or 0.03 on several rotations; Ax1 never drops below 0.09. Summed log-probabilities flip the order. The paper reports this selection was about 25% better than their baseline selection for 10 to 17 extra minutes per 100 tasks on an H100, and the DFS log-probabilities could be reused in scoring for a further small gain.
+In the figure, Ay1 beats Ax1 on the original view (0.165 against 0.1375) but drops to 0.02 or 0.03 on several rotations; Ax1 never drops below 0.09. Summed log-probabilities flip the order. The paper's caption calls this "around 25%" better than the baseline; in points, its Table 6 goes from 60.5 to 72.5 for Nemo-mix (+12, about 20% relative) and 51.5 to 63.5 for Llama-mix, for 10 to 17 extra minutes per 100 tasks on an H100. The DFS log-probabilities can be reused in the score for a further small gain at no compute cost.
+
+The selection code shows how. The repo's aggregators, [selection.py](https://github.com/da-fr/arc-prize-2024/blob/main/training_code/selection.py#L18-L53), work on negative log-likelihoods (lower is better):
+
+```python
+def max_gen_prob(res):
+    return min(res['scores_inf'].values())
+
+def max_aug_prob(res):
+    return min(res['scores_aug'].values())
+
+def min_aug_prob(res):
+    return max(res['scores_aug'].values())
+
+def sum_aug_prob(res):
+    scores = list(res['scores_aug'].values())
+    return sum([-np.exp(-s) for s in scores])
+
+def mul_aug_prob(res, base_log_prob=3):
+    scores = list(res['scores_aug'].values())
+    return sum([s - base_log_prob for s in scores])
+
+def mul_all_prob(res, base_log_prob=3):
+    scores = list(res['scores_aug'].values())
+    scores.extend(res['scores_inf'].values())
+    return sum([s - base_log_prob for s in scores])
+```
+
+Each function is one column of Table 6. `scores_inf` holds a candidate's cost under every augmentation that **generated** it; `scores_aug` its cost when re-scored under 8 fresh views (each a dihedral transform with a random colour permutation and demonstration shuffle, seeded from a hash of the task and the candidate so reruns agree). `max_aug_prob` trusts the best view, `min_aug_prob` the worst, `sum_aug_prob` adds raw probabilities, and `mul_aug_prob` adds NLLs, the product of probabilities, which is the paper's method. The quiet detail is `base_log_prob=3`: subtracting 3 nats from every term means each additional view in which a candidate appears with probability above $e^{-3}$, about 5%, **lowers** its total, so an answer that DFS found from many augmentations is rewarded rather than penalised for having more terms. `mul_all_prob` folds the generation scores in too, which is the "slight boost at no additional compute cost". The Kaggle notebook's `score_full_probmul_3` is the same rule in log-probability form.
 
 Here is the whole generate-and-select idea as an illustrative toy. It is not the ARChitects' code: the "model" is a hard-coded table of next-token probabilities, and the eight view scores are invented to match the figure.
 
@@ -235,14 +378,76 @@ The paper's own ablation (its Table 1) adds one stage at a time, measured on the
 | Llama-mix (3B) | 21.0 | 35.5 | 55.5 | 57.5 | 63.5 |
 | Nemo-mix (8B) | 26.0 | 40.5 | 57.5 | 69.0 | 72.5 |
 
+![The ARChitects' Table 1 as a staircase: candidates over views is the largest step for both models](/imgs/blogs/kaggle-arc-prize-2024-solutions-26.webp)
+
 Test-time training is worth 14.5 points for both models. Candidates from eight augmented views are worth another 17 to 20, the largest step, because a model wrong from one angle is often right from another. The last two stages add 15 points for the 8B model but only 8 for the 3B one: stability scoring needs probabilities calibrated enough to judge, and capacity buys that.
 
-On Kaggle the test-time LoRA ran **4 epochs** and took, by the authors' estimate, **about 5 hours 20 minutes** of the 12. Low DFS cutoffs scored best offline, but on Kaggle "higher cutoffs of up to 20%" were better and faster; the 53.5 run used **DFS at 14% on 16 views, with 8-view scoring**.
+On Kaggle the test-time LoRA ran **4 epochs** (32 counting the dihedral copies) and took, by the authors' estimate, **about 5 hours 20 minutes** of the 12. Low DFS cutoffs scored best offline, but on Kaggle "higher cutoffs of up to 20%" were better and faster; the 53.5 run used **DFS at 14 to 17% on 16 views (8 dihedral transforms, each with two random colour permutations), with 8-view scoring**. Generation and scoring use different view counts; do not conflate them.
+
+The sampling ablation (Table 5, 16 views; A = solved by the top 2, B = answer anywhere in the pool, runtime on one H100) shows the pattern on all three models:
+
+| Sampling | Llama-rearc A / B / time | Llama-mix A / B / time | Nemo-mix A / B / time |
+| --- | --- | --- | --- |
+| Greedy | 51.00 / 60.00 / 10:51 | 51.5 / 65.5 / 2:36 | 59.0 / 75.0 / 3:49 |
+| Stochastic | 50.50 / 59.50 / 10:58 | 50.5 / 65.5 / 2:39 | 58.5 / 72.0 / 3:55 |
+| DFS 17% | 51.25 / 61.50 / 7:21 | 51.5 / 66.5 / 1:51 | 60.5 / 76.5 / 2:35 |
+| DFS 10% | 51.00 / 63.50 / 9:54 | 51.5 / 73.0 / 2:34 | 60.5 / 80.0 / 3:40 |
+
+(Llama-rearc is on all 400 evaluation tasks, the others on 100.) The A column barely moves; the B column does. DFS's value is recall, not precision: it widens the pool by up to 7.5 tasks and it is the fastest option at 17%, but that recall is worth nothing until a selector can use it, which is why the ablation in Table 1 counts DFS last, after augmentation scoring.
 
 ![The ARChitects' leaderboard history, 7 to 53.5 in ten weeks; the biggest jump is test-time retraining](/imgs/blogs/kaggle-arc-prize-2024-solutions-14.webp)
 
-Their leaderboard history (Table 7) is an ablation on the hidden set itself. Inference only, a 12B model scored 7; test-time retraining took it to 20 eleven days later, the largest jump of the competition. The next eight changes (a 3B Llama with Re-ARC, 16-fold inference, augmentation scoring, longer pretraining, DFS, the 8B Minitron with ConceptARC, the full evaluation set, 16 views) added between 1.5 and 7 points each. Ten weeks, nine changes, one breakthrough.
+Their leaderboard history (Table 7) is an ablation on the hidden set itself:
 
+| Date (2024) | Score | Change | Model | Train examples | Views | Sampling | Selection |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 28 Aug | 7.0 | Inference only (normal and transpose) | Mistral-NeMo-12B | 26k | 2 | stochastic | none |
+| 8 Sep | 20.0 | Test-time retraining | Mistral-NeMo-12B | 26k | 2 | stochastic | none |
+| 4 Oct | 23.0 | Model switch, Re-ARC, similarity selection | Llama-3.2-3B | 74k | 4 | stochastic | similarity |
+| 6 Oct | 30.0 | 16-fold inference | Llama-3.2-3B | 74k | 16 | greedy | similarity |
+| 11 Oct | 37.0 | Scores from augmentations | Llama-3.2-3B | 74k | 16 | greedy | 4-view AugScore |
+| 18 Oct | 41.0 | Longer pretraining | Llama-3.2-3B | 166k | 16 | stochastic | 4-view AugScore |
+| 24 Oct | 44.0 | DFS inference | Llama-3.2-3B | 166k | 16 | DFS 10% | 4-view AugScore |
+| 5 Nov | 47.0 | Model switch, ConceptARC | NeMo-Minitron-8B | 178k | 8 | DFS 17% | 8-view AugScore |
+| 6 Nov | 48.5 | Longer pretraining, full evaluation set | Nemo-full | 368k | 8 | DFS 17% | 8-view AugScore |
+| 9 Nov | **53.5** | 16-fold inference | Nemo-full | 368k | 16 | DFS 14% | 8-view AugScore |
+| 10 Nov | 56.5 | ARC-Heavy in pretraining (after deadline) | Nemo-heavy | 531k | 16 | DFS 20% | 8-view AugScore |
+
+Inference only, a 12B model scored 7; test-time retraining took it to 20 eleven days later, the largest jump of the competition (+13). The second largest are both "more views": 16-fold inference (+7 on 6 October, +5 on 9 November) and scoring with augmentations (+7). Model scale is the smallest lever: switching 3B to 8B came with ConceptARC and a sampling change and moved the board 3 points. Ten weeks, ten changes, one breakthrough, and every other large step is the "perspective" of the title.
+
+### After the competition: the Product of Experts paper
+
+In 2025 the same authors published "[Product of Experts with LLMs: Boosting Performance on ARC Is a Matter of Perspective](https://arxiv.org/abs/2505.07859)" (ICML 2025), which reruns the pipeline under cleaner conditions: pretraining on **Re-ARC only** (no evaluation tasks, to remove what they call conceptual leakage), all 400 evaluation tasks, an RTX 4090, and **per-task** test-time training (LoRA rank 32, 64 steps, batch 1; 51 seconds per task for the 8B model). None of these numbers are competition numbers; they are the better-controlled ablation the Kaggle deadline did not allow.
+
+| Model (400 eval tasks) | Baseline | + TTT | + 16 views | + product-of-experts scoring | + DFS (9%) |
+| --- | --- | --- | --- | --- | --- |
+| Llama-3.2-3B | 14.9 | 40.9 | 52.9 | 59.5 | 61.4 |
+| NeMo-Minitron-8B | 18.3 | 44.5 | 62.5 | 67.6 | 71.6 |
+
+The ranking of components is unchanged: TTT (+26) and views (+18 on the 8B) carry most of it, scoring and DFS add 9 more. Their Table 3 then crosses every sampler with every aggregation rule on the 8B model:
+
+![Post-competition sampler frontier: DFS at 9% matches beam search's top-2 accuracy in a quarter of the time](/imgs/blogs/kaggle-arc-prize-2024-solutions-27.webp)
+
+| Sampler | Answer in pool | Candidates per task | Generation time | VRAM | Top-2, mean of probs | Top-2, product |
+| --- | --- | --- | --- | --- | --- | --- |
+| Greedy | 70.8 | 6.7 | 9:39 | 7.0 GB | 66.1 | 67.6 |
+| Stochastic x4 | 77.3 | 17.6 | 39:47 | 7.0 GB | 67.1 | 70.8 |
+| Beam search x4 | 79.0 | 34.7 | 37:36 | 14.0 GB | 65.0 | 71.6 |
+| DFS 20% | 73.5 | 4.9 | 5:58 | 7.3 GB | 66.4 | 70.0 |
+| DFS 9% | 76.0 | 9.3 | 9:32 | 7.3 GB | 66.6 | 71.6 |
+| DFS 0.5% | 83.5 | 84.7 | 80:56 | 7.3 GB | 66.9 | 71.8 |
+
+Two readings. First, **the product beats the mean on every row by 1.5 to 6.6 points**, and the gap grows with the pool: with 34.7 candidates per task, averaging lets confident junk through, while the product keeps vetoing it. Second, **DFS 9% finds fewer correct answers than stochastic x4 (76.0 against 77.3) yet selects better (71.6 against 70.8)**, because it returns about half as many false positives, in a quarter of the time. Going all the way to DFS 0.5% adds 7.5 points of recall and 0.2 points of accuracy for 8.5 times the runtime. The paper also proves the property the selection relies on: the KL divergence of the product ensemble from the true distribution equals the experts' mean KL plus $\log Z \le 0$, with equality only when all views agree. Disagreement between views is exactly what the product converts into lower scores.
+
+### Assessment
+
+**The real source of the gain** is not the 8B model. On the hidden set the 3B-to-8B switch was worth about 3 points; test-time training was worth 13 and "more perspectives" (16 views, augmentation scoring) about 19 across three submissions. Offline, the same split holds in both papers. The model's size mattered in one place only: augmentation scoring adds 11.5 points to the 8B model and 2 to the 3B one, because a product of probabilities is only a good judge if the probabilities are calibrated.
+
+**Why it beat rank 2 by 13.5 points.** Barbadillo had the same test-time training and the same kind of augmentation voting. What he lacked was a **likelihood-based selector**: AIRV counts votes, so two views that agree on a wrong answer beat six scattered right ones, while the ARChitects asked the model how probable each finished candidate is under every view. Their Table 6 puts that gap at 12 points on the same pool, close to the leaderboard gap. The other difference is capacity, which is what makes that selector work.
+
+**How fragile it is.** The hyperparameters do not look fragile: the follow-up reports that "varying training parameters only had marginal effects", and the DFS cutoff is good anywhere from 5% to 20%. What is fragile is the budget. 5 hours 20 minutes of the 12 went to training, the per-task variant that "increased the score slightly" did not fit, and the 56.5 run missed the deadline. The method is limited by compute per task, not by ideas.
+
+**What transfers.** Three things, all outside ARC: score candidates by their likelihood under a symmetry group of the input, not by vote; enumerate everything above a probability floor when the metric is exact match; and shrink the vocabulary to the domain's alphabet before fine-tuning, deleting the merges. The product-of-experts paper applies the enumerate-then-score pair unchanged to Sudoku: 53% top-1 with an ARC-pretrained 3B model, against under 3% for frontier LLMs as they cite.
 ## 7. Second and third place
 
 ### 2nd: Guillermo Barbadillo, Omni-ARC (40.00)
@@ -313,7 +518,69 @@ His sharpest negative result (section 12): a trained verifier beat voting offlin
 
 The numbers explain why selection was the ARChitects' edge and not his: on a frozen model's 32 predictions, top-2 accuracy was 70.0 for voting, 77.4 for a verifier and 81.0 for a selector, but after test-time fine-tuning the 96-prediction vote was already sharp enough that a better selector changed nothing on the board. The ARChitects got their selection gain from the generator itself, at no extra model.
 
-Without test-time training his model solved 32% of public evaluation, against 11 hidden tasks: that gap is how far the hidden tasks sit from the public ones. He calls his solution "an extension of the MindsAI approach"; Omni-ARC also won a paper runner-up prize (section 10).
+Without test-time training his model solved 32% of public evaluation, against 11 hidden tasks: that gap is how far the hidden tasks sit from the public ones. He calls his solution "an extension of the MindsAI approach"; Omni-ARC also won a paper runner-up prize (section 10). Two precisions from his [solution summary](https://ironbar.github.io/arc24/05_Solution_Summary/): the 40 is the **ensemble** (his model's first attempt plus the 2020 solution's first attempt), not the model alone, and his own abstract says "3rd place in the challenge" because MindsAI sat above him on the raw board; the prize rank is 2nd.
+
+### Inside the Omni-ARC lab notebook
+
+Barbadillo's [repository](https://github.com/ironbar/arc24) holds something no other 2024 team published: a dated journal of about fifty modelling iterations, 16 July to 6 November 2024, each with its hypothesis, numbers and conclusion ([rendered](https://ironbar.github.io/arc24/)). It is the closest thing to a full ablation study of test-time fine-tuning under a Kaggle budget.
+
+![Omni-ARC leaderboard over 2024: 3 to 40, with the jumps from grid format, per-task TTFT, a bug fix and longer training](/imgs/blogs/kaggle-arc-prize-2024-solutions-29.webp)
+
+**The leaderboard path.** Few-shot prompting was "very poor"; a fine-tuned Phi-3 reached 3 (29 July), Qwen2-0.5B 5, batched vLLM inference with voting 7. The first large step came from **representation**: writing each grid with a `grid shape: HxW` header and numbered rows took the single model to 10 and the ensemble to 25 (26 August). Per-task test-time fine-tuning took the ensemble to 28 three days later; Re-ARC took the single model from 11 to 16; problem augmentation from 14 to 19; a bug fix from 21 to 25 single and 33 to 35 ensemble; training the final models longer, 36 to **40** (25 September). Then six weeks of ideas moved nothing.
+
+**How many adapters.** The first per-task experiment (Iteration 13, Qwen2-0.5B, 1,000 fine-tuning steps in total) split the 100 tasks into groups and trained one adapter per group:
+
+| Groups (adapters) | Wall time | Accuracy | Pass@2 |
+| --- | --- | --- | --- |
+| 2 | 3h12 | 7.0% | 14.0% |
+| 4 | 3h18 | 11.9% | 23.7% |
+| 10 | 3h22 | 11.7% | 23.5% |
+| 20 | 3h34 | 11.2% | 22.4% |
+| 50 | 4h12 | 9.2% | 18.4% |
+| 100 | 5h10 | 9.7% | 19.4% |
+
+With a fixed step budget, more adapters means fewer steps each, so the curve peaks at 4 and falls. The final recipe fixed that by giving every task its own 320 steps, which a 0.5B model can afford. This table and the ARChitects' "shared adapter" choice are the same trade-off seen from two model sizes.
+
+**Continue the trained LoRA or start fresh?** (Iteration 25, leaderboard scores):
+
+| Test-time adapter | Learning rates tried | LB |
+| --- | --- | --- |
+| Continue the trained rank-128 LoRA | 2e-5 | **20** |
+| New rank-1 LoRA | 5e-5, 1e-4, 2e-4 | 16, 17, 16 |
+| New rank-32 LoRA | 2e-5, 4e-5, 8e-5 | 17, 18, 14 |
+| New rank-128 LoRA | 1e-5, 2e-5, 4e-5 | 19, 18, 16 |
+
+Nine fresh-adapter submissions, none reached 20; warmup did not rescue them (15), and OLoRA or PiSSA initialisation produced gradient explosions. The pretrained adapter already encodes how to read a grid; a fresh one spends its 300 steps relearning that.
+
+**Data and augmentation.**
+
+| Change (single model unless noted) | Before | After | Source |
+| --- | --- | --- | --- |
+| Add Re-ARC | 10 to 11 LB | 16 LB | Iterations 17, 23 |
+| Problem augmentation (compose a task with a reversible transform, 50% of the time) | 14 LB | 19 LB | Iteration 21 |
+| Train test samples into augmentation (bug fix) | 21 LB, 33 ensemble | 25 LB, 35 ensemble | Iteration 27 |
+| Also learn to generate inputs (5k tasks) | vote@2 10.73% | 13.13% | Iteration 22 |
+| Mix in BARC data at 50% | vote@2 23.6% | 23.9% | Iteration 48 |
+| BARC data only (0% original) | vote@2 23.6% | 17.3% | Iteration 48 |
+| Full fine-tune instead of LoRA (final models) | 40 LB | 37 LB | Iteration 31 |
+| LoRA rank 32 instead of 64 or 128 | 40 LB | 37 LB | Iteration 31 |
+
+The "omni" in Omni-ARC, learning the input distribution, is real but small (+2.4 points of offline vote@2). The large wins are all data diversity: Re-ARC, problem augmentation, and the bug that had silently kept test pairs out of augmentation. BARC's 400k tasks, which powered the ARChitects' late 56.5 run, did nothing here, plausibly because a 0.5B model has no spare capacity to absorb them.
+
+**How many predictions.** Iteration 30 found the best vote@2 at anywhere from 24 to 64 predictions depending on training length, with "8 predictions is not enough, but maybe 32 is enough"; Iteration 50 measured pass@n rising roughly linearly in log(predictions) while voting rose with a much lower slope. He shipped 96. **The code** is in the repo but carries no open licence (`setup.py` says "All rights reserved"), so here is the voting rule as pseudocode rather than a quote ([voting.py](https://github.com/ironbar/arc24/blob/6fdb373b45e76937a56186b48ff497bae0ea6738/scripts/voting.py#L65-L82)):
+
+```python
+# Paraphrase of Omni-ARC's vote (not a quote; the repo is "All rights reserved").
+def vote(predictions):                  # 96 grids, already mapped back to the original frame
+    groups = group_identical_grids(predictions, drop_unparsable=True)
+    # rank by (number of votes, mean per-token log-prob); the log-prob only breaks ties
+    ranked = sorted(groups, key=lambda g: (len(g.members), mean(g.token_logprobs)), reverse=True)
+    return [g.grid for g in ranked[:2]]  # attempt 1 and attempt 2
+```
+
+The prompts come from 8 dihedral transforms times 12 random colour maps each (96 / 8), with the background colour kept fixed 90% of the time; the held-out pair for leave-one-out is re-drawn at every training step by pooling train and test pairs and re-splitting. That per-step re-draw is why his test-time data never runs out on a three-demonstration task.
+
+**Assessment.** The gain is test-time fine-tuning (11 to 33 hidden tasks) on top of a carefully chosen representation (single model 7 to 10 from the grid format, ensemble 7 to 25 when combined with the 2020 solver). Everything else was worth 2 to 5 points each. The ensemble with the 2020 solver is not a garnish: at Iteration 27 it was worth 10 points (25 single, 35 ensemble), because a DSL search and a 0.5B transducer fail on different tasks. Where he lost to the ARChitects is selection: his verifier and selector beat voting offline (top-2 81.0 against 70.0) and did nothing on the board, and his journal's hypothesis is that test-time-fine-tuned models produce a different prediction distribution than the frozen models the selector was trained on. Transferability is the highest of any 2024 entry, because the journal records the failures with numbers: anyone repeating test-time fine-tuning on a small model can start from his tables.
 
 ### 3rd: alijs (40.00), no machine learning at all
 
@@ -370,6 +637,59 @@ mirror_lr then paint colour 2
 
 Splitting the search turns a product (4 geometries times 9 colours) into a sum: geometry is checked once on the mask, and colour is searched only for geometries that pass.
 
+**What the real notebook contains.** His [notebook](https://www.kaggle.com/code/alijs1/arc-prize-2024-solution-3rd-place-score-40) is the only source (his [forum post](https://www.kaggle.com/competitions/arc-prize-2024/discussion/550328) just links it; winners had to open-source under an OSI licence, default MIT-0). His part is **14 hand-written solvers** dispatched by number, with names that read like a list of ARC task families: `solveColoredMirror`, `solveBicolorMaze`, `solveFixObjsSymetry`, `solveShooting`, `solveDrawBordersAroundShapes`, `solveColorFlow`, `solveRepeatingPattern`, `solveSymetry` and six more. The IDs run `[1, 4, 7, 9, 10, 12, 13, 14, 15, 17, 18, 19, 20, 21]`; the gaps are consistent with the pruning he describes. The search loop:
+
+```python
+for task_id, task_data in data.items():
+    algo_solved = None
+    for train_nr, train_task in enumerate(task_data["train"]):
+        train_solution = np.asarray(train_task["output"])
+            
+        for algo in [1, 4, 7, 9, 10, 12, 13, 14, 15, 17, 18, 19, 20, 21]: 
+            try:
+                dbg(f" - trying algo {algo} for task {task_id}_{train_nr}")
+                train_res = solveWithAlgo(train_task, algo, task_data)
+                for one in train_res:
+                    if train_solution.shape == one.shape and np.all(one == train_solution):
+                        algo_solved = algo
+                        print(f" - algo {algo} got CORRECT solution for train task {task_id}_{train_nr}: {one}")
+                        break
+                    else:
+                        dbg(f" - algo {algo} got incorrect solution for train task {task_id}_{train_nr}: {one}")
+                if algo_solved:
+                    break
+            except Exception as ex:
+                dbg(f" - algo {algo} failed for train task {task_id}_{train_nr}: {ex}")
+        if algo_solved:
+            break  # one solution is enough to try
+```
+
+The acceptance rule is the surprise. The loop walks demonstrations in order and, for each, tries all 14 solvers; **the first solver that reproduces any single demonstration exactly wins the task**, and the outer `break` stops checking the other demonstrations. Nothing verifies the chosen solver on the remaining pairs. Each solver returns three candidates and the first two are submitted. On a general benchmark that rule would produce many false positives; here it is safe only because every solver had been tuned on the leaderboard to fire on specific hidden tasks, so an accidental match costs nothing that the board had not already shown. The `try/except` around every call is the other tell: solvers are expected to crash on tasks they were not written for.
+
+A representative solver shows the rotation trick several of them share:
+
+```python
+def solveSymetry(xin, xout=None, info={}):
+    # Solve tasks where symetry should be restored in all directions
+    
+    xxres = np.copy(xin)
+    for i in range(4):
+        xxin = np.rot90(np.copy(xin), i)
+        xxout = np.rot90(np.copy(xout), i) if xout is not None else None
+        try:
+            xres = solveSymetry4(np.copy(xxin), xxout, info)
+            if xres is not None:
+                xres = np.rot90(xres, 4-i)
+                xxres = np.where(xxres == xin, xres, xxres)
+        except:
+            pass
+    return [xxres, xxres, xxres]
+```
+
+`solveSymetry4` only knows how to restore symmetry in one orientation. The wrapper rotates the input by 0, 90, 180 and 270 degrees, solves, rotates back, and **merges only the cells that pass changed** (`np.where(xxres == xin, xres, xxres)`), so four one-directional repairs compose into one all-directional repair. It is test-time augmentation written by hand: the same "view the task from several orientations" idea the ARChitects learned, implemented as a loop. The merge order of the final file is also explicit: the public notebook's answers are the base, icecuber fills empty slots, and his own answers **overwrite** both attempts wherever his solver fired.
+
+**Assessment.** The real source of the 14 points is a human doing program synthesis against the hidden set: the person, not the code, was the search procedure, and the leaderboard was his verifier. The binary-mask-first factoring is the transferable part, and the rotate-solve-rotate-back wrapper is a cheap trick worth stealing for any grid problem. As a method for new tasks it is the most fragile in the top 5: no per-solver contributions were published, and the author himself expects it not to transfer.
+
 The ARC technical report credits this as the best single-submission brute-force or DSL score, 40%. But fourteen points were bought partly with leaderboard feedback on the very tasks being scored: legal as written, and one reason the 2025 edition split its leaderboard (see the [ARC Prize 2025 post](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions)).
 
 ## 8. Ranks 4 and 5, rank 13, and every other writeup
@@ -384,6 +704,53 @@ The ARC technical report credits this as the best single-submission brute-force 
 
 **Why it worked here.** Icecuber's search is the most precise member: when it finds a program consistent with every demonstration, it is usually right, so letting a noisier vote overrule it would lose tasks. The vote then fills the second attempt, where a wrong answer costs nothing. **What it bought:** he credits the gain over 2020 mostly to the bigger box, 30 GB of RAM and 12 hours instead of 9, which allowed deeper search, longer training and more ensemble members ([notebook](https://www.kaggle.com/code/williamwu88/fork-of-small-sample-arc24-7d97ca)). He was 7th at the deadline and 4th after withdrawals, and his own conclusion is that the test-time-training approaches above him are the state of the art.
 
+**What the notebook actually does.** The members are the 26-notebook's solvers (several small solvers, a scikit-learn decision tree, a symmetry repairer, a colour counter), icecuber with three attempts, "arc0813" (the 2020 second-place solution, code-named `genetic` in his variables) with two, and Hodel's DSL with one. Icecuber's time limit is rewritten from 9 hours to 4 and its memory cap raised to 30,000 MB; the deeper-search edits (depth 5, keep 6 candidates) are present but commented out. The vote gives each solver's first answer double weight:
+
+```python
+def prn_plus(prn, answer):
+    
+    for j in range(len(answer)):
+        prn = prn + [answer[j]]  
+        
+        if (j == 0):
+            prn = prn + [answer[j]]
+            
+    return prn
+```
+
+Then the "custom logic" and "probabilistic trials" of the writeup, from cell 48 (elided where marked):
+
+```python
+            if (sub_solver[t][i]['attempt_1'] != [[0, 0], [0, 0]]):     
+                if (sub_icecube[t][i]['attempt_1'] != [[0, 0], [0, 0]]):
+                    
+                    if (sub_solver[t][i]['attempt_1'] != sub_icecube[t][i]['attempt_1']):
+                        sub_solver[t][i]['attempt_2'] =  sub_icecube[t][i]['attempt_1']
+                        #replace_prn2 = False
+                        replace_icecube3 = False
+                        replace_genetic = False
+                        replace_genetic2 = False
+                        replace_genetic3 = False
+            ...
+            ### icecuber3
+            rand3 = random.random()
+            if (0/27<=rand3<=3/27) or (9/27<=rand3<=12/27) or (15/27<=rand3<=18/27):
+                if replace_icecube3 == True:
+                    if (sub_icecube[t][i]['attempt_3']  != [[0, 0], [0, 0]]):
+                        sub_solver[t][i]['attempt_2'] =  sub_icecube[t][i]['attempt_3']
+                        replace_genetic = False
+                        replace_genetic2 = False
+                        replace_genetic3 = False
+
+            ### genetic is a code name for arc0813
+            if (0/27<=rand3<9/27) or (18/27<=rand3<27/27):
+                if replace_genetic == True:
+```
+
+Read it slot by slot. Attempt 1 is the vote winner among the 26-notebook solvers. If icecuber's first answer disagrees, it **takes attempt 2** and every later replacement is switched off: that is "exempt from majority vote" in code. Otherwise attempt 2 goes to the third vote candidate if there is one, and failing that to a lottery: one uniform draw `rand3` in 27ths routes the slot to icecuber's third answer (bands covering 9/27), arc0813's first (bands covering 18/27, overlapping, with the earlier winner blocking the later ones), arc0813's second, or Hodel's DSL. The writeup says the probabilities are roughly proportional to how many new problems each model solves; the code records only the hand-set bands, not how they were derived. With the seed fixed (`random.seed(88)`), the lottery is deterministic per run, so in effect it is a hand-tuned routing table for the second attempt.
+
+**Assessment.** The ensemble is sound engineering for a two-attempt metric: protect the most precise member, spend the free slot on diversity. But the source of the 11 points above the 26 floor is not separable from the published material, because no per-member scores exist; the bigger box (12 hours, 30 GB) and arc0813, which PoohAI independently found to be the strongest non-public 2020 solver, are the likely carriers. Transferable lesson: in a top-k metric, give each slot a different job.
+
 ### 5th: PoohAI (37.00), filters and a leaking leaderboard
 
 **What they did.** PoohAI's four-member team describes [three ideas](https://www.kaggle.com/competitions/arc-prize-2024/writeups/poohai-5th-place-solution): ensemble different solvers, apply post-processing filters, and brute force against the leaderboard.
@@ -396,6 +763,49 @@ The ARC technical report credits this as the best single-submission brute-force 
 
 **Why it worked here, and what it cost.** Halving 100 tasks needs at most $\lceil \log_2 100 \rceil = 7$ submissions per located solve, a bit over two days at three a day. That turns the leaderboard into a per-task oracle: the ensemble can route each hidden task to the one solver known to get it. **What it bought:** 37 on a solver set whose public base was 26, a score that cannot transfer to new tasks, which is why Barbadillo called it "totally against the spirit of the competition" and why the [2025 edition](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions) split its board.
 
+**The slide deck and the code.** arcprize.org links a 22-slide [deck](https://drive.google.com/file/d/1kTom9M54LVfLbPDQHpGgfUs3y1IYIpy2/view) titled "8th place solution", their rank before the withdrawals, and the filters live in a utility notebook, [arc-utils](https://www.kaggle.com/code/gromml/arc-utils). The deck adds the costs of probing: confirming that a new algorithm solves at least one of the 74 unsolved tasks "takes 10-20 submissions", and locating it takes "~6" more by binary search. The ensemble members are the public 26 notebook with icecuber, the 2020 **second-place** solution ("0813"), the 2020 tenth-place genetic algorithm, and the decision-tree part of the 2020 eighth-place solution. And the probe's result is hard-coded in the [solution notebook](https://www.kaggle.com/code/gromml/arc-prize-2024-poohai-solution): by sorted task index, **29 tasks route to the baseline** (the notebook notes 29, not 26, "because some correct answers could be in attempt_3 or in attempt_4"), 2 to the genetic algorithm, 1 to the decision tree, and the other 68 to the 0813 solver. Slide 16: "The strongest algorithm not included in the public notebook was the algorithm of the 2nd place solution in ARC 2020."
+
+The shipped filter is a chain of cheap invariant checks:
+
+```python
+def check_is_attempt_ok(task_train, test_input, test_output, complex_filters=True):
+    """Search for possible mistakes in test output."""
+    _validate_task_train(task_train)
+    _validate_grid(test_input)
+    _validate_grid(test_output)
+    assert complex_filters in [True, False]
+
+    if test_output is None:
+        return False
+
+    if test_output == [] or test_output == [[]]:
+        return False
+    if test_output == [0] or test_output == [[0]]:
+        return False
+    if test_output == [[0, 0], [0, 0]]:
+        return False
+    if test_input == test_output:
+        return False
+
+    if not complex_filters:
+        return True
+
+    if not check_is_shape_ok(task_train, test_input, test_output):
+        return False
+
+    if not check_is_palette_ok(task_train, test_input, test_output):
+        return False
+
+    if not check_is_sub_grid_ok(task_train, test_input, test_output):
+        return False
+
+    return True
+```
+
+The first block rejects placeholders and the commonest silent failure, **an output identical to the input**. The three complex checks each encode an invariant mined from the demonstrations: **shape** (if every demonstration keeps a constant output shape, or output shape equals input shape, with at least three pairs, the test output must too), **palette** (no colour that appears nowhere in the task), and **sub-grid** (if every demonstration's output is a crop of its input, so must the test's be). A colour-count invariant sits inside the palette family. Candidates from all solvers are interleaved round-robin by attempt index (A1, B1, C1, A2, ...), filtered, and the first two survivors are submitted. One gap between writeup and code: the "redundant lines" filter for the genetic algorithm does not appear as a named function in arc-utils, so it was either folded into the routing or dropped.
+
+**Assessment.** The filters are the reusable idea and they are cheap: a few dozen lines that never need to know the rule, only what every demonstration has in common. The 11 points above the floor, though, came from routing tasks to solvers by leaderboard probe, a gain that is zero on any unseen set. The two parts deserve opposite grades.
+
 ### Ranks 6 to 12: no writeup
 
 Seven teams, including a deleted account at 6th and the company team Giotto.ai at 11th, published nothing in the forum, the writeups tab or on arcprize.org. Their methods are unknown.
@@ -407,6 +817,38 @@ Seven teams, including a deleted account at 6th and the company team Giotto.ai a
 ![One grid cell becomes one token with row, column, topology and grid-index embeddings; 19-token vocabulary](/imgs/blogs/kaggle-arc-prize-2024-solutions-13.webp)
 
 **Why the encoding matters.** A 1D position says "token 147"; it does not say "row 4, column 9 of the second output grid". His custom positional encoding gives each token exactly those coordinates, from learned tables, scaled and concatenated, and he reports it beat standard 1D encoding. Test-time training ("active inference", adopted from a public MindsAI interview) was the "game-changer" when he was stuck at 4 points, and he arrived independently at AIRV-style reverse augmentation. **What it bought:** 31 in his writeup, 30 on the board, as an ensemble with the public notebook, split unstated. A month-old model from scratch reaching that level hints that the grid representation, not pretrained knowledge, did much of the work.
+
+**The encoding in code.** Each token is a 5-tuple `[value, row, col, chart_id, grid_index]`, where `chart_id` labels 8-connected same-colour regions, sorted by size and graph-coloured so neighbours differ. From [transformer_helper.py](https://github.com/zoenguyenramirez/arc-prize-2024/blob/30079313203e047a90b33e4eb05bcf578561fa06/submission_folder/input/transformer/src/utils/transformer_helper.py#L78-L98) (the README states MIT):
+
+```python
+def combine_encoding(x: torch.Tensor, batch_size: int, use_grid_encoder: bool, seq_length: int, max_grid_size: int, grid_scale: torch.Tensor, grid_encoding: torch.Tensor, positional_encoding: torch.Tensor):
+    # The optimized grid encoding
+    if use_grid_encoder:
+        # -1 will access the last element so, it is OK
+        # Assert that all values are within the expected range
+        assert torch.all((x[:, :, 1:] >= -1) & (x[:, :, 1:] < max_grid_size)), "Indices out of range"
+
+        row_encodings = grid_encoding[:, x[:, :, 1], :]
+        col_encodings = grid_encoding[:, x[:, :, 2], :]
+        top_encodings = grid_encoding[:, x[:, :, 3], :]
+        sample_encoding = grid_encoding[:, x[:, :, 4], :]
+        grid_encodings = torch.cat([
+            row_encodings * grid_scale[0],
+            col_encodings * grid_scale[1],
+            top_encodings * grid_scale[2],
+            sample_encoding
+        ], dim=-1)  # (N, seq_length, embed_size // 2)
+
+        return grid_encodings.squeeze(0)
+
+    return positional_encoding[:, :seq_length, :]
+```
+
+One sinusoidal table of 64 rows by a quarter of the embedding width serves all four coordinates: row, column, region ("topology") and which grid of the task the token belongs to. The four lookups are concatenated, so each coordinate owns a quarter of the embedding (the `embed_size // 2` comment is stale). Row, column and region are multiplied by learnable scales that the model file initialises at 2.4002, 2.6549 and 1.2614 ("previously tuned"), and the result is added to the token embedding. Structural tokens get coordinate -1, which indexes the table's last row: a cheap "not a cell" position. The effect a 1D encoding cannot express: two cells in the same column share a quarter of their position code whatever the grid width, and two cells of the same object share another quarter.
+
+**Test-time loop and ensemble.** Per test input the whole model is fine-tuned (Adam, learning rate 1e-5 cosine to 1e-8, up to 16 epochs, stopping early below a training loss of 0.01 or at the time budget). After every epoch it decodes up to 19 augmented views (rotation, vertical flip, colour permutation with 0 fixed), maps each prediction back and adds a vote weighted by $e^{-\text{train loss}}$, so later, better-fitted epochs count more. The final [ensemble.py](https://github.com/zoenguyenramirez/arc-prize-2024/blob/30079313203e047a90b33e4eb05bcf578561fa06/submission_folder/working/ensemble.py) runs the transformer, the 26-notebook port and icecuber in parallel and scores each candidate as weight times $(1/8)^{\text{rank}}$, with hard-coded weights 0.3, 0.22 and 0.18. The only published score progression is the one already given, about 4 without active inference and 31 (30 on the final board) with it and the ensemble; no split between the parts exists.
+
+**Assessment.** The positional encoding is the transferable idea, and Mini-ARC and Puget's 2D nGPT (section 10) reached similar 2D designs independently. The test-time loop's loss-weighted vote is a neat way to use every epoch as an ensemble member. What cannot be assessed is the share each part carried: the jump from 4 is credited to active inference, but the 30 includes a 26-task classical floor, so the transformer's own contribution on the hidden set may be only a handful of tasks.
 
 ### Ranks 14 to 20: no writeup
 
@@ -428,7 +870,19 @@ That is **11 writeups found, all covered**: the winners' paper, 9 on the writeup
 
 The top score of 2024 won no prize. MindsAI (the report credits the work as "led by Jack Cole", with Mohamed Osman) scored **55.5**, up from 33 at the end of 2023, and did not open-source, so it was ineligible. The report gives the method in two lines: a Salesforce T5-series model pretrained on the public evaluation set and synthetic data, then fine-tuned at test time on each private task. MindsAI had done this since 2023; Barbadillo and Nikola Hu both say they took test-time training and AIRV from MindsAI's public interviews.
 
-The team published in 2025, "[Don't throw the baby out with the bathwater: How and why deep learning for ARC](https://arxiv.org/abs/2506.14276)" ([PDF](https://github.com/MohamedOsman1998/deep-learning-for-arc/blob/main/deep_learning_for_arc.pdf), flagged in [discussion/569971](https://www.kaggle.com/competitions/arc-prize-2024/discussion/569971)): a LongT5 encoder-decoder, full-parameter **test-time fine-tuning** that holds out one demonstration as a fresh test under colour, symmetry and order augmentations, then **AIRV** plus a beam search pruned by cumulative probability. Its percentages ("up to 260%" from AIRV, "a further 300%" from fine-tuning) do not match its own ablation table (zero-shot 5 to 13 with AIRV is 2.6 times), so read the direction: both mechanisms multiply. The open teams did not invent test-time training; they made it reproducible.
+The team published in 2025, "[Don't throw the baby out with the bathwater: How and why deep learning for ARC](https://arxiv.org/abs/2506.14276)" ([PDF](https://github.com/MohamedOsman1998/deep-learning-for-arc/blob/main/deep_learning_for_arc.pdf), flagged in [discussion/569971](https://www.kaggle.com/competitions/arc-prize-2024/discussion/569971)): a LongT5 encoder-decoder, full-parameter **test-time fine-tuning** that holds out one demonstration as a fresh test under colour, symmetry and order augmentations, then **AIRV** plus a beam search pruned by cumulative probability. The paper's ablation, measured in a 2-hour single-P100 setting that matches the ARCathon rules rather than the 2024 Kaggle box:
+
+| Model | Zero-shot | AIRV only | Test-time fine-tune + AIRV |
+| --- | --- | --- | --- |
+| Base LongT5, fully trained | 5 | 13 | 39 |
+| Small LongT5, about 10% of the training data | 0 | 5 | 12 |
+| Large LongT5, about 10% of the training data | 10 | 18 | 26 |
+
+![MindsAI's ablation: AIRV multiplies a zero-shot model, test-time fine-tuning multiplies again; full pretraining beats size](/imgs/blogs/kaggle-arc-prize-2024-solutions-32.webp)
+
+The paper's headline ratios are read off the base row and are consistent with it: "up to 260%" is 13/5, and "a further 300%" is 39/13. (An earlier version of this post called them inconsistent; they are not.) The interesting row comparison is base against Large: the larger model wins zero-shot (10 against 5) and with AIRV (18 against 13), but **the smaller, fully pretrained model wins once test-time fine-tuning is on (39 against 26)**. Their reading: ARC priors "sediment" into early layers during long pretraining and leave the later ones free to learn the task at test time. The same paper explains two design choices the open teams did not copy: an **encoder-decoder** (non-causal attention over the whole task, which they found "substantially better" than similar-size decoder-only models, without being able to say whether the mask or the architecture did it), and **full-parameter** test-time fine-tuning rather than LoRA, "primarily due to simplicity and reliability". It gives no learning rate or step count for the fine-tune. The abstract claims 58% on the private set for a later, more optimised version; the official report's 55.5 is the competition number. The pretraining mix is unusually broad: NLP instruction sets, arXiv maths and code instruction data, multimodal reasoning sets, Re-ARC, ConceptARC, cellular automata, a 100-operation string-manipulation grammar and DSL generators, streamed in chunks of about 500,000 examples on Google TPU Research Cloud; code data helped ARC "more" than NLP data, with no number given.
+
+**Assessment.** MindsAI's contribution is the paradigm; everything the open teams did in 2024 is a variation on its two mechanisms. The ablation also contains the most counter-intuitive result of the year, more pretraining beating more parameters under test-time training, but it rests on three cells measured on 100 tasks in one setting, so treat it as a hypothesis. Because the 2024 code was never released, the gap between their 55.5 and the ARChitects' 53.5 cannot be attributed to anything specific. The open teams did not invent test-time training; they made it reproducible.
 
 ## 9. The techniques, worked on one task
 
@@ -512,7 +966,56 @@ The Paper Award was "designed to reward novel concepts that don't necessarily re
 
 ![BARC: 100 seed programs remixed into 200k and 400k tasks; 56.75 flagship offline, 19 scaled-down on Kaggle](/imgs/blogs/kaggle-arc-prize-2024-solutions-19.webp)
 
-**What it bought.** 38.00 induction, 43.00 transduction, **56.75 ensemble** on the 400 public evaluation tasks. The flagship was "too expensive to run" on Kaggle; a scaled-down version (no test-time training, 384 samples, beam 3) scored **19** on the hidden set. **Why it won:** the cleanest evidence that the two paradigms solve different tasks, plus a dataset. **Link to the scored track:** ARC-Heavy is the one change in the ARChitects' 56.5 after-deadline run; Nikola Hu and ivan built on BARC data; Barbadillo saw no gain from it.
+**What it bought.** 38.00 induction, 43.00 transduction, **56.75 ensemble** on the 400 public evaluation tasks. The full ablation, Table 2 of the paper (two attempts, 400 public evaluation tasks):
+
+| System | ARC-Heavy (200k) | ARC-Potpourri (400k) |
+| --- | --- | --- |
+| Induction, majority vote over programs that fit | 30.50 (10k samples) | 38.00 (20k samples) |
+| Transduction, no TTT | 19.25 | 29.125 (35.25 with reranking) |
+| Transduction with TTT | 29.75 | 39.25 (43.00 with reranking) |
+| Ensemble, no TTT | 37.50 | n/a |
+| Ensemble with TTT | 43.25 | **56.75** (with reranking) |
+
+Three readings. Test-time training is worth about 10 points to transduction on both datasets (19.25 to 29.75, 29.125 to 39.25), the same order as every Kaggle team measured. Reranking across augmentations adds another 4 to 6, the ARChitects' lesson found independently. And the ensemble adds 13.75 over the better single paradigm on Potpourri, the largest single effect in the table, because induction runs first and transduction only answers when no program fits all demonstrations. The flagship was "too expensive to run" on Kaggle; a scaled-down version (no test-time training, beam 3, and a program budget the paper gives as 336 in the text and 384 in the table) scored **19** on the hidden set: 18 from transduction alone and only 4 from induction. Induction needs thousands of samples per task; Kaggle's 12 hours gave it hundreds.
+
+The data engine is the other half of the prize. Each seed in the [BARC repo](https://github.com/xu3kev/BARC/blob/a7b51a6b1ff969da3a78a71c533b6d79a93966e7/seeds/1cf80156.py#L1-L30) (Apache-2.0 per its GitHub metadata) is a small Python file; this one is the cropping task shown in the paper's Figure 3:
+
+```python
+from common import *
+
+import numpy as np
+from typing import *
+
+# concepts:
+# cropping
+
+# description:
+# In the input you will see a single colored shape, around 4x6 in size, floating in a 12x12 grid of black.
+# To make the output, crop the background out of the image - so the output grid has the same dimensions as the shape.
+
+def main(input_grid):
+    return crop(input_grid, background=Color.BLACK)
+
+def generate_input():
+    # create a roughly 12x12 input grid
+    n = np.random.randint(10, 15)
+    m = np.random.randint(10, 15)
+    grid = np.full((n, m), Color.BLACK, dtype=int)
+
+    # create a small random sprite with shape (2-7)x(2-7)
+    w = np.random.randint(2, 8)
+    h = np.random.randint(2, 8)
+    sprite = random_sprite(w, h, color_palette=[np.random.choice(Color.NOT_BLACK)])
+
+    # blit the spite onto a random location on the grid
+    x, y = random_free_location_for_sprite(grid, sprite)
+    blit_sprite(grid, sprite, x, y)
+    return grid
+```
+
+Every seed has the same three parts. The `concepts` and `description` comments are what the LLM remixes when inventing a new puzzle and what retrieval matches on when writing its code. `main` is the transformation, here one call to the shared library's `crop`. `generate_input` is an unlimited sampler of valid inputs: a 10 to 14 cell canvas, one random single-colour sprite of 2 to 7 cells per side, placed where it fits. Running `main(generate_input())` as often as needed gives the demonstration pairs; this is how about 160 seeds become 400k tasks, and why the inputs are always valid (the paper notes an LLM writing grids directly "could not generate complex, precisely-correct inputs"). The induction model is trained to write files like this; the transduction model sees only the grids. Table 1 of the paper measures generator quality: with 100k problems, GPT-4 descriptions plus GPT-4o-mini code reach 26.50 ensemble against 19.50 for GPT-4o-mini alone, and the gain is mostly on induction (18.78 against 11.07).
+
+**Assessment.** The source of the gain is complementarity, not either model: neither paradigm passes 43, the ensemble reaches 56.75. The data engine transfers broadly (any domain where you can write a generator and a transform), but its cost profile does not suit a 12-hour box, as the 19 on Kaggle shows, and the paper's own scaling figure shows performance saturating in the number of human-written seeds while still rising in the number of generated tasks. **Why it won:** the cleanest evidence that the two paradigms solve different tasks, plus a dataset. **Link to the scored track:** ARC-Heavy is the one change in the ARChitects' 56.5 after-deadline run; Nikola Hu and ivan built on BARC data; Barbadillo saw no gain from it.
 
 ### 2nd prize: the surprising effectiveness of test-time training
 
@@ -522,6 +1025,69 @@ The Paper Award was "designed to reward novel concepts that don't necessarily re
 
 **What it bought.** A fine-tuned 8B model goes from 18.3 to **47.125** on public evaluation; on BARC's model 53.0; with BARC's program synthesizer 58.5; the full ensemble **61.875**, above the 60.2 average human score they cite (47.5 semi-private on ARC-AGI-Pub). The abstract's "up to 6x" is a 1B model on an 80-task subset, 5% to 29%. On BIG-Bench Hard it gave 57.8 against 50.5 for in-context learning. **Why it won:** the ablations nobody on Kaggle had time to run. **Link:** it is Barbadillo's recipe at 8B, and its 7-task cost of a shared adapter is what the ARChitects paid for runtime.
 
+Two precisions on the headline numbers. The 53.0 is their test-time pipeline applied to **BARC's** fine-tuned 8B transduction model; on their own fine-tuned Llama-3 8B the figure is 47.1. And the first arXiv version's "39.3% to 47.1%" sentence contradicts its own table, where the no-TTT row is 18.3; the second version (retitled "...for Few-Shot Learning") corrects it to 18.3 to 47.1.
+
+The ablations run on an 80-task development subset (20 each of easy, medium, hard and expert), with a 1B model as the default, counted in tasks solved:
+
+![TTT paper ablations on 80 tasks: augmentations matter most; hierarchical voting beats every single transform](/imgs/blogs/kaggle-arc-prize-2024-solutions-30.webp)
+
+| Training-side change (1B, of 80) | Solved | Change |
+| --- | --- | --- |
+| Full method (per-task LoRA, leave-one-out, augmentations, demonstration loss) | 29 | baseline |
+| No demonstration loss (test output only) | 26 | -3 |
+| QLoRA instead of LoRA | 26 | -3 |
+| One shared LoRA for all tasks | 22 | -7 |
+| Plain input/output pairs, no in-context demonstrations | 18 | -11 |
+| No augmentations (leave-one-out only) | 13 | -16 |
+| No test-time training | 5 | -24 |
+
+| Inference-side variant (same model) | Solved |
+| --- | --- |
+| Hierarchical voting (top 3 per transform, then top 2 overall) | 29 |
+| Flattened voting (one pool) | 27 |
+| Rotate only / identity only / flip only / transpose only | 23 / 22 / 21 / 18 |
+| Oracle: the answer anywhere among the candidates | 32 |
+
+Where the gain lives: **augmentations of the test-time data carry more than half of TTT's effect** (29 against 13), the in-context format another 11 tasks, per-task adapters 7. On the inference side, any single transform loses 6 to 11 tasks against voting across all of them, and hierarchical voting reaches 29 of the 32 tasks whose answer was in the pool, so selection is nearly solved here, unlike at the ARChitects' scale. Two more results deserve to be known. Pre-TTT fine-tuning data **without** the LM-generated tasks did better after TTT (29) than with them (24), and fine-tuned accuracy "shows little correlation" with post-TTT accuracy: what makes a good starting point for test-time training is not what makes a good frozen model. And 1B and 3B both reach 29 after TTT, against 36 for 8B (5, 11 and 14 before TTT), so at this scale test-time training erases a 3x size gap.
+
+The test-time dataset is built by [ttt/preprocess.py](https://github.com/ekinakyurek/marc/blob/95b334872d435d5639135b32039577e2853a706b/ttt/preprocess.py#L116-L144) in the official repo (MIT, Copyright 2024 Ekin Akyürek):
+
+```python
+def get_test_time_train_data(
+    original_task: Task, augmenters: List[Augmenter], n: int = 1, permute_n: int = 1, seed: int = 0
+) -> List[Task]:
+    rng = np.random.RandomState(seed)
+    train_examples = original_task.train_examples.copy()
+    initial_tasks = []
+    N = len(train_examples)
+    for i in range(len(train_examples)):
+        examples = train_examples.copy()
+        indices = set(range(N)) - {i}
+        # we already remove i, so we need to remove n-1 more
+        combs = list(itertools.combinations(indices, n - 1))
+        combs = [indices - set(comb) for comb in combs]
+
+        for comb in combs:
+            initial_tasks.append(
+                Task(name="", train_examples=[examples[j] for j in comb], test_example=examples[i])
+            )
+
+    augmented_tasks = []
+    for augmenter in augmenters:
+        for task in initial_tasks:
+            task = augmenter.apply_to_task(task, to_input=True, to_output=True, rng=rng)
+            # some augmentations increase shapes
+            if not (task.max_height() <= 30 and task.max_width() <= 30):
+                continue
+            augmented_tasks.append(task)
+
+    augmented_tasks = list(set(augmented_tasks + initial_tasks))
+```
+
+The outer loop makes each demonstration $i$ in turn the synthetic test case. `combinations(indices, n - 1)` generalises leave-one-out to leave-$n$-out: with `n=1` the comb is just all other pairs; with `n=2` each other pair is also dropped once, giving more, smaller tasks. Every augmenter (rotations, flips, transpose, reflect-and-concatenate, random translation by up to 4, resolution doubling, and chains of these) is applied to **inputs and outputs together**, so each augmented task is still consistent. The size check discards tasks that a resolution-doubling augmenter pushed past ARC's 30 by 30 limit, and `set(...)` removes duplicates. The lines after this excerpt add a colour permutation and an example shuffle, and the caller tops up with leave-two-out tasks or truncates so that each task gets at most **250** training examples. Training is a per-task LoRA (rank 128, alpha 16, 2 epochs, learning rate 5e-5 for 1B and 3B, 1e-4 for 8B; the repo's default configs differ, so quote the paper's values).
+
+**Assessment.** This is the paper to read if you want to know which parts of test-time training matter, and the answer, augmentations first, is the opposite of what the name suggests: the gradient steps matter less than the data they are taken on. Its limits are scale and setting: 80 tasks for the ablations, and about 12 A100-hours per 100 tasks, which is several times a Kaggle T4 budget at 8B.
+
 ### 3rd prize: searching latent program spaces
 
 **What and how.** Clément Bonnet and Matthew Macfarlane's Latent Program Network ([arXiv 2411.08706](https://arxiv.org/abs/2411.08706), [award version](https://github.com/clement-bonnet/lpn/blob/7f86b1d11ea37ba173700dbac8604393eac6da37/paper.pdf)) treats the program as a 256-number vector z. An encoder maps each demonstration pair to a latent, the latents are mean-pooled, and a decoder draws the output given input and z. At test time it starts at the encoder mean and runs gradient ascent on z to maximise the demonstrations' likelihood, no weight update and no code. 178M parameters, trained only on Re-ARC, about 2 days on a TPU v4-32.
@@ -529,6 +1095,40 @@ The Paper Award was "designed to reward novel concepts that don't necessarily re
 ![Illustrative latent landscape: LPN climbs from the encoder mean to the peak; out-of-distribution 7.75 to 15.50](/imgs/blogs/kaggle-arc-prize-2024-solutions-21.webp)
 
 **What it bought.** On its out-of-distribution split, 7.75 from one encoder pass, 15.25 with search at 2E+13 FLOPs, 15.50 at 2E+15; starting from a Gaussian instead of the encoder gives 10.75. **Why it won:** a third paradigm, test-time adaptation where only 256 numbers move. **Link:** the same "adapt before answering" lesson, far cheaper, at far lower absolute scores.
+
+The ablation that justifies the design is on a synthetic Pattern task (10 by 10 grids, exact match over 3 seeds), crossing how many latent-gradient steps were used **during training** with how many are used **at inference**. Numbers below are from the paper's current (NeurIPS 2025) version, which may differ slightly from the award version:
+
+![LPN: training with one latent-gradient step makes test-time search work; weight-space TTT collapses with steps](/imgs/blogs/kaggle-arc-prize-2024-solutions-31.webp)
+
+| Trained with \ inference steps | 0 | 1 | 5 | 20 | 100 | 250 random samples |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 gradient steps | 3.2 | 3.6 | 18.8 | 52.5 | 67.5 | 3.2 |
+| 1 gradient step | 8.6 | 44.6 | 85.4 | 98.4 | 99.5 | 10.2 |
+| 5 gradient steps | 0.0 | 0.4 | 31.9 | 88.5 | 98.1 | 0.5 |
+
+Training with **one** latent-gradient step shapes the latent space so search works: 67.5 becomes 99.5 at 100 inference steps. Random sampling from the encoder, with no gradient, barely moves (3.2 and 10.2), so it is the gradient, not the extra candidates, that does the work. On a string-manipulation task, weight-space test-time training collapses as steps grow (78.1 at 0 steps, 72.8 at 10, 11.8 at 100) while LPN holds (71.3, 86.1, 81.8): a 256-number latent cannot overfit three examples the way a full weight update can. On real ARC, LPN beats weight-space TTT at low FLOPs (7.75 against 5.85 out of distribution at 2E+11) and is overtaken at 2E+14 (15.50 against 16.00), which the authors attribute to too little program diversity in Re-ARC. The search loop itself, from [lpn.py](https://github.com/clement-bonnet/lpn/blob/0adfe56b86d2cba5ae5794edb02da6399a96d98a/src/models/lpn.py#L724-L740) (Apache-2.0, JAX/Flax):
+
+```python
+        def update_latents(decoder, carry, _):
+            latents, opt_state = carry
+            log_probs, grads = value_and_grad_log_probs_fn(latents, input_seq, output_seq, decoder)
+            assert grads.shape == latents.shape
+            if stop_gradient_latent_move:
+                grads = jax.lax.stop_gradient(grads)
+            updates, opt_state = optimizer.update(-grads, opt_state)
+            latents += updates
+            return (latents, opt_state), (latents, log_probs)
+
+        (last_latents, _), (all_latents, all_log_probs) = nn.scan(
+            update_latents,
+            variable_broadcast="params",
+            split_rngs={"params": False},
+            length=num_steps,
+            out_axes=(-2, -1),
+        )(self.decoder, (latents, opt_state), None)
+```
+
+`value_and_grad_log_probs_fn` decodes every demonstration with the same latent and returns the summed log-likelihood of the known outputs and its gradient **with respect to the latent only**; the decoder's weights never change. Passing `-grads` to the optimiser turns minimisation into gradient ascent on likelihood. `stop_gradient_latent_move` is the training-time switch from the table above: during training, stopping gradients through the latent update was both cheaper and better (99.5 against 94.1 at 100 steps). `nn.scan` unrolls `num_steps` updates and keeps every intermediate latent and its score; the code then picks the best and second-best latents across all steps as ARC's two attempts. **Assessment:** the cheapest test-time adaptation in the field and the only one immune to overfitting by construction, but at 15.5% on ARC evaluation it is a research direction, not a competitor, and its ceiling is the diversity of the programs its encoder has seen.
 
 ### Runners-up: the ARChitects and Omni-ARC
 
@@ -590,6 +1190,11 @@ Both are induction with a verifier. Berman's 53.6 matches the ARChitects' 53.5, 
 | VLM object representation alone | 8 on the hidden set | ivan (61st) |
 | Graph-based and neural-cellular-automata approaches | Under 1% | Lyrialtus (21st) |
 | A separate test-time fine-tune per task at 8B | Slightly better, too slow for 12 h | the ARChitects |
+| A fresh LoRA at test time instead of continuing the trained one | 9 submissions at 14 to 19, none reached 20 | Barbadillo (2nd) |
+| Full fine-tune or LoRA rank 32 for the final model | 37 against 40 | Barbadillo (2nd) |
+| LM-generated tasks in pre-TTT fine-tuning | 24 of 80 after TTT, against 29 without | Akyürek et al. (paper, 2nd) |
+| Weight-space test-time training for 100 steps | 78.1 to 11.8 on a string task (overfits) | Bonnet and Macfarlane (paper, 3rd) |
+| Averaging view probabilities instead of multiplying | 66.6 against 71.6 top-2 | the ARChitects (2025 follow-up) |
 | Flagship induction plus transduction on Kaggle | "Too expensive"; scaled-down version 19 | BARC (paper, 1st) |
 | Freezing all but the task embedding during test-time training | "Did not work at all" | Puget (paper runner-up) |
 | Full 2D attention with a distance bias | Worse than row plus column attention | Puget (paper runner-up) |
@@ -601,7 +1206,7 @@ The pattern: making a frozen model smarter lost to letting it briefly specialise
 
 1. **When the test distribution is new by construction, train at test time.** 11 to 33 tasks in Barbadillo's ablation. It is [test-time compute](/blog/machine-learning/scaling-laws/test-time-compute-scaling) spent on gradients instead of samples.
 2. **Exploit the task's symmetry group everywhere**, including scoring: rank candidates by stability across views (ARChitects; Barbadillo's AIRV).
-3. **Fit the tokenizer to the domain.** One token per cell, 64 symbols (rank 1) or 19 (rank 13), makes grids dense and unambiguous.
+3. **Fit the tokenizer to the domain.** One token per cell, a 77-entry vocabulary with every BPE merge deleted (rank 1) or 19 tokens (rank 13), makes grids dense and unambiguous.
 4. **Enumerate, then rank, when the metric is exact match.** DFS above a cutoff found answers greedy decoding never reaches (ARChitects paper).
 5. **Factor the search.** Solve geometry colour-blind, then search colours (alijs); induction and transduction solve different tasks, so ensemble them (BARC).
 6. **Choosing the answer is harder than generating it.** The ARChitects' pool held the answer for 80 of 100 tasks; their best pick of two solved 72.5, a naive one 60.5.
@@ -617,51 +1222,77 @@ The pattern: making a frozen model smarter lost to letting it briefly specialise
 
 ## References
 
+Ranks and scores are the final Kaggle leaderboard (public equals private, all 100 tasks) and the ARC Prize 2024 technical report; offline numbers are from each team's own paper, notebook or journal, as cited in the body.
+
 **Competition**
 
-- [ARC Prize 2024 competition page](https://www.kaggle.com/competitions/arc-prize-2024)
+- [ARC Prize 2024 on Kaggle](https://www.kaggle.com/competitions/arc-prize-2024)
 - [ARC Prize 2024 technical report (PDF)](https://arcprize.org/media/arc-prize-2024-technical-report.pdf)
-- [ARC Prize 2024 results and paper awards (arcprize.org)](https://arcprize.org/competitions/2024/)
-- [ARC Prize 2024 winners and technical report (arcprize.org blog)](https://arcprize.org/blog/arc-prize-2024-winners-technical-report)
-- [ARC Prize 3-month update: Paper Award increase (arcprize.org blog)](https://arcprize.org/blog/3-month-update)
+- [ARC Prize 2024 results and paper awards](https://arcprize.org/competitions/2024/)
+- [ARC Prize 2024 winners and technical report (blog)](https://arcprize.org/blog/arc-prize-2024-winners-technical-report)
+- [ARC Prize 3-month update](https://arcprize.org/blog/3-month-update)
+- [ARC-AGI-Pub 2024 progress](https://arcprize.org/blog/2024-progress-arc-agi-pub)
+- [Daily submission limit change](https://www.kaggle.com/competitions/arc-prize-2024/discussion/515322)
+- [Paper Award increase](https://www.kaggle.com/competitions/arc-prize-2024/discussion/534826)
+- [Prize-money question](https://www.kaggle.com/competitions/arc-prize-2024/discussion/534854)
+- [Are C++ solvers the only valid way?](https://www.kaggle.com/competitions/arc-prize-2024/discussion/542428)
+- [The torino disappearance](https://www.kaggle.com/competitions/arc-prize-2024/discussion/545733)
+- [What happened to first place?](https://www.kaggle.com/competitions/arc-prize-2024/discussion/550442)
+- [Predicting intermediate states (forum paper, rank unknown)](https://www.kaggle.com/competitions/arc-prize-2024/discussion/545606)
 
-**Writeups by rank**
+**Top-team writeups**
 
-- 1st, the ARChitects: [solution paper](https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf)
-- 2nd, Guillermo Barbadillo: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/guillermo-barbadillo-2nd-place-solution-for-the-ar), [solution summary](https://ironbar.github.io/arc24/05_Solution_Summary/)
-- 3rd, alijs: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/alijs-3rd-place-solution)
-- 4th, William Wu: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/william-wu-4th-place-solution)
-- 5th, PoohAI: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/poohai-5th-place-solution)
-- 13th, Nikola Hu: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/nikola-hu-sharing-my-arc-prize-2024-code-31-points), [discussion](https://www.kaggle.com/competitions/arc-prize-2024/discussion/545747)
-- 21st, Lyrialtus: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/lyrialtus-21st-place-a-short-report), [discussion](https://www.kaggle.com/competitions/arc-prize-2024/discussion/550209)
-- 34th, C R Suthikshn Kumar: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/c-r-suthikshn-kumar-arc-prize-2024-silver-medal-so)
-- 61st, ivan: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/ivan-enhance-400k-barc-models-with-850k-vlm)
-- 1,055th, Simon Ouellette: [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/simon-ouellette-code-submission-for-paper-award)
-- Rank unknown, Choi Lee Hyeon: [forum paper post](https://www.kaggle.com/competitions/arc-prize-2024/discussion/545606)
-- Not ranked, MindsAI (55.5): [paper on GitHub](https://github.com/MohamedOsman1998/deep-learning-for-arc/blob/main/deep_learning_for_arc.pdf), [arXiv 2506.14276](https://arxiv.org/abs/2506.14276), [discussion/569971](https://www.kaggle.com/competitions/arc-prize-2024/discussion/569971)
-- Competition threads: [515322](https://www.kaggle.com/competitions/arc-prize-2024/discussion/515322), [534826](https://www.kaggle.com/competitions/arc-prize-2024/discussion/534826), [550442](https://www.kaggle.com/competitions/arc-prize-2024/discussion/550442), [545733](https://www.kaggle.com/competitions/arc-prize-2024/discussion/545733), [542428](https://www.kaggle.com/competitions/arc-prize-2024/discussion/542428), [534854](https://www.kaggle.com/competitions/arc-prize-2024/discussion/534854)
+| Rank | Team | Writeup | Code | Paper / site |
+| --- | --- | --- | --- | --- |
+| 1st | the ARChitects | no Kaggle writeup (paper) | [repo](https://github.com/da-fr/arc-prize-2024) · [submitted notebook](https://github.com/da-fr/arc-prize-2024/blob/main/kaggle_notebooks/arc-prize-2024_kaggle.ipynb) · [re-run notebook](https://www.kaggle.com/code/gregkamradt/arc-prize-v8) | [paper](https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf) · [Product of Experts, 2025](https://arxiv.org/abs/2505.07859) · [model](https://huggingface.co/da-fr/Mistral-NeMo-Minitron-8B-ARChitects-Full-bnb-4bit) |
+| 2nd | Guillermo Barbadillo | [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/guillermo-barbadillo-2nd-place-solution-for-the-ar) | [repo](https://github.com/ironbar/arc24) · [notebook](https://www.kaggle.com/code/ironbar/single-task-test-time-fine-tuning-for-arc24) | [solution summary](https://ironbar.github.io/arc24/05_Solution_Summary/) · [iteration journal](https://ironbar.github.io/arc24/) |
+| 3rd | alijs | [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/alijs-3rd-place-solution) · [forum post](https://www.kaggle.com/competitions/arc-prize-2024/discussion/550328) | [notebook](https://www.kaggle.com/code/alijs1/arc-prize-2024-solution-3rd-place-score-40) | none |
+| 4th | William Wu | [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/william-wu-4th-place-solution) | [notebook](https://www.kaggle.com/code/williamwu88/fork-of-small-sample-arc24-7d97ca) | none |
+| 5th | PoohAI | [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/poohai-5th-place-solution) | [notebook](https://www.kaggle.com/code/gromml/arc-prize-2024-poohai-solution) · [arc-utils](https://www.kaggle.com/code/gromml/arc-utils) | [slide deck](https://drive.google.com/file/d/1kTom9M54LVfLbPDQHpGgfUs3y1IYIpy2/view) |
+| 6th to 12th | seven teams | no writeup | none | none |
+| 13th | Nikola Hu | [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/nikola-hu-sharing-my-arc-prize-2024-code-31-points) · [attention post](https://www.kaggle.com/competitions/arc-prize-2024/discussion/545747) | [repo](https://github.com/zoenguyenramirez/arc-prize-2024) | none |
+| 21st | Lyrialtus | [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/lyrialtus-21st-place-a-short-report) · [discussion](https://www.kaggle.com/competitions/arc-prize-2024/discussion/550209) | none | none |
+| 34th | C R Suthikshn Kumar | [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/c-r-suthikshn-kumar-arc-prize-2024-silver-medal-so) | none | none |
+| 61st | ivan | [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/ivan-enhance-400k-barc-models-with-850k-vlm) | [VLM notebook](https://www.kaggle.com/code/sorokin/barc-vlm-itlms) · [ensemble notebook](https://www.kaggle.com/code/sorokin/arc-ensemble-v3) | none |
+| 1,055th | Simon Ouellette | [writeup](https://www.kaggle.com/competitions/arc-prize-2024/writeups/simon-ouellette-code-submission-for-paper-award) | [GridCoder model](https://www.kaggle.com/models/simonouellette/gridcoder-2024) | [paper](https://arxiv.org/abs/2411.17708) |
+| not ranked | MindsAI (55.5) | [discussion](https://www.kaggle.com/competitions/arc-prize-2024/discussion/569971) | not released | [arXiv paper](https://arxiv.org/abs/2506.14276) · [PDF](https://github.com/MohamedOsman1998/deep-learning-for-arc/blob/main/deep_learning_for_arc.pdf) |
 
-**Code**
+**Code and earlier work**
 
-- 1st, the ARChitects: [GitHub repo](https://github.com/da-fr/arc-prize-2024), [re-run notebook](https://www.kaggle.com/code/gregkamradt/arc-prize-v8)
-- 2nd, Guillermo Barbadillo: [GitHub repo](https://github.com/ironbar/arc24), [notebook](https://www.kaggle.com/code/ironbar/single-task-test-time-fine-tuning-for-arc24)
-- 3rd, alijs: [notebook](https://www.kaggle.com/code/alijs1/arc-prize-2024-solution-3rd-place-score-40)
-- 4th, William Wu: [notebook](https://www.kaggle.com/code/williamwu88/fork-of-small-sample-arc24-7d97ca)
-- 5th, PoohAI: [notebook](https://www.kaggle.com/code/gromml/arc-prize-2024-poohai-solution)
-- 13th, Nikola Hu: [GitHub repo](https://github.com/zoenguyenramirez/arc-prize-2024)
-- 61st, ivan: [VLM-only notebook](https://www.kaggle.com/code/sorokin/barc-vlm-itlms), [ensemble notebook](https://www.kaggle.com/code/sorokin/arc-ensemble-v3)
-- 1,055th, Simon Ouellette: [GridCoder model](https://www.kaggle.com/models/simonouellette/gridcoder-2024)
-- Michael Hodel: [arc-dsl](https://github.com/michaelhodel/arc-dsl)
-- Public baseline: [3-arc24 developed 2020 winning solutions](https://www.kaggle.com/code/mehrankazeminia/3-arc24-developed-2020-winning-solutions)
+- [ARChitects: tokenizer cut, model_tools.py](https://github.com/da-fr/arc-prize-2024/blob/main/training_code/model_tools.py#L150-L158)
+- [ARChitects: data format, run_finetuning_Nemo-full.py](https://github.com/da-fr/arc-prize-2024/blob/main/training_code/run_finetuning_Nemo-full.py#L44-L58)
+- [ARChitects: test-time LoRA, run_evaluation_Llama-rearc_with_ttt.py](https://github.com/da-fr/arc-prize-2024/blob/main/training_code/run_evaluation_Llama-rearc_with_ttt.py#L59-L80)
+- [ARChitects: DFS, inference_tools.py](https://github.com/da-fr/arc-prize-2024/blob/main/training_code/inference_tools.py#L49-L82)
+- [ARChitects: selection rules, selection.py](https://github.com/da-fr/arc-prize-2024/blob/main/training_code/selection.py#L18-L53)
+- [Omni-ARC: voting.py](https://github.com/ironbar/arc24/blob/6fdb373b45e76937a56186b48ff497bae0ea6738/scripts/voting.py#L65-L82)
+- [Nikola Hu: grid encoding, transformer_helper.py](https://github.com/zoenguyenramirez/arc-prize-2024/blob/30079313203e047a90b33e4eb05bcf578561fa06/submission_folder/input/transformer/src/utils/transformer_helper.py#L78-L98)
+- [Nikola Hu: ensemble.py](https://github.com/zoenguyenramirez/arc-prize-2024/blob/30079313203e047a90b33e4eb05bcf578561fa06/submission_folder/working/ensemble.py)
+- [BARC: a seed program](https://github.com/xu3kev/BARC/blob/a7b51a6b1ff969da3a78a71c533b6d79a93966e7/seeds/1cf80156.py#L1-L30)
+- [MIT TTT: leave-one-out data, preprocess.py](https://github.com/ekinakyurek/marc/blob/95b334872d435d5639135b32039577e2853a706b/ttt/preprocess.py#L116-L144)
+- [LPN: latent search, lpn.py](https://github.com/clement-bonnet/lpn/blob/0adfe56b86d2cba5ae5794edb02da6399a96d98a/src/models/lpn.py#L724-L740)
+- [Michael Hodel, arc-dsl](https://github.com/michaelhodel/arc-dsl)
+- [3-arc24 developed 2020 winning solutions (the 26 notebook)](https://www.kaggle.com/code/mehrankazeminia/3-arc24-developed-2020-winning-solutions)
 
-**Papers and other sources**
+**Papers**
 
-- [ARC Prize 2024: Technical Report, arXiv 2412.04604](https://arxiv.org/abs/2412.04604)
-- [BARC, arXiv 2411.02272](https://arxiv.org/abs/2411.02272)
-- [Test-Time Training, arXiv 2411.07279](https://arxiv.org/abs/2411.07279)
-- [Towards Efficient Neurally-Guided Program Induction for ARC-AGI, arXiv 2411.17708](https://arxiv.org/abs/2411.17708) (paper runner-up)
-- Paper awards: 1st [BARC, Combining Induction and Transduction for Abstract Reasoning](https://arxiv.org/abs/2411.02272); 2nd [The Surprising Effectiveness of Test-Time Training for Abstract Reasoning](https://arxiv.org/abs/2411.07279); 3rd [Searching Latent Program Spaces, arXiv 2411.08706](https://arxiv.org/abs/2411.08706) and its [award version](https://github.com/clement-bonnet/lpn/blob/7f86b1d11ea37ba173700dbac8604393eac6da37/paper.pdf)
-- Paper runners-up: [The LLM ARChitect](https://github.com/da-fr/arc-prize-2024/blob/main/the_architects.pdf); [Omni-ARC solution summary](https://ironbar.github.io/arc24/05_Solution_Summary/); [Mini-ARC, Paul Fletcher-Hill](https://www.paulfletcherhill.com/mini-arc.pdf); [A 2D nGPT Model For ARC Prize, Jean-François Puget](https://github.com/jfpuget/ARC-AGI-Challenge-2024/blob/main/arc.pdf); GridCoder (above)
-- Ryan Greenblatt, [Getting 50% (SoTA) on ARC-AGI with GPT-4o](https://blog.redwoodresearch.org/p/getting-50-sota-on-arc-agi-with-gpt)
-- Jeremy Berman, [How I got a record 53.6% on ARC-AGI](https://jeremyberman.substack.com/p/how-i-got-a-record-536-on-arc-agi)
-- [ARC-AGI-Pub 2024 progress (arcprize.org blog)](https://arcprize.org/blog/2024-progress-arc-agi-pub)
+- [ARC Prize 2024: Technical Report (Chollet et al., 2024)](https://arxiv.org/abs/2412.04604)
+- [Combining Induction and Transduction for Abstract Reasoning (Li et al., 2024)](https://arxiv.org/abs/2411.02272)
+- [The Surprising Effectiveness of Test-Time Training (Akyürek et al., 2024)](https://arxiv.org/abs/2411.07279)
+- [Searching Latent Program Spaces (Bonnet and Macfarlane, 2024)](https://arxiv.org/abs/2411.08706)
+- [Searching Latent Program Spaces, award version (2024)](https://github.com/clement-bonnet/lpn/blob/7f86b1d11ea37ba173700dbac8604393eac6da37/paper.pdf)
+- [Mini-ARC (Fletcher-Hill, 2024)](https://www.paulfletcherhill.com/mini-arc.pdf)
+- [A 2D nGPT Model For ARC Prize (Puget, 2024)](https://github.com/jfpuget/ARC-AGI-Challenge-2024/blob/main/arc.pdf)
+- [Getting 50% (SoTA) on ARC-AGI with GPT-4o (Greenblatt, 2024)](https://blog.redwoodresearch.org/p/getting-50-sota-on-arc-agi-with-gpt)
+- [How I got a record 53.6% on ARC-AGI (Berman, 2024)](https://jeremyberman.substack.com/p/how-i-got-a-record-536-on-arc-agi)
+
+**Related posts on this blog**
+
+- [How Kaggle LLM competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-how-they-work)
+- [AIMO Progress Prize 1](/blog/machine-learning/learn-from-kaggle/kaggle-aimo-progress-prize-1-solutions)
+- [ARC Prize 2025](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions)
+- [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions)
+- [NeuroGolf 2026](/blog/machine-learning/learn-from-kaggle/kaggle-neurogolf-2026-solutions)
+- [Task-specialised tokenizer design](/blog/machine-learning/large-language-model/task-specialized-tokenizer-design)
+- [Unsloth 4-bit quantization](/blog/machine-learning/open-source-library/unsloth-4bit-quantization-nf4)
+- [Debugging LoRA and PEFT](/blog/machine-learning/debugging-training/debugging-lora-and-peft)
+- [Test-time compute scaling](/blog/machine-learning/scaling-laws/test-time-compute-scaling)

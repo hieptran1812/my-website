@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 94
+readTime: 135
 ---
 
 In April 2025 the AI Mathematical Olympiad Progress Prize 2 closed with a result that should bother anyone who thinks model quality is the whole game. Sixteen teams published write-ups. Twelve of them ran the exact same model: a 4-bit quantized `DeepSeek-R1-Distill-Qwen-14B`, in several cases the identical checkpoint uploaded by the same community member. Their private scores ranged from 24 out of 50 to 29 out of 50. The team that won ran a model it trained itself and scored 34.
@@ -144,7 +144,7 @@ So the team built an LLM-based extraction and refinement pipeline that did the f
 3. **Transform** proof problems into answer-based problems. This is the clever move. A proof problem cannot be graded by exact match, so most pipelines throw them away. Instead they were rewritten into a form that has a numeric answer, which converts otherwise unusable olympiad material into trainable examples.
 4. **Extract answers** from the surrounding forum discussion where a poster stated one.
 
-The output was 540,000 unique problems, broken down as roughly 260,000 converted proof problems, 190,000 with an answer extracted from the discussion, and 190,000 with no answer at all. Hold onto that last bucket, because what they did with it is the most interesting part.
+The output was 540,000 unique problems, broken down as roughly 260,000 converted proof problems, 190,000 with an answer extracted from the discussion, and 190,000 with no answer at all. Hold onto that last bucket, because what they did with it is the most interesting part. One correction the team published later, on the [dataset card](https://huggingface.co/datasets/nvidia/OpenMathReasoning): 540,000 is the count at the start of the solution pipeline, and the released CoT and TIR solutions cover 306,000 unique problems. Filtering removed some, and a pipeline bug lost 137,000 proof-derived questions; when the team recovered them and added them back, SFT performance *regressed*, so they stayed out.
 
 The pipeline also ran decontamination: an LLM-based comparison against the benchmark sets, removing questions that were too similar to problems in AIME or HMMT. In a competition explicitly designed around unseen problems, training on a leaked benchmark would produce local scores that evaporate on the private set.
 
@@ -171,7 +171,7 @@ Their published training curve shows why they call the extra compute optional, a
 
 *Figure from the [1st place write-up](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/nemoskills-1st-place-solution-nemoskills) by team NemoSkills. Accuracy on their 256-problem Comp-Math-24-25 benchmark against training epochs. TIR sits above CoT for both metrics, and all four curves flatten after roughly 1.5 epochs, which is the saturation the team is describing.*
 
-That run took **48 hours on 512 H100 GPUs**. The team notes, with admirable honesty, that they could have reached most of the model's strength with 20% of that compute, and scaled up mainly to see where learning saturates. Weight averaging across checkpoints from different training stages produced the final weights.
+That run took **48 hours on 512 H100 GPUs** ("yes, 512!", in the writeup; the paper gives no GPU count). The team notes, with admirable honesty, that they could have reached most of the model's strength with 20% of that compute, and scaled up mainly to see where learning saturates. Weight averaging across checkpoints from different training stages produced the final weights.
 
 The competition-day recipe was deliberately different from the one in the accompanying paper. The publicly released `OpenMath-Nemotron` models score better on benchmarks, but generate more tokens, and the team judged that they would time out inside the Kaggle constraints. They shipped the weaker, faster model on purpose. That trade shows up again and again in this competition.
 
@@ -190,7 +190,7 @@ So their second stage built a preference dataset specifically to shorten outputs
 - **Correctness**: $y_w$ must be correct. $y_l$ may be correct or incorrect.
 - **Length ratio**: ${\text{len}(y_w) < \tau \cdot \text{len}(y_l)}$, so the chosen response is meaningfully shorter.
 - **Minimum length**: ${\text{len}(y_w) > \ell_{\min}}$, so the model does not learn to emit a bare guess.
-- **Similarity**: the two responses must not be near-duplicates, measured by sentence-transformer embedding similarity below a threshold.
+- **Similarity**: the two responses must not be near-duplicates, measured by sentence-transformer embedding similarity below a threshold. In the released scripts this rule belongs to a second pair set, `dpo-2`, which was trained but not submitted; the submitted `dpo-1` set switches similarity off (threshold 1.0) and uses a length ratio of 0.6 and a minimum length of 8,000 characters.
 
 Their published ladder shows what each stage bought, and what it cost in GPU hours:
 
@@ -223,7 +223,7 @@ Selecting the shortest correct trace is a data-level intervention with the same 
 
 ![Majority vote accuracy at 32 samples against model size, with two fine-tuned models above the distilled baselines](/imgs/blogs/aimo-progress-prize-2-published-solutions-fig15.webp)
 
-*Figure from the ["So we cooked a model" write-up](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/so-we-cooked-a-model). Majority vote accuracy at 32 samples on AIME 2025 against model size. Their fine-tuned 14B, at roughly 0.757, sits above not just the 14B baseline at 0.671 but above the distilled 32B at 0.723, which is the whole argument for training a smaller model well rather than running a bigger one.*
+*Figure from the ["So we cooked a model" write-up](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/so-we-cooked-a-model). Majority vote accuracy at 32 samples on AIME 2025 against model size. Their fine-tuned 14B (the never-submitted Last GRPO model, at a 32K budget), at 0.758 in the blog's table, sits above not just the 14B baseline at 0.671 but above the distilled 32B at 0.723, which is the whole argument for training a smaller model well rather than running a bigger one.*
 
 This team's write-up is the most honest in the competition and their filtering is the most aggressive:
 
@@ -233,6 +233,53 @@ This team's write-up is the most honest in the competition and their filtering i
 4. For GRPO they repeated the filtering with the 14B model, so the RL stage saw problems that were hard for the model actually being trained.
 
 Step 3 is difficulty filtering by measurement rather than by metadata. A problem labelled "olympiad" that your model solves 8 times out of 8 teaches it nothing. The gradient it produces is near zero and the sample is pure cost. Sampling to find out which problems are actually hard for *your* model, then training only on those, is the same instinct as hard-negative mining in retrieval.
+
+This team published far more than its rank suggests, so its numbers are worth reading closely: the [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/so-we-cooked-a-model), a longer [blog post by Chan Kha Vu](https://hav4ik.github.io/improving-deepseek-r1/), the [evaluation notebook](https://www.kaggle.com/code/chankhavu/aime25-aimo2-evals) with its stored traces, the [submitted model](https://huggingface.co/bogoconic1/aimo2-final-merged-model-14b) and the [veRL fork](https://github.com/hav4ik/verl/tree/dapo-lora) used for part of the RL. Their 14B results on AIME 2025 (30 problems, 64 samples each, majority vote resampled 16 times):
+
+| Budget | Model | Pass@1 | Maj@32 | Avg. length |
+| --- | --- | --- | --- | --- |
+| 12,800 | R1-Distill-Qwen-14B | 0.410 | 0.648 | 9,474 |
+| 12,800 | Light-R1-14B-DS | 0.450 | 0.671 | 9,787 |
+| 12,800 | Merged 14B (submitted) | 0.455 | 0.731 | 9,252 |
+| 12,800 | Last GRPO 14B (never submitted) | 0.468 | 0.738 | 9,312 |
+| 16,384 | R1-Distill-Qwen-14B | 0.447 | 0.671 | 10,910 |
+| 16,384 | Light-R1-14B-DS | 0.502 | 0.731 | 11,432 |
+| 16,384 | Merged 14B (submitted) | 0.504 | 0.746 | 10,552 |
+| 16,384 | Last GRPO 14B (never submitted) | 0.521 | 0.758 | 10,512 |
+
+*Source: [team writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/so-we-cooked-a-model). The 0.758 in the figure above is the unsubmitted Last GRPO model at a 32K budget in the blog's table.*
+
+![Grouped bars of AIME 2025 majority-vote accuracy at 12,800 and 16,384 tokens for the distilled 14B, Light-R1-14B, the team's submitted merge and its last GRPO model, with average output length printed under each bar](/imgs/blogs/aimo-progress-prize-2-published-solutions-46.webp)
+
+Two things stand out. Their model gains most where the budget is tight: at 12,800 tokens the submitted merge is 8.3 points of majority vote above the distilled baseline while writing 2% fewer tokens, and the gain is mostly in the vote, not in pass@1 (0.410 to 0.455). Fine-tuning made the samples agree more often on the right answer more than it made each one right. And a public model, `Light-R1-14B-DS`, gets 2.3 of those 8.3 points at 12,800 tokens and 6.0 of the 7.5 at 16,384 with no work at all, which is a sober baseline for any fine-tuning effort.
+
+The blog adds the recipe details the writeup omits. SFT ran 6 epochs at 16K context on one 8xH100 node, deliberately short because "longer fine-tuning ... often leads to unnecessarily long CoTs". GRPO ran on a single 8xH200 node with 8 to 16 rollouts per problem ("lowering it to 6 once" gave "a clear drop"), 12 to 24 prompts per batch, learning rates of 1e-6 to 4e-6, each batch reused twice. A full SFT plus GRPO run of the final 14B cost "less than $800" in self-funded cloud compute. The merge was MergeKit's TIES method with all weights and densities left at 1, not a hand-tuned average. One of the 14B LoRA runs from the fork shows what the DAPO-style setup looks like in practice (Apache-2.0; [file](https://github.com/hav4ik/verl/blob/24dbfeeacdcbf3e565f7a3e29cb53b9b670c25a6/recipe/dapo-14b/runpod_14b_lora_exp05_8xH200_16k_newprompt.sh), trimmed; the blog says their best 14B GRPO was a full fine-tune, so this is a representative run, not the submitted one):
+
+```bash
+adv_estimator=grpo
+kl_coef=0.0
+kl_loss_coef=0.0
+clip_ratio_low=0.2
+clip_ratio_high=0.28
+overlong_buffer_len=$((1024 * 4))
+overlong_buffer_enable=True
+overlong_buffer_penalty=1.0
+use_token_level_loss=True
+enable_filter_groups=True
+...
+learning_rate=1e-6
+max_response_length=$((1024 * 16))
+gen_prompt_bsz=32  # Should be equal to train_prompt_bsz if enable_filter_groups is False
+train_prompt_bsz=24  # Real batch size that will be picked for training (x n_resp_per_prompt)
+n_resp_per_prompt=8  # Real train prompt batch size = train_prompt_bsz * n_resp_per_prompt
+ppo_repeat_batch=2  # Perform 2 "epochs" of training on the same batch
+```
+
+Each line maps to a known fix. `kl_coef=0.0` drops the KL anchor to the reference model entirely. `clip_ratio_high=0.28` against `clip_ratio_low=0.2` is DAPO's asymmetric clip, which lets low-probability tokens that turned out well grow faster, a guard against entropy collapse. The overlong buffer applies a soft penalty over the last 4,096 tokens before the 16K cap instead of a cliff at the cap. `use_token_level_loss=True` averages the loss over tokens rather than per sequence, which together with the file's `adv_scale_reward=False` is the Dr. GRPO correction from section 7.8. `enable_filter_groups=True` with 32 generated prompts for 24 trained is online filtering: groups in which all 8 rollouts got the same reward carry zero advantage and are dropped, which is why generation over-samples. `ppo_repeat_batch=2` is the batch reuse.
+
+The blog also records the failure that made them change their data: language mixing and garbage output traced to "hard problems where all rollouts received a reward of 0", fixed by adding easy and medium problems back. And the iterative context schedule (8K, then 16K) that worked for DeepScaleR failed at 7B and 14B: "training directly at 16K context yields the same solution-length shortening effect, but with better accuracy". Their post-mortem names the real reason the rank does not match the table: quantizing to AWQ for submission erased "a lot of our gains", and they did not stop rollouts early.
+
+**Assessment.** This is the most carefully measured training effort in the competition below the gold zone, and its tables say the gain was real (about 7 to 8 points of maj@32 at the budgets that mattered) and then lost in deployment to quantization. That makes it the strongest argument in the field for quantization-aware evaluation: measure the model you will submit, at the precision you will submit it. Every component transfers, and the cost number, under $800 for a run, is the useful anchor for anyone deciding whether to fine-tune at all.
 
 ### 5.4 JK Piece, 22nd place: the dataset that is a teacher
 
@@ -282,14 +329,14 @@ This is a general lesson about heavily post-trained models. A behaviour that was
 
 The fix was to source the behaviour from a model that still follows instructions, then transplant it:
 
-1. Start from `LIMO`, an instruction-following model, and give it a small-scale reasoning fine-tune.
-2. Prompt *that* model for long-reasoning solutions containing Python blocks. This produced 1.2 million initial candidate solutions.
-3. Filter aggressively. Three filters ran here: a **novelty** classifier separating code that does new work from code that merely verifies what the prose already concluded, a **significance** classifier grading each code call as significant, moderate or trivial, and rule-based removal.
-4. What survived was a 15,000-sample stage-0 seed set. Small, but the behaviour is now demonstrated in-distribution.
-5. Train on the seed, generate again with the improved model, filter again, repeat. Through several iterations of training, generation and filtering the set grew to **1.7 million TIR solutions**.
-6. For the final TIR fine-tune, filter that 1.7M back down to **15,000** samples, selected on number of code executions and answer correctness.
+1. Start from `LIMO-Qwen-32B`, a Qwen2.5-32B that had only a small-scale reasoning fine-tune and so still follows instructions.
+2. Prompt *that* model zero-shot for long-reasoning solutions containing Python blocks. For roughly half of the problems it produced at least one code block. This produced 1.2 million candidate solutions (temperature 0.7, top-p 0.95, 16,384 tokens, cut off after more than 8 code executions).
+3. Filter aggressively. A `Qwen2.5-32B-Instruct` judge labels every code block as a **novel** calculation or a mere **verification** of what the prose already concluded, and as **significant**, **moderate** or **trivial**. A solution survives if it has at least one novel and significant block, or more than half novel and moderate blocks; wrong answers, solutions without code and solutions with more than two code blocks are dropped. Markdown code fences are rewritten to `<tool_call>` and `</tool_call>` so that the end of a code block is a token sequence the stop logic can never confuse with ordinary markdown.
+4. What survived was a **15,000-sample stage-0 set**. Small, but the behaviour is now demonstrated in-distribution.
+5. Stage 1: fine-tune `QwQ-32B` on the stage-0 set (7 epochs, constant learning rate 5e-6), generate 700,000 solutions, keep 260,000 after removing wrong and code-free ones. Here the paper reports an ablation: **the novelty and significance filters degraded performance at this stage**, so they were dropped. Stage 2: an intermediate 14B model trained on CoT generates the final round, the **1.7 million TIR solutions** released in the dataset.
+6. For the Kaggle model, the TIR fine-tune used only **15,000 samples**, 400 steps at a constant 1e-5, on top of the CoT model. Which 15,000 is where the sources disagree: the writeup says the 1.7M set was "aggressively filtered down to 15K samples based on number of code executions and correctness of answers", while the paper (section 6.1) describes the Kaggle model's TIR stage as fine-tuning "on 15k stage-0 TIR samples". Either way, the full 1.7M set trained the later `OpenMath-Nemotron` releases, not the Kaggle model.
 
-The shape of that pipeline is the lesson: 1.2M raw, down to 15K, up to 1.7M, back down to 15K. The intermediate 1.7M is not waste. It is what makes the final 15K good, because you can only select a high-quality 15K out of a large and diverse pool.
+The shape of the pipeline is the lesson, whichever reading of step 6 is right: a quality-filtered 15K seed is enough to *install* a behaviour, and the large pool exists to make the behaviour *robust* in the released models, where the strict filters turned out to hurt once the model already had the habit.
 
 The novelty filter deserves a note. Left unfiltered, a model that has been taught to write code will write code that recomputes what it already worked out in prose, which costs tokens and buys nothing. Filtering for code that does work the prose did not do is what makes the tool use economically worthwhile rather than decorative.
 
@@ -806,7 +853,7 @@ Sample counts across the field:
 | Team | Samples per question |
 | --- | --- |
 | NemoSkills | 12 async, early-stopped |
-| imagination-research | 15 (7 CoT prompts, 8 code prompts), reduced under time pressure |
+| imagination-research | 15 (8 CoT prompts, 7 code prompts in the shipped code; the README says 7 and 8), reduced under time pressure |
 | Aliev | 5 growing to 14 by duplication |
 | usernam | 9, fixed |
 | MPWARE | 5, fixed |
@@ -978,7 +1025,7 @@ Their fix was GRPO with a three-part reward:
 2. **Cosine reward**, correct in [1.0, 0.1] and incorrect in [-0.1, -1.0] with max length 30000. Unlike a flat accuracy reward, this applies a continuous penalty to longer correct traces and to shorter incorrect ones.
 3. **Length reward** discouraging overthinking directly.
 
-Training was one epoch, 8 generations per prompt, beta 0.04, learning rate 4e-6, about 10 hours on 8xH200. The reward optimized steadily until roughly step 60, after which "catastrophic shifts occurred" and performance collapsed, so they used an earlier checkpoint. That instability is a recurring theme.
+Training was short: 50 steps, about a quarter of an epoch, by the paper and the deck (the released config says 40), 8 generations per prompt, beta 0.04, learning rate 4e-6, about 10 hours on 8xH200. The reward optimized steadily until roughly step 60, after which "catastrophic shifts occurred" and performance collapsed, so they used an earlier checkpoint. That instability is a recurring theme.
 
 The three-way comparison across teams is instructive because they disagree:
 
@@ -1045,7 +1092,7 @@ No GPUs required, and it produced a medal on its own.
 
 **The universal core.** Nearly every prompt in the competition contains some version of: put the final answer in `\boxed{}`, and take the answer modulo 1000. Given exact-match grading on a 0-999 integer, a correct solution formatted wrong scores zero. imagination-research's phrasing became a near-standard: "You must put the final answer in \\boxed{}. If the final answer is greater than 1000, then take the modulo of 1000."
 
-**Diversity across samples.** imagination-research's split of 7 CoT prompts and 8 code prompts is the clearest case. Their CoT suffix: "You excel at reasoning. Think carefully and thoroughly, avoid duplication." Their code suffix: "You excel at coding. You must provide the python code, avoid redundant analysis. The answer must be integer. There is only one answer for each question. Import necessary libraries."
+**Diversity across samples.** imagination-research's split of CoT and code prompts is the clearest case (the README says 7 CoT and 8 code; the shipped notebook interleaves them so that 8 CoT and 7 code run). Their CoT suffix: "You excel at reasoning. Think carefully and thoroughly, avoid duplication." Their code suffix: "You excel at coding. You must provide the python code, avoid redundant analysis. The answer must be integer. There is only one answer for each question. Import necessary libraries."
 
 Their negative finding is as useful as the positive one: diversifying the *system* prompt does not help for reasoning models. Diversifying the *task framing*, reason versus write code, does.
 
@@ -1093,17 +1140,262 @@ Their honesty about what they left out is instructive. Stronger models trained o
 
 The pictures of this solution are spread through the article because it touches every layer: the data pipeline in section 4, the tool-use bootstrap in section 6, the TensorRT-LLM loop and the three stopping triggers in sections 11 and 14, and the 350-second buffer in section 15. What it bought is the only margin in the competition that was not inside the noise: three problems over second place on the private set.
 
+**What the paper and the code add.** The team followed the writeup with a 30-page [paper](https://arxiv.org/abs/2504.16891), the [dataset](https://huggingface.co/datasets/nvidia/OpenMathReasoning), the [submitted model](https://huggingface.co/nvidia/OpenMath-Nemotron-14B-Kaggle) and the [NeMo-Skills](https://github.com/NVIDIA/NeMo-Skills) pipeline that produced all of it. Most of the paper is about the later `OpenMath-Nemotron` models rather than the Kaggle run, but four of its ablations explain the Kaggle result better than the writeup does.
+
+*Ablation 1: is the merge real?* Table 10 of the paper measures the two parents and the merge on the 256-problem Comp-Math-24-25 set:
+
+| Model | maj@16 | pass@16 | Tokens per solution | Code calls per solution |
+| --- | --- | --- | --- | --- |
+| CoT checkpoint | 62.9 | 76.2 | 11,203 | none |
+| TIR checkpoint | 66.8 | 80.1 | 15,834 | 2.73 |
+| 0.3 CoT + 0.7 TIR | **69.1** | **81.3** | 12,489 | 0.85 |
+
+*Source: [Moshkov et al., 2025](https://arxiv.org/abs/2504.16891), Table 10.*
+
+The merge beats both parents on accuracy, which is the surprising part, but the column that won the competition is length. The TIR checkpoint is the more accurate parent and also 41% longer than CoT; under a fixed clock it would have answered fewer questions. The merge keeps most of the TIR accuracy and lands at 12,489 tokens, only 11% above CoT, by calling code 0.85 times per solution instead of 2.73. Weight averaging produced a model that reaches for the interpreter about a third as often, which is exactly the economy a five-hour budget rewards. The team says they tried mergekit's methods and that "surprisingly, the most effective approach turned out to be a simple linear combination", the same finding twenty-second place reports independently (section 17).
+
+*Ablation 2: why TIR looks worse at pass@1.* The paper's main table shows a puzzle: with the TIR prompt, models win at majority voting but tie or lose at pass@1. Table 8 is the explanation:
+
+| Model | CoT unfinished | TIR unfinished |
+| --- | --- | --- |
+| 1.5B | 12.23% | 40.31% |
+| 7B | 10.98% | 16.45% |
+| 14B | 11.13% | 14.06% |
+
+*Share of solutions on Comp-Math-24-25 with no `\boxed` answer at 32K tokens, paper Table 8.*
+
+![Paired bars of the share of unfinished solutions at 32K tokens for CoT and TIR prompts at 1.5B, 7B and 14B: TIR leaves 40 percent unfinished at 1.5B against 12 percent for CoT, and the gap closes to 14 against 11 at 14B](/imgs/blogs/aimo-progress-prize-2-published-solutions-43.webp)
+
+Tool use costs tokens: every code block and its output stays in the context, and small models in particular wander between calls without converging. An unfinished sample scores zero at pass@1 but simply abstains in a majority vote, so the voting metric hides the cost. On Kaggle, with a far tighter budget than 32K, the unfinished rate is a direct tax, which is one more reason the shipped model was a merge that calls code less, not the pure TIR checkpoint.
+
+*Ablation 3: what the Kaggle model gave up.* Table 7 lets you place the submitted model against everything the team built afterwards (pass@1 with maj@64 in parentheses):
+
+| Model | AIME 2024 | AIME 2025 | HMMT 2024-25 |
+| --- | --- | --- | --- |
+| DeepSeek-R1-Distill-Qwen-14B (what most teams ran) | 65.8 (80.0) | 48.4 (60.0) | 40.1 (52.0) |
+| OpenMath-Nemotron-14B-MIX (the Kaggle model) | 73.7 (86.7) | 57.9 (73.3) | 50.5 (64.8) |
+| OpenMath-Nemotron-14B, TIR | 76.3 (86.7) | 61.3 (76.7) | 58.6 (70.9) |
+| OpenMath-Nemotron-14B, TIR + GenSelect | 86.7 | 76.7 | 72.4 |
+
+*Paper Table 7, 32K tokens, temperature 0.6.*
+
+![Grouped bars on AIME 2025 and HMMT for the distilled 14B, the Kaggle model, the later TIR model and TIR with GenSelect, showing the Kaggle model about 13 points of majority vote above the distilled baseline on AIME 2025 and the later releases above it again](/imgs/blogs/aimo-progress-prize-2-published-solutions-44.webp)
+
+Against the model everyone else ran, the Kaggle model is 9.5 points better at pass@1 on AIME 2025 and 13.3 better at maj@64. That is the margin the dataset bought, measured on problems outside the competition, and it is the cleanest evidence that first place won on the model and not on luck. It is also clear what was left on the table: the final TIR model adds about 3 to 8 points of pass@1, and GenSelect then picks answers at or above the majority-vote level (86.7 on AIME 2024, 72.4 on HMMT against 70.9 for the vote), but the paper's discussion says the better checkpoint they had "towards the end of the competition" could not be made into a high-scoring submission, and the released models "produced around 10% more tokens on average", which broke the time-buffer logic.
+
+*Ablation 4: the second SFT round.* Table 6 measures a second round of SFT on 2.2M harder, longer solutions: CoT majority accuracy rises at every size (14B: 62.9 to 65.2), while TIR stays flat or falls (14B: 74.6 to 73.4). Harder data helps reasoning in prose and does nothing for a model whose hard steps are already delegated to Python.
+
+**The code-execution loop, as implemented.** The TIR runtime lives in NeMo-Skills' `code_execution_model.py`. The project has since been deprecated and its sandbox removed, so this is pinned to the [commit current at the paper's release](https://github.com/NVIDIA/NeMo-Skills/blob/24850658ad7da3e841d5599fe7e288e4618a681a/nemo_skills/inference/server/code_execution_model.py) (Apache-2.0; one comment and one timing line trimmed):
+
+```python
+for generation_index in range(self.config.max_code_executions + 1):
+    ...  # generate until a stop phrase, which includes code_end
+    if generation_index == self.config.max_code_executions:
+        break
+    # adjusting requested tokens to account for what has been generated already
+    request['tokens_to_generate'] -= num_generated_tokens
+    total_num_generated_tokens += num_generated_tokens
+    if request['tokens_to_generate'] <= 0:
+        break
+    # .rfind(code_end, 0, -1) searches for the second-to-last occurrence of code_end and checks
+    # that the last code_begin is not closed to ensure that we are inside the code block
+    if output.endswith(code_end) and output.rfind(code_begin) > output.rfind(code_end, 0, -1):
+        execution_dict, session_id = self.sandbox.execute_code(
+            generated_code=extract_code_to_execute(output, code_begin, code_end),
+            timeout=self.config.code_execution_timeout,
+            max_output_characters=self.config.max_code_output_characters,
+            session_id=session_id,
+            traceback_verbosity=self.config.sandbox_traceback_verbosity,
+        )
+        remaining_code_executions = None
+        if self.config.add_remaining_code_executions:
+            remaining_code_executions = self.config.max_code_executions - generation_index - 1
+        # adding code output to the prompt
+        request['prompt'] += format_code_output(
+            execution_dict, code_output_begin, code_output_end, code_output_format, remaining_code_executions
+        )
+        code_rounds_executed += 1
+    else:  # if no code was generated, we need to finish
+        break
+```
+
+Line by line. The code-end tag (`</tool_call>` in the Kaggle format) is added to the request's stop phrases, so generation pauses exactly when the model closes a code block. The loop runs at most `max_code_executions + 1` times, the extra round guaranteeing the model always gets to write after its last tool call. Each round shrinks `tokens_to_generate` by what was already produced, so tool use cannot extend the token budget. The `rfind` check is the subtle line: it confirms that the generation stopped because a code block *closed*, and that the last opener is after the previous closer, so a stray closing tag in prose does not trigger execution. The code runs in a sandbox session, its output (truncated to a character cap) is appended to the prompt, and generation resumes from that longer prompt. Optionally the model is told how many executions remain; the dataset's prompts gave each problem a random budget of 1 to 8 so the model learned to ration calls. If a round ends without a code block, the model has finished and the loop exits.
+
+The sandbox itself is a small Flask server, [`local_sandbox_server.py`](https://github.com/NVIDIA/NeMo-Skills/blob/24850658ad7da3e841d5599fe7e288e4618a681a/nemo_skills/code_execution/local_sandbox/local_sandbox_server.py), whose whole safety model is a subprocess with a deadline and a memory cap:
+
+```python
+def execute_python(generated_code, timeout):
+    # running in a separate process to ensure any kind of crashes are properly handled
+    queue = multiprocessing.Queue()
+    process = multiprocessing.Process(target=execute_code_subprocess, args=(generated_code, queue))
+    process.start()
+    process.join(timeout=timeout)
+
+    if process.is_alive():  # didn't finish successfully
+        process.kill()
+        return {"process_status": "timeout", "stdout": "", "stderr": "Timed out\n"}
+
+    return queue.get()
+
+def execute_code_subprocess(generated_code, queue):
+    limit = 1024 * 1024 * 1024 * 10  # 10gb - somehow with a smaller limit the server dies when numpy is used
+    resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+    resource.setrlimit(resource.RLIMIT_DATA, (limit, limit))
+```
+
+A crash or an infinite loop in model-written code kills a child process, never the server. Statefulness, so that a variable defined in the first code block exists in the second, is implemented by replay: the session stores every earlier snippet and re-runs all of them in a fresh IPython shell on each call. That is simple and robust, and it is cheap only because the Kaggle limits kept sessions short. Those limits differ from the library defaults, which is worth knowing if you reuse the code: defaults are 8 executions, a 10-second timeout and 1,000 output characters; the Kaggle run used 6, 2 seconds and 200 (section 6.3).
+
+![One generation as a horizontal strip: reasoning tokens, a code block closed by the end tag, a pause while the sandbox runs it under a 2 second limit, 200 characters of output spliced back, a remaining-calls counter, and reasoning resuming, up to 6 times](/imgs/blogs/aimo-progress-prize-2-published-solutions-45.webp)
+
+**Where the paper and the writeup differ.** The writeup describes 12 asynchronous generations, cancelled "if 4 of the first 5 generations are the same", plus a straggler rule that stops once 10 of the 12 have finished; the [submission notebook](https://www.kaggle.com/code/darraghdog/nemoskills-qwen2-5-14b-instruct-mix48-redrafter) is linked from it. The paper's serving section instead says "a batch of 16" with cancellation "if the first 4-5 completions agreed", while its own speed table scores maj@12, and the team's later [AIMO inference demo](https://github.com/NVIDIA/NeMo-Skills/blob/main/docs/tutorials/notebooks/demo_aimo_inference.ipynb) uses 12 generations and cancels the rest once 10 finish. The writeup and demo agree, so 12 is the better reading. The public scores of 32, 33 and 28 and the 512 H100s appear only in the writeup.
+
+**Assessment.** The real source of first place is the training data, and the paper measures it: 13 points of maj@64 on AIME 2025 over the model the rest of the field ran, before any inference trick. On top of that, three engineering choices each pay a measured multiple: FP8 plus ReDrafter (2.6 times the bf16 throughput, section 12), the 0.3/0.7 merge (TIR accuracy at near-CoT length), and the hard-capped sandbox. What is fragile is everything around the 50-problem clock: their own better checkpoint could not be turned into a better score, and their public scores ranged from 28 to 33. What transfers is the pipeline, nearly all of it open: majority-vote pseudo-labels for unlabeled problems, a small filtered seed to install a behaviour a post-trained model will not follow from a prompt, and a merge to trade a specialist's accuracy against its length. Compared with second place's DPO for brevity, NemoSkills got shorter outputs from a merge for free; compared with the training-free teams, it changed the curve every other optimization in this article was moving along.
+
 ### 20.2 Second place, imagination-research, 31/50
 
-Public 34, ranked first on the public board, and lost three points on the private set. Their solution is the most complete inference engineering in the field. SFT on Light-R1 stage 2 plus LIMO for 8 epochs, then DPO on 2,000 pairs constructed purely to shorten outputs while holding correctness, 40 hours on 8xA800. lmdeploy with TurboMind, 4-bit AWQ weights and 8-bit KV cache. Fifteen samples split 7 CoT and 8 code. Sample-level stopping on first code or first boxed answer, question-level stopping at consistent majority, and an `adjust_speed` module that drops to 10 samples when time runs short. Their write-up also documents four GRPO runs with no significant improvement, a RAG attempt that did not help, and quantization-aware training that did not recover the AWQ loss.
+Yichen You and Xuefei Ning (Tsinghua) with Zinan Lin (Microsoft Research). The headline "public 34, private 31" hides a detail that only the team's [Hugging Face model cards](https://huggingface.co/imagination-research/deepseek-14b-sft-dpo2) show: the two numbers come from two different models. The DPO-epoch-4 model scored 34 public and 29 private; the DPO-epoch-2 model scored 33 public and **31 private**, and that is the score that placed. The longer-trained, shorter-talking model won the public board and lost the private one, which is the same accuracy-against-length trade their own ladder table in section 5.1 predicts (60.1 against 58.9 pass@1).
 
-Why it worked here: every piece attacks the length of a reasoning trace, either by training the model to stop sooner or by stopping it at the system level, and length was the binding constraint on four L4s. Its workflow figure, the monitor and speed tasks around lmdeploy, is in section 14. What it bought: the public leaderboard's top score, 34, and second place on the private set at 31, the best result from a team that started from the public distilled model.
+Their solution is the most complete inference engineering in the field, and unlike most teams they published all of it: an Apache-2.0 [repository](https://github.com/imagination-research/aimo2) with the training scripts, the pair filter, the quantization scripts and a cleaned copy of the submission, the [original submission notebook](https://www.kaggle.com/code/youyc22/imagination-research-original-submission), both models in BF16 and the [training data](https://huggingface.co/datasets/imagination-research/aimo2-datasets). No paper or technical report exists; the README is the report.
+
+**Training, as configured.** SFT on Light-R1 stage 2 plus LIMO, deduplicated, full fine-tune in 360-LLaMA-Factory with DeepSpeed ZeRO-3: cutoff 18,000 tokens, learning rate 1e-5 cosine, warmup 2%, weight decay 0.1, 8 epochs, 11 hours on one 8xA800 node (94 A800-hours). Then the length-shortening preference stage. Two details in [`run_dpo.sh`](https://github.com/imagination-research/aimo2/blob/master/scripts/run_dpo.sh) correct the usual summary. The loss is not the standard sigmoid DPO loss but LLaMA-Factory's `nca_pair` (noise-contrastive alignment, which also pushes the absolute likelihood of the chosen response up instead of only the margin), with beta 0.3, a constant learning rate of 5e-7 and sequence parallelism of 8 to fit 20,000-token pairs. And the pairs are built by [`filter_dpo_data.py`](https://github.com/imagination-research/aimo2/blob/master/scripts/run_filter.sh) from OpenR1-Math-220k's multiple generations per problem:
+
+```bash
+# dpo-1: use length ratio and min length, 1.0 means do not considering similarity
+python filter_dpo_data.py \
+    --similarity_threshold 1.0 \
+    --length_ratio_threshold 0.6 \
+    --min_length_threshold 8000 \
+    --num_files 3 \
+    ...
+# dpo-2: use length ratio, min length and similarity
+python filter_dpo_data.py \
+    --similarity_threshold 0.83 \
+    --length_ratio_threshold 0.7 \
+    --min_length_threshold 8000 \
+    --num_files 10 \
+```
+
+The chosen response is the shortest correct generation; the rejected one is another generation for the same problem, the longest when similarity is off. `--length_ratio_threshold 0.6` means the chosen answer must be under 60% of the rejected one's length, a large gap, so every pair carries an unmistakable brevity signal. `--min_length_threshold 8000` counts characters, about 2,000 to 3,000 tokens, and keeps the model from learning that a bare guess is "preferred". The submitted models were trained on `dpo-1`, with similarity filtering switched off (1.0); the `dpo-2` variant with the 0.83 embedding-similarity cut was trained, scored "similar", and was not submitted. About 2,000 pairs, 4 epochs, saved per epoch.
+
+**The code-prompt ablation they published.** Their README has the most informative table about tool use from any team that did not train on tool-use data. Thirty AIME 2025 questions, 32 samples each (16 CoT, 16 code), on four model variants:
+
+| Model | Weights, KV | Total time (s) | Avg output | Questions solved /30 | Correct samples /32 | Code prompts with no code /16 | Exec errors /16 | Wrong number /16 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| distilled 14B | 16-bit KV | 11,838 | 9,777 | 20 | 14.63 | 1.93 | 2.97 | 5.30 |
+| distilled 14B | AWQ4, KV8 | 6,845 | 10,119 | 21 | 14.40 | 3.30 | 2.53 | 4.57 |
+| their SFT, epoch 4 | 16-bit KV | 12,971 | 11,151 | 21 | 18.90 | 11.00 | 0.83 | 1.43 |
+| their SFT, epoch 4 | AWQ4, KV8 | 7,964 | 11,557 | 21 | 16.80 | 11.07 | 1.30 | 0.90 |
+
+*Source: [imagination-research/aimo2 README](https://github.com/imagination-research/aimo2), Apache-2.0. The two SFT rows are an intermediate checkpoint, not the final model.*
+
+![Stacked bars per model variant showing, out of 16 code-prompted samples, how many wrote no code, crashed, returned a wrong number or were correct, next to the total solving time in seconds](/imgs/blogs/aimo-progress-prize-2-published-solutions-40.webp)
+
+Three things are in that table. First, **quantization roughly halved the wall clock** (11,838 to 6,845 seconds, a 42% cut) while the number of questions solved did not fall, and correct samples per question dropped only from 14.63 to 14.40. That single row is why every top team quantized. Second, **fine-tuning made the model stop writing code**: 11 of 16 code-prompted samples produced no code at all after SFT, against about 2 before. SFT on CoT-only data (Light-R1 and LIMO contain no tool calls) taught the model that reasoning in prose is what good answers look like, and it overrode the prompt. Correct samples still rose from 14.63 to 18.90, so the trade was worth it, but it is a concrete measurement of the effect NemoSkills describes in section 6.1: a heavily post-trained model ignores instructions that are out of its training distribution. Third, when the fine-tuned model did write code, the code was much better (wrong-number cases fell from 5.30 to 1.43 at 16-bit). The team reports conditional code accuracy of 45% and 55% after fine-tuning against 42% before.
+
+**The speed table.** On the actual 4xL4 hardware at batch 15, the time to generate about 13,000 tokens was 981 seconds in FP16, 553 seconds with 4-bit weights and 16-bit KV, and 423 seconds with 4-bit weights and 8-bit KV. The README summarizes this as W4KV8 cutting time per output token by about 20% against W4KV16 and 55% against FP16. On accuracy the README gives prose only: average per-sample accuracy drops by 5% to 10% from FP16, W4KV8 is "not worse than W4KV16", and W4KV4 is worse.
+
+![Bars of the seconds needed to generate about 13,000 tokens at batch 15 on four L4s: FP16 981, 4-bit weights with 16-bit KV 553, 4-bit weights with 8-bit KV 423](/imgs/blogs/aimo-progress-prize-2-published-solutions-41.webp)
+
+**How the stopping is actually implemented.** The sample-level rule from section 14 is a few lines in [`local_eval_kaggle.py`](https://github.com/imagination-research/aimo2/blob/master/imagination_aimo2/local_eval_kaggle.py), checked every 20 streamed chunks per session:
+
+```python
+# 3. Condition for stopping based on sample type
+if is_code_sample:
+    # For code samples, stop only if we have found valid code with an answer
+    has_python_code = bool(python_code_map_list[index])
+    if has_python_code and last_code_answer is not None and last_code_answer > 0:
+        model._stop_one_session(session_id_start + index)
+        completed_status[index] = True
+        return True
+else:
+    # For CoT samples, stop as soon as we find a boxed answer
+    if last_cot_answer is not None:
+        model._stop_one_session(session_id_start + index)
+        completed_status[index] = True
+        return True
+```
+
+(Print statements removed.) A code-prompted session is killed the moment its executed code has returned a positive integer; a CoT session is killed at its first `\boxed{}`, even if the model is still inside `<think>` and would have gone on to double-check. That is the aggressive bet the team describes: R1-style models usually self-verify for thousands of tokens after they have the answer, and those tokens rarely change it. `last_code_answer > 0` also encodes a scoring rule: answers of 0 never count, in code or in the vote.
+
+The question-level controller is richer than "5 of 7 agree". The repository has four count rules (stop if, among at most 4 valid answers, one appears 4 times; if 4 of the most recent 5 agree; if, among at most 7, one appears 5 times; if, among at most 9, one appears 6 times), a hard `min_answers` cap that stops after a fixed number of valid answers regardless of agreement, a per-question timeout of 9.5 to 12 minutes, and "early timeouts" that stop at 8 minutes with 6 answers, 9 with 5, 10 with 3. The speed controller sits above all that:
+
+```python
+self.CHECK_AFTER_QUESTIONS = 30  # First check after 30 questions
+self.CHECK_INTERVAL = 2  # Then check every 2 questions
+self.TIME_THRESHOLDS = {
+    (0, 300): 1,  # < 5:00 - very fast (speed=1)
+    (300, 345): 2,  # 5:00-5:45 - fast (speed=2)
+    (345, 370): 3,  # 5:45-6:10 - normal (speed=3)
+    (370, 420): 4,  # 6:10-7:00 - slow (speed=4)
+    (420, float("inf")): 5,  # > 7:00 - very slow (speed=5)
+}
+self.SPEED_TO_SAMPLES = {
+    1: 10,  # Very fast - use fewer samples
+    2: 12,  # Fast
+    3: 15,  # Normal
+    4: 16,  # Slow
+    5: 17,  # Very slow - use more samples
+}
+```
+
+The comments read backwards at first. The key is the average number of seconds *remaining* per question. Under 300 seconds left per question means the run is behind, so the controller must go "very fast" and draw only 10 samples; over 420 seconds left means it is ahead and can afford 17. The controller does nothing for the first 30 questions and then re-checks every 2, which keeps it from reacting to the noise of a few hard problems early in the random order.
+
+![Step chart of samples per question against average seconds remaining per question: 10 samples under 300 s, 12, 15, 16, and 17 samples above 420 s, active only after question 30](/imgs/blogs/aimo-progress-prize-2-published-solutions-42.webp)
+
+The original notebook adds one heuristic the writeup never mentions: in the vote, answers at or below 20 and multiples of 100 get weight 0.6 instead of 1. Olympiad answers in a 0 to 999 range are rarely tiny or round, so a cluster of samples converging on 0, 4 or 100 is more often a shared failure mode than a shared truth. Twentieth place's hand-set value penalty (later in this section) encodes the same prior, much more aggressively.
+
+**Tried and dropped, with their reasons:** four GRPO runs with no significant gain; retrieval of 1 or 2 similar IMO problems as few-shot examples (no gain); model-based aggregation that showed the model the top 5 answers with one rationale each ("cannot stably achieve improvements"); quantization-aware tuning of the AWQ scales on the 2,000 DPO pairs (no gain); a smoothing reparameterization of $W_k$ and $W_q$ for KV4 (small consistent gain, never tuned for submission); diverse system prompts (no help); and "active probing" from the Certaindex work before settling on the simple first-answer stop.
+
+**Assessment.** The source of second place's margin over the training-free field is not one trick but the product of three measured multipliers: quantization (roughly 1.7 times more samples in the same clock, per the table above), sample-level stopping (every sample ends at its first answer), and the SFT plus DPO model (about 8.5 points of pass@1 over the base on their own AIME 2025 test, at a slightly longer 11.3K tokens against 10.8K). Each is documented, each is transferable, and none depends on the competition's quirks except the 0 to 999 answer prior. The fragile piece is the model choice: the epoch-4 model they liked best on public lost two private points against epoch 2, so even the most careful team in the field could not tell its two finalists apart with fifty problems. Against first place, the gap is exactly the code column above: their fine-tuned model stopped writing code, while NemoSkills built a model that writes code it was trained to write.
+
+Why it worked here: every piece attacks the length of a reasoning trace, either by training the model to stop sooner or by stopping it at the system level, and length was the binding constraint on four L4s. Its workflow figure, the monitor and speed tasks around lmdeploy, is in section 14. What it bought: the public leaderboard's top score, 34, from the epoch-4 model, and second place on the private set at 31 from the epoch-2 model, the best result from a team that started from the public distilled model.
 
 ### 20.3 Third place, Aliev, 30/50
 
 Public 25, private 30, and no training whatsoever. He took the popular AWQ 14B checkpoint and spent his effort entirely on search structure: 5 branches to 4,096 tokens, duplicate to 10, check for a 70% majority at 8,192, duplicate 7 unfinished branches to 14, vote. `enable_prefix_caching=True` makes the duplication nearly free. Roughly 6 to 7 minutes per question. He describes the result as partly luck while noting the core idea deserves development, and he is right on both counts. Third place, above teams that burned hundreds of GPU-hours on fine-tuning, from a scheduling insight and a vLLM flag.
 
 The branching tree he drew, five branches growing to ten and then fourteen, is reproduced in section 14. Why it worked here: a branch that has already reached an answer is cheap evidence, and duplicating the unfinished ones reuses their prefix from the cache, so the search spends its tokens on the problems that are still open.
+
+**The code behind the tree.** Aliev published a [cleaned notebook](https://www.kaggle.com/code/mavicbf/3rd-place-solution-aliev), and after commenters asked for the scored version, linked the [original](https://www.kaggle.com/code/mavicbf/notebook939675eb41); its current version has the vLLM code commented out, so the exact submitted sampling settings cannot be verified (the commented code shows temperature 0.7, the cleaned one 0.8). The loop itself, from the cleaned notebook (public Kaggle notebook, Apache 2.0 by Kaggle default; prints removed and the answer-parsing loop condensed):
+
+```python
+for iteration in range(iteration_count):
+    sampling_params = SamplingParams(
+        temperature=0.8, min_p=0.05, top_p=0.9,
+        skip_special_tokens=True,
+        max_tokens=8192 // 2,
+        stop=["</think>"]
+    )
+    outputs = llm.generate(initial_texts, sampling_params=sampling_params)
+    new_collection = []
+    pending_texts = []
+    for idx in range(len(initial_texts)):
+        if extract_boxed_text(outputs[idx].outputs[0].text):
+            results.append(initial_texts[idx] + outputs[idx].outputs[0].text)
+        else:
+            pending_texts.append(initial_texts[idx] + outputs[idx].outputs[0].text)
+
+    if iteration_count == 3 and iteration == 1 and len(pending_texts) > 7:
+        curr_num = min(7, len(pending_texts))
+        pending_texts = random.sample(pending_texts, curr_num)
+    for idx in range(len(pending_texts)):
+        for _ in range(2):
+            new_collection.append(pending_texts[idx])
+    initial_texts = new_collection
+    if len(results) >= 6:
+        numbers = [...]  # parsable boxed answers
+        if len(numbers) >= 6:
+            counter = Counter(numbers)
+            total = len(numbers)
+            for num, cnt in counter.items():
+                if cnt >= ceil(total * 0.7):
+                    cutoff_times.pop()
+                    return num
+```
+
+Read it line by line and the "tree" turns out to be simpler and cleverer than it sounds. Each round generates at most 4,096 new tokens and stops at `</think>`. A branch whose text already contains `\boxed{}` is harvested into `results`, even though it is still inside the thinking block: the answer is taken from the model's scratch work, not from its final summary. Every unfinished branch is fed back as a *new prompt*, the original prompt plus its own partial text, twice. There is no tree search and no scoring of branches; branching is just resampling the same prefix twice at temperature 0.8, and `enable_prefix_caching=True` is what makes resubmitting a 4,000-token prefix nearly free, because vLLM finds the prefix's KV blocks already in cache. After round two the unfinished set is cut to a random 7 before doubling, which caps the third round at 14 sequences (`max_num_seqs=14`, `max_model_len` 12,288). The stop test runs after every round, not only at 8,192 tokens, and needs at least 6 parsable answers with one at or above 70%. Five prompt variants cycle across the branches (two plain, two "most powerful math expert, always recheck", one "reverse thinking to recheck") to break some of the correlation that shared prefixes create.
+
+**Assessment.** The real source of the gain is compute reallocation: easy problems exit after one or two rounds with five or ten answers, and only problems still open at 8,192 tokens get the full 14 branches. The price is correlation: the 14 final answers descend from only 5 roots, so they are far from 14 independent votes, which is the weakness Aliev himself names. With no published validation numbers and a public score of 25, the five-point shake-up cannot be separated from luck, and he says so. As a transferable idea it is the cheapest form of adaptive compute in the field: a dozen lines around a stock `llm.generate`, no custom engine, no training.
 
 ### 20.4 Fourth place, sravn, 29/50
 
@@ -1113,11 +1405,88 @@ Public 25, private 29, with a solution he calls extremely simple. `DeepSeek-R1-D
 
 Why it worked here: the private set was a different random ordering of fifty different problems, so any policy fitted to the public ordering carried some of that fit as noise. An equal split cannot be fitted to an ordering at all. What it bought: a four-point gain from public to private, from 25 to 29, second only to third place's five among the top five.
 
+The [published notebook](https://www.kaggle.com/code/sorenravn/aimo-2-4th-place) shows how literal "extremely simple" is (public Kaggle notebook, Apache 2.0 by Kaggle default; trimmed):
+
+```python
+MAX_NUM_SEQS = 5
+MAX_MODEL_LEN = 16384
+llm = LLM(
+    llm_model_pth,
+    max_num_seqs=MAX_NUM_SEQS,
+    max_model_len=MAX_MODEL_LEN,
+    tensor_parallel_size=4,
+    gpu_memory_utilization=0.9,
+    seed=49,
+)
+...
+    sampling_params = SamplingParams(
+        temperature=1.0,              # randomness of the sampling
+        min_p=0.01,
+        skip_special_tokens=True,
+        max_tokens=max_tokens,
+    )
+...
+                {"role": "user", "content": question + "\n Reduce the answer modulo 1000 and put your final answer within \boxed{}" },
+```
+
+Five sequences, one pass, a 16,384-token ceiling, the same user message for all five, the vLLM V1 engine, no prefix caching, no early stop, no code execution, majority vote on the last `\boxed{}`. Two commenters asked whether this is the exact submitted notebook and got no reply, so treat the numbers as the published configuration rather than a verified one.
+
+**Assessment.** Five samples is the smallest vote of any gold solution, and it still worked because the setting trades count for depth: every sample gets 16K tokens, so almost none are truncated before their answer. Temperature 1.0 with a tiny min_p of 0.01 keeps the five samples diverse, which matters more when there are only five. The transferable lesson is about validation, not inference: he chose between variants by how much they produced across 50 shuffled validation problems, a measure with far less variance than a 50-problem score. The fragility is equally clear: with five votes, a problem the model solves 40% of the time is lost most of the time, so this configuration has a hard ceiling that more samples would lift, which is why the teams above him all ran more.
+
 ### 20.5 Fifth place, usernam, 29/50
 
 Public 28, private 29. Model and engine were unremarkable: casperhansen's 14B AWQ on lmdeploy, batch size 9, seqlen 13500, temperature 0.9, top_p 0.9, min_p 0.05, stopping at `</think>`, no question-level early stopping because implementing it in TurboMind looked expensive during the competition. What makes this solution valuable is the methodology. He published engine throughput comparisons across lmdeploy, SGLang and vLLM at three model sizes, and he built the O(N) to O(1) simulation harness that let him grid-search batch size, sequence length and temperature offline. He also documented 20 submissions burned on a failed reproduction, and attributes his placement largely to luck, noting a near-identical submission scored 23 on the public board.
 
 His two charts, majority-vote accuracy against the paired batch size and sequence length, and the iso-cost curve those pairs lie on, are in section 3. What the harness bought is the shipped configuration itself: batch 9 at 13,500 tokens, next to the simulated optimum, chosen offline instead of with daily submissions.
+
+The writeup's own numbers make the methodology concrete. His engine comparison, measured on the competition hardware (question time and decode throughput):
+
+| Config | lmdeploy | SGLang | vLLM 0.7.2 |
+| --- | --- | --- | --- |
+| 14B AWQ, batch 9, seqlen 13,500 | 400 s, 304 tok/s | 462 s, 263 tok/s | 511 s, 238 tok/s |
+| 32B AWQ, batch 9, seqlen 9,000 | 355 s, 228 tok/s | 374 s, 193 tok/s | 396 s, 183 tok/s |
+| 7B AWQ, batch 32, seqlen 13,500 | 403 s, 1,073 tok/s | 391 s, 1,103 tok/s | 505 s, 856 tok/s |
+
+*Source: [5th place writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/574262).*
+
+lmdeploy is 28% faster than vLLM at 14B (304 against 238 tokens per second), but not universally: at 7B with batch 32, SGLang edges it. The grid he simulated holds the question time at 410 seconds and trades batch against length: batch 5 at 20,000 tokens, 9 at 13,800, 12 at 12,200, 16 at 10,200. The [simulation notebook](https://www.kaggle.com/code/stuveee/aimo2-simulation) is the clever part, and its core is a dozen lines:
+
+```python
+for bs, seqlen in test_bs_seqlen:
+    ...
+        for _ in range(repeat):
+            for qid in all_res_v2.keys():
+                lst = [random.choice(all_res_v2[qid]) for _2 in range(bs)]
+                full_tokens = sum([a[1] if (a[0] != -1 and a[1] != -1 and a[1] < seqlen) else seqlen for a in lst])
+                answers_full = []
+                for x, l in lst:
+                    if x != -1 and l <= seqlen:
+                        answers_full.append(str(x))
+                answer = select_answer(answers_full)
+```
+
+Each stored sample is a pair `(answer, token_length)` from one 64-samples-per-question run of the model on AIME 2025. To price a configuration, draw `bs` samples per question with replacement, treat any sample longer than `seqlen` as truncated (its answer is dropped, its cost is `seqlen`), vote on the rest, and repeat 10,000 times. One GPU run therefore prices every (batch, length) pair on a CPU, which is the O(N) to O(1) change in section 3. The simulation picked (10, 13,300) or (9, 13,800); he shipped batch 9 at 13,500.
+
+The same harness priced early stopping, which he simulated but did not ship. His "radical" rule, from the [inference notebook](https://www.kaggle.com/code/stuveee/aimo-lmdeploy) (public, Apache 2.0 by Kaggle default):
+
+```python
+if len(all_extracted_answers) >= 3:
+    if question_bs <= 5:
+        if cnts[0] >= (question_bs + 1) // 2:
+            can_determine_answer = True
+    elif cnts[0] >= len(all_extracted_answers) * min(1, (0.8 - (len(all_extracted_answers) - 5) / (infer_bs - 5) * 0.3)):
+        can_determine_answer = True
+```
+
+The required share of the top answer starts at 80% when 5 answers are in and falls linearly to 50% when all `infer_bs` are in. At batch 9 that is 4 of 5, then 5 of 6, 7, 8 or 9.
+
+![Line of the required share of the top answer falling from 80 percent at 5 answers to 50 percent at 9, with the integer votes needed marked: 4 of 5, then 5 of 6, 7, 8 and 9](/imgs/blogs/aimo-progress-prize-2-published-solutions-39.webp)
+
+Simulated at batch 9, the radical rule saved about 9% of tokens and a conservative rule (stop when even all running samples could not overturn the leader) about 4.5%, with no accuracy loss for both below batch 12. He did not ship either, because implementing it in TurboMind looked expensive. The submitted configuration is preserved exactly in a [Hugging Face endpoint handler](https://huggingface.co/usernameeeeeeee/r1-distill-14b-awq-casperhansen-e2e-solution-handler) he published afterwards (`batchsize 9, seqlen 13500, temperature 0.9, top_p 0.9, min_p 0.05`, lmdeploy 0.7.2), while the latest notebook version has moved on to his own AWQ checkpoint at batch 10.
+
+What failed: AWQ group size 32 (lmdeploy did not support it), his own AWQ calibration on long LightR1 solutions (better on AIME 2025 with 8 calibration samples, not on the board), SFT (out of memory even with LoRA: 30.4 GB at sequence length 0, 37.1 GB at 10,000, out of memory at 20,000 on a 40 GB card), and the 20 submissions spent bisecting why switching vLLM's engine version or dropping the seed moved a public notebook from 23 to 26 down to 18 to 21.
+
+**Assessment.** The engine switch carries a measurable 28% throughput gain, which at a fixed clock is roughly a quarter more samples, and the simulator carries the rest by choosing batch and length without spending submissions. Both transfer directly to production: replaying logged samples to price a serving configuration is standard capacity planning, and he built it for a Kaggle notebook. The weakness is the one he names: the simulator is only as good as its 64-sample ground truth, which is AIME 2025, not the private set, and he attributes the final placement partly to luck.
 
 **Sixth place, Math of Exile, 29/50.** No writeup was published.
 
@@ -1127,6 +1496,35 @@ Public 23, private 29, from a submission built in about a week with a single pub
 
 The bandwidth picture in section 10, where the KV cache overtakes the weights as the dominant read per token, is drawn from his analysis. What it bought: int8 KV let him raise batch size at nearly no accuracy cost, and his profile-driven budget turned a one-week, one-submission entry into a six-point public-to-private gain.
 
+The decode-time profile itself was never published, but it survives in his [submission notebook](https://www.kaggle.com/code/tascj0/aimo2-submit?scriptVersionId=231101822) as a two-number linear model (public Kaggle notebook, Apache 2.0 by Kaggle default):
+
+```python
+self.base_budget = 60 * 5.5  # 5.5 minutes
+self.budget = 370  # start with N=6
+
+def get_num_samples(self):
+    estimated = (self.budget - 190) / 30
+    ret = min(15, math.floor(estimated))
+    return ret
+
+def inference(self, problem):
+    start = time.time()
+    prompt = self.format_prompt(problem)
+    repeats = self.get_num_samples()
+    responses = self.pipe([prompt] * repeats, self.gen_config)
+    duration = time.time() - start
+    budget_left = max(0, self.budget - duration)
+    self.budget = self.base_budget + budget_left
+```
+
+`(budget - 190) / 30` is the profile, inverted: a batch of samples at a 16,384-token cap costs about 190 seconds of fixed time plus about 30 seconds per extra sample, so a 370-second budget affords 6 samples and the 15-sample cap needs 640. Every question gets 330 seconds of fresh budget plus whatever the previous question left unused, never less than zero carried. The engine is `TurbomindEngineConfig(tp=4, model_format="awq", quant_policy=8)`, where `quant_policy=8` is lmdeploy's int8 KV cache; sampling is temperature 0.8, top_p 0.95.
+
+![Five questions in a row, each with a budget bar, the number of samples it buys as dots, the time actually used, and the leftover seconds carried by an arrow into the next question's budget](/imgs/blogs/aimo-progress-prize-2-published-solutions-36.webp)
+
+Note what the carry-over does and does not do. It never borrows from the future: an expensive question cannot take time from later ones, it can only fail to leave any. And an easy question, one that the engine finishes early, directly buys more samples for the next problem, which is where the variance reduction goes. His validation advice in the comments is worth copying: sample about 128 responses per question once, then repeatedly subsample N and measure `any`, `majority` and `average` correctness, because "the 7B model might perform not bad on `any`, but the 14B model have much better `majority` and `average`."
+
+**Assessment.** The int8 KV cache carries the gain: it is what lets batch size grow on 24 GB cards, and his decision to reject int4 KV matches imagination-research's measurement that KV4 hurts. The budget rule is the most transferable piece of code in this article, a linear cost model fitted once and inverted at run time, and it is the right amount of machinery for one week. The six-point shake-up from 23 to 29 on a single public submission is, as he says, mostly luck in the ranking; the method is sound but nothing here proves it is better than fifth or eighth place.
+
 ### 20.7 Eighth place, MPWARE, 28/50
 
 Public 28, private 28, solo gold, and the most reproducible solution in the field. vLLM 0.8.2 with the V1 architecture from day one, `max_num_seqs=32`, `max_model_len=24576`, `tensor_parallel_size=4`, `gpu_memory_utilization=0.90`, 5 attempts at 19,200 max output tokens each with fixed seeds, `enable_prefix_caching=True`. He quantized the model himself from a pinned commit hash with AutoAWQ 4-bit GEMM. A single prompt, authored by DeepSeek-R1 on request. His own assessment: "nothing really better than most public notebooks", and "I think the real winner is DeepSeek and vLLM. The only difficulty was to find the best model with accuracy/time trade-off." He reported 26 to 28 across his last eight submissions, with stability coming from pushing max output tokens above 19,000.
@@ -1135,11 +1533,100 @@ Public 28, private 28, solo gold, and the most reproducible solution in the fiel
 
 Why it worked here: some problems need 20,000 or more tokens, so a long cap on a few attempts beat many short attempts that would have been cut off before their answer. That same reasoning is why he dropped 32B, which fit only three attempts at a much lower cap. What it bought: the most stable score in the gold zone, public 28 and private 28.
 
+His external material is a quantized model, not code: he published the AWQ checkpoint he built himself on [Hugging Face](https://huggingface.co/MPWARE/DeepSeek-R1-Distill-Qwen-14B-AWQ-4bits-GEMM) (MIT licence), quantized with AutoAWQ from base commit `123265213609ea67934b1790bbb0203d3c50f54f`, plus a series of utility notebooks that package vLLM and FlashInfer wheels for offline install, the most-forked of which other teams' notebooks list as a kernel source. The writeup fills in two settings the summary above omits: temperature 1.0 with top_p 0.90 and min_p 0.05, and five fixed seeds, `[42, 210, 1973, 2024, 2025]`, one per attempt. Fixed seeds make each submission reproducible, which is why he can say his last eight submissions scored 26 to 28 and attribute the stability to `max_output_tokens > 19000`; he gives the range, not the eight scores.
+
+**Assessment.** The gain here comes from one decision, a long cap on few samples, and it is well-founded: the five attempts are almost never truncated, so the vote counts real answers. Fixed seeds are the underrated part. They turn a noisy pipeline into a deterministic one, so a change in score is a change in configuration and not a dice roll, which is how he could learn anything from a handful of submissions. It transfers to any team iterating against a small, noisy leaderboard.
+
 ### 20.8 Ninth place, Fast-Math-R1-14B, 28/50
 
 Public 29, private 28, and the clearest demonstration of the length trap. They diagnosed the competition's central problem as redundancy in R1-series reasoning, built a 7,900-example high-difficulty dataset selecting the shortest correct trace per problem, ran 20 epochs of SFT because gains only emerged after very long training, watched their public score fall from 25 to 23 despite local accuracy rising, then used GRPO with format, cosine and length rewards to cut average generation from 7,024 to 6,817 tokens while raising collected answers from 15.7 to 18.5 and the public board to 29. They also trained a ModernBERT difficulty predictor to scale token budgets per problem. Their work became an ICML 2025 AI for Math workshop paper.
 
 Their training curves, where the format reward and completion length both break after about step 60, are in section 7.8, and the SFT to GRPO trajectory is in section 16. What it bought: six public-leaderboard points over their SFT-only model, 23 to 29, from a model that answers more problems inside the same token budget.
+
+This is the team that published the most outside Kaggle, so it gets a longer look. Hiroshi Yoshihara, Yuichi Inoue and Taiki Yamaguchi released the [training code](https://github.com/analokmaus/kaggle-aimo2-fast-math-r1), three models on Hugging Face, a [talk deck](https://speakerdeck.com/analokmaus/towards-a-more-efficient-reasoning-llm-aimo2-solution-summary-and-introduction-to-fast-math-models) and the [workshop paper](https://arxiv.org/abs/2507.08267). Read together, they answer the question the Kaggle writeup could not: which of the two stages carries the gain.
+
+**The paper's ablation across model sizes.** Table 1 of the paper runs the same recipe on the 1.5B, 7B and 14B distilled models, pass@1 averaged over 64 samples. The 14B columns are the ones that matter for AIMO:
+
+| 14B variant | AIME 2024 | tokens | AIME 2025 | tokens |
+| --- | --- | --- | --- | --- |
+| Original R1-Distill-Qwen-14B | 63.3 | 9,590 | 46.7 | 10,602 |
+| Original + RL only | 60.9 | 7,255 | 41.8 | 8,246 |
+| + SFT (10 epochs) | 65.2 | 10,268 | **49.7** | 11,264 |
+| + SFT (10 epochs) + RL | **66.0** | **7,932** | 49.2 | 9,066 |
+
+*Source: [Yoshihara, Yamaguchi and Inoue, 2025](https://arxiv.org/abs/2507.08267), Table 1, CC BY 4.0.*
+
+Three readings, in order of importance. First, **RL alone is harmful**: GRPO straight on the original model cut tokens by about a quarter and cost 2.4 points on AIME 2024 and 4.9 on AIME 2025. The length reward will happily buy brevity with accuracy if there is no accuracy headroom to protect. Second, **SFT is where accuracy comes from**, and it comes with a length tax: plus 1.9 and plus 3.0 points, plus roughly 700 tokens. Third, **RL after SFT is a length tool, not an accuracy tool**: on AIME 2025 it actually gives back half a point (49.7 to 49.2) while removing 2,198 tokens per answer, about a fifth. On a fixed five-hour clock, a fifth fewer tokens is worth far more than half a point of pass@1, which is exactly what the public board said: 23 for the SFT model in the writeup's table (about 24 in the deck), 29 after GRPO. The 1.5B row is a warning about scale: ten epochs of SFT did not help the smallest model at all (27.8 to 26.0 on AIME 2024).
+
+**The budget curve, which is the real result.** The repository README publishes the same comparison at five generation caps, and this is the table that explains the leaderboard:
+
+![Two line charts of pass@1 against token budget for the distilled 14B and Fast-Math-R1-14B on AIME 2024 and 2025: the fine-tuned model is far ahead at 8K tokens and the curves meet at 32K](/imgs/blogs/aimo-progress-prize-2-published-solutions-34.webp)
+
+At 32K tokens the two models are tied (68.0 against 66.9 on AIME 2024, 49.6 against 49.9 on AIME 2025). At 8K, Fast-Math-R1 is 9.6 points ahead on AIME 2024 and 5.2 on AIME 2025. The deck says that inside the submission environment "token budgets were practically limited to 8k to 16k", which is the left half of the chart, where the gap is widest. So the honest summary of this solution is: it did not make the model smarter, it moved the accuracy curve to the left. The README's own phrasing, "up to 60% (on average approx. 30%) faster inference while maintaining accuracy", is the same claim.
+
+The team later applied the identical second stage to `OpenMath-Nemotron-14B` (the first-place family) and to `Qwen3-14B`. There the trade is less flattering: at 32K the fast versions lose peak accuracy (76.2 to 70.7 and 79.3 to 77.6 on AIME 2024), while at 8K they win by 11.6 and 22.3 points. The recipe trades peak accuracy for budget-limited accuracy, and whether that trade is good depends entirely on where your budget sits.
+
+**How the reward is actually implemented.** The paper describes the "cosine reward" as a similarity between embeddings of the generated and reference traces. The released code does something different and simpler, and the code is what trained the model. This is the core of `get_cosine_scaled_reward` in [`finetune/grpo_rewards.py`](https://github.com/analokmaus/kaggle-aimo2-fast-math-r1/blob/09bf8ff6c71928da3ca4cca35d0643fc68f1b5e7/finetune/grpo_rewards.py#L149-L199) (the repository has no licence file, so this is a short quotation with attribution):
+
+```python
+for content, gt in zip(extract_contents(completions), answer):
+    is_correct = check_answer(content, str(gt))
+    gen_len = len(content)
+
+    # Apply cosine scaling based on length
+    progress = gen_len / max_len
+    if clip_len:
+        progress = min(1.0, progress)
+    cosine = math.cos(progress * math.pi)
+
+    if is_correct:
+        min_value = min_value_correct
+        max_value = max_value_correct
+    else:
+        # Swap min/max for incorrect answers
+        min_value = max_value_wrong
+        max_value = min_value_wrong
+
+    reward = min_value + 0.5 * (max_value - min_value) * (1.0 + cosine)
+    rewards.append(float(reward))
+```
+
+Line by line: `gen_len = len(content)` measures length in **characters**, not tokens, so the `max_len=30000` in the stage-2 config is 30,000 characters (roughly 8,000 to 10,000 tokens of math text), not the 30,000 tokens the paper states. `progress` is that length as a fraction of the cap, clipped to 1. The cosine of `progress * pi` runs from +1 at zero length to -1 at the cap, so `0.5 * (1 + cosine)` is a smooth ramp from 1 down to 0. For a correct answer the reward slides from `max_value_correct=1.0` down to `min_value_correct=0.1`. For a wrong answer the two ends are swapped, so the reward climbs from -1.0 for an instant wrong answer to -0.1 for a wrong answer that used the whole budget. That swap is the whole idea: a model that guesses quickly and wrongly is punished hardest, which is what keeps a length objective from teaching the model to give up.
+
+The third reward is not "proportional to length" either. It is the group-relative length reward from the Kimi k1.5 report, computed inside each group of eight samples (same file, lines 98 to 134):
+
+```python
+lengths = [len(content) for content in contents]
+min_len = min(lengths)
+max_len = max(lengths)
+
+# If all responses have the same length, return zero rewards
+if max_len == min_len:
+    return [0.0] * len(completions)
+
+rewards = []
+for length, is_correct in zip(lengths, correctness):
+    lambda_val = 0.5 - (length - min_len) / (max_len - min_len)
+
+    if is_correct:
+        reward = lambda_val
+    else:
+        reward = min(0, lambda_val)
+```
+
+`lambda_val` is +0.5 for the shortest sample in the group and -0.5 for the longest, linear in between. A correct sample gets it in full, so a short correct answer is rewarded and a long correct one is penalized. A wrong sample only ever gets the negative part, `min(0, lambda_val)`, so being short and wrong earns nothing, while being long and wrong is punished. Because it is normalized inside the group, it is a pure ranking signal: it does not care whether the group's lengths are 3,000 or 30,000 characters, only which siblings were shorter.
+
+![Left: the cosine-scaled reward against length, falling from 1.0 to 0.1 for correct answers and rising from -1.0 to -0.1 for wrong ones; right: bars of the group-relative length reward for eight sampled completions of different lengths](/imgs/blogs/aimo-progress-prize-2-published-solutions-35.webp)
+
+The two rewards pull in a deliberate combination. The cosine term sets an absolute preference (shorter is better if right, longer is better if wrong), and the group term sets a relative one among siblings. Together with the binary format reward (boxed answer before `</think>`), the total reward in the deck is "format reward + cosine reward + length reward".
+
+**Configs and budgets, as released.** Stage 1: full-parameter SFT of `DeepSeek-R1-Distill-Qwen-14B` on 7,900 traces, 8 H200, per-device batch 1 with gradient accumulation 8, packing, sequence length 24,000, learning rate 1e-5 cosine, about 10 hours. Stage 2: GRPO with 8 generations, beta 0.04, completion cap 16,384, learning rate 4e-6, 8-bit paged AdamW, vLLM rollouts at temperature 1.0 and min_p 0.05, on 3,259 problem-answer pairs, about 10 hours. Inference on Kaggle: majority vote over 10 samples, with a per-problem cap between 10.5K and 13.3K tokens set by a `ModernBERT-base` regressor trained to predict how many tokens R1 needs before its answer (label: mean completion length divided by 12,800). The team never published the regressor's accuracy, so how much of the score the scheduler carries is unknown.
+
+The sources disagree on two counts, and it is worth knowing which is which. SFT length: the paper and deck say 10 epochs, the Kaggle writeup and the released config say 20 (`NUM_TRAIN_EPOCHS = 20`), and stage 2 starts from `checkpoint-350`, an intermediate save, which is consistent with "trained 20, kept the 10-epoch point". GRPO length: the paper and deck say 50 steps, "about 0.25 epoch", while the released config says `MAX_STEPS = 40`. Both are consistent with the collapse after step 60 shown in section 7.8: whichever count they used, they stopped well before it.
+
+**What the team says separated them from the top.** The deck is blunt: "The score gap between us and top teams is likely the use of TIR." They ran chain of thought only. It also records a negative result the writeup only implies: SFT on easy problems "resulted in a model that quickly produces incorrect answers for difficult questions", which is why the dataset was filtered toward long, hard traces before selecting the shortest correct one per problem.
+
+**Assessment.** The real source of this team's gain is the GRPO length shaping, not the SFT, and the paper proves it with its own ablation: SFT bought about two points of accuracy and paid for them in length, RL took the length back. On a fixed budget that is the right trade, and it is the most transferable result in the competition, because any team serving a reasoning model under a latency or cost cap is in the left half of that budget chart. It is fragile in one specific way: the reward collapses after about 60 steps, so the method requires an external evaluation and an early checkpoint, and it should not be run unattended. Compared with second place, which bought brevity with DPO on 2,000 pairs, this is cheaper to set up (no pair construction) but less stable to train; compared with first place, it does nothing about arithmetic and search, which is the gap the team itself names.
 
 **Tenth place, Blue whale, 28/50.** No writeup was published.
 
@@ -1147,17 +1634,132 @@ Their training curves, where the format reward and completion length both break 
 
 Public 29, private 28, using SC-TIR with a custom-modified vLLM that can terminate when self-consistency converges *or* diverges. His three stopping rules, on junk-answer count, on answer divergence, and on vote lead, are the most complete stopping logic published. He validated on the 100 most recent AIME problems, measuring his pipeline at 75 to 79 against the public notebook's 63 to 68 on the same set. His one-shot prompt embeds an exhaustive-search example, on the theory that a problem that is mathematically hard may still fall to brute force.
 
+His pipeline is published as two notebooks: an [inference notebook](https://www.kaggle.com/code/farsail/aimo2-inference) and a [package notebook](https://www.kaggle.com/code/farsail/pip-install-aimo2-custom-vllm) that overwrites vLLM's `llm.py` and `llm_engine.py` with his own engine loop. The model is prompted to answer with Python only; each finished response's code runs in a subprocess (5-second default timeout), the last printed number mod 1000 is the answer, `\boxed{}` is the fallback, and -1 marks failure. The early stop lives inside the engine's step loop (public notebook, Apache 2.0 by Kaggle default, as is vLLM; prints removed and some lines joined):
+
+```python
+while self.llm_engine.has_unfinished_requests():
+    step_outputs = self.llm_engine.step()
+    if time.time() - self.start_time > (4 * 60 + 57) * 60:
+        self.llm_engine.abort_all_requests(); continue
+    if not check_too_many_invalid_1 and len(outputs_answers) >= 5:
+        check_too_many_invalid_1 = True
+        if outputs_answers.count(-1) >= 5:
+            self.llm_engine.abort_all_requests(); continue
+    ...
+    if not check_divergence and len(outputs_answers) >= 8:
+        check_divergence = True
+        ans_st = set(outputs_answers); ans_st.discard(-1)
+        if len(ans_st) >= 6:
+            self.llm_engine.abort_all_requests(); continue
+    win, reason = self._winner_decided(outputs_answers)
+    if win:
+        self.llm_engine.abort_all_requests(); continue
+    for output in step_outputs:
+        if output.finished:
+            outputs.append(output)
+            outputs_answers.append(self._get_answer(output.outputs[0].text))
+```
+
+Each `step()` advances all 16 sequences by one decode step. As sequences finish, their answers accumulate in `outputs_answers`, and three gates can abort everything that is still running. The invalid gates are one-shot (`check_too_many_invalid_1` is set the first time 5 answers are in), at 5, 8 and 12 answers. The divergence gate fires once at 8 answers if 6 or more distinct valid answers exist: the model is guessing, and more samples will not converge. The winner gate runs every step with a lead that relaxes as answers arrive: 3 votes when 4 to 7 are in, 2 at 8 to 11, 1 at 12 to 16. Settings: 16 sequences, 16,384 tokens, temperature 0.9, top_p 0.99, min_p 0.01, top_k 90.
+
+![A row of finished responses arriving one by one with their answers, the 5-answer invalid gate and 8-answer divergence gate marked, and the winner gate firing at the sixth answer when 336 leads by three votes, aborting ten running requests](/imgs/blogs/aimo-progress-prize-2-published-solutions-37.webp)
+
+**Assessment.** Stopping on divergence is the idea no other team published, and it is the right one for a five-hour clock: a problem that has produced six different answers out of eight is a problem the model cannot solve, and every further token spent on it is stolen from a solvable one. His measured validation, 75 to 79 against 63 to 68 for the public notebook on 100 recent AIME problems, is the best evidence any mid-table team published that a pipeline change was real, because 100 problems averaged over runs has far less noise than 50. Patching vLLM's engine is fragile across versions, and code-only answers depend on the model writing correct code, which is exactly what NemoSkills trained for and he could only prompt for.
+
 ### 20.10 Eighteenth place, ippeiogawa, 27/50
 
 Public 28, private 27, built around a three-stage code pipeline. Generate truncated initial reasoning at 2,000 to 4,000 tokens, then re-prompt with that output plus an instruction and a prefilled `</think>` tag to force code out, then if the code throws, re-prompt with the traceback to fix it. Sixteen samples split 4 for code and 12 for boxed answers, driven through vLLM's `LLMEngine` directly so results stream as each sample finishes. Chunked reasoning generates 2,000 tokens at a time, combines three or four outputs, and re-prompts with "Please think again from combined previous thought." Early stopping at 3 identical answers.
+
+The only public artefact is a [demo notebook](https://www.kaggle.com/code/ippeiogawa/generate-code-from-deepseekr1) on the reference set, which runs the 7B model rather than the submitted 14B, so it shows the mechanism rather than the submission. The execute-or-repair branch (public Kaggle notebook, Apache 2.0 by Kaggle default; logging removed):
+
+```python
+if python_code_list:
+    python_code = process_python_code(python_code_list[-1])
+    try:
+        success, output = PythonREPL()(python_code)
+        if success:
+            matches = re.findall(r'-?\d*\.?\d+', output)
+            if matches:
+                engine_code_answer = round(float(matches[-1]))%1000
+                if len(matches)==1:
+                    all_extracted_answers.append(engine_code_answer)
+    except Exception as e:
+        output = str(e)
+    if len(matches)!=1:
+        user_content = f'You are specialized in correcting python code. To solve this question:\n{question}\n'
+        user_content += f'Please correct python code below and put in ```python\n{{corrected code here}}```.'
+        user_content += f' Output must be a single integer.\n'
+        user_content += f'```python\n{python_code}\n```'
+        user_content += f"\n```output\n{output}```"
+```
+
+An answer from code counts only if the program printed exactly one number. Anything else, a crash, no output, or several numbers, becomes a repair prompt that carries the question, the code and its output or traceback back to the model. The REPL timeout is 8 seconds, raised to at least 20 when the code calls `sympy.solve`. The forced-code trick is in the prompt: the assistant turn is prefilled after `</think>` with either "Here's a structured approach to solve the problem: ### Approach" (better code, he reports) or an opening Python fence (faster code).
+
+**Assessment.** Prefilling the assistant turn is the cheapest way anyone found to make an R1-distilled model emit code, and it sidesteps the instruction-following problem NemoSkills hit (section 6.1) without any training. The repair loop is sound engineering but expensive: every repair is another generation call on a clock that is already the binding constraint. No validation numbers or ablations were published, so how much the repair loop carries, against the 12 boxed-answer samples, is unknown.
 
 ### 20.11 Twentieth place, arek-paterek, 27/50
 
 The strategic outlier. A 32B AWQ model instead of 14B, and an explicit decision to stop trying to generate enough tokens to reach a boxed answer. Instead, force code generation at 5K to 6K tokens and produce up to 108 Python programs plus at most 9 boxed answers per task, ending around 7K tokens. Answers are combined by a weighted algorithm rather than majority vote, discounting code answers that share long common prefixes, rewarding agreement between a boxed answer and a code answer, and penalizing short code and small answer values. Temperature falls from 0.7 to 0.2 with code at 0.15, code runs asynchronously with a 12-second timeout while generation continues, and prompts are structured so all unfinished paths end at the same token depth to maximize prefix-cache reuse.
 
+Both selected submissions are public versions of one [notebook](https://www.kaggle.com/code/arkadiuszpaterek/aimo-2-new-solution-10?scriptVersionId=230095668): version 118 (private 27, public 26) and version 137 (private 25, public 25). The weighting that replaces the vote is a set of hand-set constants, and they are worth reading because they encode his priors about how this model fails. From the latest version (public Kaggle notebook, Apache 2.0 by Kaggle default; condensed):
+
+```python
+shrink = 1
+if 'cnt_same_parent' in D_answer:
+    cnt = D_answer['cnt_same_parent']
+    a = D_conf['shrink_same_prefix_code']
+    shrink *= (1-a)/cnt + a
+...
+if D_answer['code_length'] < th_len_code_ge1:
+    shrink *= shrink_ge1
+elif D_answer['code_length'] < th_len_code_ge2:
+    l1 = D_answer['code_length'] - th_len_code_ge1
+    l2 = th_len_code_ge2 - D_answer['code_length']
+    l3 = th_len_code_ge2 - th_len_code_ge1
+    shrink *= l2/l3 * shrink_ge1 + l1/l3 * shrink_ge2
+...
+DL_code_prompts[answer].append((i_prompt,D_mul_prompt_code[i_prompt]*shrink))
+...
+D_score[answer] = D_score_penalty[answer] * (D_score_boxed[answer] + D_score_code[answer] + D_score_bonus[answer] + D_score_bonus2[answer])
+```
+
+The first block is a correlation discount. If `cnt` programs share the same parent reasoning, each gets weight `(1 - a)/cnt + a` with `a = 0.65` for code, so three siblings count about 0.77 each instead of 1: they are not three independent pieces of evidence, but not one either. The second block is a short-code penalty: under 100 characters a program's vote is multiplied by 0.05, rising linearly to 0.5 at 250 and to 1 at 350, because a five-line program for an olympiad problem is usually a guess with `print`. The last line combines boxed votes, code votes and two agreement bonuses (a boxed answer matching a code answer from a different prompt group), all multiplied by a penalty on the answer's value: 0 gets 0.03, 1 gets 0.08, 10 gets 0.7, 50 and above approach 1.
+
+![Two curves of hand-set multipliers: the answer-value penalty rising from 0.03 at 0 to 1.0 at 100, and the code-length penalty rising from 0.05 below 100 characters to 1.0 at 350](/imgs/blogs/aimo-progress-prize-2-published-solutions-38.webp)
+
+**Assessment.** The idea that carries the gain is generating many cheap code samples from shared prefixes instead of a few long reasoning traces; the weighting is how he made that many correlated samples usable. Every constant is hand-set and none has a published ablation, so they are as likely to be fitted to the public board as to the problems, and his two finalists, versions of the same notebook, finished two points apart. The value prior is defensible on this answer format (imagination-research applies a milder version), but it would actively hurt on a problem whose answer is 0 or 1. Compared with the 14B teams, the 32B model's better code did not buy a better rank, which says the field's bottleneck was samples per second, not per-sample quality.
+
 ### 20.12 Twenty-second place, JK Piece, 27/50
 
-Logits distillation from `QwQ-32B-AWQ` into the 14B student, holding teacher-for-generation, teacher-for-logits and student in memory simultaneously and minimizing KL divergence over 5,274 problems. He rates linear weight ensembling across nine checkpoints as the standout component, and reports that mergekit's slerp and sce on the same checkpoints dropped him to 20. Evaluated at 43/60 on AIME 2024 and 2025 and 7/10 on the reference set. He used vLLM's engine interface to cancel requests once any answer reached 33% frequency across 12 sequences. His listed failures: SFT with the 7B model, GRPO with the 7B model, and the mergekit methods.
+Logits distillation from `QwQ-32B-AWQ` into the 14B student, holding teacher-for-generation, teacher-for-logits and student in memory simultaneously and minimizing KL divergence over 5,274 problems. He rates linear weight ensembling across nine checkpoints as the standout component, and reports that mergekit's slerp and sce on the same checkpoints dropped him to 20. He reports 43/60 on AIME 2024 and 2025 and 7/10 on the reference set, but all three sets were in his 5,274-problem training data, so these are not held-out scores. He used vLLM's engine interface to cancel requests once any answer reached 33% frequency across 12 sequences, with a 550-second cap per problem. His listed failures: SFT with the 7B model, GRPO with the 7B model (a learning rate of 1e-5 produced a poor 7B model), and the mergekit methods. The writeup's title says 21st; the leaderboard says 22nd.
+
+There is no repository (he promised to share code in the comments; no link followed), but the [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/jk-piece-21st-place-solution) pastes the core of the training step (no licence stated; short quotation):
+
+```python
+MAX_SEQ_LEN = 4096 # maximum sequence length in teacher text generation
+
+sampling_params = SamplingParams(max_tokens=MAX_SEQ_LEN, temperature=0.7, skip_special_tokens=False)
+
+generated_text = teacher_model.generate(
+            prompts=teacher_prompt,
+            sampling_params=sampling_params
+        )
+
+teacher_logits = teacher_logits_model(input_ids=teacher_input_ids, attention_mask=teacher_attention_mask).logits
+
+student_logits = model(input_ids=student_input_ids, attention_mask=student_attention_mask).logits
+
+student_log_logits = torch.nn.functional.log_softmax(student_logits, dim=-1).to('cuda')
+teacher_log_logits = torch.nn.functional.log_softmax(teacher_logits, dim=-1).to('cuda')
+
+loss = torch.nn.functional.kl_div(student_log_logits, teacher_log_logits, log_target=True, reduction='batchmean')
+```
+
+The teacher samples a solution of at most 4,096 tokens at temperature 0.7, so the student is trained on the first 4,096 tokens of QwQ's reasoning, not on complete long traces. The teacher is then run a second time, as a plain Hugging Face model, to get logits over its own text, and the student gets logits over the same text. With `log_target=True`, `kl_div(student, teacher)` computes KL(teacher ‖ student), the forward KL: the student is pushed to put probability wherever the teacher does, across the whole vocabulary at every position. That only works because QwQ and the R1-distilled Qwen share the Qwen2.5 tokenizer family, so position *i* means the same token in both. Training: one epoch, batch 2, learning rate 1e-6, a checkpoint every 20 steps.
+
+The one ablation he reported is the most useful number in the writeup. Asked in the comments, he said the last checkpoint alone "scored 22", against 28 public for the average (`0.1` on eight checkpoints from step 20 to step 2,300, `0.2` on the last), and mergekit's slerp and sce on the same checkpoints scored 20. A second submission of the averaged model with `top_k=20` scored 25. He also notes that he "was not able to achieve 28 before training" with his evaluation settings.
+
+**Assessment.** The checkpoint average, not the distillation, carries the measured gain: plus six public points over the last checkpoint, from one submission each, so inside the noise band of section 2 but in the same direction as NemoSkills' and "So we cooked a model"'s merges. The distillation itself is unmeasured: the only accuracy numbers are on training problems, and the 4,096-token teacher cap means the student learned from truncated reasoning. As a technique, online logit distillation between same-tokenizer models is sound and cheap in data, but holding three models in memory at once is the expensive part (he did not report the hardware), and without a held-out evaluation nobody, including the author, can say what it added.
 
 ### 20.13 The other four writeups, grouped by approach
 
@@ -1228,42 +1830,60 @@ The next round, Progress Prize 3, is already running with a larger fund, since t
 
 ## References
 
-Every claim, number and figure in this article comes from the following primary sources. All sixteen published write-ups are linked here, and the figures reproduced above are the work of their respective authors, credited in each caption.
+Ranks and private scores are the final private leaderboard as Kaggle's API returns it; every other number comes from the team's own writeup, repository, notebook or paper linked where it is used.
 
 **Competition**
 
-- [AI Mathematical Olympiad: Progress Prize 2](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2), hosted by AIMO and XTX Markets on Kaggle
+- [AI Mathematical Olympiad: Progress Prize 2](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2)
 - [Final leaderboard](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/leaderboard)
 
-**Writeups by rank**
+**Top-team writeups**
 
-- 1st, NemoSkills (NVIDIA): [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/nemoskills-1st-place-solution-nemoskills)
-- 2nd, imagination-research: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/572948)
-- 3rd, Aliev: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573314)
-- 4th, sravn: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573671)
-- 5th, usernam: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/574262)
-- 7th, tascj: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/572760)
-- 8th, MPWARE: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/571356)
-- 9th, Fast-Math-R1: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/571252)
-- 11th, farsail: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573086)
-- 18th, ippeiogawa: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573071)
-- 20th, arek-paterek: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/arek-paterek-20th-place-solution-generate-lots-of-)
-- 22nd, JK Piece: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/jk-piece-21st-place-solution)
-- 133rd, Optimistix: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/optimistix-a-bronze-for-prompt-engineering-public-)
-- 50th, Chan Kha Vu and team (So we cooked a model): [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/so-we-cooked-a-model)
-- 142nd, C R Suthikshn Kumar: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/c-r-suthikshn-kumar-aimo-2-bronze-medal-solution)
-- 118th (public score 28), Daniel Phalen: [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/daniel-phalen-public-28-more-distillation-and-thin)
+| Rank | Team | Writeup | Code | Paper / site |
+| --- | --- | --- | --- | --- |
+| 1st | NemoSkills (NVIDIA) | [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/nemoskills-1st-place-solution-nemoskills) | [NeMo-Skills](https://github.com/NVIDIA/NeMo-Skills) · [notebook](https://www.kaggle.com/code/darraghdog/nemoskills-qwen2-5-14b-instruct-mix48-redrafter) | paper (see Papers) · [model](https://huggingface.co/nvidia/OpenMath-Nemotron-14B-Kaggle) · [dataset](https://huggingface.co/datasets/nvidia/OpenMathReasoning) |
+| 2nd | imagination-research | [discussion](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/572948) | [aimo2](https://github.com/imagination-research/aimo2) · [notebook](https://www.kaggle.com/code/youyc22/imagination-research-original-submission) | [model](https://huggingface.co/imagination-research/deepseek-14b-sft-dpo2) · [data](https://huggingface.co/datasets/imagination-research/aimo2-datasets) |
+| 3rd | Aliev | [discussion](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573314) | [cleaned notebook](https://www.kaggle.com/code/mavicbf/3rd-place-solution-aliev) · [original notebook](https://www.kaggle.com/code/mavicbf/notebook939675eb41) | none |
+| 4th | sravn | [discussion](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573671) | [notebook](https://www.kaggle.com/code/sorenravn/aimo-2-4th-place) | none |
+| 5th | usernam | [discussion](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/574262) | [inference](https://www.kaggle.com/code/stuveee/aimo-lmdeploy) · [simulation](https://www.kaggle.com/code/stuveee/aimo2-simulation) | [endpoint handler](https://huggingface.co/usernameeeeeeee/r1-distill-14b-awq-casperhansen-e2e-solution-handler) |
+| 6th | Math of Exile | no writeup | none | none |
+| 7th | tascj | [discussion](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/572760) | [notebook](https://www.kaggle.com/code/tascj0/aimo2-submit?scriptVersionId=231101822) | none |
+| 8th | MPWARE | [discussion](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/571356) | none | [AWQ model](https://huggingface.co/MPWARE/DeepSeek-R1-Distill-Qwen-14B-AWQ-4bits-GEMM) |
+| 9th | Fast-Math-R1 | [discussion](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/571252) | [repo](https://github.com/analokmaus/kaggle-aimo2-fast-math-r1) | paper (see Papers) · [talk](https://speakerdeck.com/analokmaus/towards-a-more-efficient-reasoning-llm-aimo2-solution-summary-and-introduction-to-fast-math-models) |
+| 10th | Blue whale | no writeup | none | none |
+| 11th | farsail | [discussion](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573086) | [inference](https://www.kaggle.com/code/farsail/aimo2-inference) · [patched vLLM](https://www.kaggle.com/code/farsail/pip-install-aimo2-custom-vllm) | none |
+| 18th | ippeiogawa | [discussion](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/discussion/573071) | [demo notebook](https://www.kaggle.com/code/ippeiogawa/generate-code-from-deepseekr1) | none |
+| 20th | arek-paterek | [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/arek-paterek-20th-place-solution-generate-lots-of-) | [notebook](https://www.kaggle.com/code/arkadiuszpaterek/aimo-2-new-solution-10?scriptVersionId=230095668) | none |
+| 22nd | JK Piece | [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/jk-piece-21st-place-solution) | none | none |
+| 50th | So we cooked a model | [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/so-we-cooked-a-model) | [veRL fork](https://github.com/hav4ik/verl/tree/dapo-lora) · [evals](https://www.kaggle.com/code/chankhavu/aime25-aimo2-evals) | [blog](https://hav4ik.github.io/improving-deepseek-r1/) · [model](https://huggingface.co/bogoconic1/aimo2-final-merged-model-14b) |
+| 118th | Daniel Phalen | [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/daniel-phalen-public-28-more-distillation-and-thin) | none | none |
+| 133rd | Optimistix | [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/optimistix-a-bronze-for-prompt-engineering-public-) | none | none |
+| 142nd | C R Suthikshn Kumar | [writeup](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-2/writeups/c-r-suthikshn-kumar-aimo-2-bronze-medal-solution) | none | none |
 
-**Code**
+**Code and earlier work**
 
-- [imagination-research/aimo2](https://github.com/imagination-research/aimo2), 2nd place code
-- [analokmaus/kaggle-aimo2-fast-math-r1](https://github.com/analokmaus/kaggle-aimo2-fast-math-r1), 9th place code
-- [NeMo-Skills reproduction guide](https://nvidia.github.io/NeMo-Skills/openmathreasoning1/), 1st place pipeline
+- [NeMo-Skills code-execution loop (pinned)](https://github.com/NVIDIA/NeMo-Skills/blob/24850658ad7da3e841d5599fe7e288e4618a681a/nemo_skills/inference/server/code_execution_model.py)
+- [NeMo-Skills sandbox server (pinned)](https://github.com/NVIDIA/NeMo-Skills/blob/24850658ad7da3e841d5599fe7e288e4618a681a/nemo_skills/code_execution/local_sandbox/local_sandbox_server.py)
+- [NeMo-Skills AIMO inference demo](https://github.com/NVIDIA/NeMo-Skills/blob/main/docs/tutorials/notebooks/demo_aimo_inference.ipynb)
+- [imagination-research inference script](https://github.com/imagination-research/aimo2/blob/master/imagination_aimo2/local_eval_kaggle.py)
+- [imagination-research DPO pair filter](https://github.com/imagination-research/aimo2/blob/master/scripts/run_filter.sh)
+- [imagination-research DPO training script](https://github.com/imagination-research/aimo2/blob/master/scripts/run_dpo.sh)
+- [Fast-Math-R1 GRPO rewards](https://github.com/analokmaus/kaggle-aimo2-fast-math-r1/blob/09bf8ff6c71928da3ca4cca35d0643fc68f1b5e7/finetune/grpo_rewards.py#L149-L199)
+- [So we cooked a model, DAPO LoRA run script](https://github.com/hav4ik/verl/blob/24dbfeeacdcbf3e565f7a3e29cb53b9b670c25a6/recipe/dapo-14b/runpod_14b_lora_exp05_8xH200_16k_newprompt.sh)
 
-**Papers and other sources**
+**Papers**
 
-- Moshkov et al., [AIMO-2 Winning Solution: Building State-of-the-Art Mathematical Reasoning Models with OpenMathReasoning dataset](https://arxiv.org/abs/2504.16891)
-- [nvidia/OpenMathReasoning](https://huggingface.co/datasets/nvidia/OpenMathReasoning), the 5.5M-solution dataset
-- [nvidia/OpenMath-Nemotron-14B-Kaggle](https://huggingface.co/nvidia/OpenMath-Nemotron-14B-Kaggle), the submitted model
-- [A Practical Two-Stage Recipe for Mathematical LLMs](https://arxiv.org/abs/2507.08267), the 9th place team's ICML 2025 AI for Math workshop paper
-- [Dr. GRPO](https://arxiv.org/abs/2503.20783), on removing the length bias in GRPO normalization
+- [AIMO-2 Winning Solution (Moshkov et al., 2025)](https://arxiv.org/abs/2504.16891)
+- [A Practical Two-Stage Recipe for Mathematical LLMs (Yoshihara, Yamaguchi and Inoue, 2025)](https://arxiv.org/abs/2507.08267)
+- [Understanding R1-Zero-Like Training (Liu et al., 2025)](https://arxiv.org/abs/2503.20783)
+
+**Related posts on this blog**
+
+- [LLM quantization I](/blog/machine-learning/edge-ai/llm-quantization-weight-only-gptq-awq)
+- [KV-cache quantization](/blog/machine-learning/inference-engineering/kv-cache-quantization-fp8-int8-and-the-accuracy-cliff)
+- [vLLM deep dive](/blog/machine-learning/inference-frameworks/vllm-deep-dive)
+- [SGLang](/blog/machine-learning/inference-frameworks/sglang-inference)
+- [Continuous batching and PagedAttention](/blog/machine-learning/model-serving/continuous-batching-and-pagedattention)
+- [Speculative Decoding](/blog/machine-learning/speculative-decoding/speculative-decoding-core-idea-draft-and-verify)
+- [Sampling numerics](/blog/machine-learning/inference-engineering/sampling-numerics-determinism-and-batch-invariance)
+- [Compute-optimal test-time scaling](/blog/machine-learning/scaling-laws/test-time-compute-scaling)
