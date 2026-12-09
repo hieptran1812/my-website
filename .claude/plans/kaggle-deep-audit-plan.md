@@ -1,0 +1,14 @@
+# Deep audit of all Learn-from-Kaggle competition posts (2026-12-09)
+
+Brief: `.claude/plans/kaggle-deep-audit-brief.md` (builds on `kaggle-deepen-brief.md`). One agent per post, waves of ~12, ideally one fresh session per wave. Commit each wave with explicit paths after R2 sync + curl check.
+
+Status: Wave A dispatched 2026-12-09.
+
+| Wave | Posts (slug without .md) |
+| --- | --- |
+| A (LLM, ARC first) | kaggle-arc-agi-2-2026-solutions, kaggle-arc-agi-3-2026-solutions, kaggle-arc-prize-2024-solutions, kaggle-arc-prize-2025-solutions, kaggle-aimo-progress-prize-1-solutions, aimo-progress-prize-2-published-solutions, kaggle-aimo-progress-prize-3-solutions, kaggle-konwinski-prize-solutions, kaggle-neurogolf-2026-solutions, kaggle-google-code-golf-2025-solutions, kaggle-nvidia-nemotron-reasoning-challenge-solutions, kaggle-lmsys-chatbot-arena-solutions |
+| B (LLM rest) | kaggle-detect-ai-generated-text-solutions, kaggle-eedi-mining-misconceptions-solutions, kaggle-jigsaw-agile-community-rules-solutions, kaggle-llm-science-exam-solutions, kaggle-llm-20-questions-solutions, kaggle-map-student-math-misunderstandings-solutions, kaggle-measuring-agi-cognitive-abilities-winners, kaggle-openai-to-z-challenge-winners, kaggle-gpt-oss-red-teaming-challenge-findings, kaggle-santa-2024-perplexity-puzzle-solutions, kaggle-bigquery-ai-hackathon-winners, kaggle-gemma-gemini-early-hackathons-winners, kaggle-gemma-impact-hackathons-winners |
+| C (game agents) | kaggle-connectx-solutions, kaggle-efficient-chess-ai-solutions, kaggle-google-research-football-solutions, kaggle-halite-iv-solutions, kaggle-kaggriculture-solutions, kaggle-kore-2022-solutions, kaggle-lux-ai-season-1-solutions, kaggle-maze-crawler-solutions, kaggle-orbit-wars-solutions, kaggle-rock-paper-scissors-solutions, kaggle-santa-2020-candy-cane-solutions |
+| D (audio 1) | kaggle-birdclef-2021-solutions … 2026 (6), kaggle-cornell-birdcall-identification-solutions, kaggle-rainforest-connection-species-detection-solutions, kaggle-freesound-audio-tagging-2018-solutions, kaggle-freesound-audio-tagging-2019-solutions, kaggle-2013-whale-and-bird-challenges-solutions, kaggle-g2net-gravitational-wave-solutions |
+| E (audio 2, Santa, ARC overview) | kaggle-bengali-speech-recognition-solutions, kaggle-brain-to-text-25-solutions, kaggle-tensorflow-speech-commands-solutions, kaggle-text-normalization-challenge-solutions, kaggle-santa-2021-merry-movie-montage-solutions, kaggle-santa-2023-polytope-permutation-puzzle-solutions, kaggle-santa-2025-christmas-tree-packing-solutions, kaggle-arc-prize-2026-solutions (sync with the two track posts) |
+| F (external sweep only; deepened 6c0fb75f) | deep-past, prompt-recovery, llms-you-cant-please, drawing, wsdm, tunix, pii, make-data-count, pokemon-tcg, lux S2, lux S3, hungry-geese |
