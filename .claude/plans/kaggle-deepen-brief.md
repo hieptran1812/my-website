@@ -66,3 +66,7 @@ You DEEPEN ONE already-published post. You do not rewrite it from scratch: keep 
 ## Final reply, ONE line only
 
 `<slug> | words=N (was W) | figs=S (+K new) | winner=N words | top10 subsections>=250w: X/Y | refs tidy: yes | gates: PASS | notes` or `BLOCKED: <reason>`. Summarise children; never paste their raw returns.
+
+## Lesson from the first pass (2026-12-09)
+
+12 agents shared one scratchpad and a same-named temp file spliced one post's section into another. Keep every temp file in a scratchpad subfolder named after your slug, and before finishing grep your post for other competitions' names.
