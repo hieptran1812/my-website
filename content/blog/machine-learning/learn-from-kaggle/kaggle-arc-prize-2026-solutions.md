@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 45
+readTime: 80
 ---
 
 > **TL;DR.** ARC Prize 2026 ran three Kaggle competitions: ARC-AGI-2 (the 2025 grid puzzles again, four L4 GPUs, 12 hours), ARC-AGI-3 (turn-based games with no instructions, one RTX PRO 6000, 9 hours) and a paper track. The winning ARC-AGI-2 score went from 24.03% in 2025 to **91.25%** (Yi-Chia Chen @ Fields Model), and four teams crossed the 85% Grand Prize line. Tufa Labs won ARC-AGI-3 with **72.56%**; the 100% prize stayed unclaimed. Nearly every top team ran one open model, Qwen3.8-Flash-Next, as a Python coding agent. **Decisive lever: model fit plus test-time compute.** Winners cut a huge mixture-of-experts model until it fit, then served it fast enough to spend more tokens per task. **The one lesson:** once a strong general model exists, the contest becomes tokens per hour, and the harness should get out of its way.
@@ -171,11 +171,11 @@ ARC-AGI-3 (4,923 teams):
 
 ### Rank 2: Tufa Labs (90.00)
 
-![Tufa Labs' ARC-AGI-2 ablations: text-only input cost 6.2 points and halving context cost 4.7, while file tools, the check function and the audit turn were within noise](/imgs/blogs/kaggle-arc-prize-2026-solutions-6.webp)
+![Tufa Labs' ARC-AGI-2 ablations: text-only input cost 6.2 points and pruning old reasoning rounds from the context cost 4.7, while file tools, the check function and the audit turn were within noise](/imgs/blogs/kaggle-arc-prize-2026-solutions-6.webp)
 
 Tufa's title is the thesis of the year: "General approaches now beat domain-specific tricks." Their duck harness is a Python REPL holding `train_in`, `train_out` and `test_in`, grids also as images, file tools, an optional `check(fn)` and an audit turn. Each pass returns up to two grids; up to ten fresh passes run per task as time allows, and grids are ranked by how many passes returned them. The model is untrained Flash-Next (NVFP4, 307 experts) at about 900 tok/s.
 
-The method is the lesson: randomized sweeps that simulated full 12-hour runs on B200s, analysed with regression. Most features turned out to be noise; what mattered was what the model sees (text only: -6.2) and keeping its reasoning (halving context: -4.7). RL, the bulk of their effort, gave nothing on Flash-Next.
+The method is the lesson: randomized sweeps that simulated full 12-hour runs on B200s, analysed with regression. Most features turned out to be noise; what mattered was what the model sees (text only: -6.2) and keeping its reasoning (pruning old reasoning rounds from the context: -4.7). RL, the bulk of their effort, gave nothing on Flash-Next.
 
 ### Rank 3: I have an overfitting problem (87.22)
 
@@ -277,7 +277,7 @@ Van-Phuc Huynh & Tran M Tien, mtg, All your GPU are belong to us and artificiala
 
 **ARC-AGI-2, Flash-Next coding agents.** Enes Kulak (22, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/twenty-days-no-training)) built an untrained agent in twenty days, growing KV cache 24 times. artificialagencylab.com (28, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-3-solutions-transfer-to-arc-2)) moved its ARC-AGI-3 scheduler over and found independent tries beat verification. ANKIT VIKAL (40, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/49th-place-writeup-engineering-qwen-fn-for-max-t)) reached 760 tok/s with 320 experts and a no-preemption scheduler. Laureano Arcanio (46, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/61-25-without-training-a-model-48-repl-agents-on)) used 3-bit quantisation to grow KV from 300k to 2.3M tokens for 48 agents. Flying Pandas (49, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/independent-sessions-arc-agi-2-4xl4)) found in-session refinement never helped but independent sessions did. KaggleARC (63, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/60th-place-public-lb-solution)) forced a submit at 22.5k tokens. ARC Mutants (70, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-mutants-programs-explicit-and-implicit-a-pr)) kept 192 experts and repaired pruning damage with RL.
 
-**ARC-AGI-2, trained models.** Lashen Learning (25, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-is-an-experience-problem-where-do-you-get)) fine-tuned Qwen3.5 4B and 9B on 17,470 generated tasks, no tools, 76.1 semi-private. Ichnia (30, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/80-97-with-a-27b-model-sft-rl-rsft-and-state-p)) post-trained a 27B with SFT, RL and RSFT: 80.97 public, 72.22 private. Mithil Vakde (104, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/looped-mdlarc-autoregressive-transformer-trained)) trained a looped transformer from scratch, no LLM. Richard Freinschlag (168, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/best-solution-trained-from-scratch)) trained an 80M masked recurrent reasoning model, 39.17 semi-private.
+**ARC-AGI-2, trained models.** Lashen Learning (25, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-is-an-experience-problem-where-do-you-get)) fine-tuned Qwen3.5 4B and 9B on 17,470 generated tasks, no tools, 74.58 private (76.1 public). Ichnia (30, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/80-97-with-a-27b-model-sft-rl-rsft-and-state-p)) post-trained a 27B with SFT, RL and RSFT: 80.97 public, 72.22 private. Mithil Vakde (104, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/looped-mdlarc-autoregressive-transformer-trained)) trained a looped transformer from scratch, no LLM. Richard Freinschlag (168, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/best-solution-trained-from-scratch)) trained an 80M masked recurrent reasoning model, 39.17 semi-private.
 
 **ARC-AGI-2, NVARC lineage.** Null Hypothesis Enthusiasts (135, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/missing-or-misranked)) found nine in ten missed outputs were never generated, not misranked. yu_kuo14 (144, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/half-cost-nvarc-ttt-qwen3-8-27b-verified-program)) capped TTT at 6.5 hours and gave the rest to verified 27B programs (30.21 versus 22.88). Chih-Kai Wang (152, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/152-silver-medal-solution-v13-progsynth-hybrid)) sent unsure tasks to 27B program synthesis. Дворкин Евгений (476, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/275th-place-public-lb-solution)) replaced attempt 2 with hand-written symbolic experts. loxigicck (892, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/when-more-is-less-in-neuro-symbolic-test-time-reas)) fused TTT with program induction and sped TTT 2.49 times. Viswa262003 (935, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-2-ttt-rslora-solution)) ran per-puzzle RSLoRA at rank 256. InSociEUP (1327, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/what-one-submission-a-day-can-learn-ablating-an-n)) ablated NVARC over 25 public reads. Adil Shamim (1788, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/the-refinement-engine-for-arc-agi-2)) added a symbolic gap-filler to per-task LoRA. Oscar Ariza (1799, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/where-test-time-training-stops-time-aware-nvarc-o)) saw the right answer generated for only 13 of 24 tasks. GoalsAchieved (2076, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc2-candidate-coverage-two-pool-ttt-and-negativ)) found two-pool TTT won locally and lost publicly.
 
@@ -287,7 +287,33 @@ Van-Phuc Huynh & Tran M Tien, mtg, All your GPU are belong to us and artificiala
 
 ## 10. The paper track: 706 writeups, 11 awards
 
-The scored tracks reward a number. The paper track rewards an explanation, and in 2026 it drew 708 submissions by ARC Prize's count, up from 90 a year earlier. I read every award-winning paper and honourable mention in full, and the opening of all the others. This section covers the rules, the eleven recognised papers one by one, and the rest grouped by what they tried.
+The scored tracks reward a number. The paper track rewards an explanation, and in 2026 it drew 708 submissions by ARC Prize's count, up from 90 a year earlier. For each of the eleven papers ARC Prize recognised I read the full paper, its Kaggle writeup and, where public, its code, and I read the opening of every other entry. This section starts with how ARC Prize announced the awards, then covers the rules, each awarded paper in depth (the problem, the method, the results and ablation tables, the code, the budget and an assessment for next year), the rest of the field grouped by approach, and a closing synthesis of where the track says ARC research is heading.
+
+### How ARC Prize announced it: the 4 December thread
+
+ARC Prize announced every 2026 winner in one 15-post [thread on X](https://x.com/arcprize/status/2128934871607214359) on 4 December 2026, which links out to the full [results and analysis post](https://arcprize.org/blog/arc-prize-2026-results-analysis) by Mike Knoop. The thread is short, but how it is put together says a lot about how the Foundation reads the paper track, so here it is post by post.
+
+| Post | What it says | What it links |
+|---|---|---|
+| 1 | "Announcing the ARC Prize 2026 Top Score & Paper Award winners"; the ARC-AGI-2 Grand Prize goes to Yi-Chia Chen @ Fields Model; "2026 the year of ... symbolic modeling" | a winners card: Chen USD 427,500, Tufa Labs USD 40,000, "Alexis Fox et al." USD 50,000 |
+| 2 to 5 | ARC-AGI-2 podium: Fields Model 91.25% (USD 427,500), Tufa Labs 90.00% (USD 77,500), I have an overfitting problem 87.22% (USD 62,500) | each team's Kaggle notebook and writeup |
+| 6 to 9 | ARC-AGI-3 podium: Tufa Labs 72.56% (USD 40,000), Fields Model 71.16% (USD 15,000), NVARC3 59.30% (USD 10,000) | notebooks and writeups |
+| 10 | Paper Awards card: PRO-LONG USD 50,000, Looped mdlARC USD 20,000, OPINE-World USD 5,000 | image only |
+| 11 | PRO-LONG, by Alexis Fox, Junlin Wang, Paul Rosu and Bhuwan Dhingra | [arXiv PDF](https://arxiv.org/pdf/2607.20064), no description |
+| 12 | Looped mdlARC: "Mithil trained a 76M-parameter model from scratch. It reuses its layers before predicting the next cell and scored 35.69% on the ARC-AGI-2 public leaderboard." | [his blog](https://mvakde.github.io/blog/looped-mdlarc/) |
+| 13 | OPINE-World: "Their agent builds a Python model of each game. When a move breaks its prediction, the agent revises the rules." | [arXiv PDF](https://arxiv.org/pdf/2607.01531) |
+| 14 | Honourable mentions, USD 2,500 each: Tufa Labs, Null Hypothesis Enthusiasts, Hazem Lashen, Yi-Chia Chen, Third Intelligence, kittyhawkarc and irideon, Daniel Franzen, Jack Cole | one paper link each, no description |
+| 15 | "Read the full ARC Prize 2026 results and analysis" | the results post |
+
+Four things stand out.
+
+**The paper track is the smallest prize and the largest field.** The papers paid USD 95,000 in total (50k + 20k + 5k + 8 × 2.5k), against USD 427,500 to one ARC-AGI-2 team, and the thread gives them four of its fifteen posts. Yet the results post counts 708 paper submissions, "up from 90 last year", nearly eight times the 2025 field. The USD 375k Outstanding Papers pool for a rubric score above 4.5 of 5 appears nowhere in the thread or the results post, so nobody cleared that bar. The judges paid for explanations, but no paper explained enough to unlock the big money.
+
+**Only the podium gets a sentence, and the sentences pick the frame.** PRO-LONG gets a name and a PDF in the thread; the results post supplies its line: "Give the model a record of what it saw and did, then let it search that history with code. This is a form of symbolic modeling where learning activity happens outside the weights and symbolic tools are used for retrieval." OPINE-World is described as a Python model revised when a move breaks it. Both are filed under the post's headline thesis, "symbolic modeling": learning that lives in artefacts the model writes and rereads (logs, code, small invented notations) rather than in its weights. Looped mdlARC, the second-prize paper, is the exception. The results post files it under a separate heading, "Looped transformers are worth watching, too", next to its guess that GPT-6.2 Astra "does more of its reasoning in latent space". So the podium covers both of the directions ARC Prize named this year, and the second prize went to the one that is not symbolic.
+
+**The eight honourable mentions get a link and nothing else**, here and in the results post. Five of the eight come from strong scored-track competitors: two podium teams (Tufa Labs, Yi-Chia Chen), a milestone winner (Franzen), and two ranked ARC-AGI-2 entries (Lashen at private rank 25, Cole at 70). The other three are measurement papers: the Idea Gap, WARC's MechEval and AlexNot's cost floor. Reading them is the only way to learn why they were chosen, which is what the subsections below are for.
+
+**The same names keep coming back.** Tufa Labs and Yi-Chia Chen appear on all three tracks. The results post says Fields Model takes roughly USD 450,000 across the top-score and paper tracks (427,500 + 15,000 + 2,500 = USD 445,000). Tufa's paper shares its title with the writeups it filed on both scored tracks, and distils them into about 1,300 words. On the scored side, the year's best engineering and the year's best explanation largely came from the same people. The three prize papers are the exception: PRO-LONG never ran on Kaggle, and Vakde's ranked entry finished 104th. Accuracy is one sixth of the rubric, and the podium shows it.
 
 ### What the track asked for and how it was judged
 
@@ -304,7 +330,7 @@ Judging used six criteria, each scored 0 to 5 and averaged with equal weight:
 | Completeness | Does it fully cover the submission? |
 | Novelty | How new is it relative to public research? |
 
-Prizes were USD 50k, 20k and 5k for the top three, ties going to the earlier entry, and rubric scores are not shared with entrants. A bonus pool of up to USD 375k was reserved for papers scoring above 4.5 of 5; neither the Kaggle page nor ARC Prize's results post names a recipient, so the bar was apparently not met. ARC Prize added eight honourable mentions at USD 2.5k each, and framed the year's papers around "symbolic modelling": learning that happens outside the weights, in code, logs or small languages.
+Prizes were USD 50k, 20k and 5k for the top three, ties going to the earlier entry, and rubric scores are not shared with entrants. A bonus pool of up to USD 375k was reserved for papers scoring above 4.5 of 5; neither the Kaggle page nor ARC Prize's results post names a recipient, so the bar was apparently not met. ARC Prize added eight honourable mentions at USD 2.5k each, and framed the whole year, frontier models, Kaggle entries and papers alike, as the "Year of Symbolic Modeling": learning that happens outside the weights, in code, logs or small languages.
 
 The rubric explains the result. Accuracy is one sixth of the score, so a paper with a weak or even failed Kaggle run could still win on Theory, Universality and Novelty. None of the three prize papers came from a scored-track top-10 team, and two of them did their main experiments on frontier models outside Kaggle.
 
@@ -312,87 +338,1077 @@ The rubric explains the result. Accuracy is one sixth of the score, so a paper w
 
 ![PRO-LONG's tool ladder: GPT-5.5 pass@1 on 25 public ARC-AGI-3 games rises from 23.1 with read-only log access to 27.2 with grep, 38.3 with Python and 41.2 with write and edit, against 24.0 for no log](/imgs/blogs/kaggle-arc-prize-2026-solutions-19.webp)
 
-**Problem.** Alexis Fox, Junlin Wang, Paul Rosu and Bhuwan Dhingra (Duke) start from the gap between what an agent has seen and what fits in its context window. Most memory systems summarise or select at write time, which the authors call a fidelity-tractability trade-off: the detail you dropped is the one that matters ten levels later.
+**Problem.** Alexis Fox, Junlin Wang, Paul Rosu and Bhuwan Dhingra (Duke) start from the gap between what an agent has seen and what fits in its context window. An ARC-AGI-3 game runs hundreds of actions over 64 by 64 boards; NetHack runs tens of thousands. Every memory harness commits to a write rule (what gets saved) and a read rule (how it gets loaded back). The authors call the resulting tension a fidelity-tractability trade-off: "Reducing what is saved at write time makes read easier, but can discard details whose relevance is evident only in hindsight." Their claim is that coding agents make a third option cheap: save everything losslessly, and make retrieval tractable by searching the record with code.
 
-**Method.** [PRO-LONG](https://arxiv.org/abs/2607.20064) refuses the trade-off. The harness appends every action, level, score, the agent's short plan and the resulting board to one `logs.txt`, and the agent reads it with grep and Python. The prompt is about 30 lines, there are no subagents, and the base agent is plain Codex or Claude Code. In one logged episode the agent wrote a `regress.py` that replays every logged action through its own coded game simulator and flags each board it mispredicts, which is Tufa's emulator idea arrived at without being asked.
+**Method.** [PRO-LONG](https://arxiv.org/abs/2607.20064) has exactly two rules. Write: the harness, not the model, appends every observation, action and outcome to one file, `logs.txt`. Read: whatever grep, regex or Python the agent chooses to run over that file. The authors name three principles (simplicity, losslessness, compatibility with coding agents), and each design choice follows from one of them.
 
-**Results.** Across GPT-5.5, Opus 4.6 and Fable 5, adding the log improved the same coding agent by 15.7 to 21.0 points, 18.0 on average: the number ARC Prize quoted. Against the strongest public harnesses it is within 2 to 4 points at 4.2 to 5.8 times fewer tokens (GPT-5.5: 41.2 pass@1 versus WorldModeler's 45.1), and ahead on Opus 4.6 (42.4). With Fable 5 at a 2,000-action budget it reached 97.4% best@2 for USD 1,750. The tool ladder above is the paper's cleanest result: a log you can only read is worth nothing, grep adds 4.1 points, Python adds 11.1 more. Persistent workspaces and note tools added little, and shrinking the accessed context barely hurt PRO-LONG while it hurt the no-log agent. It also generalised: on NetHack, cross-episode logs gave up to 2.2 times the base agent's score.
+![Anatomy of an illustrative PRO-LONG log block: a header line Action 37, Level 3, Attempt 1, Score 2, the agent's plan, the tool call ACTION6 with x and y, and the 64 by 64 post-action board as ASCII characters, followed by the grep and Python calls the agent runs over the 500-action log](/imgs/blogs/kaggle-arc-prize-2026-solutions-31.webp)
 
-**Why it won, and the link to the scored track.** ARC Prize summarised it as giving the model "a record of what it saw and did, then let it search that history with code." It scores on Universality (two benchmarks, three model families, no ARC-specific code) and Theory (the accessed-versus-accessible framing, tested by the tool ladder). It never ran on Kaggle hardware. Its lesson is the same one the scored teams found the hard way: Franzen's long-context ablation, Turducken's notes that survive trims (+8.8) and InSociEUP's memory wipe (levels 62 to 21) all say that throwing history away is the expensive mistake.
+*The log.* Each action appends a block: an 80-character separator, a header `Action <n> | Level <l> | Attempt <a> [| Plan Step i/N] | Score: <s>`, the agent's short summarised plan, the tool call (for example `ACTION6({"x": .., "y": ..})` for a click), and a `[POST-ACTION BOARD STATE]` holding the full 64 by 64 grid. The 16 colours are mapped to one ASCII character per pixel. Block 0 holds the initial board; animations appear frame by frame. Nothing is summarised, so nothing can be summarised wrongly; the attempt counter and plan step make the file greppable by episode and by intent.
+
+*The agent.* A stock coding agent in a Docker sandbox with the Python standard library only: Codex for GPT models, Claude Code for Claude models, Mini-SWE-agent for Kimi K3. The agent writes `./actions.json` with 1 to 20 actions; the host executes them, appends the blocks, and re-invokes the agent. The system prompt is about 30 lines (printed in full in App. C.2), there are no subagents, and it tells the agent to parse the log "programmatically, as reading full 64x64 board states from prompt can introduce precision errors", and to prefer batches of one or two actions while testing a hypothesis. Why so bare: the authors' March precursor ([RGB-Agent blog](https://blog.alexisfox.dev/arcagi3)) reported "diminishing (even negative) returns with additional hand-engineering, e.g., pre-built functions or memory abstraction modules".
+
+*Conditions.* PRO-LONG reads the full log. Truncated PRO-LONG sees only the last 25 action sections. The no-log baseline keeps the same coding tools and a persistent workspace, gets the current board in its prompt, and has no harness log (a variant serves the board through a read-only MCP `observe` tool).
+
+*Protocol.* 25 public ARC-AGI-3 games, 6 to 10 levels each, at most 500 actions per game and 20 per turn, high reasoning effort, scored with RHAE (per-level $S=\min((h/a)^2, 1.15)$, level-weighted), scorer v0.97 with game versions pinned. Prior harnesses' public runs were rescored under the same scorer: Arcgentica's reported 36.1 becomes 39.0. Models: GPT-5.5, Opus 4.6 and Fable 5; sizes are not stated (closed API models). NetHack runs through the BALROG harness, up to 20,000 actions per episode in batches of at most 30, and a "lifetime" is five episodes on a fixed seed with the log kept across episodes (over 24,000 cumulative actions of accessible history).
+
+**Results and ablations.** The headline is Figure 3 of the paper (left panel, bar labels as printed):
+
+| Model (agent) | Best prior harness | PRO-LONG pass@1 | PRO-LONG best@2 | No-log pass@1 |
+|---|---|---|---|---|
+| GPT-5.5 (Codex) | WorldModeler 45.1 | 41.2 | 49.8 | 24.0 |
+| Opus 4.6 (Claude Code) | Arcgentica 39.0 | 42.4 | 52.0 | 21.4 |
+| Fable 5 (Claude Code) | Schema 84.4 (best@2) | 76.1 | 82.1 | 60.4 |
+| Fable 5, 2,000 actions | Schema 99.0 (best@2, up to 3,000 actions) | 94.6 | 97.4 | n/a |
+
+Source: [paper Fig. 3 and p.7](https://arxiv.org/pdf/2607.20064). Five runs for Codex, two for Claude Code.
+
+![PRO-LONG main results on 25 public ARC-AGI-3 games at 500 actions: no-log, PRO-LONG pass@1, PRO-LONG best@2 and best prior harness for GPT-5.5 (24.0, 41.2, 49.8, 45.1), Opus 4.6 (21.4, 42.4, 52.0, 39.0) and Fable 5 (60.4, 76.1, 82.1, 84.4), with GPT-5.5 billed tokens per game of about 7M for PRO-LONG against about 41M for WorldModeler](/imgs/blogs/kaggle-arc-prize-2026-solutions-42.webp)
+
+Adding the log lifts the same coding agent by 17.2 (GPT-5.5), 21.0 (Opus 4.6) and 15.7 (Fable 5) points, 18.0 on average: the number ARC Prize quoted. Against the best public harnesses it is close rather than dominant: 3.9 points behind WorldModeler on GPT-5.5, 2.3 behind Schema on Fable 5, 3.4 ahead of Arcgentica on Opus 4.6. Note that WorldModeler's 45.1 is the rescored run at this matched 500-action budget, not the 58.12 Sergey Rodionov reports in his own writeup. The decisive axis is cost: at about 7M billed tokens per game against about 41M, PRO-LONG is 5.8 times cheaper than WorldModeler on Codex, and 4.2 times cheaper than Schema on Claude Code. The 4.2 counts only PRO-LONG's retained run, to match Schema's released retained-run costs; counting both best@2 runs, the paper's footnote 4 makes it 2.0 times. With Fable 5 at 2,000 actions it reached 94.6 pass@1 for USD 1,500 and 97.4% best@2 for USD 1,750 in total, a lower bound because several games were not rerun; Schema's retained runs cost USD 6,447 for 99.0.
+
+The tool ladder (above, [Table 2](https://arxiv.org/pdf/2607.20064), GPT-5.5 pass@1) is the paper's cleanest ablation:
+
+| Tools enabled on the log | Score (%) | Step |
+|---|---|---|
+| Read only | 23.1 | |
+| + grep / regex search | 27.2 | +4.1 |
+| + Python | 38.3 | +11.1 |
+| + write, edit | 41.2 | +2.9 |
+| No-log baseline (all tools) | 24.0 | |
+
+Read the first row carefully. Read-only PRO-LONG (23.1) roughly matches the no-log agent (24.0), but the comparison is not like for like: the read-only agent has only the read tool, while the no-log baseline keeps read, write, edit, bash and grep. So the honest claim is that log access alone matches a fully tooled agent without the log, and the gain arrives when computation is pointed at the log. Python is the single largest component, 11.1 of the 17.2 points.
+
+Workspace persistence ([Table 3](https://arxiv.org/pdf/2607.20064), pass@1 with bootstrap CI, n=5 persistent, n=2 cleared):
+
+| Workspace | PRO-LONG | No-log |
+|---|---|---|
+| Persistent | 41.2 ±3.5 | 24.0 ±2.0 |
+| Cleared every call | 40.7 ±3.6 | 19.9 ±2.1 |
+
+Clearing the workspace costs PRO-LONG 0.5 points, inside its interval, and the no-log agent 4.1. The log replaces the agent's own notes; notes are what a model without the log falls back on.
+
+Where the tool calls go ([Table 4](https://arxiv.org/pdf/2607.20064), GPT-5.5, share of calls):
+
+| Category | PRO-LONG | No-log |
+|---|---|---|
+| Programmatic analysis (python3) | 60.6% | 40.8% |
+| Log parsing (on logs.txt) | 20.3% | 0.0% |
+| Workspace management | 19.1% | 59.2% |
+| of which navigation (find, ls, pwd) | 14.6% | 29.0% |
+| of which writing (apply_patch) | 4.6% | 30.3% |
+
+Without the log the agent spends 59.2% of its calls maintaining its own workspace; with it, that falls to 19.1% and the freed calls go to analysis. The gain is also concentrated by game type. On m0r0, PRO-LONG scored 100% on all five runs against 34.2% without the log; the agent wrote transition functions and a BFS over joint block positions to find routes of 50 or more actions. On sb26 and cd82, where the current board specifies the puzzle, the gain vanishes and only the action count drops (median 157 and 213 actions for successful runs, against 174 and 271). In the authors' Fable 5 example on s5i5 level 7, the agent wrote a `regress.py` that replays the logged actions through its own coded simulator, checks the simulator's predicted boards against the logged ones, and revises an inferred rule; that run is not among the released logs, but the released transcripts show the same habit (`sim.py`, `planner3.py` to `planner6.py`, `replay6.py`, `search6.py`).
+
+Context and k. Shrinking the Codex compaction threshold from 244K to 64K did not hurt PRO-LONG at all: 44.3 at 64K against 41.2 at default, inside the interval (n=1 at 64K), while the no-log agent fell monotonically. Kimi K3 from 1M to 100K stayed within 0.3 points, while no-log dropped more than five. Smaller context does not save money either: GPT-5.5 billed 6.9M tokens per game at 64K, 6.0M at 128K and 7.1M at the default, because the cache-hit rate falls from 97.3% to 90.7% ([Table 6](https://arxiv.org/pdf/2607.20064)). And the gap widens with attempts: GPT-5.5 goes from 41.2 pass@1 to 60.1 best@5 (the figure label prints 60.6), so a full log expands the set of games solvable at all, not just the average.
+
+NetHack ([Fig. 6](https://arxiv.org/pdf/2607.20064), BALROG progression, mean best@5 over a five-episode lifetime):
+
+| Setting | PRO-LONG | No-log | Ratio |
+|---|---|---|---|
+| GPT-5.6 + Codex (n=10 lifetimes) | 24.5% | 13.5% | 1.8x |
+| Kimi K3 + Mini-SWE (n=15) | 11.3% | 5.1% | 2.2x |
+
+The best GPT-5.6 lifetime reached 40.8%, against 20.61% for the best BALROG leaderboard episode. At k=1 the paper concedes "only a modest improvement over no-log": the multiple comes from memory carried across episodes on the same seed.
+
+**Code.** [github.com/alexisfox7/PRO-LONG](https://github.com/alexisfox7/PRO-LONG), MIT licence. It holds the Python research harness (`research/arc-agi-3/prolong_agent/`), released Fable 5 2,000-action trajectories for all 25 games, and an npm tool (`prolong init`) that adds the same log to Codex, Claude Code, OpenCode and pi. The NetHack code is not in the repo. This is the entire write side, from [`runner.py`](https://github.com/alexisfox7/PRO-LONG/blob/d87233c9128d7b9dc5d780e83b4aeb8377dd8805/research/arc-agi-3/prolong_agent/environment/runner.py#L503-L520):
+
+```python
+    def _log_action(self, action_num: int, level: int, attempt: int,
+                    arc_score: int, arc_state: ArcGameState) -> None:
+        if not self.prompts_log_path:
+            return
+        action_dict = self._last_logged_action or {}
+        with open(self.prompts_log_path, 'a', encoding='utf-8') as f:
+            f.write(f"\n{'='*80}\n")
+            plan_info = f" | Plan Step {self._queue.plan_index}/{self._queue.plan_total}" if self._queue.plan_total > 0 else ""
+            f.write(f"Action {action_num} | Level {level} | Attempt {attempt}{plan_info} | Score: {arc_score}\n\n")
+            hint = self._state.consume_hint_block()
+            if hint:
+                f.write(f"{hint}\n")
+            name = action_dict.get("name", "?")
+            data = action_dict.get("data", {})
+            if name == "ACTION6":
+                f.write(f"Tool Call: {name}({json.dumps(data)})\n")
+            else:
+                f.write(f"Tool Call: {name}({{}})\n")
+```
+
+Block by block: the guard and the `'a'` open mode make the log append-only, so nothing is ever rewritten or dropped. The separator and the fixed header format are what make later `grep "Level 3 | Attempt 2"` or a Python split on the separator trivial, which is the "tractability" half of the trade-off bought with formatting rather than summarisation. `consume_hint_block()` writes the agent's own plan once, next to the action it explains, so the log records intent as well as outcome. Only `ACTION6` (the click) carries coordinates; the other actions have none. A sibling, `_append_post_action_board`, then appends `[POST-ACTION BOARD STATE]` and the grid. There is no read-side code to show: the read is whatever the agent writes.
+
+**Budget.** GPT-5.5 PRO-LONG at the default threshold: 46.4M input tokens per game, 45.1M of them cached, 0.2M output, 7.1M billed (billed weights cached input at 0.1 and output at 6 times an uncached input token; GPT-5.5's reference price is USD 5 per million). Fable 5 at 2,000 actions: USD 1,500 (150M billed tokens) for pass@1 and USD 1,750 for best@2, with bp35 alone at USD 298. The paper estimates savings of about 400M tokens over Schema across the game set. Wall-clock per game is not reported. Everything ran on API models with compute credits from the ARC Prize Foundation; nothing ran on Kaggle hardware, and no scored-track entry from this team was found.
+
+**What it admits, what failed.** Run-to-run variance is large on both benchmarks (pass@1 CI about ±3.5, best@5 18.9 points above pass@1), which is why best@k is reported; closing that gap is left to RL. Two evaluated models were released after ARC-AGI-3, which may advantage them. The prior-harness comparisons rely on rescored public runs whose selection procedures are not always public. Lower compaction does not cut cost. Cost concentrates in a few hard games. Note-taking and write/edit tools, an abstraction they tried, added little. The precursor blog names the failure that remains: hypothesis lock-in, where an early wrong hypothesis is rarely recovered.
+
+**How ARC Prize framed it.** "Give the model a record of what it saw and did, then let it search that history with code. This is a form of symbolic modeling where learning activity happens outside the weights and symbolic tools are used for retrieval."
+
+**Assessment.** The real source of the gain is not memory but computation over memory: the log is the substrate, and 11.1 of the 17.2 GPT-5.5 points arrive only when the agent can write Python against it, usually to build its own simulator and search it. That is the same mechanism as Tufa Labs' winning `world_model.py` on the scored track, reached here by a 30-line prompt instead of a hand-built emulator API, and it is the opposite verdict from InSociEUP's ablation, where wiping within-level memory cut levels from 62 to 21. The idea is model-agnostic and transfers (NetHack, an npm tool for everyday coding agents). What is fragile is the margin: pass@1 sits 2 to 4 points behind the best harnesses, the Claude numbers rest on two runs, and the robust advantage is cost and simplicity, not score. For ARC Prize 2027 under Kaggle limits, adopt it on day one: an append-only log costs nothing to write and gives any open-model agent a ground truth to grep. But do not expect the frontier-model multiple to carry over. The gain is mediated by Python skill, and the weakest model in the paper, Kimi K3, managed 11.3% mean best@5 on NetHack with the log (5.1 without); every grep or Python round trip also costs wall-clock that a 9-hour, one-GPU budget rations, which is why the scored-track winners spent their effort on serving speed. The 2027 differentiator will be how well a quantised open model exploits the log, not the log design itself.
 
 ### 2nd prize (USD 20k): Looped mdlARC
 
 ![Looped mdlARC: eight blocks where blocks 3 to 6 run six times give 28 block passes; at a fixed 8.4M parameters the looped model scores 66.25 and 62.00 against 47.44 unlooped and 58.63 for a 4x larger unlooped stack](/imgs/blogs/kaggle-arc-prize-2026-solutions-20.webp)
 
-**Problem.** Mithil Vakde asks how far a transformer trained only on ARC grids, with no language, code or pretrained LLM, can go. His unlooped mdlARC had plateaued at about 33% on Kaggle even at 1B parameters.
+**Problem.** Mithil Vakde, working solo, asks how far an autoregressive transformer can get on ARC when it is trained only on ARC grids: no text, no code, no pretrained LLM. In his words, "more than any technique, I think my most important contribution is to show that this is possible so that the field doesn't stay stuck working on LLMs" ([paper, in blog form](https://mvakde.github.io/blog/looped-mdlarc/); there is no PDF, the blog post is the paper). His earlier mdlARC versions reached 27.5% (Dec 2025) and 44% (Mar 2026) on ARC-AGI-1, but scaling the unlooped model to 1B parameters plateaued at 30 to 32% on the Kaggle ARC-AGI-2 board (best seed 33.89). Looping was added in the last three days of the competition. A second gap: when pretraining data is unlimited, sample efficiency cannot be measured, so he also launches a fixed-data benchmark. He also argues that HRM's and TRM's "27M" and "7M" parameter counts hide roughly 565M and 440M of per-puzzle embeddings.
 
-**Method.** An autoregressive transformer reads the demo pairs and test input bidirectionally and writes the test output cell by cell. The [new piece](https://mvakde.github.io/blog/looped-mdlarc/) is looping: blocks 1 and 2 run once, blocks 3 to 6 run six times, blocks 7 and 8 once, so 8 blocks of weights give 28 block passes. Deep supervision and input re-injection add a little. Hub-and-spoke attention lets each demo pair attend only to itself and the test input, making cost linear in the number of demos so fine-tuning fits on four L4s. There are no per-task embeddings, so every rule must come from the demos. Pretraining took 14.1 hours on 8 B300s over 3,826 puzzle families (1,120 public ARC-2 tasks plus 2,706 LLM-written generators); on Kaggle all weights are fine-tuned 180 epochs on the 240 hidden tasks' demos, then decoded under 40 augmented views and voted.
+**Method.** One training sequence per test pair: a start token, the demo pairs (input rows, separator, output rows, end), then the test input; the model writes the test output cell by cell and ends it with an end token, so it chooses the output size itself. The vocabulary is 14 tokens (10 colours plus start, newline, separator, end), and the loss covers only the output grid being predicted. Any solved pair can serve as the test pair, with a random subset of the task's other pairs as context. Each design choice answers a specific problem:
 
-**Results.** On Kaggle the 99.8M looped model scored 37.08 public (its first try) and an earlier 76M one 35.69, the number ARC Prize cites; the 1B unlooped model had managed about 30 to 32. On his controlled ARC-AGI-1 tests, looping a fixed 8.4M model lifts top-2 from 47.44 to 66.25 and 62.00 (two seeds, so about 4 points of noise), and beats an unlooped stack of the same depth with four times the parameters (58.63). A 1.05M looped model reaches 49.00, above TRM's reported 44.6, and a 19M one 71.88 on ARC-AGI-1 and 13.89% on ARC-AGI-2 from the roughly 1,300 public tasks alone. Selection is his bottleneck too: the oracle is 9 to 14 points above top-2.
+- **3D RoPE over (row, column, grid).** The grid axis takes four values: demo input, demo output, test input, test output. All demos share the two demo planes, so position never encodes which demo it is, and demo order becomes an unordered set. Why: an output cell has to find its input cell. The evidence is from v2: 1D positions dropped the score from 44% to about 25%. 4D RoPE was worse "in all my tests".
+- **Hub-and-spoke attention.** Each demo pair is its own bidirectional group that sees only itself and the test input (the hub); no cross-demo attention is computed. Test-pair tokens run two attentions with separate softmaxes, one over the test pair (input bidirectional, output causal) and one over all demos, mixed by a per-head sigmoid gate initialised to an even mix. Why: cost grows linearly with the number of demos, and sequences reach about 24K tokens, so fine-tuning fits on Kaggle's four L4s. The author calls it a Kaggle compromise and says there is no ablation against full attention.
 
-**Why it won.** It is the paper with a clean controlled variable (loop versus no loop at fixed size, loop versus unique layers at fixed depth), honest about what it does not know ("divine benevolence is the honest answer" for why looping works, beyond an MDL intuition), and it launches a public benchmark, ARC Data Squeeze, runnable in about 2 H200-hours. It is the only prize paper on the 2025 line of small specialist models, a line the scored track abandoned: its private score was 36.67, rank 104, against 91.25 for Fields Model's coding agent.
+![Hub-and-spoke attention in Looped mdlARC: each demo pair attends only to itself and the test input, so attention cost grows linearly with the number of demos and a 7,444-token worst-case sequence fits in 20.68 GiB on one L4; test tokens mix a test-pair softmax and an all-demos softmax through a per-head gate](/imgs/blogs/kaggle-arc-prize-2026-solutions-33.webp)
+
+- **The loop.** Eight blocks: blocks 1 and 2 (prelude) run once, blocks 3 to 6 run six times, blocks 7 and 8 (coda) run once, so 2 + 4×6 + 2 = 28 block passes from 8 blocks of weights. Why: depth without parameters. It is per-token extra depth inside a decoder; unlike HRM or TRM it never revisits cells already written. He tried looping all eight blocks, early only, late only, and combinations; the middle was best (no numbers given).
+- **Deep supervision.** During training, the states after passes 1 to 5 also exit through the coda and head; the mean of those five losses is added with weight 0.3. Only pass 6 is used at test time.
+- **Prelude injection.** The prelude output, RMS-normalised and scaled by one learned scalar initialised at 0, is re-added at the start of passes 2 to 6. The scalar grows to 0.2 to 2.6 "in almost every run".
+- **No per-task embeddings.** Every rule must be read from the demos in context; the ablations below show this choice doubles the loop's gain.
+- **Multi-token prediction.** Three extra heads predict tokens 2 to 4 ahead (loss weight 0.3) and drive exact greedy speculative decoding. Speed only, same answers.
+
+Blocks are pre-norm RMSNorm, multi-head attention with 3D RoPE, SwiGLU feed-forward, untied output head, dropout 0.1. Model sizes:
+
+| Model | Width | Heads | FFN | Blocks / passes | Parameters |
+| --- | --- | --- | --- | --- | --- |
+| Kaggle final submission | 1024 | 16 | 2688 | 8 / 28 | 99.8M |
+| Earlier looped Kaggle model (ranked) | 768 | 12 | 3072 | 8 / 28 | 75.6M |
+| ARC Data Squeeze models | 80 to 384 | 4 to 6 | 256 to 1536 | 8 / 28 | 0.71M to 18.9M |
+
+Source: [paper App. C.1](https://mvakde.github.io/blog/looped-mdlarc/).
+
+Kaggle pretraining data (App. A.2): the 1,120 public ARC-AGI-2 tasks (1,000 training plus 120 evaluation, with answers), each with LLM-written variations (48,160 instances), plus 2,706 composition families that merge two ARC-AGI-2 tasks (113,638 instances), for 3,826 families and 161,798 puzzles in all. The variations and compositions come from 4,013 LLM-written generators, mostly by GPT Sol-class models in Codex CLI, with automated checks and no human review. No text or code is ever shown to the model. Pretraining ran 440 epochs, one instance per family per epoch, each sequence under one of 80 augmentations (8 dihedral transforms times a colour permutation), visited in a balanced order (each dihedral transform once per 8 visits, colour permutations on a Latin square). The optimiser is NorMuon on the block matrices (peak LR 0.00693, momentum 0.95) and AdamW on everything else (0.00125), batch 160, a warmup-stable-decay schedule, in two phases: epochs 0 to 270 (8.7 h), then 270 to 440 at 0.8× the LR (5.4 h).
+
+On Kaggle, the final model fine-tunes all weights for 180 epochs on every demo pair of the hidden tasks (each pair a target, up to 3 other demos as context, because the worst-case 7,444-token sequence needs 20.68 GiB per L4), then decodes each test input under 40 augmented views with leave-one-out context, undoes the augmentation, counts identical grids, drops copies of the test input and submits the top 2. The ranked entry used a different recipe: the 76M d768 model with 180 pretraining epochs and four independent single-GPU fine-tunes of 90 epochs ([Kaggle submissions README](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/kaggle_submissions/README.md)).
+
+**Results and ablations.** The Kaggle entries ([writeup](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/looped-mdlarc-autoregressive-transformer-trained) table, plus the [repo README](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/README.md)):
+
+| Entry | Parameters | Looped | Public | Private |
+| --- | --- | --- | --- | --- |
+| Final model, submission 57908007 (after the freeze, not ranked) | 99.8M | yes | 37.08 | 38.61 |
+| Earlier looped model, submission 57850224 (ranked) | 75.6M | yes | 35.69 (rank 141) | 36.67 (rank 104 of 3,544) |
+| Unlooped | 1B | no | about 30 to 32 (best 33.89) | lower than public |
+
+Both looped models scored higher on private than public, while every unlooped one scored lower. The author flags that these entries also differ in data, fine-tuning and decoding, so this is not a clean loop ablation; on a 40-task validation split, 14 fine-tunes of one checkpoint varied with mean 23.4 and SD 3.7 top-2.
+
+The controlled evidence is on ARC-AGI-1, scored as top-2 / oracle (%). Looping versus depth, with an 8.4M (d256) looped model against unlooped stacks ([paper App. B.3](https://mvakde.github.io/blog/looped-mdlarc/); seeds from the writeup App. B.1):
+
+| Block passes | Looped, 8.4M | Unlooped, same depth | Unlooped size |
+| --- | --- | --- | --- |
+| 8 | no loop | 47.44 (seeds 47.25, 47.63) | 1× |
+| 12 | ×2: 55.88 | 53.56 | 1.5× |
+| 16 | ×3: 60.13 | 55.75 | 2× |
+| 20 looped vs 24 unlooped | ×4: 61.88 / 72.88 | 56.25 | 3× |
+| 28 looped vs 32 unlooped | ×6 + deep supervision: 66.25 / 77.25 (seed 42), 62.00 / 76.12 (seed 43) | 58.63 | 4× |
+
+The unlooped 12- and 16-block cells are two-seed means; the looped ×2 to ×4 rows are single runs without deep supervision. In the last two rows the unlooped stack is deeper (24 and 32 passes) and has 3× and 4× the parameters, and the looped model still wins with 83% and 88% of the FLOPs per answer.
+
+What the loop needs, d256 ×6 ([writeup App. B.2](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/looped-mdlarc-autoregressive-transformer-trained)):
+
+| Variant | Top-2 / oracle |
+| --- | --- |
+| Full recipe (deep supervision 0.3 + injection), seed 42 | 66.25 / 77.25 |
+| Full recipe, seed 43 | 62.00 / 76.12 |
+| No deep supervision | 61.75 / 75.13 |
+| No prelude injection | 64.13 / 76.13 |
+| Plain loop (neither) | 62.00 / 75.38 |
+| No injection, no token-embedding skip | 61.50 / 73.13 |
+| Deep-supervision weight 1.0 | 64.62 / 75.88 |
+| Dropout 0.2 | 68.50 / 76.13 |
+
+![What looping needs at 8.4M parameters on ARC-AGI-1: every variant from 61.50 to 68.50 top-2 sits inside or just above the 62.00 to 66.25 band of two seeds of the full recipe, while the unlooped model sits at 47.44](/imgs/blogs/kaggle-arc-prize-2026-solutions-44.webp)
+
+The author's own line: "The two seeds of the full recipe differ by 4.25 top-2 points, so every other gap in this table is within noise." Changing the loop count at decode time on a model trained at ×6 ([specs](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/specs/README.md) rows 3.23 and 3.24):
+
+| Model | K′ = 3 | 4 | 5 | 6 (trained) | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- |
+| d256 (8.4M), top-2 | 57.63 | 63.50 | 66.00 | 66.25 | 66.00 | 65.25 |
+| d384 (18.9M), top-2 | n/a | 67.38 | 68.75 | 68.38 | 67.00 | 67.50 |
+
+Per-task embeddings (paper App. B.4): without them, ×4 + deep supervision lifts 47.44 to 64.25 (+16.8); with them, 48.13 to 56.63 (+8.5). Teacher-forced accuracy barely moves (42.18 vs 43.25), so the loss shows up in how consistently the model votes across augmented views.
+
+The small-model and benchmark results, all trained from scratch on the 1,307 public tasks only with no test-time fine-tuning ("ARC Data Squeeze", paper App. B.5, B.6, B.8):
+
+| Model | Parameters | ARC-AGI-1 | ARC-AGI-2 |
+| --- | --- | --- | --- |
+| Looped ×6, d96, FFN 320 | 1.05M | 49.00 / 60.62 | n/a |
+| Looped ×6, d256 | 8.4M | 66.25 / 77.25 | 12.64 / 18.89 (×8) |
+| Looped ×6, d384, plain votes | 18.9M | 68.38 / 79.62 | 13.89 / 20.56 |
+| Same + likelihood re-ranking (the Data Squeeze record) | 18.9M | 70.25 / 79.88 | 15.14 / 20.56 |
+| Same + scale views + rule-based filters (Open table, not rule-compliant) | 18.9M | 71.88 / 81.50 | n/a |
+| Same + RE-ARC data (Open table) | 18.9M | 81.38 / 88.00 | 20.14 / 32.08 |
+| TRM (reported) | 7M + about 430M per-puzzle embeddings | 44.6 | 7.8 |
+| HRM (as reported by TRM) | 27M + embeddings | 40.3 | 5.0 |
+
+Reading the tables together: the loop is the only component resolved above noise. Its worst seed at ×6 (62.00) is still 14.4 points above the best unlooped 8-block seed (47.63), and the gain is monotone from ×2 to ×4 (55.9, 60.1, 61.9) then saturates (×8 gives 66.50, a 1M model at ×11 gives 48.88 vs 49.00 at ×6). Deep supervision, injection and dropout all sit inside the 4.25-point seed spread; the paper's own Fig. 12 says at full training length "neither changes the score beyond seed noise", and deep supervision only clearly helps undertrained models (34.13 to 39.25 at 60 epochs), which is why the undertrained Kaggle model kept it. The "beats 4× parameters" claim rests on single runs and untuned baselines; the 32-block margin over the weaker looped seed is 3.4 points. What makes it convincing is that the direction holds at every depth. The decode-time sweep surprised the author: a model trained at ×6 degrades gracefully from K′ = 3 to 8, which suggests the loop learned a reusable step rather than a fixed six-stage pipeline. Width beyond 8.4M buys little (+2.1 to 18.9M, one seed); extra data buys a lot (RE-ARC adds 9.5 points). Finally, oracle minus top-2 is 5 to 15 points across the paper's runs (9 to 14 in the writeup): picking the two answers, not generating them, is the bottleneck.
+
+**Code.** [github.com/mvakde/mdlARC](https://github.com/mvakde/mdlARC), licence MIT-0, tag `v3.1-nov2026`; the release ships the 161,798-puzzle training set, the 4,013 generators and the 37.08 weights. The layer schedule that implements the loop ([`src/tinytransformer.py` L1367 to L1376](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/src/tinytransformer.py#L1367-L1376)):
+
+```python
+        if config.loop_iterations > 1 and config.loop_input_injection:
+            self.loop_input_scale = nn.Parameter(torch.tensor(0.0))
+        start, end = config.loop_start_layer, config.loop_end_layer
+        self.layer_schedule = tuple(range(config.n_layers)) if config.loop_iterations == 1 else (
+            tuple(range(start)) + tuple(range(start, end)) * config.loop_iterations
+            + tuple(range(end, config.n_layers))
+        )
+        self._loop_restart_steps = () if config.loop_iterations == 1 else tuple(
+            start + (end - start) * iteration for iteration in range(1, config.loop_iterations)
+        )
+```
+
+- Lines 1 and 2: the injection scale is a single scalar starting at 0, so at initialisation the looped model behaves like a plain deep stack and learns how much prelude signal to re-add.
+- Lines 3 to 7: the whole loop is one tuple of block indices. With `loop_start_layer: 2`, `loop_end_layer: 6`, `loop_iterations: 6` and 8 layers, it is `(0, 1) + (2, 3, 4, 5) × 6 + (6, 7)`: 28 entries, 8 distinct weight sets. The forward pass just walks this tuple, which is why looping costs no parameters and no new module.
+- Lines 8 to 10: the positions in the schedule where a new pass starts (steps 6, 10, 14, 18, 22). At each, the same file adds `self.loop_input_scale * F.rms_norm(state["prelude"], width)` to the hidden state (L1478 to L1488); deep-supervision exits are taken at those boundaries too and added to the loss with `loop_exit_weight` 0.3 (L2454).
+
+**Budget.** Kaggle pretraining: 14.1 h on 8×B300 with FlashAttention 4, about 113 B300-hours, about USD 600; the author says unoptimised kernels wasted about USD 300. On Kaggle, the fine-tune plus decode fits the 12 h, 4×L4, offline limit with a time guard (fine-tuning must end by hour 10; the full 40-view pass runs only if it fits before hour 11.3); the whole run was projected at about 4.3 h on the public file. ARC Data Squeeze record run: 3.7 H200-hours, about USD 13, training plus evaluation (the earlier writeup said about 2 H200-hours); the 1.05M model needs 3.8 A100-hours including a 57-minute evaluation. TRM reports about 3 days on 4 H100s for 44.6.
+
+**What it admits / what failed.** The final Kaggle model was "severely undertrained and unoptimised" and still improving at the deadline; its 37.08 was scored after the freeze. Decoding used up to 6 demos while pretraining capped context at 4 and fine-tuning at 3, "a mistake and likely reduced the score". One multi-GPU submission scored 0.00 because the fine-tune hung on every GPU. Nobody tested whether the roughly 42 LLM-written variations per task help, and the generators were never human-reviewed. Baselines were not tuned, most rows are one seed, and "a tuned unlooped model may close some of the gap". No ablation of hub-and-spoke against full attention. Things that did not help: iteration embeddings, per-pass norms and gates, dense mixing, parallel streams (62.75 to 65.63 vs 66.25), pointer-style variants (63.0 to 65.6), H-Net chunking (58.5), 4D RoPE, LoRA (20.83 to 22.50 on the validation split) and frozen fine-tuning (12.50) against full fine-tuning (32.50), per-task embeddings, and looping other layer ranges. Why looping works at all is left open: an MDL intuition, and "divine benevolence" as the honest answer.
+
+**How ARC Prize framed it.** Not as symbolic modeling but as latent reasoning, next to GPT-6 Astra's: "Looped mdlARC reuses the same transformer layers before predicting the next cell. Vakde's 76M-parameter model, trained from scratch, scored 35.69% on the ARC-AGI-2 public leaderboard. You can run the code yourself." ([results post](https://arcprize.org/blog/arc-prize-2026-results-analysis#paper-awards))
+
+**Assessment.** The real source of the gain is weight-shared depth, and the paper earns the claim with a controlled variable (loop versus no loop at fixed size, loop versus unique layers at greater depth) and an honest noise floor; every other component it proposes is inside seed noise. The fragile parts are the Kaggle number, which confounds the loop with data, fine-tuning and decoding changes and sits inside a recipe whose own SD is 3.7 points, and the per-task-embedding interaction, which is one seed each. Transfer beyond ARC is untested, but the mechanism is generic: a schedule tuple and a scalar, applicable to any decoder. For ARC Prize 2027 under Kaggle limits, the from-scratch line is not where the points are: the ranked entry finished private 36.67, rank 104, while Fields Model's coding agent took 91.25 and Lashen's distilled open 9B took 74.58. What should carry over is the loop as a component (looping the middle blocks of a small open model a team already fine-tunes, a cheap test with a clean ablation), the voting-consistency finding, and ARC Data Squeeze as the place to measure sample efficiency. If ARC-AGI-3 and later tracks stay interactive, a grid-to-grid predictor with no actions or memory across levels needs a harness around it, so expect this paper to shape architectures and papers more than 2027 leaderboard ranks.
 
 ### 3rd prize (USD 5k): OPINE-World
 
 ![OPINE-World's RHAE on 25 public ARC-AGI-3 games: 84.3 with GPT-5.5 and 78.4 with Opus 4.8, 58.2 without the Bayesian exploration layer, against 63.7, 50.2, 38.1 and 22.2 for other systems](/imgs/blogs/kaggle-arc-prize-2026-solutions-21.webp)
 
-**Problem.** David Courtis, Wenhao Li and Scott Sanner extend WorldCoder, which synthesises Python world models quickly when someone hands it the symbols. On ARC-AGI-3 nobody does: the objects, the rules and the goal are all unknown.
+**Problem.** David Courtis, Wenhao Li and Scott Sanner (University of Toronto and Vector Institute) extend [WorldCoder](https://arxiv.org/abs/2402.12275), which synthesises a Python world model (transition plus reward) from interaction and plans in it. WorldCoder and its relatives learn fast, but only over a symbolic state someone hands them. On ARC-AGI-3 the ontology, the action semantics, the transitions, the reward and the goal are all withheld: the agent sees 64 by 64 frames, a level-advance reward and its own actions, and later levels add new objects. The paper's framing: programmatic approaches "are insufficient when the symbolic representation and goal are unknown and continually changing, and are intractable under large action spaces due to rigid planning heuristics." A second gap is exploration: existing ARC-AGI-3 harnesses "lack formal approaches to efficient, information-informed exploration." The Kaggle writeup puts the motivation more bluntly: "Unfortunately, LLMs fail badly when distinguishing correlation from causation in unfamiliar environments."
 
-**Method.** [OPINE-World](https://arxiv.org/abs/2607.01531) keeps two models of the world side by side: a natural-language one that can hold half-formed claims ("colour x may be a confounder for object y") and an executable Python one. Each transition is stored and checked; disagreements become counterexamples for counterexample-guided synthesis (CEGIS) of a new model. The novel part is a Bayesian layer that groups object transitions by (object type, action, context) and measures the entropy of each group's outcomes. In a deterministic game, a group whose outcome varies is a sign the model is missing a variable, so exploration goes to the groups with the most unexplained entropy. The paper's own diagnosis is blunt: "LLMs fail badly when distinguishing correlation from causation in unfamiliar environments."
+**Method.** [OPINE-World](https://arxiv.org/abs/2607.01531) keeps three linked models of each game.
 
-**Results.** With GPT-5.5 it scored 84.3 RHAE, clearing 176 of 183 levels and 21 of 25 games; with Opus 4.8, 78.4. Removing the Bayesian layer dropped Opus 4.8 to 58.2 (126 of 183 levels), a 20.24-point loss, mostly from never discovering a mechanic a level needed. Comparators ranged from 63.7 (baseline1) to 22.2. The Kaggle port on 4-bit Flash-Next ended after 35 minutes on every attempt and never produced a 9-hour score; the authors concede the system "does poorly under these stricter time constraints."
+*A natural-language model,* written by the agent as files: an ontology of object instances, types, properties and relations; qualitative, possibly competing mechanics; candidate goals and open hypotheses. It can hold a half-formed claim such as "colour x may be an important confounding variable for object y", which Python cannot.
 
-**Why it won.** ARC Prize highlighted that "when a move broke a prediction, the agent revised its rules." It is strong on Theory and Novelty (a formal exploration signal where others use prompts) and zero on Accuracy, which shows how much the other five criteria carry. It is the formal version of what Tufa's winning agent did informally with `world_model.py`, and its ablation answers the last dance's puzzle (three world models that cleared nothing extra): a world model pays only when something steers exploration toward what it cannot yet explain.
+*A programmatic model* in Python: a parser from frame to object records, a deterministic transition function, a reward written as a Boolean goal predicate, and a planner.
+
+*A Bayesian belief state* $S_B$, the paper's novel part: empirical effect distributions per group of object transitions.
+
+The loop has four steps. Observe: append each transition to a replay buffer, parse frames into objects, match objects across frames. Hypothesise: update $S_B$ and revise the language model. Synthesise and verify by counterexample-guided synthesis (CEGIS): the program must reproduce every past transition and reward, and every mismatch is a counterexample handed back to the synthesiser. An independent critic reviews replay-consistent code every 3 rounds for layout-specific constants and unsupported generalisation, and a static check rejects code that reads the replay file (so the model cannot pass by lookup). Act: once the program is consistent and the first level is cleared, plan toward reward; a plan either reaches reward or produces a counterexample ("goal-directed falsification"), and a live misprediction aborts it. Otherwise the agent runs an epistemic experiment chosen from the language model and $S_B$.
+
+![Worked example of OPINE-World's Bayesian layer with illustrative counts and the paper's formulas (alpha 1, three effect types): a block-push group seen 8 times, 4 moved and 4 no change, has normalised entropy 0.851 and priority 6.81, ahead of a key group (8 times, all moved, 0.546, 4.37) and a wall group (3 times, 0.790, 2.37); splitting the block group on whether its left neighbour is a wall gives two pure subgroups of 4 at 0.725 each, an entropy drop of 0.126 above the 0.05 threshold, so the split is accepted](/imgs/blogs/kaggle-arc-prize-2026-solutions-32.webp)
+
+*How $S_B$ works* (§3.2.2 and App. B.3 to B.5). Each object transition is grouped by key $j=(\tau, a, c)$: inferred object type, action, and context, where context is the sorted list of visible neighbour types within Chebyshev radius 1. The effect is the set of changed fields (plus `no_change`, `born`, `gone`). Each group gets a Laplace-smoothed Dirichlet posterior over effects (α = 1) and a normalised entropy η between 0 and 1. The logic: the games are deterministic, so a group whose outcome varies is evidence that the model is missing a variable. Groups are ranked by n times η, "largest total unexplained entropy", so a mixed group seen often outranks a mixed group seen twice. The top 3 go to synthesis, which may propose a split feature (a neighbour type at an offset, a pixel hash, a click offset) and keeps it if it cuts entropy by at least 0.05 and leaves a subgroup of 3 or more samples that is at least 95% one outcome. The figure above works one split with invented counts through the real formulas. Note that the actor's exploration order is a separate signal: per (type, action) it draws a Thompson sample from a Beta posterior on "the most common effect happens", and for model-declared fluents it uses an uncertainty of 1 minus the modal count over (n + 1). The n·η ranking steers what gets modelled; the Thompson order steers what gets poked.
+
+*Settings.* Claude Opus 4.8 at high effort with a 1M-token context, and GPT-5.5 at high effort, in Docker with filesystem and network isolation from game source. Up to 2,000 actions per game, stopping early after a stall of more than 500 actions in a level. The official runs learn from raw colour-index frames; the repo notes that object records taken from engine source were used for ablations but "not enabled in the official ARC-3 leaderboard submission". No training, no demonstrations. Prompt length is not stated.
+
+**Results and ablations.** Main table ([paper Table 1 and Table 7](https://arxiv.org/pdf/2607.01531), RHAE on the 25 public games; comparators all on GPT-5.5 high):
+
+| System | Mean ± SE | Levels | Games completed |
+|---|---|---|---|
+| OPINE-World, GPT-5.5 | 84.3 ± 3.5 | 176/183 | 21/25 |
+| OPINE-World, Opus 4.8 | 78.4 ± 6.3 | 160/183 | 20/25 |
+| No $S_B$, Opus 4.8 | 58.2 ± 8.3 | 126/183 | 12/25 |
+| baseline1 (Rodionov, executable world models) | 63.7 ± 7.4 | 146/183 | 14/25 |
+| NOOA (self-reported aggregate) | 50.2 | 118/183 | n/a |
+| DreamTeam | 38.1 ± 7.6 | 98/183 | 6/25 |
+| Continual | 22.2 ± 5.9 | 86/183 | 5/25 |
+
+The base models alone score 1.5% (Opus 4.8) and 0.5% (GPT-5.5). The README adds that rate limits closed 5 games' scorecards early on the Opus sweep, and the authors put their "true score" between 78.4 and 92.1; that range is their extrapolation, not a measurement.
+
+The $S_B$ ablation ([Table 9](https://arxiv.org/pdf/2607.01531), one paired run per game, Opus 4.8 high):
+
+| Measurement | Value |
+|---|---|
+| Full vs ablated mean RHAE | 78.40 vs 58.16 |
+| Mean paired difference | 20.24 (SD 29.45, d_z 0.69, Wilcoxon p = 0.000427) |
+| Levels completed | 160 vs 126 (34 more, 0 levels only the ablation cleared) |
+| Completion-rate difference | 18.6 points, bootstrap 95% CI 8.0 to 31.0 |
+
+![Per-game levels cleared by OPINE-World with and without the Bayesian layer on the 9 games where they differ: g50t 7 vs 0, tn36 7 vs 1, dc22 6 vs 2, wa30 9 vs 3, sc25 6 vs 3, cn04 6 vs 4, sp80 6 vs 5, s5i5 4 vs 2, su15 9 vs 7; across them the full system observed 920 unique effects against 449 and repeated action sequences 6.0% of the time against 14.4%](/imgs/blogs/kaggle-arc-prize-2026-solutions-43.webp)
+
+Why the ablation loses ([Table 3](https://arxiv.org/pdf/2607.01531), the 9 games where level counts differ):
+
+| | Full | No $S_B$ |
+|---|---|---|
+| Levels cleared | 60 | 27 |
+| Unique effects observed | 920 | 449 |
+| Share of observed effects modelled | 99.9% | 96.4% |
+| Repeated action sequences | 6.0% | 14.4% |
+
+This is the paper's key diagnostic. Without $S_B$ the agent models almost everything it sees (96.4%); it just sees half as much and repeats itself more than twice as often. The loss comes "from weaker acquisition of evidence rather than modeling failure". Hand-checked ablation runs show the patterns: repeated narrow search (su15, g50t, dc22, sk48), attention stuck on familiar objects (wa30, ar25, m0r0), essential frame information overlooked (cn04, sc25, tn36).
+
+Volume is not the point ([Table 8](https://arxiv.org/pdf/2607.01531), all at a 400-action cutoff):
+
+| Condition | RHAE | Levels | Games |
+|---|---|---|---|
+| Full system | 65.97 | 141/183 | 13/25 |
+| $S_B$ ablated | 52.96 | 115/183 | 8/25 |
+| ε-greedy (ε = 0.1, random objects) | 39.49 | 106/183 | 7/25 |
+
+Random extra exploration is worse than none. The value of $S_B$ is in targeting.
+
+Program structure and the language model (RQ2 and RQ3, Opus 4.8 low effort, mostly one game, g50t, with engine-supplied object records):
+
+| Condition | Held-out exact match, 100k g50t trajectories (Table 13) | Lines changed for a local rule edit, M1 (Table 15) |
+|---|---|---|
+| Full system | 83.9 ± 9.3% | 4.8 |
+| Monolithic program | 73.2 ± 16.5% | 314.4 |
+| Type-restricted (object-oriented) | 64.4 ± 23.6% | 229.6 |
+| No $S_B$ | 71.6 ± 11.9% | n/a |
+| No persistent language model | 66.9 ± 18.5% | n/a |
+
+| Five-game NL ablation (Table 17) | Full | No NL, comments kept | No NL |
+|---|---|---|---|
+| RHAE | 55.8 | 37.7 | 17.2 |
+| Levels | 4.4 | 3.4 | 2.4 |
+| Synthesis tokens per level | 5.7M | 9.2M | 12.3M |
+
+Organising transition rules by $S_B$ groups makes a local change (rotate a sliding door's mapping by 90 degrees) a 4.8-line edit in 2 rounds instead of 230 to 314 lines in 5. The surprise the authors flag: the most object-oriented structure is the least accurate, because coupled effects resist being assigned to one object. The advantage mostly disappears for M2, new mechanics at a level transition, which is the case ARC-AGI-3 actually stresses. Removing the persistent language model cuts RHAE from 55.8 to 17.2 while doubling synthesis tokens.
+
+Against WorldCoder on its own MiniGrid and Sokoban tasks (Table 2, GPT-6 Luna low for both, 6 runs, actions relative to optimal), OPINE-World is far more efficient in the first episode (DoorKey 1.06 vs 2.45, 2-box Sokoban 3.11 vs 7.83) and solves UnlockPickup and BlockedUnlockPickup, where WorldCoder's planner timed out at 24 hours. WorldCoder still masters 2-box Sokoban (12.0 vs 16.7 episodes) and DoorKey (11.0 vs 13.3) in fewer episodes.
+
+Reading the numbers soberly. The 20.24-point effect is one run per game with a paired SD of 29.45, and the writeup itself warns that "Inter-run variance can shift results by up to 15 points in either direction": the sign is credible, the size is loose. The gain is concentrated in nine games (g50t 61.7 vs 0.0, wa30 100 vs 5.0, tn36 68.4 vs 3.6, dc22 82.4 vs 14.3); most others tie, and on sb26 the ablation wins (100 vs 89.8). The model matters as much as the method: GPT-5.5 adds 5.9 points over Opus 4.8 on the same harness, and over baseline1 on the same GPT-5.5 OPINE gains 20.6, but baseline1 still wins g50t (100 vs 70.8) and ls20 (98.3 vs 86.0). "On games completed by both OPINE-World and the strongest comparator, the main advantage is level completion rather than efficiency."
+
+**Code.** [github.com/david-courtis/opine-world](https://github.com/david-courtis/opine-world), about 19k lines of Python, with **no licence file** (GitHub reports none), so I paraphrase rather than quote. The $S_B$ core is `src/opine_world/synth_loop/epistemic.py` (lines 474 to 503 at commit `04d8acd`); the loop, CEGIS and repair gate are in `engine.py` (6.6k lines). Pseudocode of the entropy ranking:
+
+```python
+# paraphrase of epistemic.py L465-503 (no licence; not a quote)
+E = max(2, number_of_distinct_effects_seen)      # alphabet size, m_min = 2
+for (obj_type, action, context), counts in groups.items():
+    n = sum(counts)
+    q = [(1 + c) / (E * 1 + n) for c in counts]   # Dirichlet, alpha_0 = 1
+    q += [1 / (E + n)] * (E - len(counts))        # unseen effects keep mass
+    eta = clip(entropy(q) / log(E), 0, 1)         # normalised entropy
+    rows.append((obj_type, action, context, n, eta, modal_count / n))
+eta_total = sum(n * eta) / sum(n)                 # archived as "ontology error"
+rows.sort(by = -(n * eta))                        # most unexplained entropy first
+```
+
+The first line keeps the alphabet at least 2 so a group seen once still has a defined entropy. The smoothing loop is the posterior predictive of Eq. 23; the unseen-effect term matters, because a group that has only ever done one thing still carries some uncertainty about effects seen elsewhere (that is why a pure group of 4 in the figure sits at 0.725, not 0). The aggregate η is what the agent logs as its ontology error. The final sort by n times η is the synthesis priority. The code also computes a heuristic score and a UCB score next to the Thompson score, which the paper does not describe. The Kaggle-specific code (`src/opine_world/kaggle/`) is not on GitHub; it exists only inside the [notebook's](https://www.kaggle.com/code/davidcourtis/opine-full-world-128k-validation) embedded zip.
+
+**Budget.** Up to 2 billion cumulative tokens for a single environment. The GPT-5.5 run used 17.6B input and 19.9M output tokens: USD 17,334 for 25 games, USD 693.36 per game, against USD 744 for baseline1 and USD 17.85 self-reported by NOOA. Synthesis took 174 hours across the full-system runs. The Opus sweep ran on four Claude Max accounts, about USD 800 in subscriptions. Score under a wall clock ([Table 18](https://arxiv.org/pdf/2607.01531), GPT-5.5): 38.9 at 2 hours, 50.0 at 3, 58.7 at 4, 82.9 at 8, against NOOA's 50.2 at 2 hours. The Kaggle port ran Qwen3.8-Flash-Next at 4 bits (Intel AutoRound w4a16) with a speculative-decoding drafter on SGLang through Daniel Franzen's launcher, 128K context including 16K output, 10 concurrent requests, on one RTX PRO 6000.
+
+**What it admits, what failed.** Deterministic, discrete environments only: mixed outcomes are read as missing variables, which breaks under real stochasticity. Replay consistency says nothing about unvisited states. Entropy cannot tell a missing variable from an object-pairing error or hidden state. $S_B$ can misfire: on tr87 the agent chased uncertainty unrelated to the goal, and "A decrease in ontology error does not necessarily mean that the agent is closer to solving the level." "We do not claim that OPINE-World is superior under highly limited compute and time constraints." The Kaggle run confirms it: "Our competition run ended after 35 minutes, for an unknown reason ... Despite daily retries, no submission completed the full 9 hours. However, we acknowledge that our system does poorly under these stricter time constraints." The team's best scored-track result was 7.54 private (rank 2,265 of 4,926), 4.63 public.
+
+**How ARC Prize framed it.** "Our third-place paper winner, OPINE-World, built a Python model of each game. When the next move broke a prediction, the agent revised its rules."
+
+**Assessment.** The real source of the gain is not the Python world model, which both the ablation and baseline1 also have, but the count table that tells the agent where its model is blind. The ablation proves it cleanly: same modelling quality (96.4% vs 99.9% of observed effects), half the evidence, twice the repetition, 34 fewer levels; and undirected ε-greedy exploration does worse still. That makes it the formal version of what Tufa Labs' scored-track winner did informally with `world_model.py`, and it explains the last dance's puzzle, where three world models cleared no extra levels: a world model pays only when something steers exploration toward what it cannot yet explain. It is fragile in two ways. The evidence is one run per game with variance the authors put at 15 points, and the structural results come from one game with engine-supplied objects. And the method's cost profile (USD 693 and up to 2B tokens per game, 38.9 at 2 hours on a frontier model) is the opposite of what Kaggle allows, which is why the port never finished. For ARC Prize 2027 the split is clear. The $S_B$ table is nearly free at inference (a dictionary keyed by type, action and neighbours, plus an entropy) and could be dropped into any duck-lineage Flash-Next harness as an exploration priority in the prompt; I would expect something like it in next year's winners. The full loop of CEGIS re-synthesis over a 1,000-line engine with 30-plus synthesis rounds will not fit 9 hours on one GPU unless synthesis frequency is cut hard, and the scored-track winners this year spent that budget on throughput instead.
 
 ### Honourable mentions (USD 2.5k each)
 
-**Daniel Franzen, [Efficient Long Context for ARC-AGI-3](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/efficient-long-context-for-arc-agi-3).** The paper behind the notebook most ARC-AGI-3 teams started from. Franzen kept Tufa's Duck loop on untuned Flash-Next and made long history cheap: trim a large 58K block at once so many later requests reuse one cached prefix, admit only ten active games so prefixes are not evicted while waiting, and retain the Mamba recurrent-state checkpoint that Flash-Next needs alongside KV for prefix reuse (93.43% token-weighted reuse in an earlier run). A scheduler ranks games by expected score gain times a solve probability fitted on 725 earlier level attempts, and the agent gets animation frames, 10x boards and UNDO. It scored 27.89 and won Milestone 2.
+Eight papers received USD 2,500 each. Neither the thread nor the results post says a word about any of them beyond a link, so the case for each has to be read out of the paper itself. The first three are about ARC-AGI-3 agents (memory, diagnosis, world models), the next three about models and data for ARC-AGI-2, and the last two are the papers of the two teams that won the scored tracks.
+
+#### Daniel Franzen: Efficient Long Context for ARC-AGI-3
+
+Daniel Franzen's [Efficient Long Context for ARC-AGI-3](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/efficient-long-context-for-arc-agi-3) (subtitle "Cache reuse, compute allocation, and perception in the Duck harness", CC BY 4.0, sole author) is the paper behind the notebook most ARC-AGI-3 teams started from. It condenses his longer [Milestone 2 writeup](https://www.kaggle.com/writeups/dfranzen/arc-agi-3-milestone-2), which holds the full serving table and the list of things that did not work; the numbers below cite whichever of the two states them.
+
+**Problem.** Tufa Labs' [Duck harness](https://github.com/Tufalabs/duck-harness) lets one model play a game through a Python tool and appends every prompt, thought, tool call and output to one growing history. When that history hits the context limit, Duck trims it right after the system prompt. That changes the prefix, so the cached prefix is lost and the whole history is prefilled again. On a fixed Kaggle budget this makes long context expensive, and fixed per-game budgets cannot move time from finished games to stuck ones. Franzen's abstract states the result up front: "Long-context retention substantially improved ARC-AGI-3 performance in an extended Duck harness and had the largest effect among the ablated components." A second gap is perception: "Long context cannot preserve evidence the agent never receives", meaning the animation frames between actions.
+
+**Method.** The agent loop is Duck's, unchanged: the model inspects grids, computes and acts through Python. The model is Qwen3.8-Flash-Next with no training or fine-tuning ("I did not train or fine-tune the models"), served as Intel's W4A16 AutoRound weights with a quantised MTP draft (3 speculative steps) on a patched SGLang fork, one RTX PRO 6000. He reached it through Qwen3.6-27B and Qwen3.8-27B; "each switch brought a substantial improvement", with no numbers given. The serving settings that matter:
+
+| Setting | Value |
+| --- | --- |
+| Parallel game streams | 10 |
+| Harness context window | 131,072 tokens (128 Ki) |
+| Configured drain per trim | 59,392 tokens (58 Ki) |
+| Max output per request | 12,288 tokens |
+| KV cache | FP8 E4M3; 60 Mamba-state slots |
+| Sampling | temperature 0.7, top-p 0.95, top-k 20 |
+| Tool output budget | about 3,072 tokens, middle-truncated |
+
+Source: [Milestone 2 writeup](https://www.kaggle.com/writeups/dfranzen/arc-agi-3-milestone-2), section 1 and 4.
+
+Five mechanisms make that context affordable, each answering one way the cache gets lost:
+
+- *Blockwise trimming.* Once history exceeds the window, drop a 58 Ki block instead of just enough to fit. A trim always invalidates the prefix; dropping a big block means the next dozens of requests share one prefix instead of each forcing a re-prefill. He also fixed the size estimate, which had counted base64 PNGs as text; image tokens now come from dimensions and patch layout.
+- *Active-game admission.* Only 10 games are active, matching the server's request limit, and a game keeps its slot across tool calls (usually under a second). A game waiting in the server queue is a game whose prefix may be evicted.
+- *Recurrent-state retention.* Flash-Next is hybrid attention plus Mamba layers, so a prefix hit needs both the attention KV and a recurrent-state checkpoint at that position. The serving patch keeps only the final prefill checkpoint (context is never cut from the end, so intermediate ones are dead weight), one cold-start checkpoint at the end of the system prompt, and refreshes the end-of-prefill checkpoint to most-recently-used when its decode finishes so Python execution time does not get it evicted. The prefill checkpoint is kept even though a decode-end one exists because re-tokenisation may not reproduce the generated tokens exactly.
+- *Function retention.* Functions the model defines are restored across calls and levels for the whole game; ordinary variables are discarded.
+- *A shared scheduler.* All games start at once and a priority queue admits up to 10; games re-enter the queue at trims, the natural handover point because the prefix is already invalid. Priority is P = (S_current + f · S_future) · p_solve, where S_current is level times an action-efficiency term, S_future is 8, 7, 5 or 0 for three-plus, two, one or zero levels left (his words: "heuristic continuation values, not fitted completion probabilities"), f fades from 1 to 0 over the final 20% of runtime, and p_solve = 0.25 · 2^-(a/115)² + 0.75 · 2^-(t/62000)² decays with actions a and generated tokens t on the level. The shape came from 725 earlier level attempts (557 completed, 168 not), where "a Gaussian-shaped falloff fit those curves better than an exponential".
+
+Perception changes sit on top: deduplicated animation frames and a textual timeline as REPL variables, boards upscaled 4x to 10x, difference images, the fatal frame kept, a `frame_diff()` helper, UNDO exposed, and guards against no-op batches. Structured world-model notes were switched off; the model's reasoning is retained "as in the original Duck harness".
+
+![Blockwise trimming on a single game stream: Duck's trim-to-fit re-prefills almost every request once history passes 131,072 tokens, while dropping a 59,392-token block lets the following requests reuse one cached prefix; 93.43% of prompt tokens were served from cache in an earlier run](/imgs/blogs/kaggle-arc-prize-2026-solutions-35.webp)
+
+**Results and ablations.** Every row below is the 25-game demo set, each game played four times (100 game instances), 484 minutes per configuration, same hardware ([paper, "Results and ablations" table](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/efficient-long-context-for-arc-agi-3)):
+
+| Configuration | Change from milestone baseline | Demo score |
+| --- | --- | ---: |
+| Milestone baseline | none | 46.49 |
+| Shorter context | 64 Ki window, proportionally reduced 26 Ki drain | 27.75 |
+| No animation access | remove frame and timeline access and hints | 45.13 |
+| No UNDO exposure | UNDO not offered | 45.82 |
+| FIFO scheduler | queue by arrival at the same handover points | 46.21 |
 
 ![Franzen's ablation on the 25 public games: cutting context from 128K to 64K drops the demo score from 46.49 to 27.75, while removing animation, UNDO or the priority scheduler costs at most 1.36 points](/imgs/blogs/kaggle-arc-prize-2026-solutions-22.webp)
 
-The ablation is the contribution: halving context cost 18.74 points, everything else at most 1.36, at 95% of the short-context decode speed. Summaries in place of rolling context did not help. That one table is why "keep the reasoning" appears in every ARC-AGI-3 writeup above.
+The cache work is argued by serving telemetry, not by an ablation of its own ([Milestone 2 writeup, section 2](https://www.kaggle.com/writeups/dfranzen/arc-agi-3-milestone-2); earlier demo run at 120 Ki window, 52 Ki drain):
 
-**Hazem Lashen, [ARC-AGI Is an Experience Problem](https://storage.googleapis.com/kaggle-forum-message-attachments/3552571/54492/arc-experience-HazemLashen.pdf).** The claim: ARC is mostly a supply problem, because the public training tasks are much easier than evaluation. Lashen built a generator where frontier models draft rules steered by "arms" (properties like "something repeats", never rules), write the rival rules the examples must exclude, build grids, derive answers twice, and then a blind solver must recover the answer while a judge on another model clears, repairs or rejects. That cost about 220k tokens per accepted task and produced 17,470 tasks; the judge cut ambiguous tasks from about 45 to 7 per 100. Teachers' correct traces (94,580, 4.8B tokens) were distilled into Qwen3.5 4B and 9B models that answer by plain chain of thought, no tools: 69.4 and, with a short RL run, 76.1 semi-private.
+| Metric | Earlier demo run |
+| --- | ---: |
+| Prefix cache fraction, token-weighted | 93.43% |
+| P90 effective prefill throughput | 10,552.6 tok/s |
+| P90 aggregate decode throughput | 836.6 tok/s |
+| Prefill share of time | 15.25% |
+| Long-prompt cache misses (over 62k tokens, under 10k cached) | 1 of 3,248 |
 
-![Lashen's data result: the 4B goes from 0.8 to 30.5 public-eval pass@2 after 375 generated tasks; 1,000 official tasks peak at 51.1 and overfit, while 12,000 generated tasks reach 64.4 and are still rising](/imgs/blogs/kaggle-arc-prize-2026-solutions-23.webp)
+Read the ablation narrowly. Halving context cost 18.74 points, far outside any plausible run-to-run noise, and the milestone config still kept 95% of the 64 Ki config's decode speed (667.9 against 702.9 tok/s). That is the paper's one firm claim: long retained context matters, and the cache machinery is what makes it cost only 5% of throughput. The 64 Ki arm also shrinks the drain to 26 Ki, so it is "half context with a matching trim policy", not context alone. Everything else is small: -1.36 for animation, -0.67 for UNDO, -0.28 for FIFO. Each row is a single 100-instance run with no seeds or intervals, and the other ARC-AGI-3 writeups report several points of rerun noise, so the UNDO and FIFO deltas are inside the noise and animation probably is too. Franzen says as much: these pieces "appeared more beneficial on the hidden competition set than in the demo ablations. However, submissions often changed several components at once." The FIFO arm removes only the priority ordering; the shared budget and handover points stay.
 
-The figure is the argument: more novel verified tasks keep paying where the official set runs out. It is also the honest outlier of the year, a direct-answer small model about 12 public points behind the best coding agent, with the whole bank and traces released. Its scored-track entry was Lashen Learning, rank 25.
+**Code.** [da-fr/arc-agi-3-solution](https://github.com/da-fr/arc-agi-3-solution), Apache-2.0: the modified Duck harness, the SGLang build script and the patches. The exact scored config lives in the [public notebook](https://www.kaggle.com/code/dfranzen/arc-agi-3-milestone-2-solution?scriptVersionId=354090904); "repository defaults alone do not reproduce it". The core of the scheduler, from [`priority_scheduler.py` L97 to L126](https://github.com/da-fr/arc-agi-3-solution/blob/10882e332d883af3e61616df8c8a17d03a328a75/ARC3-Inference/inference/agent/priority_scheduler.py#L97-L126):
 
-**Jack Cole, [Programs, Explicit and Implicit](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/programs-explicit-and-implicit-a-pruned-flash-ne).** A paper on how serving changes which methods look good. Cole pruned Flash-Next with REAP to 192 of 512 experts per layer, served it at about 1,380 tok/s on 70 lanes, and RL-tuned it (scored entry 50.83; a late 256-expert entry reached 56.39). The sharp finding is that shorter output from pruning was a defect.
+```python
+    level = max(1, state.level)
+    total_levels = parse_total_levels(getattr(state, "total_levels", None)) or 10
+    actions, tokens = max(0, state.actions), max(0.0, state.tokens)
+    pace = min(2.0, max(0.5, state.cost_multiplier))
+    efficiency = (human_actions / (human_actions + actions)) ** 2
+    current_value = level * efficiency
+    if normalize_score:
+        # Normalize immediate reward A to a ten-level reference (sum 1..10).
+        # B is a separately chosen continuation value, not normalized reward.
+        current_value *= 55.0 / (total_levels * (total_levels + 1) / 2)
+    if endgame and tail_fraction is None:
+        # Preserve the original arithmetic when normalization is disabled.
+        value = (
+            level * 0.25 + current_value if normalize_score
+            else level * (0.25 + efficiency)
+        ) / pace * 100
+    else:
+        if tail_lookup == "remaining":
+            index = min(total_levels, level) - 1
+            tail = TAIL_LOOKUP_REMAINING[total_levels][index]
+```
 
-![Pruning from 256 to 192 experts cut mean output from 55.1k to 39.0k tokens, but outputs with no grid rose from 1 in 60 to 16 in 60 and solves fell from 17 to 15; RL repaired first-pass solves from 4.50 to 7.75 per seed](/imgs/blogs/kaggle-arc-prize-2026-solutions-24.webp)
+The first four lines read the game's state: current level, the public level count (fallback 10), actions and tokens spent on this level. `efficiency` is the ARC-AGI-3 scoring shape, (human/(human+agent))², with 25 as the human-action reference in the paper's formula, so the value of finishing a level falls as the agent wastes moves. `current_value` multiplies by the level number because later levels weigh more, then normalises to a ten-level game (55 is 1 + 2 + ... + 10) so short and long games compete fairly. The `endgame` branch keeps an older formula for backward compatibility. The `"remaining"` lookup is the 8/7/5/0 continuation table the submission used; the code then multiplies by the solve-chance term described above. The docstring is candid: "The likelihood proxy is heuristic, not a calibrated completion probability."
 
-RL mostly restored completion, which is why it helped at 192 experts (+3.05 on Kaggle) and hurt at 256 (-5.56). The second lesson is about program synthesis: his early multi-turn integration made it look worse than direct grids, but after fixing cache invalidation and recovery a post-deadline local run solved 67 of 120 public tasks with verified programs. "The earlier negative conclusion confounded reasoning with its implementation." Okiek, ranks 3 and 5 found the same: tool-call tokens and stops are where compression breaks a model.
+**Budget.** The contest run took 532 minutes for 110 games on one RTX PRO 6000. Development used Kaggle plus about 150 rented GPU-hours on the same card, inference only. No dollar figure and no token totals for the final run are published.
 
-**Ku Onoda, Haruto Kawano, Shota Takashiro and Kohei Hayashi, [How Many Exposures Does a World Model Need?](https://storage.googleapis.com/kaggle-forum-message-attachments/3539657/54284/WARC_paper_track_2026.pdf).** WARC is a 35M-parameter action-conditioned vision transformer that predicts the next frame cell by cell, pretrained on human recordings and updated by a gradient step after every transition, so what it learns about a new game lives in its weights. Their MechEval labels 69 recurring mechanics in 20 games from the game code and scores predictions only on the cells a mechanic changes.
+**What it admits.** Model-written summaries in place of rolling context did not beat plain rolling context, and generating them costs inference time; this was not studied systematically. Structured world-model updates were often parsed wrong and reinserted stale facts, so the best fix was switching them off. Composite animation images hurt some games; resume-prompt variants, automatic timeline insertion, stronger verification hints and several repeated-state guards gave no clear gain. The no-op test excludes a 4-cell border and can miss edge interactions. No controlled competition-set ablation was possible under submission limits. The Mamba patch header says "Validated on source/control-flow tests only; GPU integration testing is pending", even though it ran in the scored notebook. Transfer beyond ARC-AGI-3 is untested.
 
-![WARC with per-move weight updates predicts 69% of the cells a mechanic changes against 18% frozen, and lifts a graph explorer's RHAE from 0.15 to 0.46 where the frozen model reaches 0.18](/imgs/blogs/kaggle-arc-prize-2026-solutions-25.webp)
+**Results on Kaggle.** The released notebook scored 27.89 on the ARC-AGI-3 public leaderboard and won first prize at Milestone 2. In the final scored track his team, The ARChitects, finished private rank 18 (47.23); solo on ARC-AGI-2 he finished private rank 19 (77.64).
 
-With updates it learns four in five mechanics to 80% accuracy, half within about 80 exposures in one play; frozen, one in seven. A GRU state reading the same transitions did not replace the updates. Inside a graph explorer it tripled RHAE from 0.15 to 0.46; on Kaggle it scored 0.20. It is the only recognised paper that stores learning in weights at test time on ARC-AGI-3, the direct opposite of PRO-LONG, and MechEval is a reusable measuring stick.
+**How ARC Prize framed it.** The results post lists the paper among the eight honourable mentions with no description or numbers.
 
-**Nicky Case and Nora Danger, [AlexNot](https://storage.googleapis.com/kaggle-forum-message-attachments/3548458/54461/AlexNot2026.pdf).** "To discover what deep learning is missing, let's see how far we can go with deep learning missing." AlexNot is a pure-symbolic program inductor: evolutionary search for the program that best compresses a task, guided by hand-written core-knowledge pattern matchers, with fully readable reasoning.
+**Assessment.** The real source of the gain is long retained context, and the real contribution is making it cheap on one GPU: a trim policy with hysteresis, admission control matched to the server, and the observation that a hybrid attention plus SSM model needs its recurrent-state checkpoint kept alive for prefix caching to work at all. None of that is ARC-specific. Any long-running agent on a fixed GPU (coding agents, browser agents) pays the same re-prefill tax, and any 2027 open model with linear-attention or SSM layers will hit the same checkpoint-eviction trap. The scheduler and perception pieces are within noise on the demo set and should be re-tested before anyone copies them as gains. The evidence that it mattered is downstream: the notebook became the public baseline many teams forked, and the Idea Gap paper below uses it unmodified as the agent under study. For ARC Prize 2027 under Kaggle limits this is table stakes rather than an edge. The open problem it leaves is what to retain when context runs out, which Franzen's summary experiments did not crack.
 
-![AlexNot scores 13.33% on ARC-AGI-2 public eval at 30 CPU-seconds and USD 0.000035 per task, over 5,000 times cheaper than 2025's winners at USD 0.20, and 31.53% on Kaggle when ensembled with NVARC-2025](/imgs/blogs/kaggle-arc-prize-2026-solutions-26.webp)
+#### Null Hypothesis Enthusiasts: The Idea Gap
 
-It finishes all 240 Kaggle tasks in under five minutes, which left time to ensemble it with last year's NVARC model for 31.53%. The same design rediscovers differential equations from sparse noisy data (AlexNot-ODE). It ranked 2034 on the scored track; it earned a mention on Universality, Theory and cost, and as the year's control experiment for "what does symbolic search alone buy." The answer, 13% for free, is more than most neural entries scored in 2024.
+[The Idea Gap: Why Open LLM Agents Fail New Environments](https://github.com/maestrosatyam/arc-prize-2026/blob/v1.0/papers/the-idea-gap.pdf), by Satyam Dwivedi and seven co-authors (team Null Hypothesis Enthusiasts; condensed as a [paper-track writeup](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/the-idea-gap-why-open-llm-agents-fail-new-env)), is the best-designed experiment of the track. It builds no new solver. It takes Franzen's public Milestone 2 agent unmodified and asks, level by level, what it was missing.
 
-**Null Hypothesis Enthusiasts (Satyam Dwivedi and seven co-authors), [The Idea Gap](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/the-idea-gap-why-open-llm-agents-fail-new-env).** The best-designed experiment of the track. They took 35 failed level attempts of Franzen's public agent, replayed each to the exact mid-level board (35 of 35 exact), restored its conversation and code, and continued under one change at a time against repeated runs of the unchanged agent, with a same-length placebo of true but irrelevant rules. They also wrote 794 rules from the game sources and checked 629 on the engine.
+**Problem.** The abstract: "When a language-model agent fails an unseen task, the score does not say what was missing: context, tools, time, a world model, a larger model, or the idea." Single runs cannot answer it. One public ARC-AGI-3 game's score has a median standard deviation of 16.4 points over four passes, and two byte-identical ARC-AGI-2 submissions of theirs read 34.31 and 29.31.
+
+**Method.** The agent (P0) is Franzen's notebook: Flash-Next W4A16 with an MTP draft, 10 streams, 131,072-token context, retained functions, one RTX PRO 6000. On the 25 public games it scores 48.96 over 4 passes (pass means 51.4, 52.1, 45.2, 47.1); the 4-pass mean has a standard deviation of about 2.2 points.
+
+The fixture is the contribution. From one seeded P0 run they took 35 failed level attempts: 10 in the five games that score below 20 in every run, plus every failure at level 6 or later. Each is cut half-way through the actions P0 spent on that level, snapped back to the last turn boundary (median 26 replayed actions). The prefix is replayed through the harness's own action path with zero generated tokens, and the board matched exactly in 35 of 35 cases locally and on the competition wheels. The conversation at the cut is restored from P0's request log (median 59 messages), and the latest definition of every function the model wrote is re-executed (median 21 functions). Each continuation gets 80 actions or 15 minutes (doubled: 160 and 30; quadrupled: 320 and 60), and the outcome is binary: was the level cleared.
+
+Three reference arms make the readings interpretable. The *floor* is the unchanged agent sampled repeatedly (5 samples at 15 minutes, 4 at 30). The *ceiling* tells the agent the level's key idea in one message at the restore point. The *placebo* is a block of true core rules of the same game that shares no content word with the idea, length-matched within 20%, in the same message position. Ground truth came from the game source: 794 rule statements for all 25 games, 629 checked on the engine (547 pass, 82 marked inspect, 0 failures), written before the failure dossiers were read. Every run after the first had its arms and decision rule written down beforehand, from the fifth run on as a committed [frozen rule file](https://github.com/maestrosatyam/arc-prize-2026/blob/v1.0/DECISION_RULES_ARC3.md). Statistics are exact McNemar on paired discordant counts, Fisher's exact, permutation tests and game-level bootstrap. Their power analysis is honest: a single 35-case arm detects a gain only around +22 points at 80% power.
+
+**Results and ablations.** First, the diagnosis (paper Table 2): each failure was labelled by whether P0 had stated the key insight.
+
+| Label | Failures | Cleared unchanged, 30 min | Cleared by any of 8 early arms |
+| --- | ---: | ---: | ---: |
+| Stated the key idea | 11 | 11 | 11 |
+| Mechanics right, idea missing | 22 | 3 | 8 |
+| Mechanics wrong | 2 | 0 | 0 |
+
+In 22 of 35 failures the agent had the mechanics right and missed the level's key idea. Those 22 "mechanics-only" levels are the test set for everything else. The main arm table, cut to the rows that matter (paper Table 1; clears of 35 stuck states, and of the 22 mechanics-only):
+
+| Arm | Budget | Cleared of 35 | Of 22 | Reading |
+| --- | --- | ---: | ---: | --- |
+| Unchanged, five samples | 15 min | 9, 11, 6, 5, 7 | 3 each | floor |
+| Unchanged, four samples | 30 min | 14, 14, 18, 17 | 3, 7, 8, 8 | floor |
+| Unchanged | 60 min | 21 | 10 | time compounds |
+| Fresh start, no conversation or functions | 15 min | 1 | | below floor, p 0.008 |
+| Probe-first prompt / timeout repair / rule card | 15 to 30 min | 5 / 6 / 14 | | inside floor |
+| Reasoning effort low | 15 min | 7 | 2 | inside |
+| Told the key idea, two runs | 30 min | 20, 23 | 12, 12 | above, pre-set replication rule met |
+| Told the key idea | 60 min | 29 | 17 | above time alone, p 0.039 |
+| Placebo | 15 / 30 min | 10 / 18 | 4 / 9 | top of floor range |
+| Self-proposed ideas (same model) | 30 min | 17 | 6 | inside; full key use 0 of 24 |
+| 27B of the same family | 30 min | 0, 0 | 0, 0 | below; rarely commits to a move |
+| World-model tools, verification enforced | 30 min | 16 | 8 | inside; 10 of 90 verify calls ok |
+
+![Time and the idea add on the 35 stuck states at the same restore points: the unchanged agent clears 15.75 on average at 30 minutes and 21 at 60, told the key idea it clears 21.5 and 29, and a length-matched placebo clears 18 at 30 minutes](/imgs/blogs/kaggle-arc-prize-2026-solutions-37.webp)
+
+Then the generalisation test on clean level starts (paper Table A3, 157 public levels with an engine-verified idea, 30 minutes, 160 actions):
+
+| Levels | Unchanged | Self-written idea | Placebo | Told the idea |
+| --- | ---: | ---: | ---: | ---: |
+| All 157 | 90 | 76 | | 116 |
+| The 146 with a placebo text | 81 | 69 | 91 | 107 |
+| Tokens per action (146) | 2,078 | | 1,996 | 1,615 |
+| Actions per minute (146) | 1.99 | | 2.06 | 2.84 |
 
 ![The Idea Gap: from 157 clean level starts the agent clears 90 unchanged, 116 when told the level's key idea and 76 with ideas it wrote itself; with a placebo arm, 107 versus 91 versus 81](/imgs/blogs/kaggle-arc-prize-2026-solutions-27.webp)
 
-In 22 of 35 failures the agent had the mechanics right and missed the level's key idea. Telling it the idea raised the full-game score from 48.96 to 66.06; a placebo recovered about 38% of the gain, so part of any hint's effect is just attention. Ideas the model wrote itself lowered clears, and a 27B of the same family cleared nothing. Their deployable advice is one line: "Per-game token budget first," then a way to find the idea, then a world model. It is the clearest statement of what the 100% prize is missing, and it agrees with the last dance's oracle test (85.7 with rules and hints, 64.4 without).
+Full games (paper Table B3, 25 games by 4 passes): showing each level's key idea once raised the score from 48.96 to 66.06 (+17.11, 22 of 25 games higher, bootstrap interval +10.6 to +24.1). Every deployable variant scored below P0: a computed mechanics summary 46.83, other teams' solved-level memory 45.69, scheduler changes 46.87, 12 streams instead of 10 42.87, world-model tools 45.42.
 
-**Tufa Labs, [General approaches now beat domain-specific tricks](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/general-approaches-now-beat-domain-specific-tricks).** The paper version of the ARC-AGI-2 runner-up and ARC-AGI-3 winner, sections 6 and 7 above. What makes it a paper rather than a writeup is the admission of what they got wrong.
+Interpretation. Two levers move clears everywhere, and they add: time and the idea. The told idea also changes behaviour: fewer tokens per action, more actions per minute, fewer runs that hit the wall (38 against 65 of 146). In their words, "What the idea buys is not fewer tokens; it is a shorter route." Everything else, including context handling, repair prompts, effort, cross-game libraries and offered world models, stays inside the floor range, which with 35 cases is a bound, not a proof of zero. The content claim is weaker than the headline. On the stuck states the told idea beat the placebo 7 to 5 discordant (p 0.77) at 15 minutes. On level starts the margin over placebo is 16 levels with p 0.011, missing its own pre-set threshold of 0.01, so the authors report it rather than claim it. A same-length rule text recovers about 38% of the level-start gain; the authors say "rule-shaped text recovers part of the gain" without naming why. The full-game +17.11 has no placebo arm and uses ideas written from game source, which hidden games do not have. Surprises they report: self-written ideas hurt (76 against 90, p 0.034); a larger same-family 27B cleared nothing; and a perfect engine simulator was worth more after the idea (+4 levels) than before it (+2.5).
+
+**Code.** [maestrosatyam/arc-prize-2026](https://github.com/maestrosatyam/arc-prize-2026), code MIT-0, data CC BY 4.0, with the 35 case bundles and the engine-checked rules. The cut and restore rules, from [`arc3_recovery_prepare.py` L96 to L212](https://github.com/maestrosatyam/arc-prize-2026/blob/v1.0/scripts/arc3_recovery_prepare.py#L96-L212):
+
+```python
+def cut_point(actions: list[dict], level: int) -> dict:
+    """A_start, n_spent and cut_nominal for the failed level from the action events."""
+    before = [a for a in actions if a["level_before"] < level]
+    on_level = [a for a in actions if a["level_before"] == level]
+    a_start = len(before)
+    n_spent = len(on_level)
+    if n_spent < MIN_SPENT_FOR_HALF:
+        cut = a_start
+    else:
+        cut = a_start + n_spent // 2
+    return {"a_start": a_start, "n_spent": n_spent, "cut_nominal": cut}
+
+def find_restore(records: list[dict], cut_nominal: int) -> dict | None:
+    """Last opener request whose action count (record action - 1) is <= cut_nominal."""
+    best = None
+    for r in records:
+        if r.get("event") != "request":
+            continue
+        if int(r.get("request_index_within_turn") or 0) != 1:
+            continue
+        count = int(r.get("action") or 1) - 1
+        if count <= cut_nominal:
+            best = r
+    return best
+```
+
+`cut_point` splits P0's action log into actions before the failed level and actions on it, then cuts half-way through the latter, or at the level start if fewer than 4 actions were spent (`MIN_SPENT_FOR_HALF = 4`). `find_restore` walks the request log and keeps the last request that opened a turn (`request_index_within_turn == 1`) at or before the cut, which is the snap-back to a turn boundary. The replay prefix then ends at that request's action count, so, as the module docstring says, "the restored conversation and the restored board agree". The replay itself calls `game.execute_action(action, generated_tokens=0, uncached_input_tokens=0)`, so it costs no model tokens.
+
+**Budget.** A public-game run takes about 8.2 GPU-hours on one RTX PRO 6000; the first four 35-case continuation runs took 108 to 190 minutes each and later ones 2 to 4 hours. No proprietary model was called and no dollar figure is given. P0 spends about 175k tokens per game-pass at 10 streams.
+
+**What it admits.** One model family, one harness, one benchmark whose public games ship with source. Most arms are single 35-case runs. Rule-discovery labels come from one labeller who was not blind to outcomes. The self-written arm rejects one writer, not self-written ideas in general. One of their own leaderboard entries scored 0.00 because model load took 25 to 30 minutes and no action was sent within 15. Their best scored entry, the FP8 build, read 30.26 public; on the final ARC-AGI-3 leaderboard the team placed private rank 359 (34.45).
+
+**How ARC Prize framed it.** The results post lists it among the honourable mentions without description; the year's theme is "Year of Symbolic Modeling", and this paper is the clearest measurement of the missing piece the post points at for ARC-AGI-4, ideas "around creation, curation, and invention".
+
+**Assessment.** The real contribution is the method: replay to an exact state, restore the agent, branch into floor, placebo and ceiling arms. It turns 16-point game-level noise into paired level readings, which is exactly what a team with one Kaggle submission a day lacks, and it works on any deterministic engine. The central finding (open agents get the mechanics but not the idea; time and the idea add) is consistent with the last dance's oracle test elsewhere in this post (85.7 with rules and hints, 64.4 without). The fragility is the ceiling: the ideas come from source code that hidden games do not expose, and their margin over a placebo is marginal, so part of the gap may be prompt shape rather than content. For ARC Prize 2027 under Kaggle limits the deployable advice is the paper's build order: "Per-game token budget first," then a way to find the idea, then a world model verified before planning. The scored track already competes hard on step one; no entry has shown step two, and this fixture (35 states, 22-level test set, 157 starts) is a cheap offline benchmark for whoever tries.
+
+#### Third Intelligence: How Many Exposures Does a World Model Need?
+
+Ku Onoda, Haruto Kawano, Shota Takashiro and Kohei Hayashi (Third Intelligence and the University of Tokyo) submitted [How Many Exposures Does a World Model Need?](https://storage.googleapis.com/kaggle-forum-message-attachments/3539657/54284/WARC_paper_track_2026.pdf), the awarded paper that stores what it learns about a new ARC-AGI-3 game in network weights, updated during play. Numbers below are from the paper-track PDF; the later [arXiv v2](https://arxiv.org/abs/2611.12324) reframes the headline metric and is not mixed in.
+
+**Problem.** World models are normally fitted on ten thousand to a hundred million interactions with the environment they model; ARC-AGI-3 asks for the rules of an unseen game from one play. The authors name two gaps. In-context and gradient-based adaptation have never been compared under one protocol, and nobody measures the adaptation itself, because "an agent's return confounds model learning with exploration and planning." Whole-frame accuracy is no help either: copying the last frame already gets 98.8% of cells right. Their question is the title: how many exposures to a new mechanic does a model need before it predicts that mechanic's effects?
+
+**Method.** Two contributions, a benchmark and a model.
+
+*MechEval* covers 20 of the 25 public games (five are excluded because their changes cannot be pinned to single objects). A codebook of 107 natural-language entries, written from game code and screen transitions and checked by two raters, is cut to 69 scored mechanics: 15 direct key, 16 direct click, 10 linked, 6 contact, 21 counters, 1 autonomous. The game programs are instrumented to log which mechanic fires on which objects, so occurrences come from the code, not from guessing at frames. The data is 279 human recordings truncated at the first completion of level 2: 29,893 transitions and 49,596 scored occurrences. The model replays the human actions and must predict each next frame *before* it trains on that transition. Accuracy is scored only on the cells inside the mechanic's object boxes that actually change. The headline metric, exposures to criterion (EtC), is borrowed from "trials to criterion" in animal learning: the first exposure count from which accuracy stays at or above 80% for every later exposure.
+
+*WARC* reuses the [VARC](https://arxiv.org/abs/2511.14761) vision transformer (width 512, 10 blocks, 8 heads, 2 by 2 patches, rotary positions). Input is the last three 64 by 64 frames, patchified by a 3D convolution into 32 by 32 tokens; output is a 16-way colour distribution per cell. The current action conditions every block through adaptive layer norm initialised at zero, a click adds a learned vector to the clicked patch, and there is no game-ID token, so the model cannot memorise games by name. Total 35.3M parameters, 15.8M of them action modulation. Pretraining uses human recordings of 16 or 17 other games per fold (90k to 123k transitions, 51 rotated, flipped and recoloured copies each), Muon plus AdamW at 3e-4, batch 516, 30 epochs.
+
+The test-time recipe is the core: after every valid transition, **20 gradient steps** of minibatch 8, drawn from the 10 newest transitions plus 20 older ones sampled at random, each as the original and its three rotations; Muon plus AdamW, constant lr 3e-4, weight decay 0.01, all parameters updated, optimizer state kept. The recent window teaches the mechanic just seen; the older sample keeps earlier mechanics from being overwritten. The recipe was picked on the five public games outside MechEval by a rule fixed in advance, so the evaluation games were not used for tuning. Inference is one forward pass per step (VARC voted over 510 views).
+
+**Results and ablations.** Main result over 69 mechanics, mean of three test-time seeds ([PDF Table 1](https://storage.googleapis.com/kaggle-forum-message-attachments/3539657/54284/WARC_paper_track_2026.pdf)):
+
+| Method | Acc. at k=0 (%) | Acc. all exposures (%) | EtC (exposures) | Never reach (%) | False edits (%) |
+|---|---|---|---|---|---|
+| Episodic retrieval | 0.1 | 32.9 | 109.0 | 76.8 | 0.08 |
+| WARC (frozen) | 1.8 | 18.4 | 114.0 | 85.5 | 0.11 |
+| WARC (scratch) | 3.9 | 35.0 | 105.0 | 51.2 | 1.15 |
+| WARC (GRU) | 0.8 | 24.0 | 87.0 | 84.1 | 0.24 |
+| DreamerV3 | 14.2 | 25.9 | 114.0 | 90.8 | 3.07 |
+| **WARC** | 3.7 | **69.1** | **74.0** | **18.8** | 0.11 |
+
+Four in five mechanics reach criterion, half within about 80 exposures; the frozen model reaches 10 of 69. The other two seeds sit within 0.3 points, and the gain holds in every fold.
+
+![WARC with per-move weight updates predicts 69% of the cells a mechanic changes against 18% frozen, and lifts a graph explorer's RHAE from 0.15 to 0.46 where the frozen model reaches 0.18](/imgs/blogs/kaggle-arc-prize-2026-solutions-25.webp)
+
+Ablations, change in points from WARC with paired 95% bootstrap intervals ([PDF Tables 2 and 11](https://storage.googleapis.com/kaggle-forum-message-attachments/3539657/54284/WARC_paper_track_2026.pdf)):
+
+| Change | All exposures | Exposures 1 to 4 |
+|---|---|---|
+| No pretraining | -34.1 [-37.4, -31.3] | -28.2 [-32.2, -24.2] |
+| Update every 5 transitions (same step count) | -1.7 [-2.6, -0.9] | -10.5 [-14.2, -7.0] |
+| LoRA rank 64 instead of full update | -1.4 [-2.6, +0.2] | +3.8 [+2.1, +5.6] |
+| Update last two blocks only | -4.6 [-5.6, -3.7] | -6.7 [-9.3, -4.1] |
+| Update modulation layers only | -9.4 [-11.6, -7.4] | -7.2 [-10.0, -4.5] |
+| No test-time augmentation | -1.1 [-1.9, -0.2] | -1.8 [-3.6, +0.1] |
+| Add flips and colours | +0.3 [-0.9, +1.3] | +1.4 [-0.3, +3.1] |
+
+![Change in mechanic accuracy when one part of WARC is removed: no pretraining costs 34.1 points overall and 28.2 in the first four exposures, updating every 5 transitions costs 1.7 overall but 10.5 early, updating only the modulation layers costs 9.4, LoRA rank 64 costs 1.4 overall but gains 3.8 early, augmentation changes stay within about 1.5 points](/imgs/blogs/kaggle-arc-prize-2026-solutions-39.webp)
+
+The 51-point gap over frozen splits cleanly. Pretraining on other games carries about 34 points (scratch is 35.0). Updating every transition matters mostly early: batching five transitions into one 100-step update costs only 1.7 overall but 10.5 in the first four exposures. LoRA matches the full update (the interval touches zero), so the update does not need every weight, but it does need more than the last blocks or the action layers. Augmentation and step count are second order: doubling steps gives nothing, halving costs 1.5. Two controls make the result specific. Withholding a mechanic's own transitions from the replay drops it to 1.2 points below frozen while other mechanics lose only 3.4, so WARC learns mechanics, not "the game". A GRU state reading the same transitions reaches only 24.0 without updates, but 70.0 once updated, statistically tied with WARC. DreamerV3, which also updates, brings 9% of mechanics to criterion with a 3.07% false-edit rate. A surprise: learned moves make WARC predict walking through walls at the first blocked move (58% of unchanged cells kept, against 89% frozen) until about five exposures in.
+
+Closed loop on the 25 public games, 10 seeds, first 1,000 actions, RHAE on the 0 to 100 scale ([PDF Table 3](https://storage.googleapis.com/kaggle-forum-message-attachments/3539657/54284/WARC_paper_track_2026.pdf)):
+
+| Agent | Level 1 cleared (%) | Level 2 cleared (%) | RHAE |
+|---|---|---|---|
+| Random | 10.4 | 0.0 | 0.045 |
+| StochasticGoose CNN | 18.4 | 0.0 | 0.099 |
+| Graph explorer | 31.6 | 5.6 | 0.149 |
+| Graph + WARC (frozen) | 34.4 | 4.4 | 0.181 |
+| **WARC-Agent** | **46.0** | **8.4** | **0.455** |
+| Graph + oracle world model | 61.6 | 26.8 | 1.392 |
+
+The explorer is a simplified Rudakov state graph that ranks untried actions by how novel WARC's predicted frame is, with 20% random actions. RHAE over frozen is +0.27 [0.10, 0.48], but the level-1 gain, +12 points [-3, 27], includes zero, and WARC hurts in four games (cn04, ls20, sk48, sp80). The explorer ablations (Table 12) are too underpowered to rule out anything but large effects, and two ablated variants score higher; the authors refused to pick by score.
+
+**Code.** [github.com/third-intelligence/WARC](https://github.com/third-intelligence/WARC), CC0-1.0 (vendored VARC and the Rudakov explorer are MIT); weights on [Hugging Face](https://huggingface.co/third-intelligence/WARC), MechEval released as a [CC0 dataset](https://huggingface.co/datasets/third-intelligence/MechEval). The per-transition update, from [final_ttt.py](https://github.com/third-intelligence/WARC/blob/075424f7ce6a38385e8d98c94764193c7b62982b/agent/warc_model/final_ttt.py#L77-L106):
+
+```python
+def bank_update(p, *, newest=NEWEST, older=OLDER):
+    """One update on the replay: the newest 10 transitions plus 20 older ones, each in its rotation views."""
+    replay, rng = p.replay, p.rng
+    chunk = min(newest, len(replay))
+    raw = replay.tail(chunk) + replay.sample(int(older / newest * chunk), exclude_tail=chunk, rng=rng)
+    data = base.expand_window_items(raw, num_color_permute=NUM_COLOR_PERMUTE, rng=rng,
+                                    geometric_transforms=base.GEOMETRIC_TRANSFORMS_NO_FLIP)
+    data = [data[(k // VIEW_COUNT) * VIEW_COUNT + rotation_slot(k % VIEW_COUNT)] for k in range(len(data))]
+    p.model.train()
+    total, steps, passes, skipped = 0., 0, 0, 0
+    while steps < p.update_steps:
+        rng.shuffle(data)
+        for i in range(0, len(data), MINIBATCH):
+            if steps >= p.update_steps:
+                break
+            mb = data[i:i + MINIBATCH]
+            p.optimizer.zero_grad(set_to_none=True)
+            with torch.autocast(p.device.type, dtype=torch.bfloat16):
+                logits, target = base._forward_dynamics(p.model, 3, mb, p.task_id, p.device)
+            loss = base.ffp_loss(logits.float(), target)
+            value = float(loss.detach())
+            if not math.isfinite(value):
+                p.optimizer.zero_grad(set_to_none=True)
+                skipped += 1
+                steps += 1
+                continue
+            loss.backward()
+            norm = torch.nn.utils.clip_grad_norm_(p.trainable, 1.)
+            if not math.isfinite(float(norm)):
+                p.optimizer.zero_grad(set_to_none=True)
+                skipped += 1
+```
+
+Lines 3 to 5 build the replay draw: the newest `chunk` transitions plus a random older sample scaled to the replay size, so with fewer than 10 transitions seen the draw is proportionally smaller than 10 plus 20. Lines 6 to 8 expand each transition into its views and keep only the rotation slots (the constants at line 36 of the file are `10, 20, 20, 8, 3e-4, 0.01`). The loop runs exactly `update_steps` (20) minibatches of 8, reshuffling when the data runs out, with bfloat16 autocast and the same per-cell cross-entropy as pretraining. The two `isfinite` guards skip a step on a non-finite loss or gradient norm instead of corrupting the weights mid-game; elsewhere the file disables test-time training for the rest of a game if weights go non-finite.
+
+**Budget.** Pretraining takes 13 to 20 hours per fold on six RTX PRO 6000 GPUs; no dollar or token figures are given. At test time WARC costs 0.74 s per action in key-only games on one RTX PRO 6000, mostly the 20 gradient steps. The Kaggle notebook gave 8.6 of the 9 hours to games, about 280 s and 380 actions per hidden game, fewer in click games where more candidate actions must be predicted. Within 380 actions on the public games WARC-Agent already reaches 0.451 RHAE and 40% level-1 clears, so the truncation costs little.
+
+**What it admits.** It scored 0.20 on the public leaderboard (submission 57645473), and the authors warn that hidden games "may differ widely" from the public ones. The team's leaderboard best (32.56 public, 36.55 private) came from other submissions the paper does not describe, so it should not be credited to WARC. MechEval covers only levels 1 and 2 of 20 games and only situations human recordings reach, so criterion is weaker than learning the rule in general. The goal is not modelled. Even with an oracle world model the explorer clears no level in five games and, in 20% of decisions where some action would finish the level, picks another. Counters with irregular schedules that three frames cannot resolve are missed. The pretraining-scale study uses one seed and five held-out games, and GPU test-time training is not deterministic.
+
+**How ARC Prize framed it.** The results post lists the paper among the honourable mentions without comment. Its year-level thesis cuts the other way: "More and more, AI learning activity is happening outside of the weights of the neural network." WARC is the counterexample, learning that lives inside the weights, at 20 steps a move.
+
+**Assessment.** The real gain is pretraining across games plus an update after every move; the replay mix, augmentation and optimizer choices are tuning inside 1.5 points. The weak link is not the world model: with the same explorer an oracle reaches 1.392 RHAE against WARC's 0.455, and the Kaggle score of 0.20 sits far below a leaderboard top of 75.56 public. The bottleneck is goal inference and action choice, which a next-frame predictor does not provide. For ARC Prize 2027 under Kaggle limits WARC fits comfortably (35M parameters, open CC0 weights, under a second per action on one GPU), but as a standalone agent it will not compete with the program-writing and LLM agents that won the scored track. Its durable contributions are two. MechEval is the first per-mechanic, exposure-indexed yardstick for interactive ARC games, released with a scorer, and it can grade any next-frame predictor, including the executable world models those winners write. And "weights as memory" at 0.74 s per action is cheap enough to bolt into a hybrid, as a fast simulator that filters candidate actions or checks a symbolic agent's rule hypotheses. The risks are transfer, since pretraining saw only 25 public games and the authors' own scale study keeps improving with more, and any larger or stochastic environment in ARC-AGI-4, where per-transition updates are untested.
+
+#### Jack Cole: Programs, Explicit and Implicit
+
+Jack Cole's [Programs, Explicit and Implicit: A Pruned Flash-Next for ARC-AGI-2](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/programs-explicit-and-implicit-a-pruned-flash-ne) (CC BY 4.0) is a paper about how serving changes which methods look good. The paper-track byline says sole author; the same text appears as the [ARC Mutants team writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-mutants-programs-explicit-and-implicit-a-pr) with Mark Barney, Son Pham and Ronen Dunlea, and credits the serving stack to Son Pham and Cole.
+
+**Problem.** Fit a 512-expert MoE, Qwen3.8-Flash-Next, onto Kaggle's four-L4 ARC-AGI-2 runtime, then ask what the compression and serving choices do to the reasoning built on top. The thesis sentence: "The central finding is that serving changes which reasoning methods appear effective." Pruning can break answer completion, and multi-turn program synthesis only works if the stack reuses context and recovers from failures.
+
+**Method.** Compression first. Experts are ranked with [REAP](https://arxiv.org/abs/2510.13999) on ARC reasoning traces and the linked entry keeps 192 of 512 experts per layer on average (37.5%), allocated unevenly: "Early layers retain more experts, with dips near layers 15 and 31." Dense layers are INT8, experts 4-bit, KV cache INT4. The repo notes that INT4 dense layers "breaks ARC reasoning" (0 of 30 on their panel), which is why dense stays at 8 bits.
+
+Serving is vLLM with two engine copies, each across two GPUs (data parallel 2 by tensor parallel 2), one-token MTP speculation, and a gated GPU-to-GPU all-reduce that removed interference between the engines bit-identically for +16.5% decode speed in its benchmark. The optimised stack generates about 1,380 tok/s; the linked 192-expert entry measured 1,327 tok/s with 70 lanes. Fewer experts means more memory for lanes: 256 experts ran 64, 384 ran 48. Cole's caution: "Decode speed alone does not measure completed answers per hour."
+
+The submitted harness is direct-answer, not a tool agent: temperature 0.6, top-p 1.0, an end-token logit bias of -3, direct grids, one same-conversation second guess, a third attempt where the first two agree, then fresh passes until the deadline, and the two most-voted grids submitted. Second guesses cost about 10% of local tokens and added 2 to 3 correct outputs per 47.
+
+RL is attention-only LoRA at rank 32 with group policy gradients, rewards for correctness and for stopping with a grid, mixed-success groups, online difficulty re-rating, and separate generation and training processes. Data: public evaluation minus a 47-output holdout, tiered synthetic families (hole counting, jigsaws, mazes) and later NVARC-style data. The submitted checkpoint is RL step 47.
+
+**Results and ablations.** Kaggle public scores by experts kept ([paper, section 4 table](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/programs-explicit-and-implicit-a-pruned-flash-ne)):
+
+| Experts retained | No RL | With RL |
+| --- | ---: | ---: |
+| 192 (37.5%) | 47.78 | 50.83 (scored entry) |
+| 256 (50%) | 56.39 | 50.83, or 53.61 with a changed all-reduce gate and context |
+| 384 (75%) | 47.92 | not run |
+
+47.78, 56.39, 53.61 and 47.92 are late or after-deadline entries; lanes differ by row, so "comparisons across expert counts are not pruning-only ablations". The team's official result is public 50.83, private 52.50, rank 70.
+
+The local measurements explain the table (paper section 4, matched panels):
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Pruning 256 to 192: mean generation (60 outputs) | 55.1k tokens | 39.0k tokens |
+| Pruning 256 to 192: no-grid stops | 1 of 60 | 16 of 60 |
+| Pruning 256 to 192: solves | 17 | 15 |
+| RL step 18: first-pass solves per seed (47-output holdout, 4 seeds, temp 1.0) | 4.50 (9.6%) | 7.75 (16.5%) |
+| RL step 18: mean output | 36.0k tokens | 40.8k tokens |
+| End-token bias -3: no-grid stops (step 18, temp 0.6, 2 seeds) | 18.1% | 4.3% |
+| End-token bias -3: solves per seed | 8 | 9 |
+
+![Pruning from 256 to 192 experts cut mean output from 55.1k to 39.0k tokens, but outputs with no grid rose from 1 in 60 to 16 in 60 and solves fell from 17 to 15; RL repaired first-pass solves from 4.50 to 7.75 per seed](/imgs/blogs/kaggle-arc-prize-2026-solutions-24.webp)
+
+The sharp finding is the first block: "Shorter output was partly a defect." Pruning saved 29% of tokens by stopping before a grid was written, not by thinking more efficiently. RL then made a large local difference, a 72% relative gain in first-pass solves, and output length grew back as completion recovered. The bias row separates the two effects: it cut no-grid stops by three quarters but added one solve per seed, because "Completion and correctness must be measured separately." On Kaggle the RL story weakens. At 192 experts RL added 3.05 points over its zero-adapter twin; at 256 the twin won by 5.56. Cole's reading is that "stronger individual attempts need not improve diversity or final voting". Both are single reruns, and ARC-AGI-2 rerun noise is a few points (one team elsewhere in this post read 83.47 and 72.36 from the same notebook), so neither sign is firmly established. A related signal from the scored track: okiek's expert saliency also counted tool-call routing, another sign that compression damage hides in the tokens that end or structure an answer.
+
+The second lesson is program synthesis. Early results looked negative: a 27B sandbox agent reached 11 of 50 holdout outputs (test-time training 6, combined 14), Flash-Next's verified programs matched direct grids in 13 of 14 cases, and one early-stopping verify-and-repair config scored 16 of 47 against 22 of 47 direct. The cause was plumbing: repeated prefill, a port that discarded retained thinking and capped history at 16k tokens, and forced-tool turns that changed the tool-list prefix and invalidated every cached conversation. After fixing those, a post-deadline local run on SGLang (384 experts, 16 lanes, 370 searches) solved 67 of 120 public-evaluation tasks (55.83%), 97 of 172 outputs, and 20 of 47 holdout outputs, using 10.87M generated tokens over 37,081 seconds. His verdict: "The earlier negative conclusion confounded reasoning with its implementation." State reload, which restores saved conversation state instead of re-prefilling, shows the same pattern on a separate 60-task timed run: 45.83 off, 51.67 at 98k context, 60.00 at 120k. Kaggle's memory limit kept it out of the scored entries.
+
+![Same methods, different plumbing: on the 47-output holdout, early program synthesis scored 16 against 22 for direct grids, and the fixed pipeline reached 20 (67 of 120 tasks overall); state reload lifted a 60-task timed run from 45.83 to 51.67 at 98k context and 60.00 at 120k](/imgs/blogs/kaggle-arc-prize-2026-solutions-36.webp)
+
+The paper also reports three dead ends on Kaggle: an embedding-free DRM (40M parameters, width 1,280, 128 augmented views) at 15.69 twice, two months apart; a Giotto replication at 18.47; T5Gemma2 with test-time training at 10.42. The data work is large (an NVARC v2 rebuild of 3,989,387 episodes, a "Concept Forge" of 708,096 tasks across 1,383 executable families), but "no controlled ablation" attributes a leaderboard gain to it.
+
+**Code.** The paper links no repo, but Cole's research repo [jcole75/arc2026](https://github.com/jcole75/arc2026) (MIT) holds the pruning, REAP scoring, vLLM plugins and RL jobs. The ranking core, from [`make_reap_masks.py` L44 to L59](https://github.com/jcole75/arc2026/blob/83ceb03eb7182d6e006b0d68769d2321eb23d988/flashnext_vllm/arc2vllm/make_reap_masks.py#L44-L59):
+
+```python
+    st = json.loads(a.stats.read_text())
+    E = st["num_experts"]
+    layers = sorted(int(l) for l in st["layers"])
+    S, mass, reap, protect = {}, {}, {}, {}
+    for l in layers:
+        d = st["layers"][str(l)]
+        S[l] = [r / (c + a.shrink) for r, c in zip(d["reap"], d["count"])]
+        mass[l], reap[l] = d["mass"], d["reap"]
+        peaks = d["maxabs"]
+        med = sorted(peaks)[len(peaks) // 2] or 1e-12
+        sup = sorted((e for e in range(E) if peaks[e] > a.super_factor * med), key=lambda e: -peaks[e])[:a.super_max]
+        protect[l] = sup
+    keyf = {"reap": lambda l, e: S[l][e], "mass": lambda l, e: mass[l][e], "reapsum": lambda l, e: reap[l][e]}
+    crits = [c for c in a.criteria.split(",") if c]
+    ranked_by = {c: {l: sorted(range(E), key=lambda e: (e not in protect[l], -keyf[c](l, e), -mass[l][e], e)) for l in layers}
+                 for c in crits}
+```
+
+The stats file comes from a capture pass on the unpruned model (every 16th token's MoE input and output, up to 60k rows per layer, 200 ARC-AGI-2 training tasks). For each layer, `S` is the summed REAP score (router weight times expert output norm) divided by how often the expert fired plus a shrink constant (5 in the repo), so a rarely routed expert cannot win on one lucky activation. `peaks` and `med` find "super-experts" whose peak activation exceeds a multiple (10) of the layer median; up to 8 per layer go into `protect`. The sort key puts protected experts first, then ranks by the chosen criterion (REAP, gate mass, or raw REAP sum), breaking ties by gate mass. A later step allocates the uneven per-layer counts and keeps them multiples of 4 for 4-way expert parallelism. One caution from the repo's own notes: a teammate's KL test found plain gate-mass ranking better than REAP on Flash-Next (held KL 0.0525 against 0.0771), while the paper still states REAP.
+
+**Budget.** Scored inference fits Kaggle's four L4s. Training was off-Kaggle: 192-expert RL on a Lambda GH200, 256-expert RL for four hours on a rented 8x B300, with USD 11,500 of donated Lambda credits. The synthesis run used 37,081 seconds and 10.87M generated tokens locally.
+
+**What it admits.** Pruning causes premature termination; RL at 256 experts lost to its no-RL twin; the bias recovers many wrong answers; state reload could not be shipped; the early synthesis integration was broken. "Small holdouts, checkpoint selection and unmatched serving configurations limit causal claims," and transfer beyond ARC is untested.
+
+**How ARC Prize framed it.** The results post lists it as an honourable mention without description or numbers.
+
+**Assessment.** The real gains here are mechanistic and local, not leaderboard deltas. The robust finding is the no-grid stop: pruning a large MoE breaks termination before it breaks reasoning, so token savings from compression must be checked against completed answers. That check transfers to any team that will have to prune 2027's open MoEs to fit Kaggle hardware. The Kaggle RL numbers are single reruns and should not guide anyone. The program-synthesis result is the more important one for 2027: the method only looked bad because the cache was being invalidated, which is the same re-prefill tax Franzen attacked on ARC-AGI-3, and 67 of 120 with verified programs is competitive once the plumbing works. It is unscored, though, on 384 experts and 16 lanes over about ten hours, so whether it fits a 12-hour four-L4 budget is open. Against the ARC-AGI-2 winners, which won on throughput and independent attempts, this is a reminder to rerun any negative agent or synthesis result on a cache-correct stack before discarding it.
+
+#### Hazem Lashen: ARC-AGI Is an Experience Problem
+
+**Problem.** Hazem Lashen's [paper](https://storage.googleapis.com/kaggle-forum-message-attachments/3552571/54492/arc-experience-HazemLashen.pdf) (44 pages, single author, with a condensed [Kaggle writeup](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/arc-agi-is-an-experience-problem-where-do-you-get)) argues that "ARC-AGI is, to a large extent, an experience problem: given broad enough experience of solving new problems, a small model can approach frontier performance." The public ARC-AGI-2 training set is far easier than evaluation. Existing generators either re-instance known tasks (Re-ARC, ARC-GEN, ARC-TGI) or have an LLM derive new rules from old ones (BARC, GIFARC, NVARC), and none checks that a blind solver can infer the rule from the examples alone, which is exactly where ambiguity shows up (paper Table 1).
+
+![Difficulty of three ARC-AGI-2 task sets for the teacher DeepSeek V4.1 Flash 1017 at two attempts: the 1,000 training tasks are 98.1% pass@2 with 1.8% never solved, the 120 public-eval tasks 82.8% with 12.5% never solved, and 7,699 generated bank tasks 66.1% with 32.2% never solved](/imgs/blogs/kaggle-arc-prize-2026-solutions-34.webp)
+
+**Method.** Two halves: a task generator that runs on closed frontier models, and open students distilled from an open teacher.
+
+The generator (Sec. 3.2) produced 17,470 tasks from late July to late October 2026, most stages on GPT-6.1 Sol in the Codex harness and the judge on GPT-6 Astra.
+- **Arms.** Each idea call gets one primary arm (the kind of task, for example GEO or WORLD), up to three property arms ("something repeats", "only one demonstration pair"), and at most one content, structure and skill arm drawn from studies of where models fail. An arm fixes a property, never a rule. Why: steering by property gets diversity without handing the model a rule to copy.
+- **Novelty.** The idea call drafts candidate rules, retrieves the nearest bank tasks by embedding similarity, and commits only ideas that differ from them; a selector then keeps about 2/3 of what it reviews.
+- **Planner.** Writes the rule, the invariants, and "the shortcuts to defeat": simpler rival rules the demonstrations must rule out. Why: a task whose examples also fit a simpler rule is ambiguous, and ambiguous tasks teach guessing.
+- **Build.** A "grid compiler, not a second task designer" writes the grids; a second call re-derives the test answers independently and code compares the two.
+- **Gate.** A blind solver sees only the demonstrations and test input and returns the rule, the answers, and its strongest rival readings. A clean match with no comparable rival is accepted (84% of tasks pass first time). Otherwise a judge on a different model, given the intended rule, clears it, repairs it (adds or replaces one demonstration, then re-solves blind, at most 3 times; 82% of repairs succeed) or rejects it. A failed blind solve never rejects by itself: 568 such tasks were judged correct and kept.
+- **Review loop.** Between batches, the author and an AI agent set the next allocation; new arms are screened against matched controls (adopted arms scored 39 to 94% against 0 to 29% for their controls; "every pair rules out a rival" failed at 0% against 6%, paper Table 2).
+
+Cost: "about six calls and 220k input and output tokens per accepted task, counting every call, including those spent on rejected ideas" (p.7).
+
+Training (Sec. 4, App. E): the students are Qwen3.5 4B and 9B (vocabulary pruned to 128,768 tokens). The teachers, DeepSeek V4.1 Flash (later its 1017 snapshot) and Qwen3.8 Flash, solve blind at maximum effort; a trace is kept only if its final grid exactly matches the answer. That yielded 94,580 correct traces, 4.8B tokens, covering 994 of the 1,000 training tasks and 80% of the bank. Grids are shown with a size header, numbered digit rows and a run listing (each row restated as runs of one colour with column ranges), which the author flags as his main protocol difference from ARC Prize's. The 4B had two floored-MaxRL stages (230 and 30 steps, rollouts up to 147,000 tokens); the 9B had one 5,390-step SFT run, a uniform average of 21 snapshots, then GRPO (272 tasks × 6 rollouts per step, KL 0.001).
+
+Inference on Kaggle's 4×L4: one model copy per GPU, FP8 weights, about 75k tokens per sample, a distilled draft head for speculative decoding. The 9B needs a K8V4 KV cache (FP8 keys, 4-bit values): in 96 simulated runs an FP8 cache never finished in time and K8V4 always did. No tools, no code execution, no test-time training. The 4B submits exactly 2 samples; the 9B draws 2 to 4 and votes.
+
+**Results and ablations.** Teacher difficulty (paper Table 4) is the thesis in one table, drawn above: the bank is harder for the teacher than the evaluation set it is meant to prepare for.
+
+| Set | Tasks | Never right | Always right | Teacher pass@2 |
+| --- | --- | --- | --- | --- |
+| ARC-AGI-2 training | 1,000 | 1.8% | 91.2% | 98.1% |
+| ARC-AGI-2 public eval | 120 | 12.5% | 54.6% | 82.8% |
+| Generated bank | 7,699 | 32.2% | 40.4% | 66.1% |
+
+The training lineages ([paper Table 7 and 8](https://storage.googleapis.com/kaggle-forum-message-attachments/3552571/54492/arc-experience-HazemLashen.pdf), public-eval pass@2; Kaggle = public-leaderboard score on the semi-private set):
+
+| Stage | Data and method | Public pass@2 | Kaggle |
+| --- | --- | --- | --- |
+| 4B SFT 1 | about 33k traces on 5.8k tasks incl. 950 official | 46.3 | |
+| 4B SFT 2 | 18.6k traces on 8.8k bank tasks | 62.0 | |
+| 4B SFT 3 (after two RL stages) | 24.2k traces on 11.7k bank tasks | 71.5 | 69.4 (exactly 2 samples) |
+| 9B SFT | 32k then 53k traces on up to about 13,600 bank tasks | 78.1 | 72.9 (2 to 4 samples, vote) |
+| 9B GRPO step 10 | from the 21-snapshot average | 79.2 | 76.1 (vote) |
+| 9B GRPO step 34 | continued, rotated K8V4 cache | 80.0 | 74.0 (vote) |
+| Teacher, DeepSeek V4.1 Flash 1017 | | 82.8 | 78.1 (ARC Prize, max effort) |
+
+The data ablation, 4B, one run each, "differences under about 4 pp of pass@1 are noise" (paper Table 9, cut to the rows that matter):
+
+| Training data | Tasks | Epochs | Public pass@2 | Hard bank pass@2 |
+| --- | --- | --- | --- | --- |
+| none | n/a | n/a | 0.8 | |
+| bank, 1 trace each | 375 | 8 | 30.5 | |
+| bank | 6,093 | 2 | 47.8 | 4.2 |
+| bank | 12,191 | 1 | 38.8 | |
+| bank | 12,191 | 2 | 57.1 | 6.6 |
+| bank | 12,191 | 4 | 64.4 | 9.8 |
+| official, about 7 traces each | 994 | 2 | 41.3 | 2.6 |
+| official, about 7 traces each | 994 | 4 | 51.1 | 3.0 |
+| official, about 7 traces each | 994 | 8 | 40.5 | 3.4 |
+
+![Lashen's data result: the 4B goes from 0.8 to 30.5 public-eval pass@2 after 375 generated tasks; 1,000 official tasks peak at 51.1 and overfit, while 12,000 generated tasks reach 64.4 and are still rising](/imgs/blogs/kaggle-arc-prize-2026-solutions-23.webp)
+
+Interpretation. Breadth pays about +9 pp of pass@1 per doubling of generated tasks from 1.5k to 12k, "with no sign of saturating"; repetition pays first (6k tasks × 2 beats 12k × 1), and breadth sets the ceiling: official data peaks at 4 passes and collapses at 8, while the bank is still climbing. Token for token, official tasks are at least as useful at small scale (51.1 on 0.7B tokens vs 47.8 on 0.8B); the generator's value appears past roughly 1k tasks and on hard tasks (500 held-out hard bank tasks: 49 solved by 12k × 4 against 15 for the best official run, McNemar p = 0.0009, partly familiarity with the generator's style, as he admits). The sober reading: almost all of the lift is distillation from DeepSeek V4.1 Flash 1017, and the 9B ends 2.8 pp below its teacher (80.0 vs 82.8). RL adds 1 to 2 pp on public eval, inside noise; the 76.1 vs 72.9 Kaggle gap is below the paper's own 10 pp single-run threshold, and step 34, better on public eval, scored lower on Kaggle. The 9B Kaggle numbers include an estimated 2 to 4 pp from voting, so the clean-protocol number is the 4B's 69.4. On ambiguity: the judge-with-repair gate lets through about 7 ambiguous tasks per 100 cleared; the comparison figure of about 45 per 100 is not a no-judge baseline but a cheaper rule (accept when two blind solves agree) that ran for 4 days and was withdrawn. The judge machinery itself is not ablated against cheaper generation at equal compute, which the author says.
+
+**Code.** [github.com/hl3372/arc-agi-experience](https://github.com/hl3372/arc-agi-experience), licence MIT-0; the [17,470-task bank](https://huggingface.co/datasets/hl3372/arc-agi-task-bank) and [87,132 released traces](https://huggingface.co/datasets/hl3372/arc-agi-bank-solver-traces) (4.7B tokens, official-task traces excluded) are CC0-1.0. Inference code is marked "coming". The judge step of the gate ([`generator/arcgen/batch/gate.py` L427 to L452](https://github.com/hl3372/arc-agi-experience/blob/a626596830d263fa4e3db2bdee16ed017598ad6b/generator/arcgen/batch/gate.py)):
+
+```python
+    if not progress.get('adjudication') and right_twice(tid, _record(runtime, tid), _calls(runtime)):
+        _finish(runtime, tid, 'clear', 'right_twice', resolution='right_twice_clear'); return
+    values = _adjudication_values(runtime, tid)
+    if not progress.get('adjudication'):
+        try:
+            adj = runtime.call(prompt_name='ambiguity_adjudicator',
+                call_id=f'{tid}-v{version[:12]}-ambiguity-adjudication', values=values,
+                parent_ids=[tid], role='ambiguity_adjudicator', arm_id='private-single',
+                expected={'task_id': tid, 'episode_hash': version})
+        except Exception as exc:
+            _finish(runtime, tid, _error_kind(exc), 'adjudication_unavailable'); return
+        _save_version(runtime, tid, version, adjudication=adj)
+    else:
+        adj = progress['adjudication']
+    adjudication.validate_response(adj, values)
+    with runtime.lock:
+        current = runtime.state['semantic_records'][tid]
+        current['ambiguity_adjudication'] = deepcopy(adj)
+        runtime.save()
+    if adj['decision'] == 'clear':
+        _finish(runtime, tid, 'clear', 'concerns_concretely_resolved', resolution='adjudicated_clear')
+    elif adj['decision'] == 'repairable':
+        if lines.is_decoy(_record(runtime, tid)):  # a JUDGE decoy stays the negative it was planted as (review S3)
+            _finish(runtime, tid, 'unresolved', 'decoy_not_repaired'); return
+        _repair(runtime, tid, budget, version, adj)
+    else:
+        _finish(runtime, tid, 'defect' if adj['decision'] == 'defect' else 'unresolved', adj['decision'])
+```
+
+- Lines 1 and 2: the withdrawn "right twice" shortcut is still in the released code, but it fires only for ideas explicitly drawn into that gate; the paper says it admitted 128 tasks before removal.
+- Lines 3 to 14: the judge call is cached per task version (`episode_hash`), so a crashed batch resumes without paying for the judge twice; an unavailable judge ends the task rather than accepting it.
+- Lines 15 to 19: the verdict is schema-checked and saved into the task's design record, which the released bank carries.
+- Lines 20 to 26: three outcomes. Clear goes to the bank; repairable goes to `_repair` (one demonstration added or replaced, then a fresh blind solve) unless the task is a planted decoy used to test the judge, which must stay rejected; anything else is a defect.
+
+**Budget.** Generation: about 220k tokens per accepted task on GPT-6.1 Sol and GPT-6 Astra through a ChatGPT Pro subscription; no dollar figure. Training: "personally rented compute", H200 nodes plus one B300 run, with USD 1,000 of credits acknowledged from Lium; no total GPU-hours given. The 9B GRPO step is about 35 minutes on 2 nodes of 8 GPUs. Kaggle: fits 4×L4, 12 h, offline, at about 12.5M generated tokens per run.
+
+**What it admits / what failed.** RL on the 4B gave about 2.5 pp per run, "within noise", put down to small batches and settings changed mid-run. Early batches collapsed toward black backgrounds (78.5% vs 27.5% in public eval). About 47% of bank tasks had public-eval content in at least one generation prompt before 15 Oct, and 30 of the 120 public-eval tasks have a close relative in the bank, while checkpoints were selected on public eval, so public numbers are optimistic. The blind solver is the same model that designed the task, the bank was never human-validated, raters scored its quality 2.84 to 3.12 against 3.41 for eval, and the generator was never tried with open models.
+
+**How ARC Prize framed it.** It is listed among the eight honourable mentions with no description; ARC Prize's results post gives prose only to the top three papers.
+
+**Assessment.** The real source of the gain is distillation from an open teacher, scaled by a generator that can keep supplying novel, verified tasks after official data overfits; RL and voting add only a few points on top, inside noise. The fragile parts are the closed-model generator, the same-model blind solve, and public-eval selection under partial contamination; the final private score (74.58, rank 25 of 3,544, step-34 checkpoint) carries the claim. For ARC Prize 2027 under Kaggle limits this is the most directly reusable paper in the track: it shows an open 9B with plain chain of thought reaching about 75 private on 4×L4, about 17 points below the coding agent that won the private board (91.25) but far above every from-scratch model, and the CC0 bank and traces lower the entry cost for everyone. The ceiling is the open teacher, since Kaggle bans closed weights and the student trails the teacher by about 3 pp. The idea most likely to transfer beyond static grids is the generator pattern itself, property arms, nearest-neighbour novelty, named shortcuts to defeat, a blind solve plus a separate judge, applied to interactive environments; RL from generated tasks alone, without a teacher, is the test that remains open.
+
+#### Nicky Case and Nora Danger: AlexNot
+
+Nicky Case and Nora Danger (team kittyhawkarc, irideon) wrote [AlexNot](https://storage.googleapis.com/kaggle-forum-message-attachments/3548458/54461/AlexNot2026.pdf), a 70-page illustrated paper titled "Understanding is Compression, Problem-Solving is Search, Intuition is Pattern-Matching", with a short [paper-track writeup](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/13-on-arc-agi-2-public-eval-at-0-00001-per-task). It took an honourable mention (USD 2,500). Code, figures and text are all CC0.
+
+**Problem.** "To discover what deep learning is missing, let's see how far we can go with deep learning *missing*." The question is whether a solver with no neural network anywhere, not even inside its heuristics, can post a non-trivial ARC-AGI-2 score, and at what cost. The authors claim the first double-digit pure-symbolic score on ARC-AGI-2 and say plainly that this is a proof of concept, not a call to go back to symbolic AI.
+
+**Method.** Four stages, all CPU:
+
+1. **Parse.** Brute-force a few hundred parser configurations (background colour, 4- or 8-connectivity, shape reuse, denoising, pattern backgrounds) and keep the one whose input-to-output *difference* is cheapest to describe, a stand-in for lowest conditional Kolmogorov complexity. Moves, recolours and deletes cost 1, an added shape costs 3 plus its pixel area. At most 100 shapes per grid.
+2. **Annotate** each shape: colour, area rank, holes, touching, how many shapes share its silhouette up to rotation and flip.
+3. **Search** for a transform program in a Python-valid DSL of core-knowledge actions (`move`, `fall`, `paint`, `fit`, `attract`, `outline`, camera focus). A line looks like `for shape in all(color="c5"): shape.paint(color="c2")`. There is no if-then and the DSL is not Turing-complete.
+4. **Apply.** Attempt 1 is the best program; attempt 2 is the next-best program whose output differs by at least one pixel.
+
+The search is execution-guided island-model evolution. It starts from the empty program. Each round, 33 hand-written "monkeys", one per core-knowledge prior (movement, gravity, symmetry, counting, fill, copy, crop, causality), propose complete programs: appenders add a block, editors delete, reorder or rewrite for compression, generalizers swap a literal for a property such as `shape.height`. Each monkey gets 0.3 s per round (0.4 s for three batchers) and at most 1,000 proposals. A "Bongard" helper brute-forces every 1- and 2-property selector (under 1,000) that separates shapes that changed from shapes that did not; it runs hundreds of times per task and is, by the authors' account, the most surprisingly important part. Parents are one island per criterion: best total score, best shape-diff score, and best on each demo pair, with all-to-all migration. Search stops after 10 rounds or when the best score is flat for 2 rounds; a program is capped at 5 s and an attempt at 30 s.
+
+Selection is a hand-weighted description-length score, lower is better: 25 per wrong pixel, plus token cost, plus 1.5 per unique concept, 1.5 per unique line, and 2 per edit. Token prices encode priors: rotation-invariant words are cheap (`rank` costs -0.2), absolute directions cost 2, the literals 0, 1 and -1 are free, 2 to 4 cost 1 ("subitizing"), and any other magic number costs 5. Why each term: wrong pixels enforce fit, length is Occam, unique concepts and lines reward reuse, edits are a speed prior. A softmax over the top 100 programs (T 15.5, plus an out-of-model dummy at score 18.0, both grid-searched for Brier score on half of ARC-AGI-1 Eval) gives a posterior, but in the released code it feeds only the web app, never the two attempts.
+
+![AlexNot scores 13.33% on ARC-AGI-2 public eval at 30 CPU-seconds and USD 0.000035 per task, over 5,000 times cheaper than 2025's winners at USD 0.20, and 31.53% on Kaggle when ensembled with NVARC-2025](/imgs/blogs/kaggle-arc-prize-2026-solutions-26.webp)
+
+**Results and ablations.** Headline scores, single runs, "re-runs may vary by ±3%" ([paper](https://storage.googleapis.com/kaggle-forum-message-attachments/3548458/54461/AlexNot2026.pdf) p8, p34):
+
+| Dataset | AlexNot alone |
+|---|---|
+| Concept-ARC | 40.40% |
+| Mini-ARC | 32.20% |
+| ARC-AGI-1 Public Eval | 17.63% |
+| ARC-AGI-2 Public Eval | 13.33% (16 of 120 tasks) |
+
+On Kaggle it ran only as an ensemble with the 2025 NVARC model (paper p36, Venn figure; leaderboard API):
+
+| Item | Value |
+|---|---|
+| Public LB (semi-private set) | 31.53%, rank 599 of 3,544 |
+| Private LB (final) | 21.39%, rank 2,034 of 3,544 |
+| NVARC's 2025 public LB | 27.64% |
+| Public Eval tasks solved: AlexNot / NVARC / either | 16 / 35 / 44 (9 AlexNot-only, 7 both) |
+| Authors' estimate of AlexNot alone on semi-private | 6.92% |
+
+The 31.53% in the figure is the public number; the private score came out after the paper and fell to 21.39%, below NVARC's own 27.64% public score from 2025. The +3.89-point ensemble gain is a cross-year comparison the authors call "a very noisy estimate", and their 6.92% semi-private estimate (3.89 x 16/9) is roughly half the Public Eval figure. They tested whether 16 of 120 versus 8 of 120 could be chance: Fisher p 0.13 two-sided. No AlexNot-only submission was ever made.
+
+The ablations run on ARC-AGI-1 Public Eval, 400 tasks, pass@2, at 60 s per attempt. The control was run 10 times; every variant once (paper p39, figure data in the repo):
+
+| Variant | Tasks solved | Δ vs control mean (70.5) |
+|---|---|---|
+| Control, 10 runs | 67.5 to 73.5 | 0 |
+| Random scores everywhere | 19 | -51.5 |
+| 1 round (no evolution) | 40.5 | -30.0 |
+| Max 3 rounds | 60 | -10.5 |
+| One parent, no islands | 61 | -9.5 |
+| Wrong pixels only | 64.5 | -6.0 |
+| No per-demo islands | 65.5 | -5.0 |
+| Top-5 parents, no islands | 66.5 | -4.0 |
+| Flat token prices | 67.5 | -3.0 |
+| Pixels plus flat length | 68.5 | -2.0 |
+| No shape-diff island | 69 | -1.5 |
+| No unique-concept/line cost | 71.5 | +1.0 |
+| No edit cost | 72 | +1.5 |
+| Double all time budgets | 74 | +3.5 |
+
+Rounds 5, 15 and 20 scored 68, 70 and 69. The control spans 6 tasks, so read every single-run variant within about 3 tasks of 70.5 as noise. That kills most of the compression story: flat token prices, the uniqueness terms, the edit cost and the shape-diff island are all indistinguishable from the control. What survives is coarser. Scoring at all versus picking at random is worth about 13 points. Evolution from 1 to 10 rounds is worth 7.5 points (30 tasks). Preferring short programs over pixel fit alone is worth about 1.5 points, and per-demo islands about 1.25. And one round of monkey proposals from an empty parent already reaches 10.1% of the 17.6%, so more than half the score is the hand-written priors plus parse search before any evolution. The authors reach the same verdict: "the power is in the starter pack, the priors & heuristics." Doubling time helped "but barely", and nothing gained past 10 rounds.
+
+![Ablations of AlexNot on ARC-AGI-1 Public Eval, 400 tasks: control 70.5 tasks (range 67.5 to 73.5 over 10 runs); random scoring 19, one round of evolution 40.5, three rounds 60, one parent 61, pixels only 64.5, no per-demo islands 65.5; flat token prices 67.5, no edit cost 72 and double time 74 fall inside or just above the top of the control's noise band](/imgs/blogs/kaggle-arc-prize-2026-solutions-38.webp)
+
+The posterior is well calibrated but bimodal: on ARC-AGI-2 Eval, 144 bets above 80% confidence were right 142 times, while 92.2% of bets sat below 20%. Where it fits every demo, it still fails the test about half the time.
+
+**Code.** [github.com/ncase/alexnot](https://github.com/ncase/alexnot), CC0-1.0 (commit `1dbeaf4`, a week after submission, so hyperparameters may differ slightly from the scored run). The core of the selection rule, from [score_transform.py](https://github.com/ncase/alexnot/blob/1dbeaf46a882b031f54f1c93ab7e24e07d47ba98/arc/alexnot/transform/score_transform.py#L203-L224):
+
+```python
+    # Token cost + unique concepts + unique lines: from the program string alone (see get_program_simplicity)
+    token_cost, unique_token_count, unique_line_count = get_program_simplicity(program)
+
+    # Weighted sum of Accuracy & Simplicity (lower is better)
+    total_score = 0
+    total_score += SCORE_COEFF_WRONG_PIXELS * total_wrong_pixels
+    total_score += SCORE_COEFF_TOKEN_COST * token_cost
+    total_score += SCORE_COEFF_UNIQUE_TOKEN_COST * unique_token_count
+    total_score += SCORE_COEFF_UNIQUE_LINE_COST * unique_line_count
+    total_score += SCORE_COEFF_EDIT_COST * total_edits_cost
+
+    # Shape-diff score: the same simplicity terms, but shape differences instead of wrong pixels.
+    # Only used to pick some extra parents in search_transform (the winner is still picked by total_score)
+    shape_diff_score:float = SCORE_COEFF_SHAPE_DIFF * total_shape_diff
+    shape_diff_score += SCORE_COEFF_TOKEN_COST * token_cost
+    shape_diff_score += SCORE_COEFF_UNIQUE_TOKEN_COST * unique_token_count
+    shape_diff_score += SCORE_COEFF_UNIQUE_LINE_COST * unique_line_count
+    shape_diff_score += SCORE_COEFF_EDIT_COST * total_edits_cost
+```
+
+The first call prices the program text alone: per-token biases summed, distinct concepts counted, distinct lines counted with literals masked. The `total_score` block is the description length used to pick the winner and attempt 2; with coefficients 25, 1, 1.5, 1.5 and 2, a single wrong pixel outweighs most extra tokens, so fit dominates and simplicity breaks ties among demo-perfect programs, which matches the ablation (pixels only, with demo-perfect ties broken at random, loses 6 tasks). The `shape_diff_score` block swaps pixels for shape mismatches at weight 50 and is used only to choose one extra parent, giving the search a gradient when a program moves the right shape to the wrong place. The excerpt omits a comment banner from the original.
+
+**Budget.** 30 CPU-seconds per task, no GPU, no training data, no weights. The authors price it at USD 0.000035 per task on an AWS t4g.nano, about 5,700 times below the USD 0.20 of 2025's winners. On Kaggle's 4xL4 box (46 CPUs) their arithmetic gives 2.61 minutes for 240 tasks, rounded to 5 for slower CPUs, out of a 720-minute budget; the Kaggle config doubles every time limit. The whole ablation sweep, 10,400 task-runs, cost about USD 2 on RunPod. A control run took 268 s wall for 400 tasks on 32 workers, median 8.8 s per task.
+
+**What it admits.** "Holy SHIT that was tedious." Every limitation traces back to hand-building: all weights hand-set, about 50 of an estimated 100 to 200 core-prior sub-categories implemented, no scaling, fractals or arithmetic, no if-then. It fails whenever a needed prior is missing. The authors played every public task by hand and suspect they implemented prior combinations that happen to appear in Public Eval, which is what the 6.92% estimate quantifies. Parse, annotate and search are a fixed pipeline where humans move back and forth. Tweaks to NVARC did nothing beyond seed noise; the main fix was that NVARC "forgot to change its random seed per task". The planned ARC-AGI-3 harness was never built.
+
+**How ARC Prize framed it.** The [results post](https://arcprize.org/blog/arc-prize-2026-results-analysis) lists AlexNot among the paper awards without comment and gives no rubric reasons. It sits beside the year's thesis, "More and more, AI learning activity is happening outside of the weights of the neural network", as the limiting case with no network at all.
+
+**Assessment.** The ablations say the gain is the prior library, not the compression objective: one round of monkeys from an empty program gets 10.1 of 17.6 points, evolution adds 7.5, and the refined description-length terms sit inside seed noise. That makes it fragile in exactly the way the authors fear, since score tracks which priors two people wrote, and the 21.39% private ensemble against NVARC's 27.64% gives no evidence the symbolic half helped on hidden tasks. As a 2027 entry under Kaggle limits it will not matter: ARC-AGI-3 is interactive and AlexNot has no action loop, while the scored-track winners spent the GPUs on open neural models. As a component it is attractive: a readable, calibrated, CPU-only program inductor costs nothing beside an open model on the same box, and the AlexNot-ODE variant (562 of 640 runs recovering 8 textbook ODEs from noisy samples) shows the search transfers off grids. The natural follow-up is the one the authors propose: let a model write and extend the monkeys, keep the cheap symbolic search as verifier and fallback.
+
+#### Tufa Labs: General approaches now beat domain-specific tricks
+
+Jeroen Cottaar, Isaiah Pressman, Stefano Viel and Dries Smit wrote [General approaches now beat domain-specific tricks](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/general-approaches-now-beat-domain-specific-tricks), the paper behind the ARC-AGI-2 runner-up (private 90.00) and ARC-AGI-3 winner (private 72.56). The body is about 1,300 words. The evidence sits in a 13-page [supplementary site](https://tufalabs.github.io/arc-writeups/supplementary/overview.html), and the pipelines are in sections 6 and 7 above.
 
 ![Tufa Labs: what they expected to drive success (domain-specific RL and distillation, ARC-specific harness features, throughput) against what did (general base-model capability, a flexible harness that gets out of the way, throughput as a multiplier)](/imgs/blogs/kaggle-arc-prize-2026-solutions-28.webp)
 
-They spent most of the year on ARC-specific post-training and harness features, which "could have been correct" had Qwen3.6-27B stayed the best model. Once Flash-Next arrived, general capability decided it, RL gains vanished, and the job became a harness that explains the task, gives tools and then gets out of the way. Its randomised 12-hour sweeps on B200s analysed by regression are the most reusable method in the competition.
+**Problem.** This is a retrospective, not a new method. For most of the year the team "invested our time and resources" in ARC-specific post-training (RL, distillation), ARC-specific harness features (scene decomposition, forced world modelling) and throughput, "a multiplier for any solution". What actually drove the score was general base-model capability, a harness that is "descriptive, powerful and flexible", and throughput, still "a critical knob under compute constraints". The expected list "could have been correct" had Qwen3.6-27B stayed the best open model. Instead capability jumped through Qwen3.8-27B to Qwen3.8-Flash-Next. The conclusion: "provide the model the right environment and get out of its way."
 
-**Yi-Chia Chen and Simon Frieder, [Engineering Reasoning Agents for ARC-AGI-2 and ARC-AGI-3](https://github.com/ycchen-tw/ARC-Forge-2026/blob/main/paper.pdf).** The technical report of the ARC-AGI-2 winner (and ARC-AGI-3 runner-up), detailed in sections 6 and 7. Its paper contribution is the paired evidence for one design rule.
+**Method.** The claims rest on randomised factorial sweeps of simulated Kaggle runs. Each run plays the real agent on a B200. A machine model of the Kaggle box, fitted on real Kaggle runs, charges every request the decode and prefill time the Kaggle GPUs would take, so each feature pays its true throughput cost. Every run draws all seven factors independently from its seed. One OLS regression with HC3 standard errors then reads each level against the submitted one. Why not one-at-a-time ablations? Each would "take a 12-hour run on Kaggle's four-L4 machine per setting and per repeat, far more compute than we had." The ARC-AGI-2 sweep simulates 12 hours on 240 games: 45 runs, R² 0.86. The ARC-AGI-3 sweep simulates the 9-hour run, read at 8:40, on 32 games weighted to mimic 110: 108 runs, R² 0.33. A placebo factor there gives p = 0.74, and batch effects move no estimate by more than 0.1.
+
+**Results and ablations.** ARC-AGI-2, change at 12 h against the submitted level, 95% CI, mean of runs 81.2 ([supplement](https://tufalabs.github.io/arc-writeups/supplementary/arc2_ablations/arc2_ablations.html)):
+
+| Factor: submitted → alternative | Δ (points) |
+|---|---|
+| Grids as images → text only | −6.2 ± 1.6 |
+| Summarise at context limit → prune to half | −4.7 ± 1.4 |
+| Two grids per pass → one | −3.2 ± 1.4 |
+| Optional check function → mandatory | −2.6 ± 1.4 |
+| Images → images and text | −2.6 ± 1.5 |
+| File tools on → off | +1.6 ± 1.2 |
+| Optional check function → off | +1.2 ± 1.8 |
+| Audit turn on → off | +0.7 ± 1.4 |
+| Up to 10 passes → up to 2 | −0.2 ± 1.3 |
+
+ARC-AGI-3, change at 8:40, mean of runs 62.2 ([supplement](https://tufalabs.github.io/arc-writeups/supplementary/arc3_ablations/arc3_ablations.html)):
+
+| Factor: submitted → alternative | Δ (points) |
+|---|---|
+| Optional world model → none, no file tools | −4.2 ± 2.0 |
+| Optional world model → mandatory | −3.5 ± 2.0 |
+| Optional world model → none | −2.7 ± 2.1 |
+| Board image on → off | −2.7 ± 1.6 |
+| Action and token costs stated → not stated | −1.9 ± 1.6 |
+| Level reflection, segmentation, frame differences, strategy audit off | −0.9 to +0.7, each ± 1.5 to 1.6 |
+
+The base-model claim gets two more tables ([harness comparisons](https://tufalabs.github.io/arc-writeups/supplementary/harness_comparisons/harness_comparisons.html), [RL](https://tufalabs.github.io/arc-writeups/supplementary/rl_training/rl_training.html)). With the model held fixed, the harness matters a great deal. The Duck scores 90.2% on ARC-AGI-2 against 76.6% for Qwen Code and 12.0% for an adapted ARC Prize loop. The Seal scores 66.7% on ARC-AGI-3 against 34.8% and 0.17%. With the harness held fixed, RL matters little once the model is strong:
+
+| ARC-AGI-2 submission | Public LB |
+|---|---|
+| Base Qwen3.8-27B, three same-code runs | 43.8, 45.0, 48.6 |
+| 27B + GRPO LoRA; further-trained, with inference fixes | 49.9; 58.3 |
+| First untrained Flash-Next | 71.1 |
+| Flash-Next + GRPO LoRA, two checkpoints | 85.3, 84.3 |
+| Untrained Flash-Next, 7 to 18 Oct | 81.8 to 88.1 |
+
+![Tufa Labs' RL evidence: on the ARC-AGI-2 public leaderboard RL lifted Qwen3.8-27B from 43.8 to 48.6 base to 49.9 and 58.3, a newer untrained base model jumped to 71.1, and RL-trained Flash-Next at 85.3 and 84.3 sat inside the untrained 81.8 to 88.1 range; in controlled ARC-AGI-3 tests RL lifted the 27B from 9.4% to 22.1% held-out but moved Flash-Next only from 45.5% to 45.9%](/imgs/blogs/kaggle-arc-prize-2026-solutions-40.webp)
+
+Controlled ARC-AGI-3 tests agree: the 27B gained 12.7 points held-out (Holm p 3e-6), while Flash-Next under PPO went from 45.5% to 45.9% (p 0.866). A continuation diagnostic shows why. Across 76 replayed states, continuations from successful first responses won 49.8% of the time and those from failed ones 46.9% (+2.91, 95% interval [−2.01, +7.88]), so there is little credit for RL to assign. RL fixes a small model's visible bad habits. Flash-Next "already has a strong, consistent base policy."
+
+The effects that clear zero concern what the model sees and how much reasoning it keeps, plus not forcing it: mandatory checks or world models cost 2.6 and 3.5. ARC-specific tricks sit within ±1. Features the team had adopted earlier bought nothing measurable: the audit turn, the check function, ten passes. Three caveats from the supplement bound the strongest claims. Only 6 runs kept two grids per pass ("Read this row with more caution than its interval suggests"). At the submitted world-model level, removing the image costs 0.8 ± 3.0. And the world-model effect flips with time: runs without one lead by up to 3.9 points at 2 h, and the optional model overtakes only at 5 to 6 h.
+
+**Code.** [Tufalabs/arc-prize-2026](https://github.com/Tufalabs/arc-prize-2026) (MIT-0) has both harnesses, the sweep tooling, RL, pruning and drafter training. The regression notebooks are not released. Each sweep run draws its factors in [`sweeper/knobs.py`](https://github.com/Tufalabs/arc-prize-2026/blob/19a186b0b2cb285e653ab7c8167aa7ec2a993644/arc2/packages/sweeper/src/sweeper/knobs.py#L215-L228):
+
+```python
+def knob_rng(seed: int, name: str) -> random.Random:
+    """This knob's own stream.
+
+    Per knob, not per batch: a shared stream would make every knob's value
+    depend on which other knobs were declared, so adding one to a running
+    experiment would silently redraw the rest and split the pool.
+    """
+    return random.Random(f"{seed}:{name}")
+
+
+def draw_values(knobs: Mapping[str, Knob], seed: int) -> dict[str, Any]:
+    """Draw every knob for one seed. Deterministic, and independent of the
+    order the knobs were declared in."""
+    return {name: knobs[name].draw(knob_rng(seed, name)) for name in sorted(knobs)}
+```
+
+`knob_rng` gives each factor its own random stream, seeded by the string `"{seed}:{name}"`, so a factor's level depends only on the run seed and its own name. `draw_values` draws every factor in sorted order; a `Choice` knob is a uniform pick over its levels. The design is fully crossed, and it can grow mid-experiment: adding a factor never redraws the old ones, so finished runs stay in the pool.
+
+**Budget.** The scored entries ran at about 900 tok/s for 12 h on 4x L4 (ARC-AGI-2) and about 3,200 tok/s for 9 h on one RTX PRO 6000 (ARC-AGI-3). The sweeps packed three ARC-AGI-2 or six ARC-AGI-3 runs per B200. The Flash-Next RL study used 400 episodes and about 129 million training targets. No GPU-hour or dollar totals are published.
+
+**What it admits.** No RL variant (PPO, DPPO, GRPO, Dr. GRPO, GSPO) reliably helped Flash-Next. Distilling Kimi K3.1 Pro cut tokens but left the model getting "significantly more tasks wrong". The simulator clock was never refitted after the final serving stack, and the game sets lean towards hard tasks. "Our results do not categorically rule out ARC-specific fine-tuning of larger models, but show that it is much harder."
+
+**How ARC Prize framed it.** Only through the scored entry: "Tufa Labs won the ARC-AGI-3 top score prize with an agent that could write its own emulator and try out a plan before spending a move in the game."
+
+**Assessment.** The thesis describes where the frontier sat in 2026, and the leaderboard ladder supports it better than any ablation. The first untrained Flash-Next beat the best RL-trained 27B by 12.8 points, while RL on Flash-Next stayed inside its own run-to-run spread. Chen and Frieder reached the same RL verdict independently (next subsection). The durable contribution is the method: a randomised factorial under a simulated Kaggle clock, ranking features net of their throughput cost for far less than one real run per setting. Its limits are real. The ARC-AGI-3 fit explains a third of the variance, the image effect runs opposite to Chen and Frieder's harness, and the world-model result depends on the clock. For ARC Prize 2027 under the same limits I expect the direction to hold: the newest open model that fits sets the ceiling, and the harness should explain, equip and step back. Re-sweep the specific settings for the new model with more than 45 runs, though. Also note what this sweep never varied: the structure that beat it on ARC-AGI-2 by 1.25 private points, two independent solvers and a refiner.
+
+#### Yi-Chia Chen and Simon Frieder: Engineering Reasoning Agents
+
+Yi-Chia Chen and Simon Frieder (Fields Model) wrote [Engineering Reasoning Agents for ARC-AGI-2 and ARC-AGI-3](https://github.com/ycchen-tw/ARC-Forge-2026/blob/main/paper.pdf), an 85-page report on the ARC-AGI-2 winner (private 91.25) and ARC-AGI-3 runner-up (private 71.16). It predates the private results, so it reports public scores (87.22 and 75.56). A later revision of the same awarded work, retitled [No Silver Bullets for Top-Ranked ARC-AGI-2 & 3 Agents](https://preprints.friederrrr.org/ARC_Prize_2026_Chen_Frieder.pdf), keeps the numbers but shifts tables from Table 4 on by one; table numbers here are the awarded PDF's. The pipelines are in sections 6 and 7 above.
+
+**Problem.** The goal was to run a frontier-style coding agent offline on an open 176B mixture-of-experts model, with 128 sessions on four L4s and 110 games on one RTX PRO 6000. The report treats this as a systems problem and an evidence problem. The motivating observation (§4.5): "Passing every demonstration still did not guarantee a correct test prediction". In one run, 114 of 120 first solvers passed every demonstration, yet pass@1 was 82.50. The [Kaggle writeup](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793907209013) says it more sharply: "Independence matters because fitting every demonstration does not establish the intended rule."
+
+**Method.** The pipeline matters less to the claims than the measurement discipline. Comparisons are paired, with both arms sharing first-solver sessions where possible, and come with bootstrap 95% intervals. Section 3.6 measures the noise floor first: 18 baseline rounds averaged pass@1 82.66 with a between-round SD of 2.90. That puts the minimum detectable effect at 8.4, 5.1 and 4.1 points for 1, 3 and 5 treatment rounds. On ARC-AGI-3 the paired per-game SD was 19.2. Changes were proposed by LLM trace readers (223 calls, USD 163.62) and kept or reverted on a paired score.
+
+**Results and ablations.** The model dwarfs everything else. On one ARC-AGI-2 protocol, Qwen3.8-27B scored about 59%, GLM-5.3-Flash 71.25% and Qwen3.8-Flash-Next 88.61%; their best fine-tuned 35B student reached 42.78%. Three §3.2 observations fixed the design. Running the model's own `transform()` beat its stated answer by 5.4 points (27 wins to 9, p = 0.0039). Handing work on as sandbox files beat a written summary, 72.78% to 81.11% at equal tokens. And image-only grids scored 51.94 pass@1 against 85.28 with readable values, the opposite direction from Tufa's sweep, where images beat text by 6.2. Both are single-harness findings.
+
+The design rule, independence before inspection, rests on Table 5:
 
 ![Chen and Frieder's paired local tests: a second independent solver adds 6.11 points, replacing it with a verifier of the first solution scores 5.97 lower, and a refiner adds 2.92, then 4.58 in a fresh run](/imgs/blogs/kaggle-arc-prize-2026-solutions-29.webp)
 
-"Fitting every demonstration does not establish the intended rule," so generate independent interpretations and only then let one agent inspect both. The report also documents RL through the deployed Codex runtime and a 3-bit pruned Flash-Next served at about 1,240 tok/s, all with code, SGLang fork and training data public. Of the eleven, it is the one with the highest Accuracy; that it took an honourable mention rather than a prize says the judges weighted the other five criteria seriously.
+| Comparison (pass@2, 120 public tasks) | Δ points [95% CI] | Output tokens |
+|---|---|---|
+| Independent second solver vs first only | +6.11 [+2.5, +10.4] | 16.1M vs 8.1M |
+| Sequential (sees first) vs independent | +0.83 [−2.9, +4.6] | 17.6M vs 16.1M |
+| Verifier session vs independent | −5.97 [−10.6, −2.1] | 3.8M fewer |
+| Refiner over two independent, round 1 | +2.92 [+0.4, +6.3] | 21.5M total |
+| Refiner over two independent, round 2 | +4.58 [+1.7, +8.3] | n/a |
+| Three-candidate vs two-candidate refiner | 0.0 [−3.3, +2.9] | 29.6M vs 21.5M |
+
+Source: [paper Table 5](https://github.com/ycchen-tw/ARC-Forge-2026/blob/main/paper.pdf), p. 15. A verifier with no hypothesis of its own does worse than a second hypothesis. A third candidate buys nothing at 37% more tokens. In full-schedule replays (Table 6) the second solver adds 5.0 to 8.5 points in every row, while later stages add up to 4.23 in simulation and lost 0.42 in the one Kaggle rehearsal.
+
+Most other changes were nulls (Tables 8 and 14). A mined toolkit scored +0.57 [−2.04, +3.11] and was kept only for its 3.1% token saving. An alternative-reading second answer scored +1.81 [−0.12, +3.78]. Test-time augmentation scored 82.64 against 83.98 ± 1.91. Reasoning in Chinese made 66 tasks worse and 25 better (p = 2.0 × 10⁻⁵), and grid-perception fine-tuning cost 3.2 and 4.6. RL reached Tufa's verdict independently (Tables 12 and 13). The shipped ARC-AGI-2 patch r4@30 gained +4.2 ± 1.7 at its 40k training budget but scored −2.5 ± 2.6 at the deployed 200k. On 513 held-out tasks pass@1 fell 3.8 and pass@2 moved −0.9 ± 1.3, with 9 to 13% fewer tokens. It shipped because shorter episodes let the late stages start: base and RL variants all simulated at 93.3 to 95.0. Single levels "taught the agent to think less and act more", which RHAE penalises.
+
+What makes this a paper and not a writeup is Table 15: seven retracted conclusions, each traced to a measurement fault.
+
+![Chen and Frieder's retracted conclusions: 4-bit weights seemed to cost 10 to 15 points until a speculative-decoding state flag proved the cause (finish rate 12.6% to 41.9%); dense attention seemed to cost 27 points (75.0 to 47.9) until equal 64k context gave 55.9 against 52.0; MoE seemed to be 4% of decode time but was about 50%; local noise floor SD 2.90, minimum detectable effect 8.4 points from one round](/imgs/blogs/kaggle-arc-prize-2026-solutions-41.webp)
+
+| Original claim | Actual cause |
+|---|---|
+| 4-bit weights cost 10 to 15 points | A speculative-decoding state flag stopped long chains: finish rate 12.6% to 41.9% without it, same FP8 weights |
+| PLE row pruning costs 12 points | An identity-rewrite null control cut MTP acceptance 2.71 to 1.10; scores withdrawn |
+| Dense attention costs 27 points (75.0 to 47.9) | A filter counted `len(BatchEncoding)` = 2 as tokens; at equal 64k, 55.9 vs 52.0 |
+| MoE is 4% of decode time | Grouped-expert kernels filed under "other"; true share about 50% |
+
+Source: [paper Table 15](https://github.com/ycchen-tw/ARC-Forge-2026/blob/main/paper.pdf), p. 56, four of seven rows. The fix, per §12.2, was always "a control that should have shown nothing."
+
+**Code.** [ycchen-tw/ARC-Forge-2026](https://github.com/ycchen-tw/ARC-Forge-2026) (MIT-0) holds harnesses, serving patches, training code and the notebooks as run. The [SGLang fork](https://github.com/ycchen-tw/sglang-arc-2026) is Apache-2.0, and the [training data](https://huggingface.co/datasets/fieldsmodelorg/arc-2026-training-data) is on Hugging Face. Two refiners become two attempts in [`run_arc2_seq.py`](https://github.com/ycchen-tw/ARC-Forge-2026/blob/307a50ac9112dbdac0c7ac1e27d3d26df4f4f388/agi2/work/arc_code/arc2/run_arc2_seq.py#L862-L886) (docstrings omitted):
+
+```python
+def fill(primary: list, backup: list) -> list:
+    a1, a2 = primary
+    if a1 is None:
+        a1 = next((g for g in backup if g is not None), None)
+    if a2 is None:
+        a2 = next((g for g in backup if g is not None and g != a1), None)
+    return [a1, a2]
+
+
+def vote2(first: list, second: list) -> list:
+    score: dict[str, int] = {}
+    order: dict[str, tuple] = {}
+    for o, pair in enumerate((first, second)):
+        for k, w in ((0, 2), (1, 1)):
+            if pair[k] is None:
+                continue
+            key = json.dumps(pair[k])
+            score[key] = score.get(key, 0) + w
+            order.setdefault(key, (o, k))
+    top = sorted(score, key=lambda key: (-score[key], order[key]))[:2]
+    return ([json.loads(key) for key in top] + [None, None])[:2]
+```
+
+`fill` repairs a refiner that returned fewer than two grids from a backup pool, which `rank_all` sorts by all demonstrations passed, then pairs passed, then votes. `vote2` gives each refiner's first attempt two votes and its second one, merges identical grids by their JSON key, and breaks ties in the order first refiner's a1 and a2, then second refiner's. When the two first attempts agree, the first refiner's second attempt survives. When they differ, both first attempts are submitted.
+
+**Budget.** ARC-AGI-2 ran on 4x L4 for 12 h with 128 sessions. The 8-layer DFlash drafter lifted throughput from 1,330 to 2,343 tok/s at 128 sessions on short contexts (Table 10), about 12 tok/s per session. ARC-AGI-3 ran at about 2,000 tok/s on one RTX PRO 6000 for 9 h. Solvers had 200k output tokens each and the refiner 100k. No GPU-hour or dollar total is given.
+
+**What it admits.** Leaderboard numbers are single runs. The identical base notebook ranged 84.31 to 87.22 over five runs, and an unselected variant once scored an unexplained 69.58. The finals differ in several components, so no score isolates RL. Extra stages helped in simulation and hurt on Kaggle. Section 12.3 lists silent failures, including MoE gradients 55 to 65% wrong. 20.6% of distillation tokens came from pools built from evaluation-task families. "We have not evaluated the stack on ARC-AGI-1 or on non-ARC tasks."
+
+**How ARC Prize framed it.** Through the scored entry: "Yi-Chia used the same model on both tracks. On ARC-AGI-2, two agents wrote and tested solutions independently, then a third compared their answers."
+
+**Assessment.** The gain comes first from the base model (88.61 against 71.25 for the next open model) and then from independence. The second solver's +6.11 is the one pipeline effect that clears zero comfortably. The verifier row shows why it works: an inspector with no hypothesis of its own cannot tell a coincidental fit from the rule. Toolkits, prompts, third candidates and RL all sit inside a noise floor the authors measured at 8.4 points for one round. The rule transfers wherever passing the visible checks does not pin down the intended function, as in code generation against sparse tests or program synthesis. For ARC Prize 2027 under Kaggle limits, two things should matter. The first is the rule itself: spend tokens on independent hypotheses, then arbitrate by execution. The second is the systems stack that made it affordable. gEAN pruning and INT3 experts, repaired by distillation on the model's own trajectories (pass@1 80.21 before repair, 85.00 shipped, against a same-day base of 81.63), plus sparse KV in host memory, put 128 agents on four L4s. RL through the deployed runtime is fine infrastructure that bought nothing at deployment budgets. The retraction table and the noise floor are what other teams should copy first.
 
 ### The other 695: what everyone else tried
 
@@ -420,7 +1436,34 @@ Counts come from classifying each writeup's opening (the full text for the eleve
 
 **DeepSeek agents (2) and off-topic entries (76).** The two DeepSeek papers are scored-track entries above: [From DSL Search to Agents](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/arc2-dsl-to-agents) (V | A | M, 76.25 public) and [Fit the Whale In](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1794102342077) (Datatech Club, 81.81 public). The 76 off-topic entries are empty templates, copies of the TRM abstract or the overview page, pseudo-science and unrelated projects; about one paper in nine.
 
-**What the paper track adds to the scored track.** The prize papers are not the leaderboard's methods; they are the leaderboard's missing explanations. PRO-LONG and Franzen say why memory matters, OPINE-World and the Idea Gap say what the agents still cannot do (find the idea that makes a level make sense), Cole and Chen-Frieder say why compression and independence behave the way the scored teams saw, and Lashen and Looped mdlARC keep two alternative roads open. If ARC-AGI-4 targets open-ended invention, as ARC Prize says, the Idea Gap's 22 of 35 is the number to beat.
+### Synthesis: where the paper track says ARC research is heading
+
+ARC Prize's own reading of 2026 is a phase transition. "ARC-AGI-1 took off when models learned to reason at test time. On ARC-AGI-2, reinforcement learning with verifiable rewards made models much better at writing and checking code. On ARC-AGI-3, models began building symbolic models of unfamiliar environments to solve them." The thread calls 2026 "the year of symbolic modeling". Read side by side, the eleven papers mostly agree with that thesis and push back in three places. One way to see it is to sort them by where each one keeps what it learns about a new task.
+
+![The eleven awarded papers placed by where the learning lives (context and logs, code and programs, or model weights) and by track: PRO-LONG, Franzen and the Idea Gap in context on ARC-AGI-3; OPINE-World in code on ARC-AGI-3; Tufa Labs, Chen and Frieder, AlexNot and Cole in code on ARC-AGI-2; Looped mdlARC and Lashen in weights on ARC-AGI-2 and WARC in weights on ARC-AGI-3; eight of eleven sit outside the weights, but the second prize sits inside them](/imgs/blogs/kaggle-arc-prize-2026-solutions-45.webp)
+
+**1. Learning is moving out of the weights, and code is how it gets read back.** Eight of the eleven keep what they learn in context or in code. Taken together, the ablations make a sharper point than the thesis does. Keeping history only pays off once the agent can compute over it. In PRO-LONG, 11.1 of GPT-5.5's 17.2-point gain arrives only when the agent can run Python on its log. In Franzen's agent, halving context costs 18.74 points. In OPINE-World, the world model pays only when an entropy table steers exploration toward what it cannot yet explain: without that layer, Opus 4.8 falls from 78.4 to 58.2. Chen and Frieder and Tufa Labs reached the same place from the engineering side: programs checked against the demonstrations, emulators tested before a move is spent. The direction is symbolic, but "symbolic" here means executable. A summary in prose did not help Franzen, and plans copied from one level re-solved the next in 0 of 1,186 pairs in a non-awarded analysis. What carries over is a rule you can run.
+
+**2. The weights are not finished, and the podium says so.** The second prize went to a 76M model trained only on grids, whose single clean result (looping middle blocks beats both no loop and four times the parameters at fixed size) is about latent computation, not symbols. ARC Prize itself puts it under a different heading, "Looped transformers are worth watching, too". WARC shows that a 35M predictor updated after every move learns 69% of the cells a mechanic changes, against 18% frozen. Lashen distils 17,470 generated tasks into an open 9B that answers in plain chain of thought at 74.58 private, the best no-tools result of the year. None of the three threatened the coding agents on the leaderboard, but all three are cheap enough to become components: a fast simulator, a looped block in a model you already fine-tune, a supply of verified training tasks. ARC Prize's "symbolic modeling" thesis covers the podium's first and third prizes. It does not cover the second.
+
+**3. The bottleneck has moved from mechanics to ideas.** This is the paper track's sharpest finding, and the one that lines up with ARC-AGI-4. The Idea Gap replayed 35 failures of Franzen's public agent to the exact board and found that in 22 of them the agent had the mechanics right and missed the level's key idea. Supplying the idea lifted the full-game score from 48.96 to 66.06, though a same-length placebo of true but irrelevant rules recovered about 38% of that gain. OPINE-World's ablation is the same finding from the other side: the system loses most when exploration never uncovers a mechanic a level needs. WARC's oracle test makes the same point for world models: with the same explorer, a perfect world model reaches 1.392 RHAE against WARC's 0.455, so prediction quality is not the limit and goal inference is. ARC Prize names "open-ended invention" and "Human + AI > AI" as the two gaps ARC-AGI-4 will target, with a launch aimed at Q1 2027. Every 2026 paper that measured the problem located it in the same place: generating the hypothesis that makes the level make sense.
+
+**4. The field learned to measure itself.** The papers that won mentions over louder numbers are the ones with controls: Vakde's fixed-size loop comparison with a stated noise floor, Tufa's randomised 12-hour sweeps read by regression, the Idea Gap's replay-and-branch design with a placebo arm, WARC's per-mechanic MechEval, Cole's discovery that a "shorter output" gain was really 16 of 60 answers stopping before a grid. Against them, 94 of the other writeups are analyses, and their recurring result is that most claimed gains sit inside run-to-run noise. A rubric that rewards Theory and Completeness pushed people to run controlled experiments, and that may be the track's most lasting effect.
+
+**What this means for next year's competition.** ARC Prize says 2026 was the last year of the ARC-AGI-1 and -2 format on Kaggle, so the static-grid papers lose their home leaderboard. Below is my read of what will still matter under Kaggle-style limits (open weights, a fixed GPU, hours rather than dollars):
+
+| Idea | 2027 relevance | Why |
+|---|---|---|
+| Append-only log plus code over it (PRO-LONG) | High, day one | Costs nothing to write and is model-agnostic; the gain depends on the open model's Python skill and on wall-clock for tool round trips |
+| Cheap long context on one GPU (Franzen) | High, table stakes | Every hybrid attention-plus-SSM open model hits the same prefix-cache trap |
+| Entropy-steered exploration (OPINE-World) | High as a component | The count table is cheap; the full CEGIS loop (USD 693 per game) is not |
+| Replay-and-branch evaluation (Idea Gap) | High for development | It turns noisy game scores into paired level readings offline, the one thing a single daily submission cannot give you |
+| Pruning sanity checks (Cole) | Medium | Any team squeezing a large MoE onto Kaggle GPUs must count completed answers, not tokens |
+| Weights as memory (WARC), looping (mdlARC) | Medium, as parts | Fits the hardware easily; needs a goal-seeking harness around it |
+| Generated-task distillation (Lashen) | Medium | The generator pattern transfers to interactive tasks if someone builds the verifier |
+| Pure symbolic induction (AlexNot) | Low as an entry | No action loop; valuable as a CPU-side verifier and a cost floor |
+
+The paper track's sharpest result points at what ARC-AGI-4 says it will test. Agents already learn mechanics well enough, and they can remember everything if they are given the right tools. What none of the 708 submissions demonstrated is an agent that comes up with the key idea of a level on its own. The 22 of 35 is the number to beat.
 
 ## 11. What the forum taught everyone
 
@@ -448,7 +1491,7 @@ The open-source relay: after Tufa released the Duck, "all high-scoring public no
 
 ## Appendix: All paper-track writeups
 
-All 706 published paper-track writeups (705 entries plus the host's sample), in order of creation. Family and key idea are classified from each writeup's opening, so treat them as a guide, not a review. Awards are marked; HM is an honourable mention.
+All 706 published paper-track writeups (705 entries plus the host's sample), in order of creation. Family and key idea are classified from each writeup's opening, so treat them as a guide, not a review. Awards are marked (HM is an honourable mention) and each awarded paper is dissected in section 10.
 
 | # | Writeup | Family | Key idea |
 |---|---|---|---|
@@ -1151,7 +2194,7 @@ All 706 published paper-track writeups (705 entries plus the host's sample), in 
 | 697 | [ARC AGI 3 - 11th Public LB Solution - Repeat less, Generate tokens](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/arc-agi-3-11th-public-lb-solution-repeat-less), Dipam Chakraborty | Flash-Next agent | per-level notes and 1,450 to 1,650 tok/s, 11th public |
 | 698 | [The Price Of Clarity](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/the-price-of-clarity), Mohamed Elsharkawy | hand-coded | human-style C++ symbolic solver, 302/1000 training, 7/120 eval |
 | 699 | [GESTALT: Entropy-Gated Plasticity & Value Locking on ARC-AGI-2](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/gestalt-entropy-gated-plasticity), jero | from scratch | entropy-gated plasticity for TRM TTT, 1.67% pass@2 |
-| 700 | [ARC-AGI Is an Experience Problem: Where Do You Get the Experience From?](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/arc-agi-is-an-experience-problem-where-do-you-get) (HM), Hazem Lashen | small model + TTT | 17,470 generated verified tasks tune Qwen3.5 9B to 76.1 |
+| 700 | [ARC-AGI Is an Experience Problem: Where Do You Get the Experience From?](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/arc-agi-is-an-experience-problem-where-do-you-get) (HM), Hazem Lashen | small model + TTT | 17,470 generated verified tasks distilled into Qwen3.5 9B, no TTT, 76.1 public and 74.58 private |
 | 701 | [Safe, Narrow, and Below the Noise Floor](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/safe-narrow-and-below-the-noise-floor), netphantom17 | small model + TTT | invariant-based selection gains one of 157 outputs, 28.06 |
 | 702 | [Tokens and Working Memory: What Limits an ARC-AGI-3 Agent on One GPU](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/tokens-and-working-memory-what-limits-an-arc-agi), dastin0359 | Flash-Next agent | 125B MoE agent 28 games per GPU, 31.98 |
 | 703 | [Looped mdlARC: Autoregressive transformer trained from scratch w/o LLMs](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/looped-mdlarc-autoregressive-transformer-trained) (2nd prize), Mithil A Vakde | from scratch | Looped mdlARC 100M transformer trained only on ARC, 37.08 |
@@ -1189,3 +2232,49 @@ Awarded: [PRO-LONG](https://www.kaggle.com/competitions/arc-prize-2026-paper-tra
 **Paper-track rules**
 
 [overview](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/overview), [rules](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/rules)
+
+**Paper track: announcement and award sources (section 10)**
+
+- [ARC Prize winners thread on X](https://x.com/arcprize/status/2128934871607214359)
+- [ARC Prize 2026 results, paper awards](https://arcprize.org/blog/arc-prize-2026-results-analysis#paper-awards)
+- [PRO-LONG PDF (Fox et al., 2026)](https://arxiv.org/pdf/2607.20064)
+- [PRO-LONG code](https://github.com/alexisfox7/PRO-LONG)
+- [PRO-LONG log runner](https://github.com/alexisfox7/PRO-LONG/blob/d87233c9128d7b9dc5d780e83b4aeb8377dd8805/research/arc-agi-3/prolong_agent/environment/runner.py#L503-L520)
+- [Alexis Fox on ARC-AGI-3](https://blog.alexisfox.dev/arcagi3)
+- [mdlARC README](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/README.md)
+- [mdlARC specs](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/specs/README.md)
+- [mdlARC Kaggle submissions](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/kaggle_submissions/README.md)
+- [mdlARC loop code](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/src/tinytransformer.py#L1367-L1376)
+- [OPINE-World PDF (Courtis, Li and Sanner, 2026)](https://arxiv.org/pdf/2607.01531)
+- [OPINE-World code](https://github.com/david-courtis/opine-world)
+- [OPINE-World Kaggle validation notebook](https://www.kaggle.com/code/davidcourtis/opine-full-world-128k-validation)
+- [Franzen Milestone 2 writeup](https://www.kaggle.com/writeups/dfranzen/arc-agi-3-milestone-2)
+- [Franzen Milestone 2 notebook](https://www.kaggle.com/code/dfranzen/arc-agi-3-milestone-2-solution?scriptVersionId=354090904)
+- [Franzen priority scheduler](https://github.com/da-fr/arc-agi-3-solution/blob/10882e332d883af3e61616df8c8a17d03a328a75/ARC3-Inference/inference/agent/priority_scheduler.py#L97-L126)
+- [Idea Gap repo](https://github.com/maestrosatyam/arc-prize-2026)
+- [Idea Gap decision rules](https://github.com/maestrosatyam/arc-prize-2026/blob/v1.0/DECISION_RULES_ARC3.md)
+- [Idea Gap replay script](https://github.com/maestrosatyam/arc-prize-2026/blob/v1.0/scripts/arc3_recovery_prepare.py#L96-L212)
+- [WARC code](https://github.com/third-intelligence/WARC)
+- [WARC test-time update](https://github.com/third-intelligence/WARC/blob/075424f7ce6a38385e8d98c94764193c7b62982b/agent/warc_model/final_ttt.py#L77-L106)
+- [WARC weights](https://huggingface.co/third-intelligence/WARC)
+- [MechEval dataset](https://huggingface.co/datasets/third-intelligence/MechEval)
+- [Cole code](https://github.com/jcole75/arc2026)
+- [Cole REAP masks](https://github.com/jcole75/arc2026/blob/83ceb03eb7182d6e006b0d68769d2321eb23d988/flashnext_vllm/arc2vllm/make_reap_masks.py#L44-L59)
+- [Lashen generator code](https://github.com/hl3372/arc-agi-experience)
+- [Lashen judge gate](https://github.com/hl3372/arc-agi-experience/blob/a626596830d263fa4e3db2bdee16ed017598ad6b/generator/arcgen/batch/gate.py)
+- [Lashen task bank](https://huggingface.co/datasets/hl3372/arc-agi-task-bank)
+- [Lashen solver traces](https://huggingface.co/datasets/hl3372/arc-agi-bank-solver-traces)
+- [AlexNot code](https://github.com/ncase/alexnot)
+- [AlexNot scoring](https://github.com/ncase/alexnot/blob/1dbeaf46a882b031f54f1c93ab7e24e07d47ba98/arc/alexnot/transform/score_transform.py#L203-L224)
+- [Tufa ARC-AGI-2 ablations](https://tufalabs.github.io/arc-writeups/supplementary/arc2_ablations/arc2_ablations.html)
+- [Tufa ARC-AGI-3 ablations](https://tufalabs.github.io/arc-writeups/supplementary/arc3_ablations/arc3_ablations.html)
+- [Tufa RL training](https://tufalabs.github.io/arc-writeups/supplementary/rl_training/rl_training.html)
+- [Tufa harness comparisons](https://tufalabs.github.io/arc-writeups/supplementary/harness_comparisons/harness_comparisons.html)
+- [Tufa sweep factors](https://github.com/Tufalabs/arc-prize-2026/blob/19a186b0b2cb285e653ab7c8167aa7ec2a993644/arc2/packages/sweeper/src/sweeper/knobs.py#L215-L228)
+- [Chen and Frieder solver loop](https://github.com/ycchen-tw/ARC-Forge-2026/blob/307a50ac9112dbdac0c7ac1e27d3d26df4f4f388/agi2/work/arc_code/arc2/run_arc2_seq.py#L862-L886)
+- [Fields Model training data](https://huggingface.co/datasets/fieldsmodelorg/arc-2026-training-data)
+- [Chen and Frieder revised preprint](https://preprints.friederrrr.org/ARC_Prize_2026_Chen_Frieder.pdf)
+- [WorldCoder (Tang et al., 2024)](https://arxiv.org/abs/2402.12275)
+- [REAP expert pruning (2025)](https://arxiv.org/abs/2510.13999)
+- [VARC (2025)](https://arxiv.org/abs/2511.14761)
+- [WARC arXiv v2 (Onoda et al., 2026)](https://arxiv.org/abs/2611.12324)
