@@ -2,7 +2,7 @@
 
 Brief: `.claude/plans/kaggle-deep-audit-brief.md` (builds on `kaggle-deepen-brief.md`). One agent per post, waves of ~12, ideally one fresh session per wave. Commit each wave with explicit paths after R2 sync + curl check.
 
-Status: Wave A dispatched 2026-12-09.
+Status: Wave A DONE 2026-12-10 (12 posts + ARC 2026 paper track; commits 583fe3a0..2a97e960). Next: Wave B in a fresh session. Gate ceiling 80k (user: no cap). Stale figures are replaced by a NEW number, never re-rendered (CDN caches paths forever).
 
 | Wave | Posts (slug without .md) |
 | --- | --- |
