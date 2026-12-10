@@ -26,7 +26,7 @@ For EVERY top-10 team (top-10 prize winners for hackathons), plus any lower-rank
 - Recompute every number against its source. Wrong old claims are fixed and noted in your final line.
 - Every external source you used appears in the body where it is used and in References. In the References writeup table add a column: `| Rank | Team | Writeup | Code | Paper / site |`.
 - The post's opening sections (task, metric, scorecard) stay concise; the depth goes into the solutions and technique sections.
-- Gate: `WORD_MIN=4000 WORD_MAX=30000 bash .claude/skills/blog-writer/scripts/verify-post.sh <post.md> <slug> deep-dive`, run through `post-verifier`.
+- Gate: `WORD_MIN=4000 WORD_MAX=80000 bash .claude/skills/blog-writer/scripts/verify-post.sh <post.md> <slug> deep-dive`, run through `post-verifier`.
 
 ## Final reply, ONE line only
 
