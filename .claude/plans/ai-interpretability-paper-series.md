@@ -12,7 +12,7 @@ Created 2026-10-15. Source: the 111 kept stubs/drafts in `content/blog/paper-rea
 ## Process per wave
 6 parallel drafting agents (paper-writer skill) → figure-author does figures → post-verifier gates → orchestrator commits that wave's .md + .webp only, pull --rebase --autostash, push. Fresh session per wave; carry only this file path + wave number.
 
-## Waves (status: [ ] todo, [x] shipped)
+## Waves (status: [ ] todo, [x] shipped, [>] moved to Track R of interp-alignment-safety-venue-backlog.md, [-] dropped)
 
 ### Wave 1
 - [x] `scaling-and-evaluating-sparse-autoencoders` | Scaling and Evaluating Sparse Autoencoders | https://arxiv.org/abs/2406.04093v1
@@ -71,43 +71,43 @@ Created 2026-10-15. Source: the 111 kept stubs/drafts in `content/blog/paper-rea
 - [ ] `llms-know-more-than-they-show-on-the-intrinsic-representation-of-llm-hallucinations` | LLMs Know More Than They Show: On the Intrinsic Representation of LLM | https://arxiv.org/abs/2410.02707v4
 
 ### Wave 8
-- [ ] `lines-of-thought-in-large-language-models` | Lines of Thought in Large Language Models | https://arxiv.org/abs/2410.01545v3
-- [ ] `the-same-but-different-structural-similarities-and-differences-in-multilingual-language-modeling` | The Same but Different: Structural Similarities and Differences in | https://arxiv.org/abs/2410.09223v1
+- [-] `lines-of-thought-in-large-language-models` | Lines of Thought in Large Language Models | https://arxiv.org/abs/2410.01545v3  **dropped 2026-12-18 (low priority vs top-venue backlog)**
+- [-] `the-same-but-different-structural-similarities-and-differences-in-multilingual-language-modeling` | The Same but Different: Structural Similarities and Differences in | https://arxiv.org/abs/2410.09223v1  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `programming-refusal-with-conditional-activation-steering` | Programming Refusal with Conditional Activation Steering | https://arxiv.org/abs/2409.05907v3
-- [ ] `angular-steering-behavior-control-via-rotation-in-activation-space` | Angular Steering: Behavior Control via Rotation in Activation Space | https://arxiv.org/abs/2510.26243v1
-- [ ] `representation-surgery-theory-and-practice-of-affine-steering` | Representation Surgery: Theory and Practice of Affine Steering | https://arxiv.org/abs/2402.09631v7
+- [-] `angular-steering-behavior-control-via-rotation-in-activation-space` | Angular Steering: Behavior Control via Rotation in Activation Space | https://arxiv.org/abs/2510.26243v1  **dropped 2026-12-18 (low priority vs top-venue backlog)**
+- [-] `representation-surgery-theory-and-practice-of-affine-steering` | Representation Surgery: Theory and Practice of Affine Steering | https://arxiv.org/abs/2402.09631v7  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `controlling-language-and-diffusion-models-by-transporting-activations` | Controlling Language and Diffusion Models by Transporting Activations | https://arxiv.org/abs/2410.23054v2
 
 ### Wave 9
 - [ ] `analysing-the-generalisation-and-reliability-of-steering-vectors` | Analysing the Generalisation and Reliability of Steering Vectors | 
-- [ ] `in-context-vectors-making-in-context-learning-more-effective-and-controllable-through-latent-space-steering` | In-context Vectors: Making In Context Learning More Effective and Controllable | https://arxiv.org/abs/2311.06668v3
+- [-] `in-context-vectors-making-in-context-learning-more-effective-and-controllable-through-latent-space-steering` | In-context Vectors: Making In Context Learning More Effective and Controllable | https://arxiv.org/abs/2311.06668v3  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `improving-instruction-following-in-language-models-through-activation-steering` | Improving Instruction-Following in Language Models through Activation Steering | https://arxiv.org/abs/2410.12877v2
-- [ ] `improved-representation-steering-for-language-models` | Improved Representation Steering for Language Models | https://arxiv.org/abs/2505.20809v1
+- [-] `improved-representation-steering-for-language-models` | Improved Representation Steering for Language Models | https://arxiv.org/abs/2505.20809v1  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `belief-dynamics-reveal-the-dual-nature-of-in-context-learning-and-activation-steering` | Belief Dynamics Reveal the Dual Nature of In-Context Learning and Activation | https://arxiv.org/abs/2511.00617v1
-- [ ] `controllable-context-sensitivity-and-the-knob-behind-it` | Controllable Context Sensitivity and the Knob Behind It | https://arxiv.org/abs/2411.07404v4
+- [-] `controllable-context-sensitivity-and-the-knob-behind-it` | Controllable Context Sensitivity and the Knob Behind It | https://arxiv.org/abs/2411.07404v4  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 
 ### Wave 10
-- [ ] `adaptive-activation-steering-a-tuning-free-llm-truthfulness-improvement-method` | Adaptive Activation Steering: A Tuning-Free LLM Truthfulness Improvement Method for Diverse Hallucinations Categories | https://arxiv.org/pdf/2406.00034
+- [-] `adaptive-activation-steering-a-tuning-free-llm-truthfulness-improvement-method` | Adaptive Activation Steering: A Tuning-Free LLM Truthfulness Improvement Method for Diverse Hallucinations Categories | https://arxiv.org/pdf/2406.00034  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `axbench-steering-llms-even-simple-baselines-outperform-sparse-autoencoders` | AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders | https://arxiv.org/abs/2501.17148v3
-- [ ] `steering-large-language-models-using-conceptors-improving-addition-based-activation-engineering` | Steering Large Language Models using Conceptors: Improving Addition-Based | https://arxiv.org/pdf/2410.16314
+- [-] `steering-large-language-models-using-conceptors-improving-addition-based-activation-engineering` | Steering Large Language Models using Conceptors: Improving Addition-Based | https://arxiv.org/pdf/2410.16314  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `learning-to-grok-emergence-of-in-context-learning-and-skill-composition-in-modular-arithmetic-tasks` | Learning to Grok: Emergence of In-context Learning and Skill Composition in | https://arxiv.org/abs/2406.02550v2
-- [ ] `beyond-induction-heads-in-context-meta-learning-induces-multi-phase-circuit-emergence` | Beyond Induction Heads: In-Context Meta Learning Induces Multi-Phase Circuit | https://arxiv.org/abs/2505.16694v2
-- [ ] `competition-dynamics-shape-algorithmic-phases-of-in-context-learning` | Competition Dynamics Shape Algorithmic Phases of In-Context Learning | https://arxiv.org/abs/2412.01003v4
+- [-] `beyond-induction-heads-in-context-meta-learning-induces-multi-phase-circuit-emergence` | Beyond Induction Heads: In-Context Meta Learning Induces Multi-Phase Circuit | https://arxiv.org/abs/2505.16694v2  **dropped 2026-12-18 (low priority vs top-venue backlog)**
+- [-] `competition-dynamics-shape-algorithmic-phases-of-in-context-learning` | Competition Dynamics Shape Algorithmic Phases of In-Context Learning | https://arxiv.org/abs/2412.01003v4  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 
 ### Wave 11
 - [ ] `iclr-in-context-learning-of-representations` | ICLR: In-Context Learning of Representations | https://arxiv.org/abs/2501.00070v2
-- [ ] `a-percolation-model-of-emergence-analyzing-transformers-trained-on-a-formal-language` | A Percolation Model of Emergence: Analyzing Transformers Trained on a Formal | https://arxiv.org/abs/2408.12578v2
-- [ ] `emergence-of-hidden-capabilities-exploring-learning-dynamics-in-concept-space` | Emergence of Hidden Capabilities: Exploring Learning Dynamics in Concept Space | https://arxiv.org/abs/2406.19370v4
-- [ ] `differential-learning-kinetics-govern-the-transition-from-memorization-to-generalization` | Differential Learning Kinetics Govern the Transition from Memorization to | https://arxiv.org/abs/2412.00104v2
+- [-] `a-percolation-model-of-emergence-analyzing-transformers-trained-on-a-formal-language` | A Percolation Model of Emergence: Analyzing Transformers Trained on a Formal | https://arxiv.org/abs/2408.12578v2  **dropped 2026-12-18 (low priority vs top-venue backlog)**
+- [-] `emergence-of-hidden-capabilities-exploring-learning-dynamics-in-concept-space` | Emergence of Hidden Capabilities: Exploring Learning Dynamics in Concept Space | https://arxiv.org/abs/2406.19370v4  **dropped 2026-12-18 (low priority vs top-venue backlog)**
+- [-] `differential-learning-kinetics-govern-the-transition-from-memorization-to-generalization` | Differential Learning Kinetics Govern the Transition from Memorization to | https://arxiv.org/abs/2412.00104v2  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `physics-of-language-models-part-2-1-grade-school-math-and-the-hidden-reasoning-process` | Physics of Language Models: Part 2.1, Grade-School Math and the Hidden | https://arxiv.org/abs/2407.20311v1
 - [ ] `physics-of-language-models-part-2-2-how-to-learn-from-mistakes-on-grade-school-math-problems` | Physics of Language Models: Part 2.2, How to Learn From Mistakes on | https://arxiv.org/abs/2408.16293v1
 
 ### Wave 12
-- [ ] `polypythias-stability-and-outliers-across-fifty-language-model-pre-training-runs` | PolyPythias: Stability and Outliers across Fifty Language Model Pre-Training | https://arxiv.org/abs/2503.09543v2
+- [-] `polypythias-stability-and-outliers-across-fifty-language-model-pre-training-runs` | PolyPythias: Stability and Outliers across Fifty Language Model Pre-Training | https://arxiv.org/abs/2503.09543v2  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `transformers-struggle-to-learn-to-search` | Transformers Struggle to Learn to Search | https://arxiv.org/abs/2412.04703v2
 - [ ] `arithmetic-without-algorithms-language-models-solve-math-with-a-bag-of-heuristics` | Arithmetic Without Algorithms: Language Models Solve Math with a Bag of | https://arxiv.org/abs/2410.21272v2
-- [ ] `answer-assemble-ace-understanding-how-lms-answer-multiple-choice-questions` | Answer, Assemble, Ace: Understanding How LMs Answer Multiple Choice Questions | https://arxiv.org/abs/2407.15018v2
-- [ ] `attention-as-a-hypernetwork` | Attention as a Hypernetwork | https://arxiv.org/abs/2406.05816v4
+- [-] `answer-assemble-ace-understanding-how-lms-answer-multiple-choice-questions` | Answer, Assemble, Ace: Understanding How LMs Answer Multiple Choice Questions | https://arxiv.org/abs/2407.15018v2  **dropped 2026-12-18 (low priority vs top-venue backlog)**
+- [-] `attention-as-a-hypernetwork` | Attention as a Hypernetwork | https://arxiv.org/abs/2406.05816v4  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `interpreting-emergent-planning-in-model-free-reinforcement-learning` | Interpreting Emergent Planning in Model-Free Reinforcement Learning | https://arxiv.org/abs/2504.01871v1
 
 ### Wave 13
@@ -123,45 +123,45 @@ Created 2026-10-15. Source: the 111 kept stubs/drafts in `content/blog/paper-rea
 - [ ] `language-models-learn-to-mislead-humans-via-rlhf` | Language Models Learn to Mislead Humans via RLHF | https://arxiv.org/abs/2409.12822v3
 - [ ] `on-targeted-manipulation-and-deception-when-optimizing-llms-for-user-feedback` | On Targeted Manipulation and Deception when Optimizing LLMs for User Feedback | https://arxiv.org/abs/2411.02306v3
 - [ ] `unlearning-or-obfuscating-jogging-the-memory-of-unlearned-llms-via-benign-relearning` | Unlearning or Obfuscating? Jogging the Memory of Unlearned LLMs via Benign | https://arxiv.org/abs/2406.13356v4
-- [ ] `a-common-pitfall-of-margin-based-language-model-alignment-gradient-entanglement` | A Common Pitfall of Margin-based Language Model Alignment: Gradient | https://arxiv.org/abs/2410.13828v2
+- [-] `a-common-pitfall-of-margin-based-language-model-alignment-gradient-entanglement` | A Common Pitfall of Margin-based Language Model Alignment: Gradient | https://arxiv.org/abs/2410.13828v2  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `alphaedit-null-space-constrained-knowledge-editing-for-language-models` | AlphaEdit: Null-Space Constrained Knowledge Editing for Language Models | https://arxiv.org/abs/2410.02355v4
 
 ### Wave 15
-- [ ] `knowledge-localization-mission-not-accomplished-enter-query-localization` | Knowledge Localization: Mission Not Accomplished? Enter Query Localization! | https://arxiv.org/abs/2405.14117v2
-- [ ] `a-probabilistic-perspective-on-unlearning-and-alignment-for-large-language-models` | A Probabilistic Perspective on Unlearning and Alignment for Large Language | https://arxiv.org/abs/2410.03523v6
+- [-] `knowledge-localization-mission-not-accomplished-enter-query-localization` | Knowledge Localization: Mission Not Accomplished? Enter Query Localization! | https://arxiv.org/abs/2405.14117v2  **dropped 2026-12-18 (low priority vs top-venue backlog)**
+- [-] `a-probabilistic-perspective-on-unlearning-and-alignment-for-large-language-models` | A Probabilistic Perspective on Unlearning and Alignment for Large Language | https://arxiv.org/abs/2410.03523v6  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `adversarial-perturbations-cannot-reliably-protect-artists-from-generative-ai` | Adversarial Perturbations Cannot Reliably Protect Artists From Generative AI | https://arxiv.org/abs/2406.12027v2
-- [ ] `ai-as-humanitys-salieri-quantifying-linguistic-creativity-of-language-models` | AI as Humanity's Salieri: Quantifying Linguistic Creativity of Language Models | https://arxiv.org/abs/2410.04265v2
+- [-] `ai-as-humanitys-salieri-quantifying-linguistic-creativity-of-language-models` | AI as Humanity's Salieri: Quantifying Linguistic Creativity of Language Models | https://arxiv.org/abs/2410.04265v2  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `can-llms-separate-instructions-from-data-and-what-do-we-even-mean-by-that` | Can LLMs Separate Instructions From Data? And What Do We Even Mean By That? | https://arxiv.org/abs/2403.06833v3
-- [ ] `evolutionary-strategies-lead-to-catastrophic-forgetting-in-llms` | Evolutionary Strategies lead to Catastrophic Forgetting in LLMs | https://arxiv.org/abs/2601.20861v1
+- [-] `evolutionary-strategies-lead-to-catastrophic-forgetting-in-llms` | Evolutionary Strategies lead to Catastrophic Forgetting in LLMs | https://arxiv.org/abs/2601.20861v1  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 
 ### Wave 16
-- [ ] `weird-generalization-and-inductive-backdoors-new-ways-to-corrupt-llms` | Weird Generalization and Inductive Backdoors: New Ways to Corrupt LLMs | https://arxiv.org/pdf/2512.09742
-- [ ] `the-universal-weight-subspace-hypothesis` | The universal weight subspace hypothesis | https://arxiv.org/abs/2512.05117v2
-- [ ] `verbalized-sampling-how-to-mitigate-mode-collapse-and-unlock-llm-diversity` | Verbalized Sampling: How To Mitigate Mode Collapse And Unlock LLM Diversity | https://arxiv.org/abs/2510.01171v3
-- [ ] `vlms-can-aggregate-scattered-training-patches` | VLMs Can Aggregate Scattered Training Patches | https://arxiv.org/abs/2506.03614v1
+- [>] `weird-generalization-and-inductive-backdoors-new-ways-to-corrupt-llms` | Weird Generalization and Inductive Backdoors: New Ways to Corrupt LLMs | https://arxiv.org/pdf/2512.09742  **moved to backlog Track R1**
+- [-] `the-universal-weight-subspace-hypothesis` | The universal weight subspace hypothesis | https://arxiv.org/abs/2512.05117v2  **dropped 2026-12-18 (low priority vs top-venue backlog)**
+- [-] `verbalized-sampling-how-to-mitigate-mode-collapse-and-unlock-llm-diversity` | Verbalized Sampling: How To Mitigate Mode Collapse And Unlock LLM Diversity | https://arxiv.org/abs/2510.01171v3  **dropped 2026-12-18 (low priority vs top-venue backlog)**
+- [-] `vlms-can-aggregate-scattered-training-patches` | VLMs Can Aggregate Scattered Training Patches | https://arxiv.org/abs/2506.03614v1  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `data-shapley-in-one-training-run` | Data Shapley in One Training Run | https://arxiv.org/abs/2406.11011v3
-- [ ] `capturing-the-temporal-dependence-of-training-data-influence` | Capturing the Temporal Dependence of Training Data Influence | https://arxiv.org/abs/2412.09538v1
+- [-] `capturing-the-temporal-dependence-of-training-data-influence` | Capturing the Temporal Dependence of Training Data Influence | https://arxiv.org/abs/2412.09538v1  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 
 ### Wave 17
-- [ ] `scalable-influence-and-fact-tracing-for-large-language-model-pretraining` | Scalable Influence and Fact Tracing for Large Language Model Pretraining | https://arxiv.org/abs/2410.17413v3
-- [ ] `a-snapshot-of-influence-a-local-data-attribution-framework-for-online-reinforcement-learning` | A Snapshot of Influence: A Local Data Attribution Framework for Online | https://arxiv.org/abs/2505.19281v2
+- [-] `scalable-influence-and-fact-tracing-for-large-language-model-pretraining` | Scalable Influence and Fact Tracing for Large Language Model Pretraining | https://arxiv.org/abs/2410.17413v3  **dropped 2026-12-18 (low priority vs top-venue backlog)**
+- [-] `a-snapshot-of-influence-a-local-data-attribution-framework-for-online-reinforcement-learning` | A Snapshot of Influence: A Local Data Attribution Framework for Online | https://arxiv.org/abs/2505.19281v2  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `scalable-extraction-of-training-data-from-aligned-production-language-models` | Scalable Extraction of Training Data from Aligned, Production Language Models | 
-- [ ] `redeep-detecting-hallucination-in-retrieval-augmented-generation-via-mechanistic-interpretability` | ReDeEP: Detecting Hallucination in Retrieval-Augmented Generation via | https://arxiv.org/abs/2410.11414v2
+- [-] `redeep-detecting-hallucination-in-retrieval-augmented-generation-via-mechanistic-interpretability` | ReDeEP: Detecting Hallucination in Retrieval-Augmented Generation via | https://arxiv.org/abs/2410.11414v2  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `internal-causal-mechanisms-robustly-predict-language-model-out-of-distribution-behaviors` | Internal Causal Mechanisms Robustly Predict Language Model Out-of-Distribution | https://arxiv.org/abs/2505.11770v2
 - [ ] `walk-the-talk-measuring-the-faithfulness-of-large-language-model-explanations` | Walk the Talk? Measuring the Faithfulness of Large Language Model Explanations | https://arxiv.org/abs/2504.14150v2
 
 ### Wave 18
-- [ ] `inverse-constitutional-ai-compressing-preferences-into-principles` | Inverse Constitutional AI: Compressing Preferences into Principles | https://arxiv.org/abs/2406.06560v2
+- [-] `inverse-constitutional-ai-compressing-preferences-into-principles` | Inverse Constitutional AI: Compressing Preferences into Principles | https://arxiv.org/abs/2406.06560v2  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `how-new-data-permeates-llm-knowledge-and-how-to-dilute-it` | How New Data Permeates LLM Knowledge and How to Dilute It | https://arxiv.org/abs/2504.09522v1
-- [ ] `cure-concept-unlearning-via-orthogonal-representation-editing-in-diffusion-models` | CURE: Concept Unlearning via Orthogonal Representation Editing in Diffusion | https://arxiv.org/abs/2505.12677v2
+- [-] `cure-concept-unlearning-via-orthogonal-representation-editing-in-diffusion-models` | CURE: Concept Unlearning via Orthogonal Representation Editing in Diffusion | https://arxiv.org/abs/2505.12677v2  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 - [ ] `do-natural-language-descriptions-of-model-activations-convey-privileged-information` | Do Natural Language Descriptions Of Model Activations Convey Privileged | https://arxiv.org/abs/2509.13316v3
 - [ ] `interpreting-clips-image-representation-via-text-based-decomposition` | Interpreting CLIP's Image Representation via Text-Based Decomposition | https://arxiv.org/abs/2310.05916v4
-- [ ] `interpreting-the-second-order-effects-of-neurons-in-clip` | Interpreting the Second-Order Effects of Neurons in CLIP | https://arxiv.org/abs/2406.04341v3
+- [-] `interpreting-the-second-order-effects-of-neurons-in-clip` | Interpreting the Second-Order Effects of Neurons in CLIP | https://arxiv.org/abs/2406.04341v3  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 
 ### Wave 19
 - [ ] `conceptattention-diffusion-transformers-learn-highly-interpretable-features` | ConceptAttention: Diffusion Transformers Learn Highly Interpretable Features | https://arxiv.org/abs/2502.04320v2
 - [ ] `forking-paths-in-neural-text-generation` | Forking Paths in Neural Text Generation | https://arxiv.org/abs/2412.07961v1
-- [ ] `monet-mixture-of-monosemantic-experts-for-transformers` | Monet: Mixture of Monosemantic Experts for Transformers | https://arxiv.org/abs/2412.04139v4
+- [-] `monet-mixture-of-monosemantic-experts-for-transformers` | Monet: Mixture of Monosemantic Experts for Transformers | https://arxiv.org/abs/2412.04139v4  **dropped 2026-12-18 (low priority vs top-venue backlog)**
 
 ## Phase 2: top-conference scan, ICLR/ICML/NeurIPS 2025–2026 (added 2026-11-03)
 
@@ -185,7 +185,7 @@ Same spec as Phase 1 (3–4k words, 7–9 figs, ≥3 extracted from the paper, n
 - [ ] `decomposing-llm-computation-with-jets` | Decomposing LLM Computation with Jets | ICLR26 | Taylor-jet path expansion; logit lens is a special case
 - [ ] `discovering-interpretable-algorithms-by-decompiling-transformers-to-rasp` | Decompiling Transformers to RASP | ICML26
 - [ ] `llms-process-lists-with-general-filter-heads` | LLMs Process Lists With General Filter Heads | ICLR26
-- [ ] `learning-to-interpret-weight-differences-in-language-models` | Learning to Interpret Weight Differences | ICLR26
+- [>] `learning-to-interpret-weight-differences-in-language-models` | Learning to Interpret Weight Differences | ICLR26  **moved to backlog Track R3**
 - [ ] `sparse-autoencoders-are-topic-models` | Sparse Autoencoders are Topic Models | ICML26
 - [ ] `can-circuit-alignment-predict-ood-generalization` | Can Circuit Alignment Predict OOD Generalization? | NeurIPS26
 
@@ -214,12 +214,12 @@ Same spec as Phase 1 (3–4k words, 7–9 figs, ≥3 extracted from the paper, n
 - [ ] `transformer-key-value-memories-are-nearly-as-interpretable-as-sparse-autoencoders` | KV Memories ≈ SAEs | NeurIPS25
 
 ### Wave 25 (model diffing: reading what fine-tuning changed)
-- [ ] `narrow-finetuning-leaves-clearly-readable-traces-in-activation-differences` | Narrow Finetuning Leaves Clearly Readable Traces | ICLR26
-- [ ] `persona-features-control-emergent-misalignment` | Persona Features Control Emergent Misalignment | ICLR26
-- [ ] `watch-the-weights-unsupervised-monitoring-and-control-of-fine-tuned-llms` | Watch the Weights | ICLR26
+- [>] `narrow-finetuning-leaves-clearly-readable-traces-in-activation-differences` | Narrow Finetuning Leaves Clearly Readable Traces | ICLR26  **moved to backlog Track R3**
+- [>] `persona-features-control-emergent-misalignment` | Persona Features Control Emergent Misalignment | ICLR26  **moved to backlog Track R1**
+- [>] `watch-the-weights-unsupervised-monitoring-and-control-of-fine-tuned-llms` | Watch the Weights | ICLR26  **moved to backlog Track R3**
 - [ ] `block-em-preventing-emergent-misalignment-via-latent-blocking` | BLOCK-EM | ICML26
 - [ ] `reinforcement-learning-fine-tuning-enhances-activation-intensity-and-diversity` | RL Fine-Tuning Enhances Activation Intensity and Diversity | ICLR26
-- [ ] `emergent-misalignment-narrow-finetuning-can-produce-broadly-misaligned-llms` | Emergent Misalignment | ICML25 (verify)
+- [>] `emergent-misalignment-narrow-finetuning-can-produce-broadly-misaligned-llms` | Emergent Misalignment | ICML25 (verify)  **moved to backlog Track R1**
 
 ### Wave 26 (attention and architecture components)
 - [ ] `attention-sinks-and-compression-valleys-are-two-sides-of-the-same-coin` | Attention Sinks and Compression Valleys | ICLR26
@@ -295,7 +295,7 @@ Source: https://neurips.cc/virtual/2026/loc/sydney/papers.html. The page lists ~
 - [ ] `idempotency-exposes-consistency-problems-in-sparse-autoencoders` | Idempotency Exposes Consistency Problems in Sparse Autoencoders | NeurIPS26
 
 ### Wave 34 (NeurIPS26: mechanisms and theory)
-- [ ] `subliminal-learning-is-steering-vector-distillation` | Subliminal Learning Is Steering Vector Distillation | NeurIPS26
+- [>] `subliminal-learning-is-steering-vector-distillation` | Subliminal Learning Is Steering Vector Distillation | NeurIPS26  **moved to backlog Track R4**
 - [ ] `how-are-linear-representations-learned-exact-solutions-to-the-dynamics-of-abstraction` | How are linear representations learned? Exact solutions to the dynamics of abstraction | NeurIPS26
 - [ ] `a-single-neuron-is-sufficient-to-bypass-safety-alignment-in-large-language-models` | A Single Neuron Is Sufficient to Bypass Safety Alignment in Large Language Models | NeurIPS26
 - [ ] `the-superactivator-mechanism-transformers-concentrate-reliable-concept-signals-in-the-tail` | The SuperActivator Mechanism: Transformers Concentrate Reliable Concept Signals in the Tail | NeurIPS26

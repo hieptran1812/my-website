@@ -1,4 +1,4 @@
-# Drafting-agent brief: AI Interpretability paper series
+# Drafting-agent brief: AI Interpretability paper series + Interp/Alignment/Safety venue backlog
 
 You write ONE paper-analysis post. Follow the paper-writer skill (`.claude/skills/paper-writer/SKILL.md` and the references it tells you to read at each phase), with these overrides from the user:
 
@@ -9,5 +9,11 @@ You write ONE paper-analysis post. Follow the paper-writer skill (`.claude/skill
 5. **No em dashes** (and no spaced en dash or ` -- `) anywhere, figure text included. Never write `$` followed by a digit; brace-wrap inline math that starts with a digit (`${2}x$`). Never put a raw `<`+letter inside math (use `\lt `).
 6. **Faithful.** Read the actual PDF (`scripts/get-paper.sh`). Every number traces to the paper. Flag extrapolation as yours. Include "what would change my mind" and a References section with the paper URL. Cross-link 1–3 existing posts on this site where they genuinely fit. **Only link a post that is committed** (`git cat-file -e HEAD:content/blog/<path>.md` succeeds). Most files in `paper-reading/ai-interpretability/` are ~400-byte unwritten stubs: never link those.
 7. **Verify.** Use the `post-verifier` subagent (paper-writer gate). Fix every FAIL. Before finishing, run the margin probe on every redrawn WebP: scan up from the bottom row for the first row containing a pixel < 250. If it finds ink within 3 px of the edge, the figure is clipped: have it re-rendered.
+4b. **Papers from `interp-alignment-safety-venue-backlog.md` (Track R and V-waves)** usually have no stub, so create the file. Overrides to rule 4:
+   - **Folder by topic.** If the paper's main contribution is interpretability (SAEs, circuits, probing, steering, model diffing, interp methodology), use `content/blog/paper-reading/ai-interpretability/<slug>.md` with subcategory "AI Interpretability". If it is alignment or safety (reward hacking, misalignment, deception, sycophancy, jailbreaks/refusal, monitoring/control, agent security, poisoning/backdoors, unlearning, watermarking, safety evals), use `content/blog/paper-reading/ai-safety/<slug>.md` with subcategory "AI Safety". A mechanistic paper about a safety behavior goes to ai-safety. The orchestrator names the folder at dispatch.
+   - **date/publishDate** is the day you write the post, not 2026-10-15. Add the venue as a tag, e.g. `neurips-2026`, `iclr-2026`, `acl-2026-findings`, `aaai-2026`.
+   - **Before writing**, check `find content/blog -name '<slug>.md'` and grep the corpus for the paper's title. If the post already exists, stop with `BLOCKED: exists at <path>`.
+   - **The backlog line's "why it matters" was guessed from the title.** Ignore it and work from the PDF.
+   - **Cross-link within the cluster.** Every wave is grouped by theme. Link committed posts from the same theme, and for Track R also the earlier R-wave posts, where they genuinely fit.
 8. **Isolation.** Use only `.cache/paper-writer/<slug>/` and `.cache/blog-writer/<slug>/`. Do not edit other posts. Do not git add/commit/push (the orchestrator does that). After the gates pass, remove your two cache folders.
 9. **Final reply: ONE line only:** `<slug> | words=N | figs=E extracted + R redrawn | gates: PASS | notes`. Or `BLOCKED: <reason>`.
