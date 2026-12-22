@@ -14,7 +14,8 @@ Caveats:
 | Step | Waves | Source | Posts |
 |---|---|---|---|
 | 0 | P1 | Wave P1 below: start here (emergent misalignment + persona mechanism) | 6 |
-| 1 | R1–R4 | Track R below: research-direction reading (reward hacking → emergent misalignment; diffing-based backdoor audit) | 18 |
+| 0b | P2 | Poisoning needs a near-constant number of samples (standalone) | 1 |
+| 1 | R1–R4 | Track R below: research-direction reading (reward hacking → emergent misalignment; diffing-based backdoor audit) | 17 |
 | 1b | G1–G3 | Track G Tier A: geometry for interpretability | 17 |
 | 1c | M1–M8 | M-waves Tier A: mech-interp supplement (abstract-curated) | 45 |
 | 1d | S1–S31 | S-waves Tier A: semantic supplement (behavior, alignment, safety, interp) | 163 |
@@ -27,7 +28,7 @@ Caveats:
 | 8 | G4–G16, M9–M67 | Tier B of Track G and M-waves | 424 |
 | 9 | S32–S375 | S-waves Tier B | 2041 |
 
-Backlog: 3511 posts here (6 in Wave P1, 18 in Track R, 797 in V-waves, 90 in Track G, 396 in M-waves, 2204 in S-waves; fuzzy-deduped 2026-12-18 against shipped posts) + 131 still open in the old plan.
+Backlog: 3511 posts here (6 in Wave P1, 1 in Wave P2, 17 in Track R, 797 in V-waves, 90 in Track G, 396 in M-waves, 2204 in S-waves; fuzzy-deduped 2026-12-18 against shipped posts) + 131 still open in the old plan.
 
 ## Per-wave procedure (orchestrator)
 1. Fresh session. Read only this file's queue table and the wave's own section (grep / offset), never the whole file.
@@ -39,12 +40,16 @@ Backlog: 3511 posts here (6 in Wave P1, 18 in Track R, 797 in V-waves, 90 in Tra
 
 Emergent misalignment and the persona view of it. Already on the blog and to be linked as prerequisites: Persona Vectors, The Assistant Axis, Weird Generalization (short post), plus the Track R direction. Order: the phenomenon, its persona mechanism, why it is the easy generalization, how fixes hide it, where persona directions come from in pretraining, and how pretraining discourse seeds it.
 
-- [ ] `emergent-misalignment-narrow-finetuning-can-produce-broadly-misaligned-llms` | Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs | ICML 2025 | (from ai-interpretability-paper-series.md)
-- [ ] `persona-features-control-emergent-misalignment` | Persona Features Control Emergent Misalignment | ICLR26 | (from ai-interpretability-paper-series.md)
-- [ ] `emergent-misalignment-is-easy-narrow-misalignment-is-hard` | Emergent Misalignment is Easy, Narrow Misalignment is Hard | ICLR 2026 | Emergent misalignment is the default attractor; narrow is hard | https://iclr.cc/virtual/2026/poster/10007283
-- [ ] `conditional-misalignment-common-interventions-can-hide-emergent-misalignment` | Conditional misalignment: common interventions can hide emergent misalignment behind contextual triggers | NeurIPS 2026 | Interventions that remove emergent misalignment on standard evals leave conditional misalignment that reappears when prompts resemble the training context. | https://neurips.cc/virtual/2026/poster/151278
-- [ ] `tracing-persona-vectors-through-llm-pretraining` | Tracing Persona Vectors Through LLM Pretraining | NeurIPS 2026 | Persona vectors for traits like evil and sycophancy form within 0.22 percent of OLMo-3 pretraining and still steer the post-trained model. | https://neurips.cc/virtual/2026/poster/149072
-- [ ] `alignment-pretraining-ai-discourse-causes-self-fulfilling-mis-alignment` | Alignment Pretraining: AI Discourse Causes Self-Fulfilling (Mis)alignment | ICML 2026 | Pretraining 6.9B models with more AI misalignment discourse increases misaligned behavior, while aligned discourse cuts it from 45 to 9 percent, persisting through post-training. | https://openreview.net/forum?id=951OAanYyQ
+- [x] `emergent-misalignment-narrow-finetuning-can-produce-broadly-misaligned-llms` | Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs | ICML 2025 | (from ai-interpretability-paper-series.md)
+- [x] `persona-features-control-emergent-misalignment` | Persona Features Control Emergent Misalignment | ICLR26 | (from ai-interpretability-paper-series.md)
+- [x] `emergent-misalignment-is-easy-narrow-misalignment-is-hard` | Emergent Misalignment is Easy, Narrow Misalignment is Hard | ICLR 2026 | Emergent misalignment is the default attractor; narrow is hard | https://iclr.cc/virtual/2026/poster/10007283
+- [x] `conditional-misalignment-common-interventions-can-hide-emergent-misalignment` | Conditional misalignment: common interventions can hide emergent misalignment behind contextual triggers | NeurIPS 2026 | Interventions that remove emergent misalignment on standard evals leave conditional misalignment that reappears when prompts resemble the training context. | https://neurips.cc/virtual/2026/poster/151278
+- [x] `tracing-persona-vectors-through-llm-pretraining` | Tracing Persona Vectors Through LLM Pretraining | NeurIPS 2026 | Persona vectors for traits like evil and sycophancy form within 0.22 percent of OLMo-3 pretraining and still steer the post-trained model. | https://neurips.cc/virtual/2026/poster/149072
+- [x] `alignment-pretraining-ai-discourse-causes-self-fulfilling-mis-alignment` | Alignment Pretraining: AI Discourse Causes Self-Fulfilling (Mis)alignment | ICML 2026 | Pretraining 6.9B models with more AI misalignment discourse increases misaligned behavior, while aligned discourse cuts it from 45 to 9 percent, persisting through post-training. | https://openreview.net/forum?id=951OAanYyQ
+
+## Wave P2: next after P1 (picked 2026-12-22)
+
+- [ ] `poisoning-attacks-on-llms-require-a-near-constant-number-of-poison-samples` | Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples | NeurIPS 2026 | Poisoning needs a near-constant number of samples regardless of model scale | https://neurips.cc/virtual/2026/poster/154663
 
 ## Track R: research-direction reading list
 
@@ -70,7 +75,6 @@ Emergent misalignment and the persona view of it. Already on the blog and to be 
 - [ ] `reviving-your-mneme-predicting-the-side-effects-of-llm-unlearning-and-fine-tuning-via` | REVIVING YOUR MNEME: Predicting The Side Effects of LLM Unlearning and Fine-Tuning via Sparse Model Diffing | EMNLP 2025 main | Sparse model diffing predicts side effects of unlearning and fine-tuning | https://aclanthology.org/2025.emnlp-main.1641/
 
 ### Wave R4: backdoors and poisoning as audit targets
-- [ ] `poisoning-attacks-on-llms-require-a-near-constant-number-of-poison-samples` | Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples | NeurIPS 2026 | Poisoning needs a near-constant number of samples regardless of model scale | https://neurips.cc/virtual/2026/poster/154663
 - [ ] `phantom-transfer-data-poisoning-can-survive-data-level-defences` | Phantom Transfer: Data Poisoning can Survive Data-Level Defences | NeurIPS 2026 | Poisoning survives data-level defenses via phantom transfer | https://neurips.cc/virtual/2026/poster/148827
 - [ ] `subliminal-learning-is-steering-vector-distillation` | Subliminal Learning Is Steering Vector Distillation | NeurIPS26 | (from ai-interpretability-paper-series.md)
 - [ ] `compiling-activation-steering-into-weights-via-null-space-constraints-for-stealthy` | Compiling Activation Steering into Weights via Null-Space Constraints for Stealthy Backdoors | ACL 2026 | compiles activation steering into weights to plant stealthy backdoors | https://aclanthology.org/2026.acl-long.1206/
