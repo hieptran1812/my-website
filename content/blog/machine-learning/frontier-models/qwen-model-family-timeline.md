@@ -368,7 +368,13 @@ Flash-Next is described on its card as an "experimental preview of the architect
 - **N-gram embedding:** a 20M-entry table of bigrams and trigrams injected at layer 2, adding 51B parameters that cost lookups rather than FLOPs and can be offloaded. This is a new axis of parameter scaling, separate from experts.
 - **Training recipe:** Muon and AdamW applied to different weight categories, and no batch-size warmup (training starts at the target batch size), justified by refitted scaling laws.
 
-The technical report is on [arXiv:2608.30320](https://arxiv.org/abs/2608.30320); I walk through it in [Inside Qwen3.8-Next](/blog/paper-reading/large-language-model/qwen3-8-next-architecture-design). The hosted Qwen3.8-Flash is built on it with 1M context by default.
+The technical report, [arXiv:2608.30320](https://arxiv.org/abs/2608.30320) (2026-08-31), puts numbers on those changes:
+
+- **Base-model quality.** Flash-Next-Base beats Qwen3.7-Plus-Base (397B-A17B) on 8 of 14 pre-training benchmarks and trails on the other 6 by at most 2.6 points, on about a third of the training tokens and roughly a ninth of the training FLOPs.
+- **Long context.** Against dense attention at 1M tokens, QSA is 7.6× faster in prefill and 4.9× faster in decode, measured on the attention kernel rather than end to end.
+- **Stability.** In a stress test at 4× the optimal learning rate on a 28-layer model, the old structure with AdamW spiked 183 times per 10k steps; Muon with Gated Residual recorded none.
+
+The comparison with Qwen3.7-Plus changes architecture, optimizer and training recipe together, so it does not isolate any one of them. The full walkthrough is in [Inside Qwen3.8-Next](/blog/paper-reading/large-language-model/qwen3-8-next-architecture-design). The hosted Qwen3.8-Flash is built on Flash-Next with 1M context by default.
 
 ## How the family evolved
 
