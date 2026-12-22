@@ -368,7 +368,7 @@ Flash-Next is described on its card as an "experimental preview of the architect
 - **N-gram embedding:** a 20M-entry table of bigrams and trigrams injected at layer 2, adding 51B parameters that cost lookups rather than FLOPs and can be offloaded. This is a new axis of parameter scaling, separate from experts.
 - **Training recipe:** Muon and AdamW applied to different weight categories, and no batch-size warmup (training starts at the target batch size), justified by refitted scaling laws.
 
-The technical report is a PDF in the [Qwen3.8-Flash-Next GitHub repo](https://github.com/QwenLM/Qwen3.8-Flash-Next); it is not on arXiv as of this writing. The hosted Qwen3.8-Flash is built on it with 1M context by default.
+The technical report is on [arXiv:2608.30320](https://arxiv.org/abs/2608.30320); I walk through it in [Inside Qwen3.8-Next](/blog/paper-reading/large-language-model/qwen3-8-next-architecture-design). The hosted Qwen3.8-Flash is built on it with 1M context by default.
 
 ## How the family evolved
 
