@@ -54,9 +54,9 @@ Emergent misalignment and the persona view of it. Already on the blog and to be 
 ## Track R: research-direction reading list
 
 ### Wave R1: emergent misalignment foundations
-- [ ] `weird-generalization-and-inductive-backdoors-new-ways-to-corrupt-llms` | Weird Generalization and Inductive Backdoors: New Ways to Corrupt LLMs | https://arxiv.org/pdf/2512.09742 | (from ai-interpretability-paper-series.md)
-- [ ] `the-piggyback-hypothesis-of-generalization-explaining-and-mitigating-emergent-misalignment` | The Piggyback Hypothesis of Generalization: Explaining and Mitigating Emergent Misalignment | NeurIPS 2026 | Piggyback hypothesis explains and mitigates emergent misalignment | https://neurips.cc/virtual/2026/poster/152749
-- [ ] `persona-model-collapse-in-emergent-misalignment` | Persona-Model Collapse in Emergent Misalignment | NeurIPS 2026 | Emergent misalignment as collapse onto a persona, a mechanistic account | https://neurips.cc/virtual/2026/poster/153612
+- [x] `weird-generalization-and-inductive-backdoors-new-ways-to-corrupt-llms` | Weird Generalization and Inductive Backdoors: New Ways to Corrupt LLMs | https://arxiv.org/pdf/2512.09742 | (from ai-interpretability-paper-series.md)
+- [x] `the-piggyback-hypothesis-of-generalization-explaining-and-mitigating-emergent-misalignment` | The Piggyback Hypothesis of Generalization: Explaining and Mitigating Emergent Misalignment | NeurIPS 2026 | Piggyback hypothesis explains and mitigates emergent misalignment | https://neurips.cc/virtual/2026/poster/152749
+- [x] `persona-model-collapse-in-emergent-misalignment` | Persona-Model Collapse in Emergent Misalignment | NeurIPS 2026 | Emergent misalignment as collapse onto a persona, a mechanistic account | https://neurips.cc/virtual/2026/poster/153612
 
 ### Wave R2: reward hacking and the road to misalignment
 - [ ] `reinforcement-learning-can-amplify-emergent-misalignment-from-harmless-rewards` | Reinforcement Learning Can Amplify Emergent Misalignment from Harmless Rewards | EMNLP 2026 | RL on harmless rewards can amplify emergent misalignment | https://aclanthology.org/2026.emnlp-main.2151/
