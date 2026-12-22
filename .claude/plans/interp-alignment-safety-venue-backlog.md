@@ -49,7 +49,7 @@ Emergent misalignment and the persona view of it. Already on the blog and to be 
 
 ## Wave P2: next after P1 (picked 2026-12-22)
 
-- [ ] `poisoning-attacks-on-llms-require-a-near-constant-number-of-poison-samples` | Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples | NeurIPS 2026 | Poisoning needs a near-constant number of samples regardless of model scale | https://neurips.cc/virtual/2026/poster/154663
+- [x] `poisoning-attacks-on-llms-require-a-near-constant-number-of-poison-samples` | Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples | NeurIPS 2026 | Poisoning needs a near-constant number of samples regardless of model scale | https://neurips.cc/virtual/2026/poster/154663
 
 ## Track R: research-direction reading list
 
