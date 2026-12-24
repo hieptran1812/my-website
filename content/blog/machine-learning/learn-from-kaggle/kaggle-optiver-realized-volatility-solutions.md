@@ -119,7 +119,7 @@ Now you have a table with one row per `time_id`, one column per stock, and a rea
 
 nyanp checked the result against real market data from yfinance and found that training covered 2020-01-01 to 2021-03-31. They credit the t-SNE idea to a [notebook by Stas Sl](https://www.kaggle.com/stassl/recovering-time-id-order?scriptVersionId=71499310), and mention that a follower pointed out the problem can also be posed as a travelling salesman problem.
 
-The period had 443 trading days and 3,833 windows, about 8.65 per day. nyanp guesses the host cut the middle of each day into 30-minute buckets. They label it a guess, and so do I. The important implication if it is right: shortly after a window's target ends, the next window's features begin.
+The writeup counts 443 trading days and 3,833 windows, about 8.65 per day, and from that guesses the host cut the middle of each day (10:30 to 15:00) into 30-minute buckets. The day count looks wrong: those dates span only 456 calendar days, and I count 314 US trading days, or about 12.2 windows per day. That average cannot fit nine slots a day, but it does fit 30-minute buckets across nearly the whole session, which has 13. Both versions are guesses. The important implication if the 30-minute spacing is right: shortly after a window's target ends, the next window's features begin.
 
 What the order was used for:
 
