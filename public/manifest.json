@@ -9,8 +9,8 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/about-profile.webp",
-      "sizes": "any",
+      "src": "/black-hole.webp",
+      "sizes": "340x340",
       "type": "image/webp"
     }
   ],

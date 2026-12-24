@@ -302,7 +302,7 @@ export default function Navigation() {
               <>
                 {/* Light mode image */}
                 <Image
-                  src="/about-profile.webp"
+                  src="/black-hole.webp"
                   alt="Hiep Tran Profile Light Mode"
                   width={40}
                   height={40}
@@ -314,7 +314,7 @@ export default function Navigation() {
                 />
                 {/* Dark mode image */}
                 <Image
-                  src="/about-profile.webp"
+                  src="/black-hole.webp"
                   alt="Hiep Tran Profile Dark Mode"
                   width={40}
                   height={40}
