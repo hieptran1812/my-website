@@ -67,12 +67,12 @@ Emergent misalignment and the persona view of it. Already on the blog and to be 
 - [x] `spurious-rewards-paradox-mechanistically-understanding-how-rlvr-activates-memorization` | Spurious Rewards Paradox: Mechanistically Understanding How RLVR Activates Memorization Shortcuts in LLMs | ICML 2026 | Mechanistic account of why spurious rewards work in RLVR | https://icml.cc/virtual/2026/poster/63951
 
 ### Wave R3: model diffing toolkit
-- [ ] `narrow-finetuning-leaves-clearly-readable-traces-in-activation-differences` | Narrow Finetuning Leaves Clearly Readable Traces | ICLR26 | (from ai-interpretability-paper-series.md)
-- [ ] `overcoming-sparsity-artifacts-in-crosscoders-to-interpret-chat-tuning` | Overcoming Sparsity Artifacts in Crosscoders to Interpret Chat-Tuning | NeurIPS 2025 | Crosscoder artifacts fixed, giving honest model diffing of chat tuning | https://neurips.cc/virtual/2025/poster/115169
-- [ ] `delta-crosscoder-robust-crosscoder-model-diffing-in-narrow-fine-tuning-regimes` | Delta-Crosscoder: Robust Crosscoder Model Diffing in Narrow Fine-Tuning Regimes | EMNLP 2026 | robust crosscoder model diffing for narrow fine-tunes, the setting where misalignment hides | https://aclanthology.org/2026.emnlp-main.2453/
-- [ ] `learning-to-interpret-weight-differences-in-language-models` | Learning to Interpret Weight Differences | ICLR26 | (from ai-interpretability-paper-series.md)
+- [x] `narrow-finetuning-leaves-clearly-readable-traces-in-activation-differences` | Narrow Finetuning Leaves Clearly Readable Traces | ICLR26 | (from ai-interpretability-paper-series.md)
+- [x] `overcoming-sparsity-artifacts-in-crosscoders-to-interpret-chat-tuning` | Overcoming Sparsity Artifacts in Crosscoders to Interpret Chat-Tuning | NeurIPS 2025 | Crosscoder artifacts fixed, giving honest model diffing of chat tuning | https://neurips.cc/virtual/2025/poster/115169
+- [x] `delta-crosscoder-robust-crosscoder-model-diffing-in-narrow-fine-tuning-regimes` | Delta-Crosscoder: Robust Crosscoder Model Diffing in Narrow Fine-Tuning Regimes | EMNLP 2026 | robust crosscoder model diffing for narrow fine-tunes, the setting where misalignment hides | https://aclanthology.org/2026.emnlp-main.2453/
+- [x] `learning-to-interpret-weight-differences-in-language-models` | Learning to Interpret Weight Differences | ICLR26 | (from ai-interpretability-paper-series.md)
 - [ ] `watch-the-weights-unsupervised-monitoring-and-control-of-fine-tuned-llms` | Watch the Weights | ICLR26 | (from ai-interpretability-paper-series.md)
-- [ ] `reviving-your-mneme-predicting-the-side-effects-of-llm-unlearning-and-fine-tuning-via` | REVIVING YOUR MNEME: Predicting The Side Effects of LLM Unlearning and Fine-Tuning via Sparse Model Diffing | EMNLP 2025 main | Sparse model diffing predicts side effects of unlearning and fine-tuning | https://aclanthology.org/2025.emnlp-main.1641/
+- [x] `reviving-your-mneme-predicting-the-side-effects-of-llm-unlearning-and-fine-tuning-via` | REVIVING YOUR MNEME: Predicting The Side Effects of LLM Unlearning and Fine-Tuning via Sparse Model Diffing | EMNLP 2025 main | Sparse model diffing predicts side effects of unlearning and fine-tuning | https://aclanthology.org/2025.emnlp-main.1641/
 
 ### Wave R4: backdoors and poisoning as audit targets
 - [ ] `phantom-transfer-data-poisoning-can-survive-data-level-defences` | Phantom Transfer: Data Poisoning can Survive Data-Level Defences | NeurIPS 2026 | Poisoning survives data-level defenses via phantom transfer | https://neurips.cc/virtual/2026/poster/148827
