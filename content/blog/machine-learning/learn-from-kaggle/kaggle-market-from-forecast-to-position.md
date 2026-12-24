@@ -263,9 +263,9 @@ $$
 
 It **shrinks** with volatility. Put numbers in, with $IC = 0.05$ and $z = 1$. At a volatility of 1% the forecast is 0.05% and the raw position is 5. At 2% the forecast doubles to 0.10% and the position halves to 2.5.
 
-![Two curves crossing at normal volatility: a forecast multiplier that rises from 0.33 to 3.03, and a position multiplier that falls from 2 to 0.5](/imgs/blogs/kaggle-market-from-forecast-to-position-6.webp)
+![Three boats in calm, normal and stormy seas: the forecast flag grows from 0.33 to 3.03 while the crates on deck drop from 2 to 0.5](/imgs/blogs/kaggle-market-from-forecast-to-position-13.webp)
 
-Both curves come from real solutions, and both are right. It depends on what is being scored.
+Both rules come from real solutions, and both are right. It depends on what is being scored.
 
 **When the score wants a forecast, turn up with volatility.** Two Sigma's 2016 contest scored something like R², which punishes predictions of the wrong size. [Team Rocket](https://www.kaggle.com/competitions/two-sigma-financial-modeling/writeups/the-team-rocket-4-public-13-private-solution), 12th, multiplied every forecast by $(v_t/\bar v)^{1.6}$, where $v_t$ is today's volatility and $\bar v$ its usual level. At half the usual volatility, forecasts shrink to 33%. At double, they grow to 303%. An exponent of 1 would simply keep pace. Choosing 1.6 is an extra bet that wild days are also easier to predict.
 
@@ -320,7 +320,7 @@ rank by forecast / vol    mean spread 0.494   sd 0.530   score 0.934
 rank by forecast / vol^2  mean spread 0.282   sd 0.292   score 0.971
 ```
 
-![Ranking by forecast earns the biggest spread and the biggest swing; dividing by volatility earns less and scores higher](/imgs/blogs/kaggle-market-from-forecast-to-position-7.webp)
+![Three pendulums: ranking by forecast has the biggest ball and widest swing but scores 0.724, while dividing by volatility scores 0.934 and by volatility squared 0.971](/imgs/blogs/kaggle-market-from-forecast-to-position-14.webp)
 
 Ranking by the perfect forecast makes the most money and gets the worst score. Dividing by volatility gives up 14% of the profit and a third of the swing, and the score rises from 0.724 to 0.934. The reason is simple. The largest forecasts belong to the wildest stocks, so a ranking by forecast fills both ends of the list with them. Dividing once more adds only a little, and gives up another 43% of the profit.
 
@@ -548,7 +548,7 @@ Many strong solutions do not appear at all, because their contest scored a forec
 | Quantile rules in a live loop | Hull, 163rd | Meaningless when the batch is one row |
 | Sampling price paths before deciding | Jane Street, 10th | No better than the sign of the mean |
 | Raising bets to the 7th power | News, 235th | Better validation, worse board |
-| Long only, top fifth | News, 132nd | 3rd or 4th for much of the spring, then the May sell-off |
+| Long only, top fifth | [News, 132nd](https://www.kaggle.com/competitions/two-sigma-financial-news/discussion/102914#593843) | 3rd or 4th for much of the spring, then the May sell-off |
 | Steering the *predicted* daily spread to 0.4 | [JPX, 10th](https://github.com/J-Quants/JPXTokyoStockExchangePrediction/tree/main/winner-models/10th) | Placed well, but does not control the *actual* spread |
 | Plain centring instead of weighted | Optiver Close, 14th | Worse than the weighted version |
 
@@ -604,6 +604,7 @@ Final ranks and scores are from the Kaggle leaderboards; method details, backtes
 | Two Sigma 2016, 12th | Team Rocket | [writeup](https://www.kaggle.com/competitions/two-sigma-financial-modeling/writeups/the-team-rocket-4-public-13-private-solution) |
 | Two Sigma 2016, 18th | Willie Liao | [code](https://www.kaggle.com/code/willieliao/et1-ridge3-med-adj) |
 | Two Sigma News, 2nd | U Technology | [code and documents](https://github.com/wonabru/kaggle-two-sigma-winner) |
+| Two Sigma News, 132nd | Davut Polat | [comment](https://www.kaggle.com/competitions/two-sigma-financial-news/discussion/102914#593843) |
 | Two Sigma News, 143rd | Stephen Smith | [blog post](https://smist08.wordpress.com/2019/08/16/playing-the-kaggle-two-sigma-challenge-2018-2019/) |
 | Two Sigma News, 379th | ReLU Systems | [thread](https://www.kaggle.com/competitions/two-sigma-financial-news/discussion/77019) |
 | Two Sigma News, unranked | Ivan Klenovskiy | [recap](https://www.kaggle.com/competitions/two-sigma-financial-news/discussion/77093) |

@@ -80,8 +80,6 @@ Take a realistic activation tensor from a mid-size Transformer: batch 32, sequen
 
 The memory portion drops ~5x, exactly the fusion factor, and four launches disappear. That single fused subgraph is why the whole block gets meaningfully faster. Now watch the traffic disappear.
 
-![an animation showing five separate op boxes each with two arrows to a memory bar collapsing into one fused kernel box with only two arrows to memory](/imgs/blogs/what-torch-compile-actually-does-anim-1.webp)
-
 <figure class="blog-anim">
 <svg viewBox="0 0 720 300" role="img" aria-label="Five pointwise ops run as five kernels that round-trip through HBM ten times, then fuse into one kernel that touches HBM twice" style="width:100%;height:auto;max-width:820px">
 <defs>

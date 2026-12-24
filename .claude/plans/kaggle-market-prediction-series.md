@@ -91,3 +91,15 @@ Waves (~6): W1 = 14, 4, 5, 9, 8, 7 · W2 = 1, 2, 3, 6, 10, 11 · W3 = 12, 13, 15
 - Check `ls content/blog/machine-learning/learn-from-kaggle/` before drafting a slug (none of these exist as of 2026-11-03).
 
 **One figure per technique and per top-10 writeup (user, 2026-12-05):** every top-10 solution subsection carries at least one figure that pictures THAT solution's key mechanism (its board/state, its pipeline as what happens to one example, its numbers), and every distinct technique explained gets its own illustration (may be shared with the solution figure when it is the same idea). Long-tail writeups need no figure. Expect 10 to 15 figures per competition post; all through ONE figure-author dispatch (it may batch), all intuitive (10-second test), box-flows still max 2.
+
+## Progress and bank corrections (2026-12-24)
+- Wave 1 shipped (items 14, 4, 5, 9, 8, 7). Next: W2 = 1, 2, 3, 6, 10, 11 (brief `kaggle-market-agent-brief.md`; widen its allowed cross-link list).
+- JPX: host code shows ranks 4 and 9 trade short-term reversal, not momentum; rank 6 uses a single yen-difference feature.
+- Jane Street 2020: bank ranks were interim. Final: Fornia 23, hedwig100 44, Arun 119, Farrell 1174, Erik 2267.
+- Wave 2 shipped 68381e8b (items 1, 2, 3, 6, 10, 11). Next: W3 = 12, 13, 15, 16, 17, 18 (items 12/13 refer to mitsui/hull; check `ls` for slugs first; extend the brief's cross-link list).
+- Image manifest: webp-only figures need entries or lazy images collapse. After each wave run scripts/reconcileBlogImageManifest.ts and keep only the wave's entries (the repo has a ~5.9k-entry backlog).
+- Bank corrections from W2 (banks not edited): BattleFin winner BreakfastPirate posted method + R code; Winton Feature_7 host-confirmed date id, rank 2 changed 74 of ~7.44M values. Two Sigma FM ranks 9/15/18 have code. Two Sigma News gravity = 173rd; 4th place disqualified. JS real-time rank 2 public (talk + slides); several bank ranks were public ones; 2,781 final teams. G-Research rank 23 writeup missed; rank 7 = axial transformer. DRW rank 4 has a public notebook.
+- Wave 3 shipped f8aff942 (posts 12, 13, 15, 16, 17, 18). Next: W4 = 19, 20, 21.
+- To check in the shipped Optiver RV post: "443 trading days, ~8.65 windows/day" (W3 agent counts ~314 days, ~12.2); t-SNE credit to Stas Sl's notebook (it uses spectral embedding).
+- W3 bank corrections: Mitsui rank 7 has a writeup, rank 8 used 557 columns, 1,126 final teams; Hull final board 3,293 teams, 18 writeups vs 5 in bank.
+- Wave 4 shipped a84a373b (posts 19, 20, 21). SERIES COMPLETE 21/21.
