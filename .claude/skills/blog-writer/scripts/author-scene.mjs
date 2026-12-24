@@ -123,7 +123,7 @@ export function normalize(input) {
         shape.startBinding = raw.startBinding ?? null
         shape.endBinding = raw.endBinding ?? null
         shape.startArrowhead = raw.startArrowhead ?? null
-        shape.endArrowhead = raw.endArrowhead ?? 'arrow'
+        shape.endArrowhead = 'endArrowhead' in raw ? raw.endArrowhead : (raw.type === 'arrow' ? 'arrow' : null)
       }
       const labelText = typeof raw.label === 'string' ? raw.label : raw.label?.text
       if (labelText) {
