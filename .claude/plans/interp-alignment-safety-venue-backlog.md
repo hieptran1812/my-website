@@ -75,11 +75,11 @@ Emergent misalignment and the persona view of it. Already on the blog and to be 
 - [x] `reviving-your-mneme-predicting-the-side-effects-of-llm-unlearning-and-fine-tuning-via` | REVIVING YOUR MNEME: Predicting The Side Effects of LLM Unlearning and Fine-Tuning via Sparse Model Diffing | EMNLP 2025 main | Sparse model diffing predicts side effects of unlearning and fine-tuning | https://aclanthology.org/2025.emnlp-main.1641/
 
 ### Wave R4: backdoors and poisoning as audit targets
-- [ ] `phantom-transfer-data-poisoning-can-survive-data-level-defences` | Phantom Transfer: Data Poisoning can Survive Data-Level Defences | NeurIPS 2026 | Poisoning survives data-level defenses via phantom transfer | https://neurips.cc/virtual/2026/poster/148827
-- [ ] `subliminal-learning-is-steering-vector-distillation` | Subliminal Learning Is Steering Vector Distillation | NeurIPS26 | (from ai-interpretability-paper-series.md)
-- [ ] `compiling-activation-steering-into-weights-via-null-space-constraints-for-stealthy` | Compiling Activation Steering into Weights via Null-Space Constraints for Stealthy Backdoors | ACL 2026 | compiles activation steering into weights to plant stealthy backdoors | https://aclanthology.org/2026.acl-long.1206/
-- [ ] `poisoning-based-backdoors-are-not-cryptographic` | Poisoning-Based Backdoors Are Not Cryptographic | NeurIPS 2026 | Shows poisoning backdoors are not cryptographically undetectable, so defenses can work | https://neurips.cc/virtual/2026/poster/152100
-- [ ] `backdoors-in-rlvr-jailbreak-backdoors-in-llms-from-verifiable-reward` | Backdoors in RLVR: Jailbreak Backdoors in LLMs From Verifiable Reward | ACL 2026 | RL with verifiable rewards opens a new jailbreak backdoor channel | https://aclanthology.org/2026.acl-long.1484/
+- [x] `phantom-transfer-data-poisoning-can-survive-data-level-defences` | Phantom Transfer: Data Poisoning can Survive Data-Level Defences | NeurIPS 2026 | Poisoning survives data-level defenses via phantom transfer | https://neurips.cc/virtual/2026/poster/148827
+- [x] `subliminal-learning-is-steering-vector-distillation` | Subliminal Learning Is Steering Vector Distillation | NeurIPS26 | (from ai-interpretability-paper-series.md)
+- [-] `compiling-activation-steering-into-weights-via-null-space-constraints-for-stealthy` | Compiling Activation Steering into Weights via Null-Space Constraints for Stealthy Backdoors | ACL 2026 | compiles activation steering into weights to plant stealthy backdoors | https://aclanthology.org/2026.acl-long.1206/ (dropped 2026-12-24: drafting agent stopped by safety classifier)
+- [x] `poisoning-based-backdoors-are-not-cryptographic` | Poisoning-Based Backdoors Are Not Cryptographic | NeurIPS 2026 | Shows poisoning backdoors are not cryptographically undetectable, so defenses can work | https://neurips.cc/virtual/2026/poster/152100
+- [x] `backdoors-in-rlvr-jailbreak-backdoors-in-llms-from-verifiable-reward` | Backdoors in RLVR: Jailbreak Backdoors in LLMs From Verifiable Reward | ACL 2026 | RL with verifiable rewards opens a new jailbreak backdoor channel | https://aclanthology.org/2026.acl-long.1484/
 
 ## Track G: geometry for interpretability (added 2026-12-18)
 
