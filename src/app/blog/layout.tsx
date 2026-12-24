@@ -19,13 +19,13 @@ export const metadata: Metadata = {
     "Paper Reading",
     "Software Engineering",
   ],
-  authors: [{ name: "Hiep Tran", url: "https://halleyverse.dev" }],
+  authors: [{ name: "Hiep Tran", url: "https://halleywiki.com" }],
   openGraph: {
     title:
       "Blog - Hiep Tran | AI, Machine Learning & Software Development Insights",
     description:
       "Read Hiep Tran's latest blog posts about AI, machine learning, and software development. Technical insights and tutorials from an experienced AI engineer.",
-    url: "https://halleyverse.dev/blog",
+    url: "https://halleywiki.com/blog",
     type: "website",
     siteName: "Hiep Tran Portfolio",
     images: [
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     images: ["/twitter-blog.jpg"],
   },
   alternates: {
-    canonical: "https://halleyverse.dev/blog",
+    canonical: "https://halleywiki.com/blog",
     types: {
       "application/rss+xml": [
         { url: "/blog/rss.xml", title: "Hiep Tran Blog RSS Feed" },

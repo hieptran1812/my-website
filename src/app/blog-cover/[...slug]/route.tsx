@@ -258,7 +258,7 @@ export async function GET(
                 display: "flex",
               }}
             />
-            halleyverse.dev
+            halleywiki.com
           </div>
         </div>
       </div>

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     follow: true,
   },
   alternates: {
-    canonical: "https://halleyverse.dev/privacy",
+    canonical: "https://halleywiki.com/privacy",
   },
 };
 
@@ -21,17 +21,17 @@ export default function PrivacyPage() {
     name: "Privacy Policy",
     description:
       "Privacy policy for Hiep Tran's personal website and portfolio",
-    url: "https://halleyverse.dev/privacy",
+    url: "https://halleywiki.com/privacy",
     mainEntity: {
       "@type": "PrivacyPolicy",
       name: "Hiep Tran Portfolio Privacy Policy",
-      url: "https://halleyverse.dev/privacy",
+      url: "https://halleywiki.com/privacy",
       datePublished: "2025-05-27",
       dateModified: "2025-05-27",
       publisher: {
         "@type": "Person",
         name: "Hiep Tran",
-        url: "https://halleyverse.dev",
+        url: "https://halleywiki.com",
       },
     },
   };
@@ -64,7 +64,7 @@ export default function PrivacyPage() {
                 This Privacy Policy describes how Hiep Tran (&ldquo;I&rdquo;,
                 &ldquo;me&rdquo;, or &ldquo;my&rdquo;) collects, uses, and
                 shares information when you visit my personal website and
-                portfolio at halleyverse.dev (the &ldquo;Service&rdquo;).
+                portfolio at halleywiki.com (the &ldquo;Service&rdquo;).
               </p>
             </section>
 
@@ -215,10 +215,10 @@ export default function PrivacyPage() {
                 <p>
                   <strong>Website:</strong>{" "}
                   <a
-                    href="https://halleyverse.dev"
+                    href="https://halleywiki.com"
                     className="text-blue-600 dark:text-blue-400"
                   >
-                    halleyverse.dev
+                    halleywiki.com
                   </a>
                 </p>
               </div>

@@ -11,7 +11,7 @@ import SeriesModule from "@/components/SeriesModule";
 import CodeBlockEnhancer from "@/components/CodeBlockEnhancer";
 import { getPostCoverUrl } from "@/lib/getPostCover";
 
-const SITE_URL = "https://halleyverse.dev";
+const SITE_URL = "https://halleywiki.com";
 
 // Content only changes on a push, and every push is a new deploy, so a page
 // never needs re-rendering within a deploy: render once, cache until the next

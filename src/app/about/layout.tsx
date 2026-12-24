@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     title: "About Hiep Tran - AI Engineer & Software Developer",
     description:
       "Learn about Hiep Tran's background in AI engineering, machine learning, and full-stack development. Discover his skills and professional journey.",
-    url: "https://halleyverse.dev/about",
+    url: "https://halleywiki.com/about",
     type: "profile",
     images: [
       {
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     images: ["/twitter-about.jpg"],
   },
   alternates: {
-    canonical: "https://halleyverse.dev/about",
+    canonical: "https://halleywiki.com/about",
   },
 };
 

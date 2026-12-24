@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     title: "Contact Hiep Tran - AI Engineer & Full-Stack Developer",
     description:
       "Get in touch with Hiep Tran for AI engineering projects, machine learning consulting, or collaboration opportunities.",
-    url: "https://halleyverse.dev/contact",
+    url: "https://halleywiki.com/contact",
     type: "website",
     images: [
       {
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     images: ["/twitter-contact.jpg"],
   },
   alternates: {
-    canonical: "https://halleyverse.dev/contact",
+    canonical: "https://halleywiki.com/contact",
   },
 };
 

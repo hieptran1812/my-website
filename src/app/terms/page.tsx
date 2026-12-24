@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     follow: true,
   },
   alternates: {
-    canonical: "https://halleyverse.dev/terms",
+    canonical: "https://halleywiki.com/terms",
   },
 };
 
@@ -21,17 +21,17 @@ export default function TermsPage() {
     name: "Terms of Service",
     description:
       "Terms of service for Hiep Tran's personal website and portfolio",
-    url: "https://halleyverse.dev/terms",
+    url: "https://halleywiki.com/terms",
     mainEntity: {
       "@type": "TermsOfService",
       name: "Hiep Tran Portfolio Terms of Service",
-      url: "https://halleyverse.dev/terms",
+      url: "https://halleywiki.com/terms",
       datePublished: "2025-05-27",
       dateModified: "2025-05-27",
       publisher: {
         "@type": "Person",
         name: "Hiep Tran",
-        url: "https://halleyverse.dev",
+        url: "https://halleywiki.com",
       },
     },
   };
@@ -62,7 +62,7 @@ export default function TermsPage() {
               <h2 className="text-2xl font-semibold mb-4">Introduction</h2>
               <p>
                 Welcome to Hiep Tran&apos;s personal website and portfolio
-                (halleyverse.dev). These Terms of Service (&ldquo;Terms&rdquo;)
+                (halleywiki.com). These Terms of Service (&ldquo;Terms&rdquo;)
                 govern your use of my website and services. By accessing or
                 using my website, you agree to be bound by these Terms.
               </p>
@@ -247,10 +247,10 @@ export default function TermsPage() {
                 <p>
                   <strong>Website:</strong>{" "}
                   <a
-                    href="https://halleyverse.dev"
+                    href="https://halleywiki.com"
                     className="text-blue-600 dark:text-blue-400"
                   >
-                    halleyverse.dev
+                    halleywiki.com
                   </a>
                 </p>
               </div>

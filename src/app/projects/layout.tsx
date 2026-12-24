@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     title: "Projects - Hiep Tran | AI Portfolio",
     description:
       "Explore Hiep Tran's portfolio of AI, machine learning projects. View innovative solutions and detailed case studies.",
-    url: "https://halleyverse.dev/projects",
+    url: "https://halleywiki.com/projects",
     type: "website",
     images: [
       {
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     images: ["/twitter-projects.jpg"],
   },
   alternates: {
-    canonical: "https://halleyverse.dev/projects",
+    canonical: "https://halleywiki.com/projects",
   },
 };
 

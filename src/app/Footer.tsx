@@ -106,7 +106,7 @@ export default function Footer() {
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Hiep Tran",
-    url: "https://halleyverse.dev",
+    url: "https://halleywiki.com",
     sameAs: [
       "https://github.com/hieptran1812",
       "https://www.linkedin.com/in/hieptran01",

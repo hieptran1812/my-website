@@ -25,7 +25,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://halleyverse.dev"),
+  metadataBase: new URL("https://halleywiki.com"),
   title: "Hiep Tran - AI Engineer & Full-Stack Developer Portfolio",
   description:
     "Experienced AI Engineer and Full-Stack Developer specializing in Machine Learning, Deep Learning, and scalable web applications. Explore my projects, blog posts, and technical insights.",
@@ -33,11 +33,11 @@ export const metadata: Metadata = {
     title: "Hiep Tran - AI Engineer & Full-Stack Developer",
     description:
       "Experienced AI Engineer and Full-Stack Developer specializing in Machine Learning, Deep Learning, and scalable web applications.",
-    url: "https://halleyverse.dev",
+    url: "https://halleywiki.com",
     type: "website",
     images: [
       {
-        url: "https://halleyverse.dev/about-profile.webp",
+        url: "https://halleywiki.com/about-profile.webp",
         width: 1200,
         height: 1200,
         alt: "Hiep Tran - AI Engineer Profile",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     title: "Hiep Tran - AI Engineer & Full-Stack Developer",
     description:
       "Experienced AI Engineer and Full-Stack Developer specializing in Machine Learning and scalable web applications.",
-    images: ["https://halleyverse.dev/about-profile.webp"],
+    images: ["https://halleywiki.com/about-profile.webp"],
   },
 };
 

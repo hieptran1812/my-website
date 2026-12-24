@@ -339,7 +339,7 @@ export async function GET(request: NextRequest) {
                     fontWeight: 500,
                   }}
                 >
-                  halleyverse.dev
+                  halleywiki.com
                 </div>
               </div>
               <div style={{ display: "flex", gap: "5px" }}>
@@ -458,7 +458,7 @@ export async function GET(request: NextRequest) {
               >
                 H
               </div>
-              halleyverse.dev
+              halleywiki.com
             </div>
           </div>
         </div>

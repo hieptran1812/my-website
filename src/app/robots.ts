@@ -56,7 +56,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: "/",
       },
     ],
-    sitemap: "https://halleyverse.dev/sitemap.xml",
-    host: "https://halleyverse.dev",
+    sitemap: "https://halleywiki.com/sitemap.xml",
+    host: "https://halleywiki.com",
   };
 }

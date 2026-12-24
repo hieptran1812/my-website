@@ -14,7 +14,7 @@ const articles = [
 ];
 
 export async function GET() {
-  const baseUrl = "https://halleyverse.dev";
+  const baseUrl = "https://halleywiki.com";
   const buildDate = new Date().toUTCString();
 
   const rssXml = `<?xml version="1.0" encoding="UTF-8" ?>
