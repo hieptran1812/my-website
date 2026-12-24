@@ -164,7 +164,7 @@ export default function Footer() {
                   }}
                 >
                   <Image
-                    src="/about-profile.webp"
+                    src="/black-hole.webp"
                     alt="Hiep Tran"
                     width={32}
                     height={32}
