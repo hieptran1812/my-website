@@ -27653,6 +27653,38 @@
     "width": 1792,
     "height": 1211
   },
+  "/imgs/blogs/evolving-agent-teams-1.png": {
+    "width": 1800,
+    "height": 1051
+  },
+  "/imgs/blogs/evolving-agent-teams-2.png": {
+    "width": 2141,
+    "height": 1074
+  },
+  "/imgs/blogs/evolving-agent-teams-3.png": {
+    "width": 1934,
+    "height": 1000
+  },
+  "/imgs/blogs/evolving-agent-teams-4.png": {
+    "width": 1858,
+    "height": 1135
+  },
+  "/imgs/blogs/evolving-agent-teams-fig1.png": {
+    "width": 2595,
+    "height": 1259
+  },
+  "/imgs/blogs/evolving-agent-teams-fig2.png": {
+    "width": 2628,
+    "height": 1163
+  },
+  "/imgs/blogs/evolving-agent-teams-fig3.png": {
+    "width": 2764,
+    "height": 764
+  },
+  "/imgs/blogs/evolving-agent-teams-fig6.png": {
+    "width": 1400,
+    "height": 867
+  },
   "/imgs/blogs/exactly-once-in-kafka-idempotent-producer-transactions-1.png": {
     "width": 2320,
     "height": 1075
