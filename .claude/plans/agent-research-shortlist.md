@@ -169,7 +169,7 @@ Thay vào wave 4: RLM kèm Prime Agent, reward hacking (METR và BaitBench), Use
    - Lý do: Lưu strategy từ cả success lẫn failure, dễ tự làm lại.
    - Điểm N/E/R/M: 3/4/5/5. Kiểm chứng: đã kiểm chứng
 
-## Wave 8
+## Wave 8 (ĐÃ VIẾT)
 25. **Harness tự cải thiện: Self-Harness, RRSI, Mixture of Self-Improving Branches (gộp)**
    - URL: https://arxiv.org/abs/2606.09498 ; https://arxiv.org/abs/2609.24972 ; https://arxiv.org/abs/2609.37834
    - Status: arXiv

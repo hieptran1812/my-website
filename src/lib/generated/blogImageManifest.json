@@ -1665,6 +1665,34 @@
     "width": 2508,
     "height": 1314
   },
+  "/imgs/blogs/agent-skill-libraries-keep-retire-trust-1.png": {
+    "width": 2220,
+    "height": 1095
+  },
+  "/imgs/blogs/agent-skill-libraries-keep-retire-trust-2.png": {
+    "width": 2245,
+    "height": 1071
+  },
+  "/imgs/blogs/agent-skill-libraries-keep-retire-trust-3.png": {
+    "width": 2220,
+    "height": 1220
+  },
+  "/imgs/blogs/agent-skill-libraries-keep-retire-trust-4.png": {
+    "width": 2325,
+    "height": 943
+  },
+  "/imgs/blogs/agent-skill-libraries-keep-retire-trust-fig1.png": {
+    "width": 1676,
+    "height": 1372
+  },
+  "/imgs/blogs/agent-skill-libraries-keep-retire-trust-fig2.png": {
+    "width": 2700,
+    "height": 818
+  },
+  "/imgs/blogs/agent-skill-libraries-keep-retire-trust-fig3.png": {
+    "width": 1942,
+    "height": 959
+  },
   "/imgs/blogs/agent-team-drift-and-fleet-size-as-a-safety-parameter-1.png": {
     "width": 2200,
     "height": 1033
@@ -19382,6 +19410,34 @@
     "width": 1792,
     "height": 1163
   },
+  "/imgs/blogs/daedalus-agent-memory-bootstrapping-1.png": {
+    "width": 2120,
+    "height": 1150
+  },
+  "/imgs/blogs/daedalus-agent-memory-bootstrapping-2.png": {
+    "width": 2200,
+    "height": 1395
+  },
+  "/imgs/blogs/daedalus-agent-memory-bootstrapping-3.png": {
+    "width": 2367,
+    "height": 1188
+  },
+  "/imgs/blogs/daedalus-agent-memory-bootstrapping-fig1.png": {
+    "width": 2763,
+    "height": 616
+  },
+  "/imgs/blogs/daedalus-agent-memory-bootstrapping-fig2.png": {
+    "width": 2215,
+    "height": 1168
+  },
+  "/imgs/blogs/daedalus-agent-memory-bootstrapping-fig3.png": {
+    "width": 2188,
+    "height": 641
+  },
+  "/imgs/blogs/daedalus-agent-memory-bootstrapping-fig4.png": {
+    "width": 1714,
+    "height": 1179
+  },
   "/imgs/blogs/darwin-godel-machine-open-ended-self-improving-agents-1.png": {
     "width": 1780,
     "height": 1275
@@ -35422,6 +35478,34 @@
   "/imgs/blogs/hedging-for-producers-vs-consumers-the-two-sides-of-the-trade-7.png": {
     "width": 1670,
     "height": 914
+  },
+  "/imgs/blogs/heircommit-selection-is-not-learning-1.png": {
+    "width": 2204,
+    "height": 1305
+  },
+  "/imgs/blogs/heircommit-selection-is-not-learning-2.png": {
+    "width": 2220,
+    "height": 1468
+  },
+  "/imgs/blogs/heircommit-selection-is-not-learning-3.png": {
+    "width": 1937,
+    "height": 901
+  },
+  "/imgs/blogs/heircommit-selection-is-not-learning-4.png": {
+    "width": 2015,
+    "height": 990
+  },
+  "/imgs/blogs/heircommit-selection-is-not-learning-fig1.png": {
+    "width": 2799,
+    "height": 991
+  },
+  "/imgs/blogs/heircommit-selection-is-not-learning-fig2.png": {
+    "width": 2688,
+    "height": 526
+  },
+  "/imgs/blogs/heircommit-selection-is-not-learning-fig3.png": {
+    "width": 2729,
+    "height": 590
   },
   "/imgs/blogs/heisenbugs-that-vanish-when-you-look-1.png": {
     "width": 1792,
@@ -77152,6 +77236,34 @@
     "width": 1400,
     "height": 858
   },
+  "/imgs/blogs/self-improving-harness-overfitting-1.png": {
+    "width": 2200,
+    "height": 1063
+  },
+  "/imgs/blogs/self-improving-harness-overfitting-2.png": {
+    "width": 1957,
+    "height": 1332
+  },
+  "/imgs/blogs/self-improving-harness-overfitting-3.png": {
+    "width": 2202,
+    "height": 1125
+  },
+  "/imgs/blogs/self-improving-harness-overfitting-4.png": {
+    "width": 1980,
+    "height": 1246
+  },
+  "/imgs/blogs/self-improving-harness-overfitting-fig1.png": {
+    "width": 2600,
+    "height": 1838
+  },
+  "/imgs/blogs/self-improving-harness-overfitting-fig2.png": {
+    "width": 2428,
+    "height": 1064
+  },
+  "/imgs/blogs/self-improving-harness-overfitting-fig3.png": {
+    "width": 2176,
+    "height": 1074
+  },
   "/imgs/blogs/self-rag-01-flow.png": {
     "width": 20,
     "height": 20
@@ -80446,6 +80558,38 @@
   "/imgs/blogs/stationarity-autocorrelation-math-for-quants-7.png": {
     "width": 1792,
     "height": 957
+  },
+  "/imgs/blogs/statistical-gates-for-self-improvement-1.png": {
+    "width": 2434,
+    "height": 1080
+  },
+  "/imgs/blogs/statistical-gates-for-self-improvement-2.png": {
+    "width": 2035,
+    "height": 1095
+  },
+  "/imgs/blogs/statistical-gates-for-self-improvement-3.png": {
+    "width": 2070,
+    "height": 1150
+  },
+  "/imgs/blogs/statistical-gates-for-self-improvement-4.png": {
+    "width": 2120,
+    "height": 1232
+  },
+  "/imgs/blogs/statistical-gates-for-self-improvement-fig1.png": {
+    "width": 2160,
+    "height": 1130
+  },
+  "/imgs/blogs/statistical-gates-for-self-improvement-fig2.png": {
+    "width": 2356,
+    "height": 1491
+  },
+  "/imgs/blogs/statistical-gates-for-self-improvement-fig3.png": {
+    "width": 2474,
+    "height": 1231
+  },
+  "/imgs/blogs/statistical-gates-for-self-improvement-fig4.png": {
+    "width": 1822,
+    "height": 2230
   },
   "/imgs/blogs/statistics-and-ml-for-alpha-research-the-researchers-toolkit-1.png": {
     "width": 1792,
@@ -123735,6 +123879,46 @@
   "/imgs/blogs/yield-curve-modeling-9.png": {
     "width": 1792,
     "height": 872
+  },
+  "/imgs/blogs/your-agent-may-misevolve-1.png": {
+    "width": 2210,
+    "height": 1120
+  },
+  "/imgs/blogs/your-agent-may-misevolve-2.png": {
+    "width": 2113,
+    "height": 1207
+  },
+  "/imgs/blogs/your-agent-may-misevolve-3.png": {
+    "width": 2200,
+    "height": 1018
+  },
+  "/imgs/blogs/your-agent-may-misevolve-4.png": {
+    "width": 2020,
+    "height": 1443
+  },
+  "/imgs/blogs/your-agent-may-misevolve-5.png": {
+    "width": 2400,
+    "height": 1020
+  },
+  "/imgs/blogs/your-agent-may-misevolve-fig1.png": {
+    "width": 2426,
+    "height": 672
+  },
+  "/imgs/blogs/your-agent-may-misevolve-fig2.png": {
+    "width": 2577,
+    "height": 783
+  },
+  "/imgs/blogs/your-agent-may-misevolve-fig3.png": {
+    "width": 1400,
+    "height": 891
+  },
+  "/imgs/blogs/your-agent-may-misevolve-fig4.png": {
+    "width": 1400,
+    "height": 759
+  },
+  "/imgs/blogs/your-agent-may-misevolve-fig5.png": {
+    "width": 5203,
+    "height": 953
   },
   "/imgs/blogs/your-first-90-days-ramping-without-blowing-up-1.png": {
     "width": 1792,
