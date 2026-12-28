@@ -75877,6 +75877,34 @@
     "width": 2696,
     "height": 511
   },
+  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-1.png": {
+    "width": 2300,
+    "height": 1180
+  },
+  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-2.png": {
+    "width": 2170,
+    "height": 1180
+  },
+  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-3.png": {
+    "width": 2070,
+    "height": 1353
+  },
+  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-4.png": {
+    "width": 2260,
+    "height": 1344
+  },
+  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-fig1.png": {
+    "width": 2760,
+    "height": 1051
+  },
+  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-fig2.png": {
+    "width": 1855,
+    "height": 860
+  },
+  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-fig3.png": {
+    "width": 2488,
+    "height": 581
+  },
   "/imgs/blogs/semantic-vs-acoustic-tokens-1.png": {
     "width": 1792,
     "height": 1266,
@@ -122168,33 +122196,5 @@
   "/imgs/blogs/zipformer-fig4.png": {
     "width": 1400,
     "height": 838
-  },
-  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-1.png": {
-    "width": 2300,
-    "height": 1180
-  },
-  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-2.png": {
-    "width": 2170,
-    "height": 1180
-  },
-  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-3.png": {
-    "width": 2070,
-    "height": 1353
-  },
-  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-4.png": {
-    "width": 2260,
-    "height": 1344
-  },
-  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-fig1.png": {
-    "width": 2760,
-    "height": 1051
-  },
-  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-fig2.png": {
-    "width": 1855,
-    "height": 860
-  },
-  "/imgs/blogs/semantic-optimal-transport-for-sparse-autoencoder-feature-matching-and-circuit-fig3.png": {
-    "width": 2488,
-    "height": 581
   }
 }
