@@ -100,7 +100,7 @@ Thay vào wave 4: RLM kèm Prime Agent, reward hacking (METR và BaitBench), Use
    - Lý do: Trả lời nên chi delegation ở stage nào; planning lời nhất.
    - Điểm N/E/R/M: 4/3/5/5. Kiểm chứng: đã kiểm chứng
 
-## Wave 6
+## Wave 6 (ĐÃ VIẾT)
 13. **SearchSwarm: Towards Delegation Intelligence in Agentic LLMs for Long-Horizon Deep Research**
    - URL: https://arxiv.org/abs/2606.09730
    - Status: arXiv v2, không ghi venue
@@ -123,7 +123,7 @@ Thay vào wave 4: RLM kèm Prime Agent, reward hacking (METR và BaitBench), Use
    - Điểm N/E/R/M: 4/4/5/4. Kiểm chứng: đã kiểm chứng
 17. **Self-Modification Without Self-Improvement? cùng Simple Baselines are Competitive with Code Evolution (gộp)**
    - URL: https://arxiv.org/abs/2612.04773 ; https://arxiv.org/abs/2602.16805
-   - Status: Cả hai arXiv, không ghi venue (2602.16805 v2 2026-10-12)
+   - Status: 2612.04773 là preprint; 2602.16805 v2 (2026-10-12) ghi NeurIPS 2026 ở footer PDF và có trang poster NeurIPS (trang arXiv không ghi)
    - Lý do: Kiểm tra lại claim tự cải thiện dưới matched budget.
    - Điểm N/E/R/M: 4/3/5/4. Kiểm chứng: đã kiểm chứng
 18. **Can AI agents conduct open-ended AI research? Early evidence from two case studies**
