@@ -68,7 +68,7 @@ Thay vào wave 4: RLM kèm Prime Agent, reward hacking (METR và BaitBench), Use
    - Lý do: Phản biện trực tiếp memory consolidation; đối chiếu được với ACE và bài Anthropic memory.
    - Điểm N/E/R/M: 4/3/5/4. Kiểm chứng: đã kiểm chứng
 
-## Wave 5
+## Wave 5 (ĐÃ VIẾT)
 7. **Agent swarms and the new model economics (Cursor)**
    - URL: https://cursor.com/blog/agent-swarm-model-economics
    - Status: Company blog, 2026-07-20, chưa peer review
