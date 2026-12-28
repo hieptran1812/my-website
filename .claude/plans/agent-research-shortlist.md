@@ -132,6 +132,11 @@ Thay vào wave 4: RLM kèm Prime Agent, reward hacking (METR và BaitBench), Use
    - Lý do: Shadow evaluation: tác giả gốc chấm output của agent, cả hai bị reject (n=2).
    - Điểm N/E/R/M: 5/3/4/5. Kiểm chứng: đã kiểm chứng
 
+## Bổ sung theo yêu cầu (ĐÃ VIẾT, ngoài 54 bài)
+- **Research acceleration: The jagged frontier (OpenAI)**
+   - URL: https://openai.com/index/research-acceleration-jagged-frontier/
+   - Status: Company research report, 2026-11-18, cập nhật 2026-12-23, chưa peer review
+
 ## Wave 7
 19. **Building a C compiler with a team of parallel Claudes (Anthropic)**
    - URL: https://www.anthropic.com/engineering/building-c-compiler
