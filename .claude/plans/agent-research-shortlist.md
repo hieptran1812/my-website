@@ -265,7 +265,7 @@ Thay vào wave 4: RLM kèm Prime Agent, reward hacking (METR và BaitBench), Use
    - Lý do: So sánh ở equal token budget.
    - Điểm N/E/R/M: 3/3/5/5. Kiểm chứng: chưa kiểm chứng
 
-## Wave 11
+## Wave 11 (ĐÃ VIẾT)
 43. **Lean blueprint làm shared state: LeanMarathon và Numina-Lean-Agent (gộp)**
    - URL: https://arxiv.org/abs/2606.05400 ; https://arxiv.org/abs/2601.14027
    - Status: arXiv; có code

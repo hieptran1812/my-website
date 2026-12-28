@@ -4922,6 +4922,38 @@
     "width": 1792,
     "height": 1327
   },
+  "/imgs/blogs/automated-multi-agent-design-aflow-maas-mass-1.png": {
+    "width": 2190,
+    "height": 1460
+  },
+  "/imgs/blogs/automated-multi-agent-design-aflow-maas-mass-2.png": {
+    "width": 2300,
+    "height": 1430
+  },
+  "/imgs/blogs/automated-multi-agent-design-aflow-maas-mass-3.png": {
+    "width": 2332,
+    "height": 1410
+  },
+  "/imgs/blogs/automated-multi-agent-design-aflow-maas-mass-4.png": {
+    "width": 2280,
+    "height": 1505
+  },
+  "/imgs/blogs/automated-multi-agent-design-aflow-maas-mass-5.png": {
+    "width": 2326,
+    "height": 1460
+  },
+  "/imgs/blogs/automated-multi-agent-design-aflow-maas-mass-fig1.png": {
+    "width": 2775,
+    "height": 722
+  },
+  "/imgs/blogs/automated-multi-agent-design-aflow-maas-mass-fig2.png": {
+    "width": 3347,
+    "height": 1205
+  },
+  "/imgs/blogs/automated-multi-agent-design-aflow-maas-mass-fig3.png": {
+    "width": 3241,
+    "height": 1404
+  },
   "/imgs/blogs/automating-yourself-out-of-the-pager-1.png": {
     "width": 1792,
     "height": 1264,
@@ -22149,6 +22181,38 @@
   "/imgs/blogs/deepseek-r1-incentivizing-reasoning-capability-in-llms-via-reinforcement-learning-6.png": {
     "width": 1792,
     "height": 1275
+  },
+  "/imgs/blogs/deepseek-superagent-architecture-1.png": {
+    "width": 2324,
+    "height": 1210
+  },
+  "/imgs/blogs/deepseek-superagent-architecture-2.png": {
+    "width": 2250,
+    "height": 1200
+  },
+  "/imgs/blogs/deepseek-superagent-architecture-3.png": {
+    "width": 2280,
+    "height": 1240
+  },
+  "/imgs/blogs/deepseek-superagent-architecture-4.png": {
+    "width": 2335,
+    "height": 1200
+  },
+  "/imgs/blogs/deepseek-superagent-architecture-5.png": {
+    "width": 2260,
+    "height": 1230
+  },
+  "/imgs/blogs/deepseek-superagent-architecture-6.png": {
+    "width": 2314,
+    "height": 1150
+  },
+  "/imgs/blogs/deepseek-superagent-architecture-fig1.png": {
+    "width": 2676,
+    "height": 796
+  },
+  "/imgs/blogs/deepseek-superagent-architecture-fig2.png": {
+    "width": 3102,
+    "height": 1634
   },
   "/imgs/blogs/deepseek-v3-fp8-mtp-loss-free-balancing-1.png": {
     "width": 2060,
@@ -52073,6 +52137,34 @@
     "width": 1792,
     "height": 1211
   },
+  "/imgs/blogs/lean-blueprint-shared-state-1.png": {
+    "width": 2003,
+    "height": 1190
+  },
+  "/imgs/blogs/lean-blueprint-shared-state-2.png": {
+    "width": 2050,
+    "height": 1014
+  },
+  "/imgs/blogs/lean-blueprint-shared-state-3.png": {
+    "width": 1840,
+    "height": 1053
+  },
+  "/imgs/blogs/lean-blueprint-shared-state-4.png": {
+    "width": 2020,
+    "height": 1047
+  },
+  "/imgs/blogs/lean-blueprint-shared-state-fig1.png": {
+    "width": 2606,
+    "height": 1568
+  },
+  "/imgs/blogs/lean-blueprint-shared-state-fig2.png": {
+    "width": 2491,
+    "height": 1051
+  },
+  "/imgs/blogs/lean-blueprint-shared-state-fig3.png": {
+    "width": 2317,
+    "height": 1075
+  },
   "/imgs/blogs/learning-from-incidents-at-scale-1.png": {
     "width": 1792,
     "height": 1210,
@@ -56673,6 +56765,30 @@
     "width": 2156,
     "height": 1399
   },
+  "/imgs/blogs/memrl-skillrl-experience-to-policy-3.png": {
+    "width": 2172,
+    "height": 1143
+  },
+  "/imgs/blogs/memrl-skillrl-experience-to-policy-4.png": {
+    "width": 2414,
+    "height": 1360
+  },
+  "/imgs/blogs/memrl-skillrl-experience-to-policy-5.png": {
+    "width": 2240,
+    "height": 1195
+  },
+  "/imgs/blogs/memrl-skillrl-experience-to-policy-6.png": {
+    "width": 2276,
+    "height": 1010
+  },
+  "/imgs/blogs/memrl-skillrl-experience-to-policy-fig1.png": {
+    "width": 2515,
+    "height": 1578
+  },
+  "/imgs/blogs/memrl-skillrl-experience-to-policy-fig2.png": {
+    "width": 2169,
+    "height": 919
+  },
   "/imgs/blogs/mental-accounting-and-the-house-money-effect-1.png": {
     "width": 2160,
     "height": 1340
@@ -57429,6 +57545,34 @@
   "/imgs/blogs/mifid-ii-and-the-eu-market-structure-regime-7.png": {
     "width": 1602,
     "height": 914
+  },
+  "/imgs/blogs/mimo-code-long-horizon-memory-1.png": {
+    "width": 2060,
+    "height": 1349
+  },
+  "/imgs/blogs/mimo-code-long-horizon-memory-2.png": {
+    "width": 1941,
+    "height": 1199
+  },
+  "/imgs/blogs/mimo-code-long-horizon-memory-3.png": {
+    "width": 2100,
+    "height": 1106
+  },
+  "/imgs/blogs/mimo-code-long-horizon-memory-4.png": {
+    "width": 2100,
+    "height": 1365
+  },
+  "/imgs/blogs/mimo-code-long-horizon-memory-fig1.png": {
+    "width": 3120,
+    "height": 2600
+  },
+  "/imgs/blogs/mimo-code-long-horizon-memory-fig2.png": {
+    "width": 3280,
+    "height": 1680
+  },
+  "/imgs/blogs/mimo-code-long-horizon-memory-fig3.png": {
+    "width": 2880,
+    "height": 976
   },
   "/imgs/blogs/mini-backtest-coding-challenge-quant-interviews-1.png": {
     "width": 1792,
@@ -79522,6 +79666,34 @@
   "/imgs/blogs/software-transactional-memory-and-optimistic-concurrency-8.png": {
     "width": 1792,
     "height": 1278
+  },
+  "/imgs/blogs/sok-aixcc-cyber-reasoning-systems-1.png": {
+    "width": 2197,
+    "height": 1162
+  },
+  "/imgs/blogs/sok-aixcc-cyber-reasoning-systems-2.png": {
+    "width": 2199,
+    "height": 1240
+  },
+  "/imgs/blogs/sok-aixcc-cyber-reasoning-systems-3.png": {
+    "width": 2021,
+    "height": 1184
+  },
+  "/imgs/blogs/sok-aixcc-cyber-reasoning-systems-4.png": {
+    "width": 2080,
+    "height": 1019
+  },
+  "/imgs/blogs/sok-aixcc-cyber-reasoning-systems-fig1.png": {
+    "width": 1657,
+    "height": 878
+  },
+  "/imgs/blogs/sok-aixcc-cyber-reasoning-systems-fig2.png": {
+    "width": 1666,
+    "height": 759
+  },
+  "/imgs/blogs/sok-aixcc-cyber-reasoning-systems-fig3.png": {
+    "width": 3483,
+    "height": 1694
   },
   "/imgs/blogs/sora-and-the-world-simulator-thesis-1.png": {
     "width": 1792,
