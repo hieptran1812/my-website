@@ -28,7 +28,7 @@ Research đã xong. Có 34 bài chính đã kiểm chứng và 72 ghi chú mới
 - Conductor (ICLR 2026)
 - RepoAudit (ICML 2025)
 
-## Đợt 3: preprint có ý tưởng đáng chú ý (chờ kiểm chứng)
+## Đợt 3 (ĐÃ XONG, gồm cả Science of Scaling)
 - Waiting for Gödel: agent tự cải thiện có giỏi "cải thiện" hơn không
 - Full Visibility Makes Agent Swarms Converge Prematurely
 - Viva La Vida: lỗi kiểm chứng trong multi-agent proof search
