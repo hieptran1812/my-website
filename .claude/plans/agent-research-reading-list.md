@@ -36,7 +36,16 @@ Research đã xong. Có 34 bài chính đã kiểm chứng và 72 ghi chú mới
 - STORM: chống ghi đè trong workspace chung
 - AgentRewind: checkpoint và quay lui
 
-## Đợt 4 trở đi
+## Đợt 4 đề xuất: thiết kế agent từ các lab (chưa viết)
+- Tufa Labs: REPL harness và RL trong harness (ARC-AGI)
+- Anthropic: scaling agent teams
+- Anthropic: agent memory ("dreaming")
+- Letta: swarm harness với git memory
+- HarnessX: agent đề xuất sửa harness, kiểm tra no-regression
+- SearchSwarm: brief có cấu trúc khi giao việc
+- Ghi chú đầy đủ: agent-research-notes/l1, l2, l3 (36 mục, chưa kiểm chứng độc lập)
+
+## Đợt 5 trở đi
 - Khoảng 6 bài mỗi đợt, theo nhóm: tự cải thiện, swarm, khoa học, giải bài toán phức tạp, đánh giá.
 - DeepSeekMath-V2 đã viết, bỏ qua.
 
