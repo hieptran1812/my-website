@@ -233,7 +233,7 @@ Thay vào wave 4: RLM kèm Prime Agent, reward hacking (METR và BaitBench), Use
    - Lý do: Số liệu trung thực: 6.5% lời giải thật sự có nghĩa.
    - Điểm N/E/R/M: 3/4/4/5. Kiểm chứng: chưa kiểm chứng
 
-## Wave 10
+## Wave 10 (ĐÃ VIẾT)
 37. **DeLM: Decentralized Multi-Agent Systems with Shared Context**
    - URL: https://arxiv.org/abs/2606.10662
    - Status: arXiv; có code

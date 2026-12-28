@@ -3772,6 +3772,34 @@
     "width": 1792,
     "height": 1211
   },
+  "/imgs/blogs/arcticswarm-deferring-early-consensus-1.png": {
+    "width": 2140,
+    "height": 1272
+  },
+  "/imgs/blogs/arcticswarm-deferring-early-consensus-2.png": {
+    "width": 2103,
+    "height": 1000
+  },
+  "/imgs/blogs/arcticswarm-deferring-early-consensus-3.png": {
+    "width": 2020,
+    "height": 1123
+  },
+  "/imgs/blogs/arcticswarm-deferring-early-consensus-4.png": {
+    "width": 2085,
+    "height": 1210
+  },
+  "/imgs/blogs/arcticswarm-deferring-early-consensus-fig1.png": {
+    "width": 1400,
+    "height": 1324
+  },
+  "/imgs/blogs/arcticswarm-deferring-early-consensus-fig2.png": {
+    "width": 2694,
+    "height": 583
+  },
+  "/imgs/blogs/arcticswarm-deferring-early-consensus-fig3.png": {
+    "width": 1400,
+    "height": 994
+  },
   "/imgs/blogs/are-sparse-autoencoders-useful-a-case-study-in-sparse-probing-1.png": {
     "width": 2525,
     "height": 901
@@ -9220,6 +9248,34 @@
   "/imgs/blogs/caching-strategies-and-the-pitfalls-that-bite-9.png": {
     "width": 1860,
     "height": 1450
+  },
+  "/imgs/blogs/caid-coagent-concurrency-control-agents-1.png": {
+    "width": 2240,
+    "height": 1039
+  },
+  "/imgs/blogs/caid-coagent-concurrency-control-agents-2.png": {
+    "width": 2260,
+    "height": 1215
+  },
+  "/imgs/blogs/caid-coagent-concurrency-control-agents-3.png": {
+    "width": 2263,
+    "height": 1060
+  },
+  "/imgs/blogs/caid-coagent-concurrency-control-agents-4.png": {
+    "width": 2240,
+    "height": 1076
+  },
+  "/imgs/blogs/caid-coagent-concurrency-control-agents-fig1.png": {
+    "width": 2999,
+    "height": 1244
+  },
+  "/imgs/blogs/caid-coagent-concurrency-control-agents-fig2.png": {
+    "width": 1694,
+    "height": 1232
+  },
+  "/imgs/blogs/caid-coagent-concurrency-control-agents-fig3.png": {
+    "width": 1684,
+    "height": 879
   },
   "/imgs/blogs/calendar-spreads-and-curve-trades-trading-the-shape-not-the-level-1.png": {
     "width": 1792,
@@ -21428,6 +21484,34 @@
     "width": 2000,
     "height": 1453
   },
+  "/imgs/blogs/decentralized-multi-agent-shared-context-1.png": {
+    "width": 2380,
+    "height": 1266
+  },
+  "/imgs/blogs/decentralized-multi-agent-shared-context-2.png": {
+    "width": 2361,
+    "height": 1429
+  },
+  "/imgs/blogs/decentralized-multi-agent-shared-context-3.png": {
+    "width": 2378,
+    "height": 1465
+  },
+  "/imgs/blogs/decentralized-multi-agent-shared-context-fig1.png": {
+    "width": 2324,
+    "height": 1056
+  },
+  "/imgs/blogs/decentralized-multi-agent-shared-context-fig2.png": {
+    "width": 2319,
+    "height": 1303
+  },
+  "/imgs/blogs/decentralized-multi-agent-shared-context-fig3.png": {
+    "width": 2825,
+    "height": 1273
+  },
+  "/imgs/blogs/decentralized-multi-agent-shared-context-fig4.png": {
+    "width": 1400,
+    "height": 1201
+  },
   "/imgs/blogs/decision-making-under-uncertainty-quant-interviews-1.png": {
     "width": 1792,
     "height": 1162,
@@ -27126,6 +27210,34 @@
   "/imgs/blogs/episodic-memory-vector-stores-9.png": {
     "width": 2558,
     "height": 1421
+  },
+  "/imgs/blogs/equal-budget-single-vs-multi-agent-1.png": {
+    "width": 2320,
+    "height": 1215
+  },
+  "/imgs/blogs/equal-budget-single-vs-multi-agent-2.png": {
+    "width": 2288,
+    "height": 1407
+  },
+  "/imgs/blogs/equal-budget-single-vs-multi-agent-3.png": {
+    "width": 2310,
+    "height": 1203
+  },
+  "/imgs/blogs/equal-budget-single-vs-multi-agent-4.png": {
+    "width": 2270,
+    "height": 1141
+  },
+  "/imgs/blogs/equal-budget-single-vs-multi-agent-fig1.png": {
+    "width": 2110,
+    "height": 1389
+  },
+  "/imgs/blogs/equal-budget-single-vs-multi-agent-fig2.png": {
+    "width": 2234,
+    "height": 1989
+  },
+  "/imgs/blogs/equal-budget-single-vs-multi-agent-fig3.png": {
+    "width": 3257,
+    "height": 962
   },
   "/imgs/blogs/equities-stocks-owning-a-slice-of-growth-1.png": {
     "width": 1792,
@@ -34906,6 +35018,30 @@
   "/imgs/blogs/greed-euphoria-and-the-anatomy-of-a-blowup-8.png": {
     "width": 2060,
     "height": 1469
+  },
+  "/imgs/blogs/group-evolution-peer-review-agents-1.png": {
+    "width": 2470,
+    "height": 1372
+  },
+  "/imgs/blogs/group-evolution-peer-review-agents-2.png": {
+    "width": 2341,
+    "height": 1331
+  },
+  "/imgs/blogs/group-evolution-peer-review-agents-3.png": {
+    "width": 2084,
+    "height": 1210
+  },
+  "/imgs/blogs/group-evolution-peer-review-agents-4.png": {
+    "width": 2320,
+    "height": 1361
+  },
+  "/imgs/blogs/group-evolution-peer-review-agents-fig1.png": {
+    "width": 2297,
+    "height": 825
+  },
+  "/imgs/blogs/group-evolution-peer-review-agents-fig2.png": {
+    "width": 2205,
+    "height": 1243
   },
   "/imgs/blogs/grouped-gemm-moe-kernel-1.png": {
     "width": 2250,
@@ -79849,6 +79985,34 @@
   "/imgs/blogs/specforge-speculative-decoding-training-deep-dive-9.png": {
     "width": 2260,
     "height": 1179
+  },
+  "/imgs/blogs/speclm-speculative-execution-agent-swarms-1.png": {
+    "width": 2124,
+    "height": 1120
+  },
+  "/imgs/blogs/speclm-speculative-execution-agent-swarms-2.png": {
+    "width": 2439,
+    "height": 1001
+  },
+  "/imgs/blogs/speclm-speculative-execution-agent-swarms-3.png": {
+    "width": 2736,
+    "height": 1000
+  },
+  "/imgs/blogs/speclm-speculative-execution-agent-swarms-4.png": {
+    "width": 2140,
+    "height": 1001
+  },
+  "/imgs/blogs/speclm-speculative-execution-agent-swarms-fig1.png": {
+    "width": 1394,
+    "height": 1249
+  },
+  "/imgs/blogs/speclm-speculative-execution-agent-swarms-fig2.png": {
+    "width": 1470,
+    "height": 1408
+  },
+  "/imgs/blogs/speclm-speculative-execution-agent-swarms-fig3.png": {
+    "width": 1472,
+    "height": 1605
   },
   "/imgs/blogs/spectral-analysis-long-memory-math-for-quants-1.png": {
     "width": 1792,
