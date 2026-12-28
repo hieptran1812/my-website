@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import BlogReader from "../../components/BlogReader";
-import FadeInWrapper from "@/components/FadeInWrapper";
 import { getArticle } from "@/lib/getArticle";
 import { getAllPostsLite } from "@/lib/blogPostsIndex";
 import { getRelatedPosts, getSeriesContext } from "@/lib/getRelatedPosts";
@@ -90,43 +89,10 @@ export default async function BlogPostPage({
   const slugStr = slug.join("/");
   const article = await getArticle(slugStr);
 
-  if (!article) {
-    return (
-      <FadeInWrapper duration={600}>
-        <div
-          className="flex flex-col min-h-screen items-center justify-center transition-colors duration-300"
-          style={{
-            backgroundColor: "transparent",
-            color: "var(--text-primary)",
-          }}
-        >
-          <h1
-            className="text-4xl font-bold mb-4"
-            style={{ color: "var(--text-primary)" }}
-          >
-            Blog Post Not Found
-          </h1>
-          <p
-            className="text-lg mb-6"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            The requested blog post could not be found.
-          </p>
-          <Link
-            href="/blog"
-            className="px-6 py-3 rounded-lg transition-colors border"
-            style={{
-              backgroundColor: "var(--accent)",
-              color: "white",
-              borderColor: "var(--accent)",
-            }}
-          >
-            Back to Blog
-          </Link>
-        </div>
-      </FadeInWrapper>
-    );
-  }
+  // A real 404 status, not a 200 page that says "not found" (which crawlers
+  // index as content). Renders src/app/not-found.tsx. A failed R2 read throws
+  // instead of returning null, so an outage is never cached as a 404.
+  if (!article) notFound();
 
   // The corpus index inside getRelatedPosts/getSeriesContext is the source of
   // truth for tags / category / subcategory — no need to recompute here.
