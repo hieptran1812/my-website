@@ -822,6 +822,38 @@
     "width": 1600,
     "height": 914
   },
+  "/imgs/blogs/abstraction-induces-the-brain-alignment-of-language-and-speech-models-1.png": {
+    "width": 2209,
+    "height": 1364
+  },
+  "/imgs/blogs/abstraction-induces-the-brain-alignment-of-language-and-speech-models-2.png": {
+    "width": 2214,
+    "height": 1456
+  },
+  "/imgs/blogs/abstraction-induces-the-brain-alignment-of-language-and-speech-models-3.png": {
+    "width": 2300,
+    "height": 1493
+  },
+  "/imgs/blogs/abstraction-induces-the-brain-alignment-of-language-and-speech-models-fig1.png": {
+    "width": 2593,
+    "height": 695
+  },
+  "/imgs/blogs/abstraction-induces-the-brain-alignment-of-language-and-speech-models-fig2.png": {
+    "width": 2450,
+    "height": 1519
+  },
+  "/imgs/blogs/abstraction-induces-the-brain-alignment-of-language-and-speech-models-fig3.png": {
+    "width": 1959,
+    "height": 829
+  },
+  "/imgs/blogs/abstraction-induces-the-brain-alignment-of-language-and-speech-models-fig4.png": {
+    "width": 2444,
+    "height": 1490
+  },
+  "/imgs/blogs/abstraction-induces-the-brain-alignment-of-language-and-speech-models-fig5.png": {
+    "width": 1949,
+    "height": 1050
+  },
   "/imgs/blogs/accrual-accounting-versus-cash-the-gap-fraud-exploits-1.png": {
     "width": 2196,
     "height": 1483
@@ -882,6 +914,38 @@
   "/imgs/blogs/accruals-vs-cash-why-earnings-are-an-opinion-7.png": {
     "width": 1792,
     "height": 963
+  },
+  "/imgs/blogs/action-monitors-for-coding-agents-1.png": {
+    "width": 1920,
+    "height": 1228
+  },
+  "/imgs/blogs/action-monitors-for-coding-agents-2.png": {
+    "width": 1920,
+    "height": 1373
+  },
+  "/imgs/blogs/action-monitors-for-coding-agents-3.png": {
+    "width": 1920,
+    "height": 1138
+  },
+  "/imgs/blogs/action-monitors-for-coding-agents-4.png": {
+    "width": 1920,
+    "height": 1203
+  },
+  "/imgs/blogs/action-monitors-for-coding-agents-fig1.png": {
+    "width": 1920,
+    "height": 2002
+  },
+  "/imgs/blogs/action-monitors-for-coding-agents-fig2.png": {
+    "width": 1920,
+    "height": 1679
+  },
+  "/imgs/blogs/action-monitors-for-coding-agents-fig3.png": {
+    "width": 1920,
+    "height": 1935
+  },
+  "/imgs/blogs/action-monitors-for-coding-agents-fig4.png": {
+    "width": 1546,
+    "height": 850
   },
   "/imgs/blogs/action-recognition-architecture-tree.png": {
     "width": 1280,
@@ -1601,6 +1665,30 @@
     "width": 2508,
     "height": 1314
   },
+  "/imgs/blogs/agent-team-drift-and-fleet-size-as-a-safety-parameter-1.png": {
+    "width": 2200,
+    "height": 1033
+  },
+  "/imgs/blogs/agent-team-drift-and-fleet-size-as-a-safety-parameter-2.png": {
+    "width": 2286,
+    "height": 1392
+  },
+  "/imgs/blogs/agent-team-drift-and-fleet-size-as-a-safety-parameter-3.png": {
+    "width": 2340,
+    "height": 980
+  },
+  "/imgs/blogs/agent-team-drift-and-fleet-size-as-a-safety-parameter-4.png": {
+    "width": 2330,
+    "height": 1020
+  },
+  "/imgs/blogs/agent-team-drift-and-fleet-size-as-a-safety-parameter-fig1.png": {
+    "width": 960,
+    "height": 1280
+  },
+  "/imgs/blogs/agent-team-drift-and-fleet-size-as-a-safety-parameter-fig2.png": {
+    "width": 736,
+    "height": 1416
+  },
   "/imgs/blogs/agent-vs-chain-vs-workflow-1.png": {
     "width": 2897,
     "height": 1076
@@ -1676,6 +1764,62 @@
   "/imgs/blogs/agentenv-distributed-sandbox-runtime-9.png": {
     "width": 2060,
     "height": 1455
+  },
+  "/imgs/blogs/agentic-context-engineering-evolving-playbooks-1.png": {
+    "width": 1980,
+    "height": 1135
+  },
+  "/imgs/blogs/agentic-context-engineering-evolving-playbooks-2.png": {
+    "width": 1940,
+    "height": 1420
+  },
+  "/imgs/blogs/agentic-context-engineering-evolving-playbooks-3.png": {
+    "width": 1975,
+    "height": 1325
+  },
+  "/imgs/blogs/agentic-context-engineering-evolving-playbooks-4.png": {
+    "width": 1920,
+    "height": 1515
+  },
+  "/imgs/blogs/agentic-context-engineering-evolving-playbooks-fig1.png": {
+    "width": 2301,
+    "height": 766
+  },
+  "/imgs/blogs/agentic-context-engineering-evolving-playbooks-fig2.png": {
+    "width": 1968,
+    "height": 790
+  },
+  "/imgs/blogs/agentic-context-engineering-evolving-playbooks-fig3.png": {
+    "width": 1982,
+    "height": 1295
+  },
+  "/imgs/blogs/agentrewind-checkpoint-and-rollback-for-agents-1.png": {
+    "width": 2260,
+    "height": 1100
+  },
+  "/imgs/blogs/agentrewind-checkpoint-and-rollback-for-agents-2.png": {
+    "width": 2287,
+    "height": 1203
+  },
+  "/imgs/blogs/agentrewind-checkpoint-and-rollback-for-agents-3.png": {
+    "width": 1820,
+    "height": 1070
+  },
+  "/imgs/blogs/agentrewind-checkpoint-and-rollback-for-agents-fig1.png": {
+    "width": 2667,
+    "height": 1517
+  },
+  "/imgs/blogs/agentrewind-checkpoint-and-rollback-for-agents-fig2.png": {
+    "width": 1400,
+    "height": 1272
+  },
+  "/imgs/blogs/agentrewind-checkpoint-and-rollback-for-agents-fig3.png": {
+    "width": 1330,
+    "height": 1394
+  },
+  "/imgs/blogs/agentrewind-checkpoint-and-rollback-for-agents-fig4.png": {
+    "width": 1400,
+    "height": 1314
   },
   "/imgs/blogs/agriculture-softs-the-food-and-fiber-markets-1.png": {
     "width": 1792,
@@ -2223,6 +2367,34 @@
   "/imgs/blogs/alpha-lifecycle-decay-retirement-math-for-quants-5.png": {
     "width": 2202,
     "height": 1360
+  },
+  "/imgs/blogs/alphaproof-nexus-formal-proof-search-1.png": {
+    "width": 1712,
+    "height": 1172
+  },
+  "/imgs/blogs/alphaproof-nexus-formal-proof-search-2.png": {
+    "width": 1807,
+    "height": 1120
+  },
+  "/imgs/blogs/alphaproof-nexus-formal-proof-search-3.png": {
+    "width": 1760,
+    "height": 1050
+  },
+  "/imgs/blogs/alphaproof-nexus-formal-proof-search-4.png": {
+    "width": 1925,
+    "height": 1270
+  },
+  "/imgs/blogs/alphaproof-nexus-formal-proof-search-fig1.png": {
+    "width": 2353,
+    "height": 2401
+  },
+  "/imgs/blogs/alphaproof-nexus-formal-proof-search-fig2.png": {
+    "width": 1999,
+    "height": 1519
+  },
+  "/imgs/blogs/alphaproof-nexus-formal-proof-search-fig3.png": {
+    "width": 2607,
+    "height": 1646
   },
   "/imgs/blogs/aluminum-nickel-and-the-2022-nickel-squeeze-when-the-market-broke-1.png": {
     "width": 1792,
@@ -2922,6 +3094,34 @@
   "/imgs/blogs/anomaly-detection-building-the-alerts-7.png": {
     "width": 1792,
     "height": 1053
+  },
+  "/imgs/blogs/anthropic-evidence-from-scaling-agents-1.png": {
+    "width": 2001,
+    "height": 1378
+  },
+  "/imgs/blogs/anthropic-evidence-from-scaling-agents-2.png": {
+    "width": 2155,
+    "height": 991
+  },
+  "/imgs/blogs/anthropic-evidence-from-scaling-agents-3.png": {
+    "width": 2000,
+    "height": 1118
+  },
+  "/imgs/blogs/anthropic-evidence-from-scaling-agents-fig10.png": {
+    "width": 2814,
+    "height": 1800
+  },
+  "/imgs/blogs/anthropic-evidence-from-scaling-agents-fig11.png": {
+    "width": 2814,
+    "height": 1550
+  },
+  "/imgs/blogs/anthropic-evidence-from-scaling-agents-fig15.png": {
+    "width": 2814,
+    "height": 1492
+  },
+  "/imgs/blogs/anthropic-evidence-from-scaling-agents-fig9.png": {
+    "width": 2814,
+    "height": 1488
   },
   "/imgs/blogs/anticipating-the-next-move-escalation-ladders-in-geopolitical-crises-1.png": {
     "width": 2550,
@@ -9351,6 +9551,38 @@
     "width": 2080,
     "height": 1240
   },
+  "/imgs/blogs/capacity-without-access-reinterpreting-the-mid-depth-spectral-plateau-in-llms-1.png": {
+    "width": 2311,
+    "height": 1530
+  },
+  "/imgs/blogs/capacity-without-access-reinterpreting-the-mid-depth-spectral-plateau-in-llms-2.png": {
+    "width": 2280,
+    "height": 1460
+  },
+  "/imgs/blogs/capacity-without-access-reinterpreting-the-mid-depth-spectral-plateau-in-llms-3.png": {
+    "width": 2193,
+    "height": 1388
+  },
+  "/imgs/blogs/capacity-without-access-reinterpreting-the-mid-depth-spectral-plateau-in-llms-4.png": {
+    "width": 2260,
+    "height": 1488
+  },
+  "/imgs/blogs/capacity-without-access-reinterpreting-the-mid-depth-spectral-plateau-in-llms-fig2.png": {
+    "width": 1400,
+    "height": 829
+  },
+  "/imgs/blogs/capacity-without-access-reinterpreting-the-mid-depth-spectral-plateau-in-llms-fig3.png": {
+    "width": 2509,
+    "height": 1274
+  },
+  "/imgs/blogs/capacity-without-access-reinterpreting-the-mid-depth-spectral-plateau-in-llms-fig5.png": {
+    "width": 1400,
+    "height": 864
+  },
+  "/imgs/blogs/capacity-without-access-reinterpreting-the-mid-depth-spectral-plateau-in-llms-fig9.png": {
+    "width": 1400,
+    "height": 1045
+  },
   "/imgs/blogs/capital-allocation-the-ceos-most-important-job-1.png": {
     "width": 1792,
     "height": 1160,
@@ -14992,6 +15224,38 @@
     "width": 1792,
     "height": 1324
   },
+  "/imgs/blogs/conductor-learning-to-orchestrate-agents-1.png": {
+    "width": 2138,
+    "height": 1050
+  },
+  "/imgs/blogs/conductor-learning-to-orchestrate-agents-2.png": {
+    "width": 1984,
+    "height": 980
+  },
+  "/imgs/blogs/conductor-learning-to-orchestrate-agents-3.png": {
+    "width": 1892,
+    "height": 1110
+  },
+  "/imgs/blogs/conductor-learning-to-orchestrate-agents-4.png": {
+    "width": 2047,
+    "height": 1080
+  },
+  "/imgs/blogs/conductor-learning-to-orchestrate-agents-fig1.png": {
+    "width": 2503,
+    "height": 1266
+  },
+  "/imgs/blogs/conductor-learning-to-orchestrate-agents-fig2.png": {
+    "width": 2481,
+    "height": 909
+  },
+  "/imgs/blogs/conductor-learning-to-orchestrate-agents-fig3.png": {
+    "width": 2441,
+    "height": 779
+  },
+  "/imgs/blogs/conductor-learning-to-orchestrate-agents-fig4.png": {
+    "width": 1400,
+    "height": 1130
+  },
   "/imgs/blogs/configuration-and-secrets-in-kubernetes-1.png": {
     "width": 1792,
     "height": 1277,
@@ -18868,6 +19132,34 @@
     "width": 1792,
     "height": 1009
   },
+  "/imgs/blogs/cursor-agent-swarms-and-model-economics-1.png": {
+    "width": 2260,
+    "height": 1282
+  },
+  "/imgs/blogs/cursor-agent-swarms-and-model-economics-2.png": {
+    "width": 2220,
+    "height": 972
+  },
+  "/imgs/blogs/cursor-agent-swarms-and-model-economics-3.png": {
+    "width": 2260,
+    "height": 1142
+  },
+  "/imgs/blogs/cursor-agent-swarms-and-model-economics-4.png": {
+    "width": 2220,
+    "height": 1047
+  },
+  "/imgs/blogs/cursor-agent-swarms-and-model-economics-5.png": {
+    "width": 2181,
+    "height": 1203
+  },
+  "/imgs/blogs/cursor-agent-swarms-and-model-economics-6.png": {
+    "width": 2280,
+    "height": 1113
+  },
+  "/imgs/blogs/cursor-agent-swarms-and-model-economics-7.png": {
+    "width": 2220,
+    "height": 1038
+  },
   "/imgs/blogs/custody-and-securities-services-the-invisible-banks-that-hold-the-worlds-assets-1.png": {
     "width": 1792,
     "height": 699,
@@ -19089,6 +19381,34 @@
   "/imgs/blogs/cython-typed-python-that-compiles-to-c-8.png": {
     "width": 1792,
     "height": 1163
+  },
+  "/imgs/blogs/darwin-godel-machine-open-ended-self-improving-agents-1.png": {
+    "width": 1780,
+    "height": 1275
+  },
+  "/imgs/blogs/darwin-godel-machine-open-ended-self-improving-agents-2.png": {
+    "width": 1900,
+    "height": 1003
+  },
+  "/imgs/blogs/darwin-godel-machine-open-ended-self-improving-agents-3.png": {
+    "width": 1850,
+    "height": 1083
+  },
+  "/imgs/blogs/darwin-godel-machine-open-ended-self-improving-agents-fig1.png": {
+    "width": 2753,
+    "height": 775
+  },
+  "/imgs/blogs/darwin-godel-machine-open-ended-self-improving-agents-fig2.png": {
+    "width": 2719,
+    "height": 946
+  },
+  "/imgs/blogs/darwin-godel-machine-open-ended-self-improving-agents-fig3.png": {
+    "width": 2502,
+    "height": 978
+  },
+  "/imgs/blogs/darwin-godel-machine-open-ended-self-improving-agents-fig4.png": {
+    "width": 2605,
+    "height": 699
   },
   "/imgs/blogs/dashboards-that-tell-the-truth-1.png": {
     "width": 1792,
@@ -20207,6 +20527,30 @@
   "/imgs/blogs/debate-and-critique-multi-agent-9.png": {
     "width": 2132,
     "height": 1441
+  },
+  "/imgs/blogs/debate-or-vote-multi-agent-debate-vs-majority-voting-1.png": {
+    "width": 2380,
+    "height": 1100
+  },
+  "/imgs/blogs/debate-or-vote-multi-agent-debate-vs-majority-voting-2.png": {
+    "width": 2348,
+    "height": 1368
+  },
+  "/imgs/blogs/debate-or-vote-multi-agent-debate-vs-majority-voting-3.png": {
+    "width": 2122,
+    "height": 1338
+  },
+  "/imgs/blogs/debate-or-vote-multi-agent-debate-vs-majority-voting-fig1.png": {
+    "width": 1400,
+    "height": 1189
+  },
+  "/imgs/blogs/debate-or-vote-multi-agent-debate-vs-majority-voting-fig2.png": {
+    "width": 1510,
+    "height": 888
+  },
+  "/imgs/blogs/debate-or-vote-multi-agent-debate-vs-majority-voting-fig3.png": {
+    "width": 2090,
+    "height": 881
   },
   "/imgs/blogs/debt-vs-equity-the-two-ways-to-raise-capital-1.png": {
     "width": 1792,
@@ -23251,6 +23595,42 @@
     "width": 1792,
     "height": 1335
   },
+  "/imgs/blogs/diagnosing-generalization-failures-from-representational-geometry-markers-1.png": {
+    "width": 2160,
+    "height": 1368
+  },
+  "/imgs/blogs/diagnosing-generalization-failures-from-representational-geometry-markers-2.png": {
+    "width": 2190,
+    "height": 1363
+  },
+  "/imgs/blogs/diagnosing-generalization-failures-from-representational-geometry-markers-3.png": {
+    "width": 2200,
+    "height": 1560
+  },
+  "/imgs/blogs/diagnosing-generalization-failures-from-representational-geometry-markers-4.png": {
+    "width": 1980,
+    "height": 1130
+  },
+  "/imgs/blogs/diagnosing-generalization-failures-from-representational-geometry-markers-fig1.png": {
+    "width": 2778,
+    "height": 928
+  },
+  "/imgs/blogs/diagnosing-generalization-failures-from-representational-geometry-markers-fig2.png": {
+    "width": 2778,
+    "height": 868
+  },
+  "/imgs/blogs/diagnosing-generalization-failures-from-representational-geometry-markers-fig3.png": {
+    "width": 3281,
+    "height": 2153
+  },
+  "/imgs/blogs/diagnosing-generalization-failures-from-representational-geometry-markers-fig4.png": {
+    "width": 2999,
+    "height": 2056
+  },
+  "/imgs/blogs/diagnosing-generalization-failures-from-representational-geometry-markers-fig5.png": {
+    "width": 2747,
+    "height": 979
+  },
   "/imgs/blogs/diffusion-for-audio-1.png": {
     "width": 1792,
     "height": 1208,
@@ -23366,6 +23746,38 @@
     "width": 1060,
     "height": 680,
     "cover": true
+  },
+  "/imgs/blogs/diffusion-time-concept-manifolds-sparse-autoencoder-groups-for-interpreting-deno-1.png": {
+    "width": 2180,
+    "height": 1464
+  },
+  "/imgs/blogs/diffusion-time-concept-manifolds-sparse-autoencoder-groups-for-interpreting-deno-2.png": {
+    "width": 2180,
+    "height": 1176
+  },
+  "/imgs/blogs/diffusion-time-concept-manifolds-sparse-autoencoder-groups-for-interpreting-deno-3.png": {
+    "width": 2180,
+    "height": 1092
+  },
+  "/imgs/blogs/diffusion-time-concept-manifolds-sparse-autoencoder-groups-for-interpreting-deno-4.png": {
+    "width": 2180,
+    "height": 1160
+  },
+  "/imgs/blogs/diffusion-time-concept-manifolds-sparse-autoencoder-groups-for-interpreting-deno-fig1.png": {
+    "width": 2778,
+    "height": 1453
+  },
+  "/imgs/blogs/diffusion-time-concept-manifolds-sparse-autoencoder-groups-for-interpreting-deno-fig2.png": {
+    "width": 2453,
+    "height": 1436
+  },
+  "/imgs/blogs/diffusion-time-concept-manifolds-sparse-autoencoder-groups-for-interpreting-deno-fig3.png": {
+    "width": 2834,
+    "height": 1032
+  },
+  "/imgs/blogs/diffusion-time-concept-manifolds-sparse-autoencoder-groups-for-interpreting-deno-fig4.png": {
+    "width": 2874,
+    "height": 1408
   },
   "/imgs/blogs/diffusion-transformers-dit-1.png": {
     "width": 1792,
@@ -25694,6 +26106,34 @@
   "/imgs/blogs/eigendecomposition-pca-returns-math-for-quants-7.png": {
     "width": 1792,
     "height": 830
+  },
+  "/imgs/blogs/elastic-latent-recurrence-1.png": {
+    "width": 2260,
+    "height": 1270
+  },
+  "/imgs/blogs/elastic-latent-recurrence-2.png": {
+    "width": 2160,
+    "height": 1370
+  },
+  "/imgs/blogs/elastic-latent-recurrence-3.png": {
+    "width": 2210,
+    "height": 1210
+  },
+  "/imgs/blogs/elastic-latent-recurrence-4.png": {
+    "width": 2180,
+    "height": 1250
+  },
+  "/imgs/blogs/elastic-latent-recurrence-fig1.png": {
+    "width": 2605,
+    "height": 678
+  },
+  "/imgs/blogs/elastic-latent-recurrence-fig2.png": {
+    "width": 2575,
+    "height": 1181
+  },
+  "/imgs/blogs/elastic-latent-recurrence-fig3.png": {
+    "width": 2447,
+    "height": 995
   },
   "/imgs/blogs/elections-and-political-risk-trading-the-political-calendar-1.png": {
     "width": 1792,
@@ -30862,6 +31302,42 @@
     "width": 1792,
     "height": 1154
   },
+  "/imgs/blogs/from-complexity-to-clarity-a-systematic-study-of-geometric-dynamics-in-hidden-re-1.png": {
+    "width": 2170,
+    "height": 1358
+  },
+  "/imgs/blogs/from-complexity-to-clarity-a-systematic-study-of-geometric-dynamics-in-hidden-re-2.png": {
+    "width": 2240,
+    "height": 1448
+  },
+  "/imgs/blogs/from-complexity-to-clarity-a-systematic-study-of-geometric-dynamics-in-hidden-re-3.png": {
+    "width": 2290,
+    "height": 1260
+  },
+  "/imgs/blogs/from-complexity-to-clarity-a-systematic-study-of-geometric-dynamics-in-hidden-re-4.png": {
+    "width": 2140,
+    "height": 1388
+  },
+  "/imgs/blogs/from-complexity-to-clarity-a-systematic-study-of-geometric-dynamics-in-hidden-re-fig1.png": {
+    "width": 1417,
+    "height": 707
+  },
+  "/imgs/blogs/from-complexity-to-clarity-a-systematic-study-of-geometric-dynamics-in-hidden-re-fig2.png": {
+    "width": 3168,
+    "height": 1191
+  },
+  "/imgs/blogs/from-complexity-to-clarity-a-systematic-study-of-geometric-dynamics-in-hidden-re-fig3.png": {
+    "width": 1443,
+    "height": 1029
+  },
+  "/imgs/blogs/from-complexity-to-clarity-a-systematic-study-of-geometric-dynamics-in-hidden-re-fig4.png": {
+    "width": 1519,
+    "height": 1107
+  },
+  "/imgs/blogs/from-complexity-to-clarity-a-systematic-study-of-geometric-dynamics-in-hidden-re-fig5.png": {
+    "width": 1503,
+    "height": 619
+  },
   "/imgs/blogs/from-conviction-to-size-the-bet-sizing-bridge-1.png": {
     "width": 1792,
     "height": 1210,
@@ -31350,6 +31826,34 @@
   "/imgs/blogs/ftx-collapse-sam-bankman-fried-7.png": {
     "width": 1792,
     "height": 708
+  },
+  "/imgs/blogs/full-visibility-makes-agent-swarms-converge-prematurely-1.png": {
+    "width": 2372,
+    "height": 1301
+  },
+  "/imgs/blogs/full-visibility-makes-agent-swarms-converge-prematurely-2.png": {
+    "width": 2400,
+    "height": 1263
+  },
+  "/imgs/blogs/full-visibility-makes-agent-swarms-converge-prematurely-3.png": {
+    "width": 2280,
+    "height": 1337
+  },
+  "/imgs/blogs/full-visibility-makes-agent-swarms-converge-prematurely-4.png": {
+    "width": 2160,
+    "height": 1355
+  },
+  "/imgs/blogs/full-visibility-makes-agent-swarms-converge-prematurely-fig1.png": {
+    "width": 1986,
+    "height": 1559
+  },
+  "/imgs/blogs/full-visibility-makes-agent-swarms-converge-prematurely-fig2.png": {
+    "width": 4199,
+    "height": 1559
+  },
+  "/imgs/blogs/full-visibility-makes-agent-swarms-converge-prematurely-fig3.png": {
+    "width": 1994,
+    "height": 1943
   },
   "/imgs/blogs/full-worked-case-study-analyzing-a-company-end-to-end-1.png": {
     "width": 1792,
@@ -32639,6 +33143,30 @@
     "width": 1792,
     "height": 922
   },
+  "/imgs/blogs/gepa-reflective-prompt-evolution-can-outperform-reinforcement-learning-1.png": {
+    "width": 2260,
+    "height": 1330
+  },
+  "/imgs/blogs/gepa-reflective-prompt-evolution-can-outperform-reinforcement-learning-2.png": {
+    "width": 2336,
+    "height": 1240
+  },
+  "/imgs/blogs/gepa-reflective-prompt-evolution-can-outperform-reinforcement-learning-3.png": {
+    "width": 2280,
+    "height": 1378
+  },
+  "/imgs/blogs/gepa-reflective-prompt-evolution-can-outperform-reinforcement-learning-fig1.png": {
+    "width": 2535,
+    "height": 920
+  },
+  "/imgs/blogs/gepa-reflective-prompt-evolution-can-outperform-reinforcement-learning-fig3.png": {
+    "width": 2762,
+    "height": 1599
+  },
+  "/imgs/blogs/gepa-reflective-prompt-evolution-can-outperform-reinforcement-learning-fig6.png": {
+    "width": 2404,
+    "height": 1286
+  },
   "/imgs/blogs/girsanov-change-of-measure-math-for-quants-1.png": {
     "width": 1792,
     "height": 1231,
@@ -32954,6 +33482,42 @@
   "/imgs/blogs/global-central-banks-ecb-boj-boe-and-the-carry-machine-7.png": {
     "width": 1792,
     "height": 821
+  },
+  "/imgs/blogs/global-divergence-local-convergence-representation-geometry-in-ssms-and-transfor-1.png": {
+    "width": 2800,
+    "height": 1493
+  },
+  "/imgs/blogs/global-divergence-local-convergence-representation-geometry-in-ssms-and-transfor-2.png": {
+    "width": 2800,
+    "height": 1623
+  },
+  "/imgs/blogs/global-divergence-local-convergence-representation-geometry-in-ssms-and-transfor-3.png": {
+    "width": 2800,
+    "height": 1588
+  },
+  "/imgs/blogs/global-divergence-local-convergence-representation-geometry-in-ssms-and-transfor-4.png": {
+    "width": 2800,
+    "height": 1379
+  },
+  "/imgs/blogs/global-divergence-local-convergence-representation-geometry-in-ssms-and-transfor-fig1.png": {
+    "width": 1278,
+    "height": 2252
+  },
+  "/imgs/blogs/global-divergence-local-convergence-representation-geometry-in-ssms-and-transfor-fig2.png": {
+    "width": 2818,
+    "height": 965
+  },
+  "/imgs/blogs/global-divergence-local-convergence-representation-geometry-in-ssms-and-transfor-fig3.png": {
+    "width": 2833,
+    "height": 882
+  },
+  "/imgs/blogs/global-divergence-local-convergence-representation-geometry-in-ssms-and-transfor-fig4.png": {
+    "width": 2840,
+    "height": 1033
+  },
+  "/imgs/blogs/global-divergence-local-convergence-representation-geometry-in-ssms-and-transfor-fig5.png": {
+    "width": 1400,
+    "height": 1164
   },
   "/imgs/blogs/global-liquidity-and-the-everything-correlation-1.png": {
     "width": 1792,
@@ -34617,6 +35181,38 @@
   "/imgs/blogs/harnessing-the-universal-geometry-of-embeddings-fig5.png": {
     "width": 1400,
     "height": 1257
+  },
+  "/imgs/blogs/harnessx-composable-evolvable-agent-harness-1.png": {
+    "width": 2260,
+    "height": 920
+  },
+  "/imgs/blogs/harnessx-composable-evolvable-agent-harness-2.png": {
+    "width": 2260,
+    "height": 1220
+  },
+  "/imgs/blogs/harnessx-composable-evolvable-agent-harness-3.png": {
+    "width": 2220,
+    "height": 1013
+  },
+  "/imgs/blogs/harnessx-composable-evolvable-agent-harness-4.png": {
+    "width": 2330,
+    "height": 1092
+  },
+  "/imgs/blogs/harnessx-composable-evolvable-agent-harness-5.png": {
+    "width": 2230,
+    "height": 1050
+  },
+  "/imgs/blogs/harnessx-composable-evolvable-agent-harness-fig1.png": {
+    "width": 3238,
+    "height": 1305
+  },
+  "/imgs/blogs/harnessx-composable-evolvable-agent-harness-fig2.png": {
+    "width": 2767,
+    "height": 1553
+  },
+  "/imgs/blogs/harnessx-composable-evolvable-agent-harness-fig3.png": {
+    "width": 2447,
+    "height": 826
   },
   "/imgs/blogs/hateoas-in-the-real-world-hypermedia-links-and-when-to-skip-1.png": {
     "width": 1792,
@@ -37304,6 +37900,34 @@
     "width": 1792,
     "height": 1199
   },
+  "/imgs/blogs/huxley-godel-machine-clade-metric-self-improvement-1.png": {
+    "width": 2917,
+    "height": 1500
+  },
+  "/imgs/blogs/huxley-godel-machine-clade-metric-self-improvement-2.png": {
+    "width": 2700,
+    "height": 1501
+  },
+  "/imgs/blogs/huxley-godel-machine-clade-metric-self-improvement-3.png": {
+    "width": 2956,
+    "height": 1500
+  },
+  "/imgs/blogs/huxley-godel-machine-clade-metric-self-improvement-4.png": {
+    "width": 3042,
+    "height": 1500
+  },
+  "/imgs/blogs/huxley-godel-machine-clade-metric-self-improvement-fig1.png": {
+    "width": 2090,
+    "height": 955
+  },
+  "/imgs/blogs/huxley-godel-machine-clade-metric-self-improvement-fig2.png": {
+    "width": 2778,
+    "height": 1982
+  },
+  "/imgs/blogs/huxley-godel-machine-clade-metric-self-improvement-fig3.png": {
+    "width": 2487,
+    "height": 544
+  },
   "/imgs/blogs/hybrid-kv-cache-manager-1.png": {
     "width": 2229,
     "height": 1024
@@ -37359,6 +37983,34 @@
   "/imgs/blogs/hybrid-models-and-the-end-of-the-kv-cache-assumption-7.png": {
     "width": 2154,
     "height": 1468
+  },
+  "/imgs/blogs/hyperagents-self-referential-self-improvement-1.png": {
+    "width": 2124,
+    "height": 979
+  },
+  "/imgs/blogs/hyperagents-self-referential-self-improvement-2.png": {
+    "width": 2148,
+    "height": 1067
+  },
+  "/imgs/blogs/hyperagents-self-referential-self-improvement-3.png": {
+    "width": 2644,
+    "height": 900
+  },
+  "/imgs/blogs/hyperagents-self-referential-self-improvement-fig1.png": {
+    "width": 2633,
+    "height": 1168
+  },
+  "/imgs/blogs/hyperagents-self-referential-self-improvement-fig10.png": {
+    "width": 2595,
+    "height": 1091
+  },
+  "/imgs/blogs/hyperagents-self-referential-self-improvement-fig2.png": {
+    "width": 2609,
+    "height": 824
+  },
+  "/imgs/blogs/hyperagents-self-referential-self-improvement-fig3.png": {
+    "width": 2615,
+    "height": 569
   },
   "/imgs/blogs/hyperdas-towards-automating-mechanistic-interpretability-with-hypernetworks-1.png": {
     "width": 2542,
@@ -38197,6 +38849,38 @@
   "/imgs/blogs/implied-vs-realized-volatility-the-trade-at-the-heart-of-options-7.png": {
     "width": 1792,
     "height": 845
+  },
+  "/imgs/blogs/impossiblebench-measuring-llm-test-exploitation-1.png": {
+    "width": 2300,
+    "height": 1120
+  },
+  "/imgs/blogs/impossiblebench-measuring-llm-test-exploitation-2.png": {
+    "width": 2240,
+    "height": 1555
+  },
+  "/imgs/blogs/impossiblebench-measuring-llm-test-exploitation-3.png": {
+    "width": 2180,
+    "height": 1240
+  },
+  "/imgs/blogs/impossiblebench-measuring-llm-test-exploitation-4.png": {
+    "width": 2220,
+    "height": 1320
+  },
+  "/imgs/blogs/impossiblebench-measuring-llm-test-exploitation-fig1.png": {
+    "width": 3928,
+    "height": 2005
+  },
+  "/imgs/blogs/impossiblebench-measuring-llm-test-exploitation-fig2.png": {
+    "width": 3848,
+    "height": 1060
+  },
+  "/imgs/blogs/impossiblebench-measuring-llm-test-exploitation-fig3.png": {
+    "width": 3856,
+    "height": 1542
+  },
+  "/imgs/blogs/impossiblebench-measuring-llm-test-exploitation-fig4.png": {
+    "width": 3856,
+    "height": 898
   },
   "/imgs/blogs/incident-command-staying-calm-under-fire-1.png": {
     "width": 1792,
@@ -39956,6 +40640,42 @@
   "/imgs/blogs/intrinsic-motivation-curiosity-driven-rl-8.png": {
     "width": 1792,
     "height": 1209
+  },
+  "/imgs/blogs/invariant-features-in-language-models-geometric-characterization-and-model-attri-1.png": {
+    "width": 2024,
+    "height": 1408
+  },
+  "/imgs/blogs/invariant-features-in-language-models-geometric-characterization-and-model-attri-2.png": {
+    "width": 2180,
+    "height": 1238
+  },
+  "/imgs/blogs/invariant-features-in-language-models-geometric-characterization-and-model-attri-3.png": {
+    "width": 2160,
+    "height": 1404
+  },
+  "/imgs/blogs/invariant-features-in-language-models-geometric-characterization-and-model-attri-4.png": {
+    "width": 2200,
+    "height": 1168
+  },
+  "/imgs/blogs/invariant-features-in-language-models-geometric-characterization-and-model-attri-fig1.png": {
+    "width": 2213,
+    "height": 1051
+  },
+  "/imgs/blogs/invariant-features-in-language-models-geometric-characterization-and-model-attri-fig10.png": {
+    "width": 2475,
+    "height": 1180
+  },
+  "/imgs/blogs/invariant-features-in-language-models-geometric-characterization-and-model-attri-fig2.png": {
+    "width": 1703,
+    "height": 492
+  },
+  "/imgs/blogs/invariant-features-in-language-models-geometric-characterization-and-model-attri-fig4.png": {
+    "width": 1400,
+    "height": 894
+  },
+  "/imgs/blogs/invariant-features-in-language-models-geometric-characterization-and-model-attri-fig5.png": {
+    "width": 1918,
+    "height": 988
   },
   "/imgs/blogs/inventory-and-receivables-inflation-the-classic-red-flag-1.png": {
     "width": 2131,
@@ -42637,9 +43357,53 @@
     "width": 2290,
     "height": 1040
   },
+  "/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-18.png": {
+    "width": 2165,
+    "height": 1266
+  },
+  "/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-19.png": {
+    "width": 2270,
+    "height": 1193
+  },
   "/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-2.png": {
     "width": 2250,
     "height": 1768
+  },
+  "/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-20.png": {
+    "width": 2250,
+    "height": 1253
+  },
+  "/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-21.png": {
+    "width": 2220,
+    "height": 1150
+  },
+  "/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-22.png": {
+    "width": 2240,
+    "height": 1423
+  },
+  "/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-23.png": {
+    "width": 2280,
+    "height": 950
+  },
+  "/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-24.png": {
+    "width": 2236,
+    "height": 1115
+  },
+  "/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-25.png": {
+    "width": 2250,
+    "height": 1295
+  },
+  "/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-26.png": {
+    "width": 2280,
+    "height": 1075
+  },
+  "/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-27.png": {
+    "width": 2230,
+    "height": 1113
+  },
+  "/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-28.png": {
+    "width": 2157,
+    "height": 1178
   },
   "/imgs/blogs/kaggle-bigquery-ai-hackathon-winners-3.png": {
     "width": 2160,
@@ -43353,13 +44117,73 @@
     "width": 2773,
     "height": 900
   },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-17.png": {
+    "width": 2224,
+    "height": 1272
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-18.png": {
+    "width": 2200,
+    "height": 1192
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-19.png": {
+    "width": 2260,
+    "height": 1200
+  },
   "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-2.png": {
     "width": 2300,
     "height": 1024
   },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-20.png": {
+    "width": 2233,
+    "height": 1324
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-21.png": {
+    "width": 2861,
+    "height": 1080
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-22.png": {
+    "width": 2700,
+    "height": 1080
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-23.png": {
+    "width": 2260,
+    "height": 1080
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-24.png": {
+    "width": 2425,
+    "height": 1388
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-25.png": {
+    "width": 2100,
+    "height": 1402
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-26.png": {
+    "width": 2087,
+    "height": 1282
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-27.png": {
+    "width": 2180,
+    "height": 1392
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-28.png": {
+    "width": 2240,
+    "height": 1333
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-29.png": {
+    "width": 2060,
+    "height": 1318
+  },
   "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-3.png": {
     "width": 2280,
     "height": 988
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-30.png": {
+    "width": 2201,
+    "height": 1262
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-31.png": {
+    "width": 2171,
+    "height": 1398
   },
   "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-32.png": {
     "width": 2400,
@@ -43372,6 +44196,10 @@
   "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-34.png": {
     "width": 2433,
     "height": 1578
+  },
+  "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-35.png": {
+    "width": 2280,
+    "height": 935
   },
   "/imgs/blogs/kaggle-detect-ai-generated-text-solutions-4.png": {
     "width": 2547,
@@ -44165,9 +44993,65 @@
     "width": 2140,
     "height": 1508
   },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-22.png": {
+    "width": 2400,
+    "height": 1540
+  },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-23.png": {
+    "width": 2400,
+    "height": 1439
+  },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-24.png": {
+    "width": 2400,
+    "height": 1417
+  },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-25.png": {
+    "width": 2400,
+    "height": 1081
+  },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-26.png": {
+    "width": 2400,
+    "height": 1379
+  },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-27.png": {
+    "width": 2400,
+    "height": 1326
+  },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-28.png": {
+    "width": 2400,
+    "height": 1376
+  },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-29.png": {
+    "width": 2256,
+    "height": 1235
+  },
   "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-3.png": {
     "width": 2274,
     "height": 1432
+  },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-30.png": {
+    "width": 2260,
+    "height": 1185
+  },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-31.png": {
+    "width": 2260,
+    "height": 1194
+  },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-32.png": {
+    "width": 2256,
+    "height": 1137
+  },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-33.png": {
+    "width": 2447,
+    "height": 1269
+  },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-34.png": {
+    "width": 2300,
+    "height": 968
+  },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-35.png": {
+    "width": 2221,
+    "height": 1050
   },
   "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-4.png": {
     "width": 2400,
@@ -44505,9 +45389,21 @@
     "width": 2250,
     "height": 1188
   },
+  "/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-19.png": {
+    "width": 2030,
+    "height": 1000
+  },
   "/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-2.png": {
     "width": 2260,
     "height": 1288
+  },
+  "/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-20.png": {
+    "width": 1831,
+    "height": 1200
+  },
+  "/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-21.png": {
+    "width": 1840,
+    "height": 1070
   },
   "/imgs/blogs/kaggle-gpt-oss-red-teaming-challenge-findings-3.png": {
     "width": 2041,
@@ -44945,6 +45841,14 @@
     "width": 2400,
     "height": 1438
   },
+  "/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-34.png": {
+    "width": 2304,
+    "height": 1482
+  },
+  "/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-35.png": {
+    "width": 2310,
+    "height": 1279
+  },
   "/imgs/blogs/kaggle-jigsaw-agile-community-rules-solutions-4.png": {
     "width": 2260,
     "height": 1006
@@ -45337,9 +46241,33 @@
     "width": 2220,
     "height": 1369
   },
+  "/imgs/blogs/kaggle-llm-20-questions-solutions-26.png": {
+    "width": 2224,
+    "height": 1504
+  },
+  "/imgs/blogs/kaggle-llm-20-questions-solutions-27.png": {
+    "width": 2160,
+    "height": 1444
+  },
+  "/imgs/blogs/kaggle-llm-20-questions-solutions-28.png": {
+    "width": 2210,
+    "height": 1388
+  },
+  "/imgs/blogs/kaggle-llm-20-questions-solutions-29.png": {
+    "width": 2130,
+    "height": 1464
+  },
   "/imgs/blogs/kaggle-llm-20-questions-solutions-3.png": {
     "width": 2240,
     "height": 1360
+  },
+  "/imgs/blogs/kaggle-llm-20-questions-solutions-30.png": {
+    "width": 2210,
+    "height": 1555
+  },
+  "/imgs/blogs/kaggle-llm-20-questions-solutions-31.png": {
+    "width": 2140,
+    "height": 1303
   },
   "/imgs/blogs/kaggle-llm-20-questions-solutions-4.png": {
     "width": 2200,
@@ -46709,9 +47637,37 @@
     "width": 2220,
     "height": 1000
   },
+  "/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-18.png": {
+    "width": 2304,
+    "height": 1416
+  },
+  "/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-19.png": {
+    "width": 2304,
+    "height": 1344
+  },
   "/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-2.png": {
     "width": 2260,
     "height": 1320
+  },
+  "/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-20.png": {
+    "width": 2304,
+    "height": 1380
+  },
+  "/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-21.png": {
+    "width": 2304,
+    "height": 1344
+  },
+  "/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-22.png": {
+    "width": 2304,
+    "height": 1356
+  },
+  "/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-23.png": {
+    "width": 2304,
+    "height": 1416
+  },
+  "/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-24.png": {
+    "width": 2304,
+    "height": 1416
   },
   "/imgs/blogs/kaggle-map-student-math-misunderstandings-solutions-3.png": {
     "width": 2260,
@@ -47705,9 +48661,33 @@
     "width": 2260,
     "height": 1168
   },
+  "/imgs/blogs/kaggle-openai-to-z-challenge-winners-15.png": {
+    "width": 2376,
+    "height": 1514
+  },
+  "/imgs/blogs/kaggle-openai-to-z-challenge-winners-16.png": {
+    "width": 2272,
+    "height": 1288
+  },
+  "/imgs/blogs/kaggle-openai-to-z-challenge-winners-17.png": {
+    "width": 2260,
+    "height": 1474
+  },
+  "/imgs/blogs/kaggle-openai-to-z-challenge-winners-18.png": {
+    "width": 2260,
+    "height": 1380
+  },
+  "/imgs/blogs/kaggle-openai-to-z-challenge-winners-19.png": {
+    "width": 2260,
+    "height": 1480
+  },
   "/imgs/blogs/kaggle-openai-to-z-challenge-winners-2.png": {
     "width": 2242,
     "height": 1100
+  },
+  "/imgs/blogs/kaggle-openai-to-z-challenge-winners-20.png": {
+    "width": 2260,
+    "height": 1340
   },
   "/imgs/blogs/kaggle-openai-to-z-challenge-winners-3.png": {
     "width": 2240,
@@ -48468,6 +49448,14 @@
   "/imgs/blogs/kaggle-santa-2024-perplexity-puzzle-solutions-26.png": {
     "width": 2600,
     "height": 1318
+  },
+  "/imgs/blogs/kaggle-santa-2024-perplexity-puzzle-solutions-27.png": {
+    "width": 2335,
+    "height": 1361
+  },
+  "/imgs/blogs/kaggle-santa-2024-perplexity-puzzle-solutions-28.png": {
+    "width": 2190,
+    "height": 1104
   },
   "/imgs/blogs/kaggle-santa-2024-perplexity-puzzle-solutions-3.png": {
     "width": 2520,
@@ -51271,6 +52259,38 @@
     "width": 2260,
     "height": 1498
   },
+  "/imgs/blogs/lfm3-rl-inside-agent-harnesses-1.png": {
+    "width": 2400,
+    "height": 1348
+  },
+  "/imgs/blogs/lfm3-rl-inside-agent-harnesses-2.png": {
+    "width": 2400,
+    "height": 1340
+  },
+  "/imgs/blogs/lfm3-rl-inside-agent-harnesses-3.png": {
+    "width": 2400,
+    "height": 1420
+  },
+  "/imgs/blogs/lfm3-rl-inside-agent-harnesses-4.png": {
+    "width": 2400,
+    "height": 1250
+  },
+  "/imgs/blogs/lfm3-rl-inside-agent-harnesses-5.png": {
+    "width": 2400,
+    "height": 1387
+  },
+  "/imgs/blogs/lfm3-rl-inside-agent-harnesses-fig1.png": {
+    "width": 2398,
+    "height": 1094
+  },
+  "/imgs/blogs/lfm3-rl-inside-agent-harnesses-fig2.png": {
+    "width": 2628,
+    "height": 808
+  },
+  "/imgs/blogs/lfm3-rl-inside-agent-harnesses-fig3.png": {
+    "width": 2617,
+    "height": 2384
+  },
   "/imgs/blogs/lightgbm-deep-dive-1.png": {
     "width": 1792,
     "height": 864,
@@ -53568,6 +54588,34 @@
     "width": 2228,
     "height": 1448
   },
+  "/imgs/blogs/maker-million-step-zero-errors-1.png": {
+    "width": 2300,
+    "height": 1260
+  },
+  "/imgs/blogs/maker-million-step-zero-errors-2.png": {
+    "width": 2300,
+    "height": 1460
+  },
+  "/imgs/blogs/maker-million-step-zero-errors-3.png": {
+    "width": 2306,
+    "height": 1200
+  },
+  "/imgs/blogs/maker-million-step-zero-errors-4.png": {
+    "width": 2300,
+    "height": 1235
+  },
+  "/imgs/blogs/maker-million-step-zero-errors-fig1.png": {
+    "width": 3195,
+    "height": 1165
+  },
+  "/imgs/blogs/maker-million-step-zero-errors-fig2.png": {
+    "width": 3175,
+    "height": 993
+  },
+  "/imgs/blogs/maker-million-step-zero-errors-fig3.png": {
+    "width": 3175,
+    "height": 995
+  },
   "/imgs/blogs/maker-taker-payment-for-order-flow-and-the-routing-game-1.png": {
     "width": 1792,
     "height": 1183,
@@ -54708,6 +55756,34 @@
   "/imgs/blogs/measuring-data-quality-5.png": {
     "width": 2116,
     "height": 1268
+  },
+  "/imgs/blogs/measuring-reward-hacking-baitbench-and-metr-1.png": {
+    "width": 2240,
+    "height": 1030
+  },
+  "/imgs/blogs/measuring-reward-hacking-baitbench-and-metr-2.png": {
+    "width": 2280,
+    "height": 1140
+  },
+  "/imgs/blogs/measuring-reward-hacking-baitbench-and-metr-3.png": {
+    "width": 2265,
+    "height": 1047
+  },
+  "/imgs/blogs/measuring-reward-hacking-baitbench-and-metr-4.png": {
+    "width": 2340,
+    "height": 1120
+  },
+  "/imgs/blogs/measuring-reward-hacking-baitbench-and-metr-fig1.png": {
+    "width": 2864,
+    "height": 1111
+  },
+  "/imgs/blogs/measuring-reward-hacking-baitbench-and-metr-fig2.png": {
+    "width": 1400,
+    "height": 835
+  },
+  "/imgs/blogs/measuring-reward-hacking-baitbench-and-metr-fig3.png": {
+    "width": 1390,
+    "height": 1416
   },
   "/imgs/blogs/mechanisms-of-object-localization-in-vision-language-models-1.png": {
     "width": 2100,
@@ -60853,6 +61929,30 @@
     "width": 2133,
     "height": 1440
   },
+  "/imgs/blogs/oeis-open-conjectures-to-theorems-1.png": {
+    "width": 2180,
+    "height": 1271
+  },
+  "/imgs/blogs/oeis-open-conjectures-to-theorems-2.png": {
+    "width": 1998,
+    "height": 1390
+  },
+  "/imgs/blogs/oeis-open-conjectures-to-theorems-3.png": {
+    "width": 2200,
+    "height": 1260
+  },
+  "/imgs/blogs/oeis-open-conjectures-to-theorems-fig1.png": {
+    "width": 2500,
+    "height": 1103
+  },
+  "/imgs/blogs/oeis-open-conjectures-to-theorems-fig2.png": {
+    "width": 2537,
+    "height": 1447
+  },
+  "/imgs/blogs/oeis-open-conjectures-to-theorems-fig3.png": {
+    "width": 2516,
+    "height": 1099
+  },
   "/imgs/blogs/off-balance-sheet-financing-and-special-purpose-entities-1.png": {
     "width": 2228,
     "height": 1037
@@ -63002,6 +64102,34 @@
     "width": 2228,
     "height": 1392
   },
+  "/imgs/blogs/parallel-claudes-c-compiler-1.png": {
+    "width": 2320,
+    "height": 1015
+  },
+  "/imgs/blogs/parallel-claudes-c-compiler-2.png": {
+    "width": 2351,
+    "height": 960
+  },
+  "/imgs/blogs/parallel-claudes-c-compiler-3.png": {
+    "width": 2302,
+    "height": 960
+  },
+  "/imgs/blogs/parallel-claudes-c-compiler-4.png": {
+    "width": 2163,
+    "height": 1048
+  },
+  "/imgs/blogs/parallel-claudes-c-compiler-5.png": {
+    "width": 2270,
+    "height": 1089
+  },
+  "/imgs/blogs/parallel-claudes-c-compiler-fig1.png": {
+    "width": 1245,
+    "height": 918
+  },
+  "/imgs/blogs/parallel-claudes-c-compiler-fig2.png": {
+    "width": 1209,
+    "height": 894
+  },
   "/imgs/blogs/parallel-tool-calls-1.png": {
     "width": 1910,
     "height": 900
@@ -63835,6 +64963,38 @@
   "/imgs/blogs/personalization-dreambooth-textual-inversion-lora-8.png": {
     "width": 1792,
     "height": 1178
+  },
+  "/imgs/blogs/personamanifold-revealing-and-exploiting-curved-geometry-in-llm-persona-represen-1.png": {
+    "width": 2282,
+    "height": 1455
+  },
+  "/imgs/blogs/personamanifold-revealing-and-exploiting-curved-geometry-in-llm-persona-represen-2.png": {
+    "width": 2300,
+    "height": 1228
+  },
+  "/imgs/blogs/personamanifold-revealing-and-exploiting-curved-geometry-in-llm-persona-represen-3.png": {
+    "width": 2320,
+    "height": 1360
+  },
+  "/imgs/blogs/personamanifold-revealing-and-exploiting-curved-geometry-in-llm-persona-represen-4.png": {
+    "width": 2300,
+    "height": 1420
+  },
+  "/imgs/blogs/personamanifold-revealing-and-exploiting-curved-geometry-in-llm-persona-represen-fig1.png": {
+    "width": 2750,
+    "height": 1267
+  },
+  "/imgs/blogs/personamanifold-revealing-and-exploiting-curved-geometry-in-llm-persona-represen-fig2.png": {
+    "width": 2741,
+    "height": 692
+  },
+  "/imgs/blogs/personamanifold-revealing-and-exploiting-curved-geometry-in-llm-persona-represen-fig3.png": {
+    "width": 2739,
+    "height": 946
+  },
+  "/imgs/blogs/personamanifold-revealing-and-exploiting-curved-geometry-in-llm-persona-represen-fig4.png": {
+    "width": 2737,
+    "height": 1008
   },
   "/imgs/blogs/petrodollar-and-dollar-dominance-1.png": {
     "width": 1792,
@@ -69734,6 +70894,34 @@
     "height": 580,
     "cover": true
   },
+  "/imgs/blogs/reasoningbank-reasoning-memory-1.png": {
+    "width": 2307,
+    "height": 1180
+  },
+  "/imgs/blogs/reasoningbank-reasoning-memory-2.png": {
+    "width": 2260,
+    "height": 1200
+  },
+  "/imgs/blogs/reasoningbank-reasoning-memory-3.png": {
+    "width": 2260,
+    "height": 1215
+  },
+  "/imgs/blogs/reasoningbank-reasoning-memory-4.png": {
+    "width": 2365,
+    "height": 1080
+  },
+  "/imgs/blogs/reasoningbank-reasoning-memory-fig1.png": {
+    "width": 3281,
+    "height": 950
+  },
+  "/imgs/blogs/reasoningbank-reasoning-memory-fig2.png": {
+    "width": 1973,
+    "height": 787
+  },
+  "/imgs/blogs/reasoningbank-reasoning-memory-fig3.png": {
+    "width": 1400,
+    "height": 1023
+  },
   "/imgs/blogs/recaptioning-and-vlm-instruction-data-1.png": {
     "width": 2186,
     "height": 1399
@@ -69887,6 +71075,34 @@
   "/imgs/blogs/recontextualization-mitigates-specification-gaming-without-modifying-the-specification-fig5.png": {
     "width": 3374,
     "height": 1222
+  },
+  "/imgs/blogs/recursive-language-models-context-as-a-repl-variable-1.png": {
+    "width": 2040,
+    "height": 1253
+  },
+  "/imgs/blogs/recursive-language-models-context-as-a-repl-variable-2.png": {
+    "width": 2110,
+    "height": 1326
+  },
+  "/imgs/blogs/recursive-language-models-context-as-a-repl-variable-3.png": {
+    "width": 2248,
+    "height": 1376
+  },
+  "/imgs/blogs/recursive-language-models-context-as-a-repl-variable-fig1.png": {
+    "width": 1863,
+    "height": 1394
+  },
+  "/imgs/blogs/recursive-language-models-context-as-a-repl-variable-fig2.png": {
+    "width": 2374,
+    "height": 653
+  },
+  "/imgs/blogs/recursive-language-models-context-as-a-repl-variable-fig3.png": {
+    "width": 2468,
+    "height": 592
+  },
+  "/imgs/blogs/recursive-language-models-context-as-a-repl-variable-fig4.png": {
+    "width": 2475,
+    "height": 1018
   },
   "/imgs/blogs/red-flags-in-the-audit-report-and-auditor-changes-1.png": {
     "width": 2240,
@@ -70779,6 +71995,30 @@
     "width": 2228,
     "height": 1484
   },
+  "/imgs/blogs/repoaudit-llm-agent-for-repository-level-code-auditing-1.png": {
+    "width": 2280,
+    "height": 1210
+  },
+  "/imgs/blogs/repoaudit-llm-agent-for-repository-level-code-auditing-2.png": {
+    "width": 2300,
+    "height": 1250
+  },
+  "/imgs/blogs/repoaudit-llm-agent-for-repository-level-code-auditing-3.png": {
+    "width": 2280,
+    "height": 1240
+  },
+  "/imgs/blogs/repoaudit-llm-agent-for-repository-level-code-auditing-fig1.png": {
+    "width": 2721,
+    "height": 1057
+  },
+  "/imgs/blogs/repoaudit-llm-agent-for-repository-level-code-auditing-fig2.png": {
+    "width": 2026,
+    "height": 544
+  },
+  "/imgs/blogs/repoaudit-llm-agent-for-repository-level-code-auditing-fig3.png": {
+    "width": 2177,
+    "height": 657
+  },
   "/imgs/blogs/representational-curvature-modulates-behavioral-uncertainty-in-large-language-mo-1.png": {
     "width": 2260,
     "height": 1368
@@ -71056,6 +72296,38 @@
   "/imgs/blogs/reranker-03-training.png": {
     "width": 1792,
     "height": 414
+  },
+  "/imgs/blogs/research-acceleration-jagged-frontier-1.png": {
+    "width": 2310,
+    "height": 1200
+  },
+  "/imgs/blogs/research-acceleration-jagged-frontier-2.png": {
+    "width": 2280,
+    "height": 1524
+  },
+  "/imgs/blogs/research-acceleration-jagged-frontier-3.png": {
+    "width": 2350,
+    "height": 1406
+  },
+  "/imgs/blogs/research-acceleration-jagged-frontier-fig1.png": {
+    "width": 3396,
+    "height": 2367
+  },
+  "/imgs/blogs/research-acceleration-jagged-frontier-fig2.png": {
+    "width": 3486,
+    "height": 4803
+  },
+  "/imgs/blogs/research-acceleration-jagged-frontier-fig3.png": {
+    "width": 2964,
+    "height": 1866
+  },
+  "/imgs/blogs/research-acceleration-jagged-frontier-fig4.png": {
+    "width": 2883,
+    "height": 1005
+  },
+  "/imgs/blogs/research-acceleration-jagged-frontier-fig5.png": {
+    "width": 3744,
+    "height": 1485
   },
   "/imgs/blogs/resharding-without-downtime-1.png": {
     "width": 2154,
@@ -73791,6 +75063,34 @@
     "width": 1792,
     "height": 1184
   },
+  "/imgs/blogs/s3-simple-scaling-of-swarms-1.png": {
+    "width": 1788,
+    "height": 900
+  },
+  "/imgs/blogs/s3-simple-scaling-of-swarms-2.png": {
+    "width": 1940,
+    "height": 976
+  },
+  "/imgs/blogs/s3-simple-scaling-of-swarms-3.png": {
+    "width": 2030,
+    "height": 907
+  },
+  "/imgs/blogs/s3-simple-scaling-of-swarms-4.png": {
+    "width": 1980,
+    "height": 1014
+  },
+  "/imgs/blogs/s3-simple-scaling-of-swarms-fig1.png": {
+    "width": 2428,
+    "height": 1137
+  },
+  "/imgs/blogs/s3-simple-scaling-of-swarms-fig2.png": {
+    "width": 2580,
+    "height": 1292
+  },
+  "/imgs/blogs/s3-simple-scaling-of-swarms-fig3.png": {
+    "width": 3185,
+    "height": 998
+  },
   "/imgs/blogs/safe-havens-flight-to-quality-and-the-dollar-in-a-crisis-1.png": {
     "width": 2171,
     "height": 1455,
@@ -74584,6 +75884,34 @@
     "width": 1792,
     "height": 995
   },
+  "/imgs/blogs/scaling-inference-compute-with-teams-of-coding-agents-1.png": {
+    "width": 2320,
+    "height": 1288
+  },
+  "/imgs/blogs/scaling-inference-compute-with-teams-of-coding-agents-2.png": {
+    "width": 2306,
+    "height": 1262
+  },
+  "/imgs/blogs/scaling-inference-compute-with-teams-of-coding-agents-3.png": {
+    "width": 2314,
+    "height": 1310
+  },
+  "/imgs/blogs/scaling-inference-compute-with-teams-of-coding-agents-fig1.png": {
+    "width": 2527,
+    "height": 1007
+  },
+  "/imgs/blogs/scaling-inference-compute-with-teams-of-coding-agents-fig2.png": {
+    "width": 2557,
+    "height": 859
+  },
+  "/imgs/blogs/scaling-inference-compute-with-teams-of-coding-agents-fig3.png": {
+    "width": 2563,
+    "height": 930
+  },
+  "/imgs/blogs/scaling-inference-compute-with-teams-of-coding-agents-fig4.png": {
+    "width": 2298,
+    "height": 1042
+  },
   "/imgs/blogs/scaling-laws-predictability-foundations-1.png": {
     "width": 1792,
     "height": 1162,
@@ -74978,6 +76306,34 @@
   "/imgs/blogs/sdks-code-generation-and-reference-docs-developers-love-8.png": {
     "width": 1792,
     "height": 1310
+  },
+  "/imgs/blogs/searchswarm-delegation-intelligence-1.png": {
+    "width": 2200,
+    "height": 1000
+  },
+  "/imgs/blogs/searchswarm-delegation-intelligence-2.png": {
+    "width": 2239,
+    "height": 1030
+  },
+  "/imgs/blogs/searchswarm-delegation-intelligence-3.png": {
+    "width": 2190,
+    "height": 1020
+  },
+  "/imgs/blogs/searchswarm-delegation-intelligence-4.png": {
+    "width": 2220,
+    "height": 998
+  },
+  "/imgs/blogs/searchswarm-delegation-intelligence-5.png": {
+    "width": 2233,
+    "height": 925
+  },
+  "/imgs/blogs/searchswarm-delegation-intelligence-fig1.png": {
+    "width": 2943,
+    "height": 1018
+  },
+  "/imgs/blogs/searchswarm-delegation-intelligence-fig2.png": {
+    "width": 2080,
+    "height": 1702
   },
   "/imgs/blogs/secrets-management-in-the-pipeline-1.png": {
     "width": 1792,
@@ -75703,6 +77059,34 @@
     "width": 1792,
     "height": 1208
   },
+  "/imgs/blogs/self-compacting-language-agents-1.png": {
+    "width": 2032,
+    "height": 1024
+  },
+  "/imgs/blogs/self-compacting-language-agents-2.png": {
+    "width": 2199,
+    "height": 1220
+  },
+  "/imgs/blogs/self-compacting-language-agents-3.png": {
+    "width": 2219,
+    "height": 1370
+  },
+  "/imgs/blogs/self-compacting-language-agents-4.png": {
+    "width": 2200,
+    "height": 1148
+  },
+  "/imgs/blogs/self-compacting-language-agents-fig1.png": {
+    "width": 4366,
+    "height": 2649
+  },
+  "/imgs/blogs/self-compacting-language-agents-fig2.png": {
+    "width": 4370,
+    "height": 2136
+  },
+  "/imgs/blogs/self-compacting-language-agents-fig3.png": {
+    "width": 4381,
+    "height": 1385
+  },
   "/imgs/blogs/self-healing-systems-and-their-traps-1.png": {
     "width": 1792,
     "height": 1278,
@@ -75735,6 +77119,38 @@
   "/imgs/blogs/self-healing-systems-and-their-traps-8.png": {
     "width": 1792,
     "height": 909
+  },
+  "/imgs/blogs/self-improvement-claims-matched-budget-1.png": {
+    "width": 1940,
+    "height": 1210
+  },
+  "/imgs/blogs/self-improvement-claims-matched-budget-2.png": {
+    "width": 1700,
+    "height": 1385
+  },
+  "/imgs/blogs/self-improvement-claims-matched-budget-3.png": {
+    "width": 2060,
+    "height": 1320
+  },
+  "/imgs/blogs/self-improvement-claims-matched-budget-4.png": {
+    "width": 2040,
+    "height": 1420
+  },
+  "/imgs/blogs/self-improvement-claims-matched-budget-fig1.png": {
+    "width": 1495,
+    "height": 885
+  },
+  "/imgs/blogs/self-improvement-claims-matched-budget-fig2.png": {
+    "width": 2453,
+    "height": 1041
+  },
+  "/imgs/blogs/self-improvement-claims-matched-budget-fig3.png": {
+    "width": 4372,
+    "height": 1539
+  },
+  "/imgs/blogs/self-improvement-claims-matched-budget-fig4.png": {
+    "width": 1400,
+    "height": 858
   },
   "/imgs/blogs/self-rag-01-flow.png": {
     "width": 20,
@@ -75779,6 +77195,30 @@
   "/imgs/blogs/self-verifiable-reasoning-deepseekmath-v2-8.png": {
     "width": 2034,
     "height": 1453
+  },
+  "/imgs/blogs/self-verification-limitations-of-llms-reasoning-planning-1.png": {
+    "width": 2260,
+    "height": 1210
+  },
+  "/imgs/blogs/self-verification-limitations-of-llms-reasoning-planning-2.png": {
+    "width": 2054,
+    "height": 1119
+  },
+  "/imgs/blogs/self-verification-limitations-of-llms-reasoning-planning-3.png": {
+    "width": 2170,
+    "height": 1359
+  },
+  "/imgs/blogs/self-verification-limitations-of-llms-reasoning-planning-4.png": {
+    "width": 1970,
+    "height": 1145
+  },
+  "/imgs/blogs/self-verification-limitations-of-llms-reasoning-planning-fig1.png": {
+    "width": 2748,
+    "height": 777
+  },
+  "/imgs/blogs/self-verification-limitations-of-llms-reasoning-planning-fig2.png": {
+    "width": 2709,
+    "height": 1055
   },
   "/imgs/blogs/selfi-self-improving-reconstruction-engine-via-3d-geometric-feature-alignment-1.png": {
     "width": 2300,
@@ -76649,6 +78089,30 @@
   "/imgs/blogs/shadow-banking-and-the-repo-market-7.png": {
     "width": 1792,
     "height": 980
+  },
+  "/imgs/blogs/shadow-evaluation-ai-research-1.png": {
+    "width": 2311,
+    "height": 1194
+  },
+  "/imgs/blogs/shadow-evaluation-ai-research-2.png": {
+    "width": 2260,
+    "height": 1140
+  },
+  "/imgs/blogs/shadow-evaluation-ai-research-3.png": {
+    "width": 2244,
+    "height": 1284
+  },
+  "/imgs/blogs/shadow-evaluation-ai-research-4.png": {
+    "width": 2260,
+    "height": 1128
+  },
+  "/imgs/blogs/shadow-evaluation-ai-research-fig1.png": {
+    "width": 1979,
+    "height": 2682
+  },
+  "/imgs/blogs/shadow-evaluation-ai-research-fig3.png": {
+    "width": 1912,
+    "height": 1311
   },
   "/imgs/blogs/shape-bugs-and-silent-broadcasting-1.png": {
     "width": 1792,
@@ -79564,6 +81028,34 @@
   "/imgs/blogs/storage-engines-btrees-vs-lsm-trees-for-architects-9.png": {
     "width": 1823,
     "height": 1453
+  },
+  "/imgs/blogs/storm-shared-workspace-for-multi-agent-collaboration-1.png": {
+    "width": 2031,
+    "height": 900
+  },
+  "/imgs/blogs/storm-shared-workspace-for-multi-agent-collaboration-2.png": {
+    "width": 2131,
+    "height": 900
+  },
+  "/imgs/blogs/storm-shared-workspace-for-multi-agent-collaboration-3.png": {
+    "width": 1696,
+    "height": 901
+  },
+  "/imgs/blogs/storm-shared-workspace-for-multi-agent-collaboration-4.png": {
+    "width": 1700,
+    "height": 1013
+  },
+  "/imgs/blogs/storm-shared-workspace-for-multi-agent-collaboration-fig1.png": {
+    "width": 2503,
+    "height": 1648
+  },
+  "/imgs/blogs/storm-shared-workspace-for-multi-agent-collaboration-fig2.png": {
+    "width": 2439,
+    "height": 822
+  },
+  "/imgs/blogs/storm-shared-workspace-for-multi-agent-collaboration-fig3.png": {
+    "width": 2469,
+    "height": 688
   },
   "/imgs/blogs/straddles-strangles-and-the-long-volatility-bet-1.png": {
     "width": 1602,
@@ -82744,6 +84236,34 @@
     "width": 2916,
     "height": 1100
   },
+  "/imgs/blogs/the-agentic-garden-of-forking-paths-1.png": {
+    "width": 2082,
+    "height": 950
+  },
+  "/imgs/blogs/the-agentic-garden-of-forking-paths-2.png": {
+    "width": 2170,
+    "height": 1200
+  },
+  "/imgs/blogs/the-agentic-garden-of-forking-paths-3.png": {
+    "width": 2113,
+    "height": 1150
+  },
+  "/imgs/blogs/the-agentic-garden-of-forking-paths-fig1.png": {
+    "width": 2600,
+    "height": 2889
+  },
+  "/imgs/blogs/the-agentic-garden-of-forking-paths-fig2.png": {
+    "width": 2853,
+    "height": 1945
+  },
+  "/imgs/blogs/the-agentic-garden-of-forking-paths-fig3.png": {
+    "width": 3205,
+    "height": 2610
+  },
+  "/imgs/blogs/the-agentic-garden-of-forking-paths-fig4.png": {
+    "width": 3219,
+    "height": 2999
+  },
   "/imgs/blogs/the-alignment-problem-through-rl-1.png": {
     "width": 1792,
     "height": 1189,
@@ -84181,6 +85701,46 @@
   "/imgs/blogs/the-compliance-program-and-the-cco-7.png": {
     "width": 1792,
     "height": 1199
+  },
+  "/imgs/blogs/the-components-of-agent-memory-logs-notes-wiki-dreaming-1.png": {
+    "width": 2260,
+    "height": 1209
+  },
+  "/imgs/blogs/the-components-of-agent-memory-logs-notes-wiki-dreaming-2.png": {
+    "width": 2260,
+    "height": 1149
+  },
+  "/imgs/blogs/the-components-of-agent-memory-logs-notes-wiki-dreaming-3.png": {
+    "width": 2370,
+    "height": 1140
+  },
+  "/imgs/blogs/the-components-of-agent-memory-logs-notes-wiki-dreaming-fig1.png": {
+    "width": 2400,
+    "height": 1096
+  },
+  "/imgs/blogs/the-components-of-agent-memory-logs-notes-wiki-dreaming-fig10.png": {
+    "width": 2400,
+    "height": 1096
+  },
+  "/imgs/blogs/the-components-of-agent-memory-logs-notes-wiki-dreaming-fig11.png": {
+    "width": 2400,
+    "height": 2308
+  },
+  "/imgs/blogs/the-components-of-agent-memory-logs-notes-wiki-dreaming-fig3.png": {
+    "width": 2400,
+    "height": 1350
+  },
+  "/imgs/blogs/the-components-of-agent-memory-logs-notes-wiki-dreaming-fig4.png": {
+    "width": 2400,
+    "height": 1590
+  },
+  "/imgs/blogs/the-components-of-agent-memory-logs-notes-wiki-dreaming-fig5.png": {
+    "width": 2400,
+    "height": 1443
+  },
+  "/imgs/blogs/the-components-of-agent-memory-logs-notes-wiki-dreaming-fig7.png": {
+    "width": 2400,
+    "height": 1313
   },
   "/imgs/blogs/the-computational-complexity-of-circuit-discovery-for-inner-interpretability-1.png": {
     "width": 2458,
@@ -86556,6 +88116,42 @@
   "/imgs/blogs/the-geometry-of-categorical-and-hierarchical-concepts-in-large-language-models-fig6.png": {
     "width": 2414,
     "height": 916
+  },
+  "/imgs/blogs/the-geometry-of-low-resource-language-representations-1.png": {
+    "width": 2325,
+    "height": 1090
+  },
+  "/imgs/blogs/the-geometry-of-low-resource-language-representations-2.png": {
+    "width": 2250,
+    "height": 1360
+  },
+  "/imgs/blogs/the-geometry-of-low-resource-language-representations-3.png": {
+    "width": 2059,
+    "height": 1050
+  },
+  "/imgs/blogs/the-geometry-of-low-resource-language-representations-fig1.png": {
+    "width": 1491,
+    "height": 1930
+  },
+  "/imgs/blogs/the-geometry-of-low-resource-language-representations-fig2.png": {
+    "width": 3085,
+    "height": 1935
+  },
+  "/imgs/blogs/the-geometry-of-low-resource-language-representations-fig3.png": {
+    "width": 1554,
+    "height": 1687
+  },
+  "/imgs/blogs/the-geometry-of-low-resource-language-representations-fig4.png": {
+    "width": 1504,
+    "height": 915
+  },
+  "/imgs/blogs/the-geometry-of-low-resource-language-representations-fig5.png": {
+    "width": 2915,
+    "height": 3099
+  },
+  "/imgs/blogs/the-geometry-of-low-resource-language-representations-fig6.png": {
+    "width": 3085,
+    "height": 1935
   },
   "/imgs/blogs/the-geometry-of-reasoning-flowing-logics-in-representation-space-1.png": {
     "width": 2246,
@@ -92327,6 +93923,38 @@
     "width": 1874,
     "height": 1453
   },
+  "/imgs/blogs/thinking-in-different-spaces-domain-specific-latent-geometry-survives-cross-arch-1.png": {
+    "width": 2260,
+    "height": 1325
+  },
+  "/imgs/blogs/thinking-in-different-spaces-domain-specific-latent-geometry-survives-cross-arch-2.png": {
+    "width": 2220,
+    "height": 1153
+  },
+  "/imgs/blogs/thinking-in-different-spaces-domain-specific-latent-geometry-survives-cross-arch-3.png": {
+    "width": 2285,
+    "height": 1133
+  },
+  "/imgs/blogs/thinking-in-different-spaces-domain-specific-latent-geometry-survives-cross-arch-fig1.png": {
+    "width": 1890,
+    "height": 1020
+  },
+  "/imgs/blogs/thinking-in-different-spaces-domain-specific-latent-geometry-survives-cross-arch-fig11.png": {
+    "width": 3850,
+    "height": 1411
+  },
+  "/imgs/blogs/thinking-in-different-spaces-domain-specific-latent-geometry-survives-cross-arch-fig2.png": {
+    "width": 1916,
+    "height": 1080
+  },
+  "/imgs/blogs/thinking-in-different-spaces-domain-specific-latent-geometry-survives-cross-arch-fig3.png": {
+    "width": 1442,
+    "height": 1140
+  },
+  "/imgs/blogs/thinking-in-different-spaces-domain-specific-latent-geometry-survives-cross-arch-fig4.png": {
+    "width": 1899,
+    "height": 1029
+  },
   "/imgs/blogs/thinking-in-probabilities-not-predictions-1.png": {
     "width": 1792,
     "height": 1278,
@@ -92577,6 +94205,38 @@
   "/imgs/blogs/time-series-data-at-scale-8.png": {
     "width": 2014,
     "height": 1450
+  },
+  "/imgs/blogs/time-travel-engine-ordered-temporal-geometry-enables-era-level-historical-steeri-1.png": {
+    "width": 2204,
+    "height": 1524
+  },
+  "/imgs/blogs/time-travel-engine-ordered-temporal-geometry-enables-era-level-historical-steeri-2.png": {
+    "width": 2198,
+    "height": 1407
+  },
+  "/imgs/blogs/time-travel-engine-ordered-temporal-geometry-enables-era-level-historical-steeri-3.png": {
+    "width": 2204,
+    "height": 1290
+  },
+  "/imgs/blogs/time-travel-engine-ordered-temporal-geometry-enables-era-level-historical-steeri-4.png": {
+    "width": 2324,
+    "height": 1504
+  },
+  "/imgs/blogs/time-travel-engine-ordered-temporal-geometry-enables-era-level-historical-steeri-fig1.png": {
+    "width": 2467,
+    "height": 1349
+  },
+  "/imgs/blogs/time-travel-engine-ordered-temporal-geometry-enables-era-level-historical-steeri-fig2.png": {
+    "width": 2500,
+    "height": 1049
+  },
+  "/imgs/blogs/time-travel-engine-ordered-temporal-geometry-enables-era-level-historical-steeri-fig3.png": {
+    "width": 1703,
+    "height": 1025
+  },
+  "/imgs/blogs/time-travel-engine-ordered-temporal-geometry-enables-era-level-historical-steeri-fig4.png": {
+    "width": 1845,
+    "height": 563
   },
   "/imgs/blogs/time-value-and-theta-why-an-option-is-a-melting-ice-cube-1.png": {
     "width": 1592,
@@ -93360,6 +95020,34 @@
   "/imgs/blogs/tornado-cash-and-sanctioning-code-7.png": {
     "width": 1792,
     "height": 1178
+  },
+  "/imgs/blogs/towards-a-science-of-scaling-agent-systems-1.png": {
+    "width": 2220,
+    "height": 1223
+  },
+  "/imgs/blogs/towards-a-science-of-scaling-agent-systems-2.png": {
+    "width": 2209,
+    "height": 1322
+  },
+  "/imgs/blogs/towards-a-science-of-scaling-agent-systems-3.png": {
+    "width": 2220,
+    "height": 1256
+  },
+  "/imgs/blogs/towards-a-science-of-scaling-agent-systems-4.png": {
+    "width": 2284,
+    "height": 1195
+  },
+  "/imgs/blogs/towards-a-science-of-scaling-agent-systems-fig1.png": {
+    "width": 2901,
+    "height": 3162
+  },
+  "/imgs/blogs/towards-a-science-of-scaling-agent-systems-fig2.png": {
+    "width": 3030,
+    "height": 959
+  },
+  "/imgs/blogs/towards-a-science-of-scaling-agent-systems-fig3.png": {
+    "width": 2749,
+    "height": 1121
   },
   "/imgs/blogs/tpp-withdrawal-and-the-asian-trade-architecture-shift-1.png": {
     "width": 2460,
@@ -96013,6 +97701,34 @@
     "width": 1792,
     "height": 1278
   },
+  "/imgs/blogs/useful-memories-become-faulty-under-llm-consolidation-1.png": {
+    "width": 2350,
+    "height": 1163
+  },
+  "/imgs/blogs/useful-memories-become-faulty-under-llm-consolidation-2.png": {
+    "width": 2260,
+    "height": 1114
+  },
+  "/imgs/blogs/useful-memories-become-faulty-under-llm-consolidation-3.png": {
+    "width": 2100,
+    "height": 1215
+  },
+  "/imgs/blogs/useful-memories-become-faulty-under-llm-consolidation-fig1.png": {
+    "width": 2938,
+    "height": 1182
+  },
+  "/imgs/blogs/useful-memories-become-faulty-under-llm-consolidation-fig2.png": {
+    "width": 2770,
+    "height": 1767
+  },
+  "/imgs/blogs/useful-memories-become-faulty-under-llm-consolidation-fig3.png": {
+    "width": 3009,
+    "height": 1387
+  },
+  "/imgs/blogs/useful-memories-become-faulty-under-llm-consolidation-fig4.png": {
+    "width": 4221,
+    "height": 1293
+  },
   "/imgs/blogs/using-git-like-senior-workflow-troubleshooting-playbook-1.png": {
     "width": 2133,
     "height": 1440
@@ -97416,6 +99132,30 @@
     "width": 2104,
     "height": 1450
   },
+  "/imgs/blogs/viva-la-vida-multi-agent-proof-search-failures-1.png": {
+    "width": 2362,
+    "height": 1000
+  },
+  "/imgs/blogs/viva-la-vida-multi-agent-proof-search-failures-2.png": {
+    "width": 2000,
+    "height": 1020
+  },
+  "/imgs/blogs/viva-la-vida-multi-agent-proof-search-failures-3.png": {
+    "width": 2334,
+    "height": 1000
+  },
+  "/imgs/blogs/viva-la-vida-multi-agent-proof-search-failures-4.png": {
+    "width": 1800,
+    "height": 1710
+  },
+  "/imgs/blogs/viva-la-vida-multi-agent-proof-search-failures-fig1.png": {
+    "width": 2187,
+    "height": 947
+  },
+  "/imgs/blogs/viva-la-vida-multi-agent-proof-search-failures-fig2.png": {
+    "width": 2140,
+    "height": 1439
+  },
   "/imgs/blogs/vllm-01-paged-attention.png": {
     "width": 1528,
     "height": 324
@@ -97831,6 +99571,34 @@
   "/imgs/blogs/volume-tools-vwap-obv-profile-8.png": {
     "width": 1792,
     "height": 1231
+  },
+  "/imgs/blogs/waiting-for-godel-do-self-improving-agents-improve-at-improving-1.png": {
+    "width": 2600,
+    "height": 1736
+  },
+  "/imgs/blogs/waiting-for-godel-do-self-improving-agents-improve-at-improving-2.png": {
+    "width": 2600,
+    "height": 1532
+  },
+  "/imgs/blogs/waiting-for-godel-do-self-improving-agents-improve-at-improving-3.png": {
+    "width": 2600,
+    "height": 1532
+  },
+  "/imgs/blogs/waiting-for-godel-do-self-improving-agents-improve-at-improving-fig1.png": {
+    "width": 2813,
+    "height": 789
+  },
+  "/imgs/blogs/waiting-for-godel-do-self-improving-agents-improve-at-improving-fig2.png": {
+    "width": 3349,
+    "height": 965
+  },
+  "/imgs/blogs/waiting-for-godel-do-self-improving-agents-improve-at-improving-fig3.png": {
+    "width": 3321,
+    "height": 1230
+  },
+  "/imgs/blogs/waiting-for-godel-do-self-improving-agents-improve-at-improving-fig4.png": {
+    "width": 1574,
+    "height": 691
   },
   "/imgs/blogs/wall-street-crash-1929-great-depression-1.png": {
     "width": 1792,
@@ -98635,6 +100403,38 @@
   "/imgs/blogs/what-happens-after-the-trade-the-post-trade-lifecycle-8.png": {
     "width": 1792,
     "height": 795
+  },
+  "/imgs/blogs/what-helped-with-huge-data-hurt-with-small-data-standardization-representational-1.png": {
+    "width": 2240,
+    "height": 1440
+  },
+  "/imgs/blogs/what-helped-with-huge-data-hurt-with-small-data-standardization-representational-2.png": {
+    "width": 2260,
+    "height": 1388
+  },
+  "/imgs/blogs/what-helped-with-huge-data-hurt-with-small-data-standardization-representational-3.png": {
+    "width": 2260,
+    "height": 1008
+  },
+  "/imgs/blogs/what-helped-with-huge-data-hurt-with-small-data-standardization-representational-4.png": {
+    "width": 2260,
+    "height": 1268
+  },
+  "/imgs/blogs/what-helped-with-huge-data-hurt-with-small-data-standardization-representational-fig3.png": {
+    "width": 1041,
+    "height": 746
+  },
+  "/imgs/blogs/what-helped-with-huge-data-hurt-with-small-data-standardization-representational-fig4.png": {
+    "width": 1629,
+    "height": 530
+  },
+  "/imgs/blogs/what-helped-with-huge-data-hurt-with-small-data-standardization-representational-fig5.png": {
+    "width": 1630,
+    "height": 1510
+  },
+  "/imgs/blogs/what-helped-with-huge-data-hurt-with-small-data-standardization-representational-fig6.png": {
+    "width": 2630,
+    "height": 743
   },
   "/imgs/blogs/what-inference-engineering-is-1.png": {
     "width": 2171,
@@ -99824,6 +101624,34 @@
     "width": 1602,
     "height": 914
   },
+  "/imgs/blogs/who-and-when-failure-attribution-1.png": {
+    "width": 2281,
+    "height": 940
+  },
+  "/imgs/blogs/who-and-when-failure-attribution-2.png": {
+    "width": 2220,
+    "height": 1000
+  },
+  "/imgs/blogs/who-and-when-failure-attribution-3.png": {
+    "width": 2281,
+    "height": 1030
+  },
+  "/imgs/blogs/who-and-when-failure-attribution-4.png": {
+    "width": 2061,
+    "height": 1050
+  },
+  "/imgs/blogs/who-and-when-failure-attribution-fig1.png": {
+    "width": 2717,
+    "height": 1117
+  },
+  "/imgs/blogs/who-and-when-failure-attribution-fig2.png": {
+    "width": 1461,
+    "height": 639
+  },
+  "/imgs/blogs/who-and-when-failure-attribution-fig3.png": {
+    "width": 1430,
+    "height": 1061
+  },
   "/imgs/blogs/who-buys-bonds-the-global-demand-for-safe-income-1.png": {
     "width": 1792,
     "height": 1246,
@@ -100329,6 +102157,34 @@
   "/imgs/blogs/why-distributed-training-7.png": {
     "width": 2478,
     "height": 1399
+  },
+  "/imgs/blogs/why-do-multi-agent-llm-systems-fail-mast-1.png": {
+    "width": 2320,
+    "height": 1380
+  },
+  "/imgs/blogs/why-do-multi-agent-llm-systems-fail-mast-2.png": {
+    "width": 2158,
+    "height": 1368
+  },
+  "/imgs/blogs/why-do-multi-agent-llm-systems-fail-mast-3.png": {
+    "width": 2260,
+    "height": 1090
+  },
+  "/imgs/blogs/why-do-multi-agent-llm-systems-fail-mast-4.png": {
+    "width": 2186,
+    "height": 1148
+  },
+  "/imgs/blogs/why-do-multi-agent-llm-systems-fail-mast-fig1.png": {
+    "width": 2769,
+    "height": 1415
+  },
+  "/imgs/blogs/why-do-multi-agent-llm-systems-fail-mast-fig2.png": {
+    "width": 1400,
+    "height": 1206
+  },
+  "/imgs/blogs/why-do-multi-agent-llm-systems-fail-mast-fig3.png": {
+    "width": 2480,
+    "height": 980
   },
   "/imgs/blogs/why-generating-images-is-hard-1.png": {
     "width": 1792,

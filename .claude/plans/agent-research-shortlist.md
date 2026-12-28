@@ -137,7 +137,7 @@ Thay vào wave 4: RLM kèm Prime Agent, reward hacking (METR và BaitBench), Use
    - URL: https://openai.com/index/research-acceleration-jagged-frontier/
    - Status: Company research report, 2026-11-18, cập nhật 2026-12-23, chưa peer review
 
-## Wave 7
+## Wave 7 (ĐÃ VIẾT, trừ #22 Robin: bộ lọc an toàn chặn, chưa viết)
 19. **Building a C compiler with a team of parallel Claudes (Anthropic)**
    - URL: https://www.anthropic.com/engineering/building-c-compiler
    - Status: Engineering post, 2026-02-05
