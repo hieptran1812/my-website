@@ -15,7 +15,7 @@ Research đã xong. Có 34 bài chính đã kiểm chứng và 72 ghi chú mới
 ## Đợt 1: tự cải thiện (ĐÃ XONG, commit 8b460d48)
 - Darwin Gödel Machine, Huxley-Gödel Machine, ACE, GEPA, Hyperagents (NeurIPS 2026 poster), Waiting for Gödel
 
-## Đợt 2: kiểm chứng và phản biện (đang viết)
+## Đợt 2: kiểm chứng và phản biện (ĐÃ XONG 5 bài; Co-Scientist chưa viết, bị bộ lọc an toàn chặn)
 - Why Do Multi-Agent LLM Systems Fail?
 - Debate or Vote
 - Self-Verification Limitations of LLMs
