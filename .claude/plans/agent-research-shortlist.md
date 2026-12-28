@@ -201,7 +201,7 @@ Thay vào wave 4: RLM kèm Prime Agent, reward hacking (METR và BaitBench), Use
    - Lý do: Safety suy giảm khi agent tích memory và tool tự tạo.
    - Điểm N/E/R/M: 4/4/4/4. Kiểm chứng: chưa kiểm chứng
 
-## Wave 9
+## Wave 9 (ĐÃ VIẾT #32, #35, #36; CHƯA VIẾT #31, #33, #34: bộ lọc an toàn chặn)
 31. **Virtual Lab designs new SARS-CoV-2 nanobodies**
    - URL: https://www.nature.com/articles/s41586-025-09442-9
    - Status: Nature 2025 (theo notes)
