@@ -4664,6 +4664,38 @@
     "width": 1792,
     "height": 1231
   },
+  "/imgs/blogs/auditing-agent-benchmarks-benchjack-1.png": {
+    "width": 2300,
+    "height": 1330
+  },
+  "/imgs/blogs/auditing-agent-benchmarks-benchjack-2.png": {
+    "width": 2204,
+    "height": 1220
+  },
+  "/imgs/blogs/auditing-agent-benchmarks-benchjack-3.png": {
+    "width": 2055,
+    "height": 1253
+  },
+  "/imgs/blogs/auditing-agent-benchmarks-benchjack-fig2.png": {
+    "width": 2702,
+    "height": 562
+  },
+  "/imgs/blogs/auditing-agent-benchmarks-benchjack-fig3.png": {
+    "width": 2769,
+    "height": 731
+  },
+  "/imgs/blogs/auditing-agent-benchmarks-benchjack-fig5.png": {
+    "width": 2739,
+    "height": 935
+  },
+  "/imgs/blogs/auditing-agent-benchmarks-benchjack-fig7.png": {
+    "width": 2749,
+    "height": 767
+  },
+  "/imgs/blogs/auditing-agent-benchmarks-benchjack-fig8.png": {
+    "width": 3825,
+    "height": 657
+  },
   "/imgs/blogs/augmentation-debugging-for-vision-1.png": {
     "width": 1792,
     "height": 1278,
@@ -25528,6 +25560,34 @@
   "/imgs/blogs/dqn-improvements-double-dueling-per-8.png": {
     "width": 1792,
     "height": 1169
+  },
+  "/imgs/blogs/dr-tulu-2-simulated-search-environments-1.png": {
+    "width": 2442,
+    "height": 1470
+  },
+  "/imgs/blogs/dr-tulu-2-simulated-search-environments-2.png": {
+    "width": 2360,
+    "height": 1440
+  },
+  "/imgs/blogs/dr-tulu-2-simulated-search-environments-3.png": {
+    "width": 2309,
+    "height": 1360
+  },
+  "/imgs/blogs/dr-tulu-2-simulated-search-environments-4.png": {
+    "width": 2330,
+    "height": 1225
+  },
+  "/imgs/blogs/dr-tulu-2-simulated-search-environments-fig1.png": {
+    "width": 2606,
+    "height": 1594
+  },
+  "/imgs/blogs/dr-tulu-2-simulated-search-environments-fig2.png": {
+    "width": 2568,
+    "height": 886
+  },
+  "/imgs/blogs/dr-tulu-2-simulated-search-environments-fig3.png": {
+    "width": 2551,
+    "height": 978
   },
   "/imgs/blogs/draft-models-for-speculative-decoding-1.png": {
     "width": 1992,
@@ -61395,6 +61455,38 @@
     "width": 2120,
     "height": 1452
   },
+  "/imgs/blogs/no-data-control-ai-scientists-1.png": {
+    "width": 2137,
+    "height": 1308
+  },
+  "/imgs/blogs/no-data-control-ai-scientists-2.png": {
+    "width": 2300,
+    "height": 1304
+  },
+  "/imgs/blogs/no-data-control-ai-scientists-3.png": {
+    "width": 2247,
+    "height": 1229
+  },
+  "/imgs/blogs/no-data-control-ai-scientists-4.png": {
+    "width": 2273,
+    "height": 1340
+  },
+  "/imgs/blogs/no-data-control-ai-scientists-fig1.png": {
+    "width": 2239,
+    "height": 878
+  },
+  "/imgs/blogs/no-data-control-ai-scientists-fig2.png": {
+    "width": 2406,
+    "height": 747
+  },
+  "/imgs/blogs/no-data-control-ai-scientists-fig3.png": {
+    "width": 2483,
+    "height": 2618
+  },
+  "/imgs/blogs/no-data-control-ai-scientists-fig4.png": {
+    "width": 2417,
+    "height": 1187
+  },
   "/imgs/blogs/noise-schedules-and-the-parameterization-zoo-1.png": {
     "width": 1792,
     "height": 675,
@@ -94970,6 +95062,30 @@
     "width": 2498,
     "height": 1382
   },
+  "/imgs/blogs/tinkerbench-agents-fine-tuning-engineers-1.png": {
+    "width": 2314,
+    "height": 1505
+  },
+  "/imgs/blogs/tinkerbench-agents-fine-tuning-engineers-2.png": {
+    "width": 2243,
+    "height": 1373
+  },
+  "/imgs/blogs/tinkerbench-agents-fine-tuning-engineers-3.png": {
+    "width": 2300,
+    "height": 1316
+  },
+  "/imgs/blogs/tinkerbench-agents-fine-tuning-engineers-fig1.png": {
+    "width": 1730,
+    "height": 1598
+  },
+  "/imgs/blogs/tinkerbench-agents-fine-tuning-engineers-fig2.png": {
+    "width": 1730,
+    "height": 1225
+  },
+  "/imgs/blogs/tinkerbench-agents-fine-tuning-engineers-fig3.png": {
+    "width": 1730,
+    "height": 2163
+  },
   "/imgs/blogs/tinyml-on-microcontrollers-1.png": {
     "width": 1792,
     "height": 1227,
@@ -98942,6 +99058,38 @@
   "/imgs/blogs/veo-and-cinematic-generation-8.png": {
     "width": 1792,
     "height": 1155
+  },
+  "/imgs/blogs/verifiable-hidden-dynamics-play-1.png": {
+    "width": 2138,
+    "height": 998
+  },
+  "/imgs/blogs/verifiable-hidden-dynamics-play-2.png": {
+    "width": 2225,
+    "height": 1068
+  },
+  "/imgs/blogs/verifiable-hidden-dynamics-play-3.png": {
+    "width": 2320,
+    "height": 1195
+  },
+  "/imgs/blogs/verifiable-hidden-dynamics-play-4.png": {
+    "width": 2200,
+    "height": 1140
+  },
+  "/imgs/blogs/verifiable-hidden-dynamics-play-fig1.png": {
+    "width": 2900,
+    "height": 1196
+  },
+  "/imgs/blogs/verifiable-hidden-dynamics-play-fig2.png": {
+    "width": 3045,
+    "height": 924
+  },
+  "/imgs/blogs/verifiable-hidden-dynamics-play-fig3.png": {
+    "width": 1803,
+    "height": 808
+  },
+  "/imgs/blogs/verifiable-hidden-dynamics-play-fig4.png": {
+    "width": 2842,
+    "height": 1729
   },
   "/imgs/blogs/verl-rlhf-library-deep-dive-1.png": {
     "width": 1792,
@@ -124510,6 +124658,34 @@
   "/imgs/blogs/your-model-isnt-learning-what-you-think-8.png": {
     "width": 1792,
     "height": 1231
+  },
+  "/imgs/blogs/yunque-deepresearch-subgoal-memory-supervisor-1.png": {
+    "width": 2180,
+    "height": 1120
+  },
+  "/imgs/blogs/yunque-deepresearch-subgoal-memory-supervisor-2.png": {
+    "width": 2174,
+    "height": 1183
+  },
+  "/imgs/blogs/yunque-deepresearch-subgoal-memory-supervisor-3.png": {
+    "width": 2160,
+    "height": 1200
+  },
+  "/imgs/blogs/yunque-deepresearch-subgoal-memory-supervisor-4.png": {
+    "width": 2202,
+    "height": 1225
+  },
+  "/imgs/blogs/yunque-deepresearch-subgoal-memory-supervisor-5.png": {
+    "width": 2180,
+    "height": 1240
+  },
+  "/imgs/blogs/yunque-deepresearch-subgoal-memory-supervisor-fig1.png": {
+    "width": 2557,
+    "height": 1971
+  },
+  "/imgs/blogs/yunque-deepresearch-subgoal-memory-supervisor-fig2.png": {
+    "width": 2878,
+    "height": 900
   },
   "/imgs/blogs/zero-and-fsdp-the-memory-model-1.png": {
     "width": 2060,

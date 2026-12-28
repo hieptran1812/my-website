@@ -297,7 +297,7 @@ Thay vào wave 4: RLM kèm Prime Agent, reward hacking (METR và BaitBench), Use
    - Lý do: Bảy hệ thống thật được chấm trong thi đấu; chỉ góc phòng thủ.
    - Điểm N/E/R/M: 3/5/4/5. Kiểm chứng: chưa kiểm chứng
 
-## Wave 12
+## Wave 12 (ĐÃ VIẾT)
 49. **Benchmark exploit: RDI Trustworthy Benchmarks và BenchJack (gộp)**
    - URL: https://rdi.berkeley.edu/blog/trustworthy-benchmarks ; https://arxiv.org/abs/2605.12673
    - Status: Blog và arXiv
