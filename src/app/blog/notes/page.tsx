@@ -16,6 +16,7 @@ import { useListingFilters } from "@/components/hooks/useListingFilters";
 import { useArticleSearch } from "@/components/hooks/useArticleSearch";
 import { useSubcategoryFilter } from "@/components/hooks/useSubcategoryFilter";
 import { categoryLabel } from "@/lib/categoryLabels";
+import ListingLoadError from "../../components/ListingLoadError";
 
 // Topic filtering happens in useListingFilters (so topic chips get faceted
 // counts); search runs unscoped. A stable reference keeps its memo valid.
@@ -24,6 +25,7 @@ const NO_TOPICS: string[] = [];
 export default function NotesBlogPage() {
   const [allArticles, setAllArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Fetch articles from markdown files via API
   useEffect(() => {
@@ -38,6 +40,7 @@ export default function NotesBlogPage() {
         // Ensure articles is always an array
         setAllArticles(Array.isArray(articles) ? articles : []);
       } catch (error) {
+        setLoadFailed(true);
         console.error("Error fetching articles:", error);
         setAllArticles([]); // Set to empty array on error
       } finally {
@@ -140,6 +143,10 @@ export default function NotesBlogPage() {
   useEffect(() => {
     resetLazyLoading();
   }, [resetLazyLoading]);
+
+  if (loadFailed) {
+    return <ListingLoadError />;
+  }
 
   if (loading) {
     return (

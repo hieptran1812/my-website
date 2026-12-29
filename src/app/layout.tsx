@@ -4,10 +4,6 @@ import "./globals.css";
 import { ThemeProvider } from "./ThemeProvider";
 import Navigation from "./components/Navigation";
 import Footer from "./Footer";
-import {
-  VercelSpeedInsights,
-  VercelAnalytics,
-} from "@/components/VercelInsights";
 import CommandPalette from "@/components/CommandPalette";
 
 const geistSans = Geist({
@@ -69,8 +65,6 @@ export default function RootLayout({
           <Footer />
           <CommandPalette />
         </ThemeProvider>
-        <VercelSpeedInsights />
-        <VercelAnalytics />
       </body>
     </html>
   );

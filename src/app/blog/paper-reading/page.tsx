@@ -23,6 +23,7 @@ import {
   venueLabel,
 } from "@/lib/venue";
 import { categoryLabel } from "@/lib/categoryLabels";
+import ListingLoadError from "../../components/ListingLoadError";
 
 const ACRONYMS = new Set([
   "ai",
@@ -62,6 +63,7 @@ const NO_TOPICS: string[] = [];
 export default function PaperReadingBlogPage() {
   const [allArticles, setAllArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Fetch articles from markdown files via API
   useEffect(() => {
@@ -76,6 +78,7 @@ export default function PaperReadingBlogPage() {
         // Ensure articles is always an array
         setAllArticles(Array.isArray(articles) ? articles : []);
       } catch (error) {
+        setLoadFailed(true);
         console.error("Error fetching articles:", error);
         setAllArticles([]); // Set to empty array on error
       } finally {
@@ -216,6 +219,10 @@ export default function PaperReadingBlogPage() {
   useEffect(() => {
     resetLazyLoading();
   }, [resetLazyLoading]);
+
+  if (loadFailed) {
+    return <ListingLoadError />;
+  }
 
   if (loading) {
     return (

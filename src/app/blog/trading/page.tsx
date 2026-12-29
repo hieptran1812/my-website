@@ -16,6 +16,7 @@ import SubstackLink from "@/components/SubstackLink";
 import { useArticleSearch } from "@/components/hooks/useArticleSearch";
 import { useSubcategoryFilter } from "@/components/hooks/useSubcategoryFilter";
 import { categoryLabel } from "@/lib/categoryLabels";
+import ListingLoadError from "../../components/ListingLoadError";
 
 // Format a slug like "quantitative-analysis" into a display name "Quantitative
 // Analysis". Acronyms in `ACRONYMS` are uppercased intact.
@@ -39,6 +40,7 @@ const NO_TOPICS: string[] = [];
 export default function TradingBlogPage() {
   const [allArticles, setAllArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Fetch initial articles from markdown files via API
   useEffect(() => {
@@ -53,6 +55,7 @@ export default function TradingBlogPage() {
         // Ensure articles is always an array
         setAllArticles(Array.isArray(articles) ? articles : []);
       } catch (error) {
+        setLoadFailed(true);
         console.error("Error fetching articles:", error);
         setAllArticles([]); // Set to empty array on error
       } finally {
@@ -147,6 +150,10 @@ export default function TradingBlogPage() {
   useEffect(() => {
     resetLazyLoading();
   }, [resetLazyLoading]);
+
+  if (loadFailed) {
+    return <ListingLoadError />;
+  }
 
   if (loading) {
     return (

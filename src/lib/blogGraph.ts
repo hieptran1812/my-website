@@ -15,6 +15,7 @@ import {
   personalizedPageRankFast,
   selectWithMmr,
   type CorpusIndex,
+  type IndexEntry,
   type PprTransition,
   type DominantSignal,
 } from "./getRelatedPosts";
@@ -93,7 +94,15 @@ export function buildPalette(subcats: Iterable<string>): Record<string, string> 
 
 // ─────────────── Universe mode (whole-corpus reference scatter) ───────────────
 
-export function buildUniverseGraph(idx: CorpusIndex): GraphResponse {
+export function buildUniverseGraph(idx: {
+  entries: ReadonlyArray<
+    Pick<
+      IndexEntry,
+      "slug" | "title" | "category" | "subcategory" | "image" | "publishDate"
+    >
+  >;
+  outgoingRefs: CorpusIndex["outgoingRefs"];
+}): GraphResponse {
   const nodes: GraphNode[] = idx.entries.map((e) => ({
     id: e.slug,
     slug: e.slug,

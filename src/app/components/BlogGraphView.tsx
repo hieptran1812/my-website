@@ -148,7 +148,7 @@ export default function BlogGraphView({
     setIsLoading(true);
     const params = new URLSearchParams();
     if (!universe && currentSlug) params.set("slug", currentSlug);
-    fetch(`/api/blog/graph${params.toString() ? `?${params}` : ""}`, {
+    fetch(`/api/blog/graph/${params.toString() ? `?${params}` : ""}`, {
       signal: ctrl.signal,
     })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.statusText)))

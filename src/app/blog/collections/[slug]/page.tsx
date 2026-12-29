@@ -125,7 +125,7 @@ export default function CollectionPage({
       try {
         // Server filters by collection so we only fetch this collection's posts.
         const response = await fetch(
-          `/api/blog/posts?collection=${encodeURIComponent(collectionSlug)}`
+          `/api/blog/posts/?collection=${encodeURIComponent(collectionSlug)}`
         );
         const data = await response.json();
         const posts: BlogPostMetadata[] = Array.isArray(data)

@@ -116,7 +116,10 @@ export async function getMarkdownArticlesByCategory(
     // No page/limit → legacy mode returns the full (presorted) category list,
     // which the pages need for client-side search + subcategory facet counts.
     const response = await fetch(
-      `${baseUrl}/api/blog/posts?category=${encodeURIComponent(targetCategory)}`,
+      // Trailing slash skips the 308 redirect; the timeout stops a stalled
+      // server from leaving the listing spinner up forever.
+      `${baseUrl}/api/blog/posts/?category=${encodeURIComponent(targetCategory)}`,
+      { signal: AbortSignal.timeout(20_000) },
     );
 
     if (!response.ok) {
@@ -142,7 +145,8 @@ export async function getMarkdownArticlesByCategory(
     };
   } catch (error) {
     console.error("Error fetching articles:", error);
-    return { articles: [], total: 0, hasMore: false };
+    // Rethrow: an empty list would read as "this category has no posts".
+    throw error;
   }
 }
 

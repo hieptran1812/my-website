@@ -119,12 +119,26 @@
 }
 
 .blog-content img {
-  @apply mb-4 rounded-lg shadow-md;
+  @apply rounded-lg shadow-md;
   max-width: 100%;
   height: auto;
+  width: auto;
+  max-height: min(78vh, 920px);
   display: block;
   margin-left: auto;
   margin-right: auto;
+}
+
+/* Markdown wraps a standalone image in a paragraph. Keep the image's native
+   aspect ratio and avoid stacking the paragraph and image margins. */
+.math-for-quants-article .blog-content p:has(> img:only-child) {
+  margin-top: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.math-for-quants-article .blog-content p:has(> img:only-child) img {
+  margin: 0 auto;
+  object-fit: contain;
 }
 
 .blog-content figure {

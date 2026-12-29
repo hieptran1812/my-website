@@ -1115,7 +1115,11 @@ export default function BlogReader({
             {/* Article Content */}
             <article
               ref={articleRef}
-              className="prose prose-xl max-w-none mx-auto mb-2"
+              className={`prose prose-xl max-w-none mx-auto mb-2${
+                postSlug?.includes("math-for-quants")
+                  ? " math-for-quants-article"
+                  : ""
+              }`}
               style={{ color: readingColors.textPrimary }}
             >
               <MathJax className="blog-content">

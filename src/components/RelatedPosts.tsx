@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import type { RelatedPost, RelatedReason } from "@/lib/getRelatedPosts";
-import { getPostCoverUrl } from "@/lib/getPostCover";
 import { BLUR_DATA_URL } from "@/lib/articleImage";
 
 const REASON_ICON: Record<RelatedReason, string> = {
@@ -42,7 +41,8 @@ function CardImage({
     variant === "hero"
       ? "(min-width: 1024px) 1024px, 100vw"
       : "(min-width: 1024px) 360px, (min-width: 720px) 50vw, 100vw";
-  const src = getPostCoverUrl(post.slug, post.image);
+  // Resolved on the server by the page (getPostCoverUrl).
+  const src = post.image || `/blog-cover/${post.slug}`;
 
   if (errored) {
     return (

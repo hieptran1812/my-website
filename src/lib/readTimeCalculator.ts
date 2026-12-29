@@ -7,7 +7,6 @@
  * uniqueness, và mật độ symbol LaTeX nâng cao.
  */
 
-import { createHash } from "crypto";
 
 // ─────────────────────────── Public types ───────────────────────────
 
@@ -193,7 +192,16 @@ const resultCache = new Map<string, ReadTimeResult>();
 const MAX_CACHE_ENTRIES = 1024;
 
 function hashContent(content: string): string {
-  return createHash("sha1").update(content).digest("hex").slice(0, 16);
+  // Cache key only, not security. Node's "crypto" here would ship a ~100 KB
+  // polyfill to every listing page, which imports this module in the browser.
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < content.length; i++) {
+    const c = content.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193);
+    h2 = Math.imul(h2 ^ c, 0x85ebca6b);
+  }
+  return `${content.length}-${(h1 >>> 0).toString(36)}-${(h2 >>> 0).toString(36)}`;
 }
 
 function cacheSet<K, V>(map: Map<K, V>, key: K, value: V) {

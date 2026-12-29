@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import type { SeriesContext } from "@/lib/getRelatedPosts";
-import { getPostCoverUrl } from "@/lib/getPostCover";
 
 function SiblingImage({
   slug,
@@ -27,7 +26,7 @@ function SiblingImage({
   }
   return (
     <Image
-      src={getPostCoverUrl(slug, image)}
+      src={image || `/blog-cover/${slug}`}
       alt=""
       fill
       sizes="160px"

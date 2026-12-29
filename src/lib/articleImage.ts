@@ -1,5 +1,4 @@
-import { imageDims, toWebp, toCoverThumb } from "./imageRewrite";
-import { isMediaCdn } from "./mediaUrl";
+import { isMediaCdn, mediaUrl } from "./mediaUrl";
 
 const PLACEHOLDER_IMAGES = ["/blog-placeholder.jpg", "/images/default-blog.jpg"];
 
@@ -43,13 +42,7 @@ export function getArticleImageUrl(article: {
 
 /**
  * Resolves the props a card-grid <Image> should use for an article cover.
- *
- * When the post's cover was converted to a static 16:9 thumbnail
- * (`<name>.cover.webp`, ~30-60KB), we serve it directly with `unoptimized` —
- * it's already sized for cards, so routing it through next/image would only
- * burn Vercel's image-optimization quota for no gain. Everything else
- * (OG-endpoint covers, un-converted images) keeps next/image: toWebp() is a
- * no-op for those, and `unoptimized: false` lets next/image resize them.
+ * `image` arrives already resolved by the API (see cardImage.ts).
  */
 export function getCardImageProps(article: {
   image?: string;
@@ -57,23 +50,14 @@ export function getCardImageProps(article: {
   category?: string;
   subcategory?: string;
 }): { src: string; unoptimized: boolean } {
-  const raw = getArticleImageUrl(article);
-  const entry = imageDims(raw);
-  if (entry?.cover) {
-    return { src: toCoverThumb(raw), unoptimized: true };
-  }
-  // Generated OG covers are small, flat-art PNGs already sized for cards
-  // (672×366) and cached immutably at the edge. Serve them directly instead of
-  // routing through /_next/image — that avoids a second server hop (and the
-  // optimizer's cold-render latency) on every uncached cover, with no visible
-  // quality loss. Real photos keep next/image so they downscale + go webp/avif.
-  if (raw.startsWith("/api/og")) {
-    return { src: raw, unoptimized: true };
-  }
-  const src = toWebp(raw);
-  // CDN images are already WebP; resizing them through /_next/image would only
-  // spend Vercel's image-optimization quota.
-  return { src, unoptimized: isMediaCdn(src) };
+  const src = mediaUrl(getArticleImageUrl(article));
+  // Generated OG covers, card thumbnails and CDN files are already sized and
+  // cached; a second hop through /_next/image only adds latency on the VPS.
+  const unoptimized =
+    src.startsWith("/api/og") ||
+    src.endsWith(".cover.webp") ||
+    isMediaCdn(src);
+  return { src, unoptimized };
 }
 
 /**

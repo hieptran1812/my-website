@@ -15,6 +15,7 @@ import { useListingFilters } from "@/components/hooks/useListingFilters";
 import { useArticleSearch } from "@/components/hooks/useArticleSearch";
 import { useSubcategoryFilter } from "@/components/hooks/useSubcategoryFilter";
 import { categoryLabel } from "@/lib/categoryLabels";
+import ListingLoadError from "../../components/ListingLoadError";
 
 // Format a slug like "site-reliability-engineering" into a display name
 // "Site Reliability Engineering". Acronyms in `ACRONYMS` are uppercased intact.
@@ -55,6 +56,7 @@ const NO_TOPICS: string[] = [];
 export default function SoftwareDevelopmentBlogPage() {
   const [allArticles, setAllArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Fetch articles from markdown files via API
   useEffect(() => {
@@ -68,6 +70,7 @@ export default function SoftwareDevelopmentBlogPage() {
         // Ensure articles is always an array
         setAllArticles(Array.isArray(articles) ? articles : []);
       } catch (error) {
+        setLoadFailed(true);
         console.error("Error fetching articles:", error);
         setAllArticles([]); // Set to empty array on error
       } finally {
@@ -162,6 +165,10 @@ export default function SoftwareDevelopmentBlogPage() {
   useEffect(() => {
     resetLazyLoading();
   }, [resetLazyLoading]);
+
+  if (loadFailed) {
+    return <ListingLoadError />;
+  }
 
   if (loading) {
     return (

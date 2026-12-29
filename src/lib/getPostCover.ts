@@ -24,6 +24,16 @@ export function getPostCoverUrl(slug: string, frontmatterImage?: string): string
   return `/blog-cover/${clean}`;
 }
 
+/**
+ * Resolve `image` before handing posts to a client component: this module pulls
+ * in the image manifest, which must stay out of the browser bundle.
+ */
+export function withCover<T extends { slug: string; image?: string }>(
+  post: T,
+): T {
+  return { ...post, image: getPostCoverUrl(post.slug, post.image) };
+}
+
 export function getAbsoluteCoverUrl(
   slug: string,
   frontmatterImage: string | undefined,

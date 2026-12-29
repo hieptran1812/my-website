@@ -125,7 +125,7 @@ export interface ScoringIndex {
 /**
  * The full corpus index = ScoringIndex + the expensive graph structures
  * (markdown reference graph + composite-weighted adjacency). Only the graph
- * sidebar API (`/api/blog/graph`) consumes these, so they are built lazily and
+ * sidebar API (`/api/blog/graph/`) consumes these, so they are built lazily and
  * separately — never on a plain article render.
  */
 export interface CorpusIndex extends ScoringIndex {
@@ -281,16 +281,13 @@ export async function getScoringIndex(): Promise<ScoringIndex> {
 }
 
 /**
- * Full corpus index = scoring index + the markdown reference graph + the
- * composite-weighted adjacency matrix. The adjacency pass is O(N²) and only the
- * graph sidebar API needs it, so this is built lazily and used ONLY there —
- * never on an article render (see getScoringIndex).
+ * The markdown-link reference graph: who links to whom. Linear in corpus size,
+ * unlike the adjacency in buildIndex().
  */
-async function buildIndex(): Promise<CorpusIndex> {
-  const corpus = await loadAllPosts();
-  const scoring = buildScoringIndex(corpus);
-  const { entries, bySlug, tagIdf, tokenIdf } = scoring;
-
+function buildReferenceGraph(
+  corpus: ReadonlyArray<{ slug: string; content: string }>,
+  bySlug: { has(slug: string): boolean },
+) {
   // Build the markdown-link reference graph. We parse each post's body for
   // [text](slug) — slugs may include /blog/ prefix, trailing slashes, or be
   // relative — and keep only links whose target resolves to another post.
@@ -316,6 +313,39 @@ async function buildIndex(): Promise<CorpusIndex> {
       incomingRefs.set(t, arr);
     }
   }
+
+  return { outgoingRefs, incomingRefs };
+}
+
+type Corpus = Awaited<ReturnType<typeof loadAllPosts>>;
+let cachedRefs: {
+  entries: Corpus;
+  outgoingRefs: Map<string, Set<string>>;
+} | null = null;
+
+/** Posts plus their reference links: all the universe graph view needs. */
+export async function getReferenceGraph() {
+  const corpus = await loadAllPosts();
+  if (cachedRefs?.entries !== corpus) {
+    const bySlug = new Set(corpus.map((p) => p.slug));
+    const { outgoingRefs } = buildReferenceGraph(corpus, bySlug);
+    cachedRefs = { entries: corpus, outgoingRefs };
+  }
+  return cachedRefs;
+}
+
+/**
+ * Full corpus index = scoring index + the markdown reference graph + the
+ * composite-weighted adjacency matrix. The adjacency pass is O(N²) in time and
+ * memory (several GB at ~6k posts), so only the build-time precompute and the
+ * dev server may call this — never a production request.
+ */
+async function buildIndex(): Promise<CorpusIndex> {
+  const corpus = await loadAllPosts();
+  const scoring = buildScoringIndex(corpus);
+  const { entries, bySlug, tagIdf, tokenIdf } = scoring;
+
+  const { outgoingRefs, incomingRefs } = buildReferenceGraph(corpus, bySlug);
 
   // ─── Composite-weighted adjacency (one pass) ───
   const adjacency = new Map<string, Map<string, AdjacencyEdge>>();

@@ -1,5 +1,6 @@
 import { getPopularPosts } from "@/lib/getRelatedPosts";
 import RelatedPosts from "@/components/RelatedPosts";
+import { withCover } from "@/lib/getPostCover";
 import NotFoundHero from "./_components/NotFoundHero";
 
 export default async function NotFound() {
@@ -20,7 +21,7 @@ export default async function NotFound() {
         <NotFoundHero surpriseHref={surprise} />
 
         <div className="mt-16">
-          <RelatedPosts posts={popular} heading="Recent posts" />
+          <RelatedPosts posts={popular.map(withCover)} heading="Recent posts" />
         </div>
       </div>
     </main>

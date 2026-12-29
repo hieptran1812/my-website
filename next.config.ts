@@ -587,11 +587,19 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     const cspValue =
-      "connect-src 'self' https://vitals.vercel-insights.com https://vercel-insights.com" +
-        " https://cdn.jsdelivr.net;" +
-      " script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live blob:;" +
+      "connect-src 'self' https://cdn.jsdelivr.net;" +
+      " script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:;" +
       " worker-src 'self' blob:;";
+    // When two rules set the same header, the LAST one wins: keep the general
+    // rules first and the specific ones after them.
     return [
+      {
+        source: "/((?!_next/|api/).*)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=0, s-maxage=3600, stale-while-revalidate=60" },
+          { key: "Content-Security-Policy", value: cspValue },
+        ],
+      },
       {
         source: "/_next/static/(.*)",
         headers: [
@@ -613,6 +621,7 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: cspValue },
         ],
       },
+      // Private by default (comments, reactions, forms).
       {
         source: "/api/(.*)",
         headers: [
@@ -620,17 +629,18 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: cspValue },
         ],
       },
+      // Public, read-only listing data.
       {
-        source: "/api/og/:path*",
+        source: "/api/blog/(posts|search|graph|tags)(.*)",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=31536000, s-maxage=31536000, immutable" },
+          { key: "Cache-Control", value: "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400" },
           { key: "Content-Security-Policy", value: cspValue },
         ],
       },
       {
-        source: "/(.*)",
+        source: "/api/og/:path*",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=0, s-maxage=3600, stale-while-revalidate=60" },
+          { key: "Cache-Control", value: "public, max-age=31536000, s-maxage=31536000, immutable" },
           { key: "Content-Security-Policy", value: cspValue },
         ],
       },

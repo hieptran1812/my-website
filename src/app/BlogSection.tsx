@@ -10,7 +10,7 @@ import { formatDateMedium } from "../lib/dateUtils";
 
 // Constants
 const ARTICLES_TO_SHOW = 4;
-const FETCH_TIMEOUT = 10000; // 10 seconds
+const FETCH_TIMEOUT = 20000; // 20 seconds
 
 // Hook for reduced motion preference
 const usePrefersReducedMotion = () => {
@@ -107,7 +107,7 @@ export default function BlogSection() {
       // Only the latest few are rendered here — let the server paginate so we
       // download ~4 posts instead of the whole corpus.
       const response = await fetch(
-        `/api/blog/posts?page=1&limit=${ARTICLES_TO_SHOW}`,
+        `/api/blog/posts/?page=1&limit=${ARTICLES_TO_SHOW}`,
         { signal: controller.signal },
       );
 

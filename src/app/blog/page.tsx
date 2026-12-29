@@ -106,7 +106,7 @@ export default function BlogPage() {
     async function fetchInitial() {
       try {
         const response = await fetch(
-          `/api/blog/posts?page=1&limit=${ITEMS_PER_PAGE}`,
+          `/api/blog/posts/?page=1&limit=${ITEMS_PER_PAGE}`,
         );
         const data: PostsResponse = await response.json();
         const posts = data.posts || [];
@@ -158,7 +158,7 @@ export default function BlogPage() {
     try {
       const nextPage = page + 1;
       const response = await fetch(
-        `/api/blog/posts?page=${nextPage}&limit=${ITEMS_PER_PAGE}`,
+        `/api/blog/posts/?page=${nextPage}&limit=${ITEMS_PER_PAGE}`,
       );
       const data: PostsResponse = await response.json();
       const posts = data.posts || [];

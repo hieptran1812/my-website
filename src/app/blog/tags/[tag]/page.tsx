@@ -54,7 +54,7 @@ export default function TagPage() {
       try {
         // Server filters by tag so we only fetch this tag's posts (presorted).
         const response = await fetch(
-          `/api/blog/posts?tag=${encodeURIComponent(tagSlug.toLowerCase())}`,
+          `/api/blog/posts/?tag=${encodeURIComponent(tagSlug.toLowerCase())}`,
         );
         const data = await response.json();
         const allPosts: BlogPost[] = Array.isArray(data)

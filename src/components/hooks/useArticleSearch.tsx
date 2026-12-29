@@ -60,7 +60,7 @@ export function useArticleSearch(
           limit: "1000",
         });
         if (category) params.set("category", category);
-        const res = await fetch(`/api/blog/search?${params}`, {
+        const res = await fetch(`/api/blog/search/?${params}`, {
           signal: ctrl.signal,
         });
         if (!res.ok) return;

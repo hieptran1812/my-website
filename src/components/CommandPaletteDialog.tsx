@@ -59,7 +59,7 @@ export default function CommandPaletteDialog({
       abortRef.current = ctrl;
       try {
         const res = await fetch(
-          `/api/blog/search?q=${encodeURIComponent(query)}&limit=${limit}`,
+          `/api/blog/search/?q=${encodeURIComponent(query)}&limit=${limit}`,
           { signal: ctrl.signal },
         );
         if (!res.ok) throw new Error("search failed");

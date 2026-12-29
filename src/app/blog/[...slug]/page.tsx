@@ -8,7 +8,7 @@ import { getPrecomputedGraph } from "@/lib/blogGraphIndex";
 import RelatedPosts from "@/components/RelatedPosts";
 import SeriesModule from "@/components/SeriesModule";
 import CodeBlockEnhancer from "@/components/CodeBlockEnhancer";
-import { getPostCoverUrl } from "@/lib/getPostCover";
+import { getPostCoverUrl, withCover } from "@/lib/getPostCover";
 
 const SITE_URL = "https://halleywiki.com";
 
@@ -123,8 +123,16 @@ export default async function BlogPostPage({
         paywalled={article.paywalled}
         footer={
           <>
-            <SeriesModule ctx={series} />
-            <RelatedPosts posts={related} />
+            <SeriesModule
+              ctx={
+                series && {
+                  ...series,
+                  prev: series.prev && withCover(series.prev),
+                  next: series.next && withCover(series.next),
+                }
+              }
+            />
+            <RelatedPosts posts={related.map(withCover)} />
           </>
         }
       />

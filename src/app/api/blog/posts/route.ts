@@ -6,6 +6,7 @@ import {
   paginate,
   type BlogPostLite,
 } from "../../../../lib/blogPostsIndex";
+import { resolveCardImage } from "../../../../lib/cardImage";
 
 // Kept for the legacy (un-paginated) response shape consumed by older callers.
 export interface BlogPost {
@@ -41,7 +42,7 @@ function toBlogPost(p: BlogPostLite): BlogPost {
     subcategory: p.subcategory,
     author: p.author,
     tags: p.tags,
-    image: p.image || "",
+    image: resolveCardImage(p.image || ""),
     excerpt: p.excerpt,
     collection: p.collection,
     substackUrl: p.substackUrl,
@@ -84,6 +85,9 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error("Error reading blog posts:", error);
-    return NextResponse.json([]);
+    return NextResponse.json(
+      { error: "Failed to read blog posts" },
+      { status: 500 },
+    );
   }
 }

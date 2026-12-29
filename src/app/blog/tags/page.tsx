@@ -24,7 +24,7 @@ export default function TagsPage() {
   useEffect(() => {
     async function fetchTags() {
       try {
-        const response = await fetch("/api/blog/tags");
+        const response = await fetch("/api/blog/tags/");
         const data: TagInfo[] = await response.json();
         setTags(data);
       } catch (error) {
