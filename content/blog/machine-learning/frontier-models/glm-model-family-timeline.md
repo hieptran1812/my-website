@@ -387,6 +387,8 @@ Despite the name, this is not a smaller GLM-5.3. The card says it "starts from a
 | --- | --- | --- | --- | --- | --- |
 | GLM-5.3-Flash | 320B / 18B (321.3B safetensors) | 1M | Native image + text | Yes (+ BF16 repo) | MIT |
 
+The hybrid stack changes how the model has to be trained at full length: see the [1M-token training case study](/blog/machine-learning/distributed-training/sequence-and-context-parallelism), which follows SkyRL's work on sparse-attention kernels, indexer sharding and context parallelism for this model.
+
 On September 2, 2026, the GLM-V repository announced it would no longer be maintained and pointed GLM-5.3-Flash discussion to the main GLM-5 repo: the vision lane has formally merged into the flagship. As of October 14, 2026, GLM-5.3 and GLM-5.3-Flash are the latest GLM releases; the release notes list nothing after August 26.
 
 ## How the family evolved

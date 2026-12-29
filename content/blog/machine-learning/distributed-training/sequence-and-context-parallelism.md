@@ -21,7 +21,7 @@ category: "machine-learning"
 subcategory: "Distributed Training"
 author: "Hiep Tran"
 featured: true
-readTime: 35
+readTime: 38
 ---
 
 You have a 7-billion-parameter transformer that trains fine at 8K context on eight A100 80GB cards. Data parallelism, gradient all-reduce, activation checkpointing — the whole rig hums along at a respectable MFU. Then a product requirement lands: the model needs to read entire codebases, entire legal filings, entire books. You need 256K tokens of context. You bump the sequence length, keep the batch at one sequence per GPU, launch the same job, and it dies on the first forward pass. Out of memory. You cut the batch to nothing — it is already one. You turn on full activation checkpointing — still OOM. You shard the weights harder with FSDP, dropping the resident weight footprint to a couple of gigabytes per card — and it *still* OOMs, now with 70 GB of the card sitting empty of weights and full of something else.
@@ -285,6 +285,100 @@ torchrun --nnodes=8 --nproc_per_node=8 pretrain_gpt.py \
 
 Notice `--sequence-parallel` and `--context-parallel-size` together: sequence parallelism shards the LayerNorm regions along the tensor-parallel group (the free win), while context parallelism shards the attention along the separate context-parallel group (the ring). They are complementary axes, not alternatives, and a serious long-context recipe uses both. This is exactly the kind of end-to-end composition the [capstone playbook](/blog/machine-learning/distributed-training/the-distributed-training-playbook) ties together for a full training run.
 
+## A 1M-token case study: when attention is a hybrid
+
+Everything above assumes one kind of layer: dense attention that FlashAttention has already made linear in memory. In October 2026 the SkyRL team at Anyscale, working with Lila Sciences, published [how they trained GLM-5.3-Flash at 1M tokens per sequence](https://blog.skyrl.ai/blog/1m-context-glm-5-3-flash), 64 times their previous baseline, on B200s with 178 GiB each. It is a useful stress test of this post, because context parallelism turned out to be the last of four fixes. All measured numbers in this section are theirs. Their memory and throughput figures come from runs on random tokens with random weights, with correctness checked separately.
+
+The model is a [GLM-5.3-Flash](/blog/machine-learning/frontier-models/glm-model-family-timeline) mixture-of-experts network with 45 layers and hidden size 4096. Of those layers, 34 use [Kimi Delta Attention](/blog/machine-learning/open-source-library/flashkda-kimi-delta-attention-cuda-kernels) (KDA), a linear attention that carries a fixed-size recurrent state, and 11 use DeepSeek Sparse Attention (DSA), where each query reads only about 2,048 selected earlier tokens.
+
+### Check that the sparse layer is actually sparse
+
+The first failure was silent. Megatron-Core's fused sparse kernels accept DeepSeek-V3.2's tensor shapes. GLM-5.3-Flash uses no rotary position channels in these layers, so its queries and keys are narrower, and its indexer selects 2,051 keys rather than 2,048. The kernels declined the shapes and Megatron fell back to dense attention over the full $S \times S$ matrix. That fallback used 114 GiB per GPU at 16k tokens and ran out of memory at 32k. Padding the tensors to the expected shapes brought 16k down to 56 GiB.
+
+The lesson generalizes: a silent fallback looks like a memory problem, not a bug. Before you reach for more context parallelism, confirm which kernel each layer type runs, and make the slow path raise instead of degrading.
+
+### The indexer is where the quadratic term moved
+
+Sparse attention is cheap because something decides which tokens to read. In DSA that something is a small indexer that scores every query against every earlier pool of 4 tokens. Attention is sparse, but the indexer is dense, so it still does $O(S^2)$ work, about $S^2/8$ query-pool pairs per head under a causal mask.
+
+Materializing all those scores at once peaked at 64 GiB per GPU at 32k. Quadratic scaling puts 128k at sixteen times that, about 1 TiB. SkyRL applies the FlashAttention idea to the indexer: score a few hundred queries, keep their top pools, discard the scores, move on. A sketch of the shape of it:
+
+```python
+import torch
+
+def select_pools(q, pool_keys, pool_size=4, k=512, chunk=256):
+    """q: (S, d) queries. pool_keys: (ceil(S / pool_size), d).
+    Returns (S, k) pool indices, -1 where fewer than k pools are visible."""
+    S, P = q.shape[0], pool_keys.shape[0]
+    pool_end = (torch.arange(P, device=q.device) + 1) * pool_size - 1
+    out = torch.full((S, k), -1, dtype=torch.int32, device=q.device)
+    with torch.no_grad():                       # selection is not differentiated
+        for lo in range(0, S, chunk):
+            pos = torch.arange(lo, min(lo + chunk, S), device=q.device)
+            scores = q[pos] @ pool_keys.T       # (chunk, P), never (S, P)
+            scores.masked_fill_(pool_end[None, :] > pos[:, None], float("-inf"))
+            top = scores.topk(min(k, P), dim=-1)
+            idx = top.indices.to(torch.int32)
+            idx[torch.isneginf(top.values)] = -1
+            out[lo:lo + len(pos), : idx.shape[1]] = idx
+    return out
+```
+
+This is the single-head core only. It offers a pool once all its tokens are visible and leaves the incomplete tail to be attended directly. The real indexer is multi-head and gated, and it still needs a differentiable path to train. Memory becomes roughly constant in $S$ (about 2.3 GiB at 32k), with no reported loss of speed.
+
+The compute stays quadratic, and Megatron was repeating it: it gathered the full sequence onto every GPU in the tensor-parallel group, so all 8 GPUs scored the same queries. Letting each GPU score only its own share, then exchanging the selected indices as `int32`, cut a 256k step on 64 B200s from 218 s to 102 s. This is sequence parallelism again, applied to a region nobody had thought of as shardable.
+
+![Three causal lower-triangle grids of queries against pools: the first filled completely in memory at 64 GiB per GPU at 32k tokens and about 1 TiB at 128k, the second scored one thin horizontal strip of queries at a time in about 2.3 GiB, the third with rows split across 8 GPUs so each scores only its own share and a 256k step falls from 218 to 102 seconds](/imgs/blogs/sequence-and-context-parallelism-7.webp)
+
+### Context parallelism, one scheme per layer type
+
+A hybrid model needs two different answers, because the two layer types have different data dependencies.
+
+![Two token-by-head grids for 2 GPUs: in KDA layers each GPU owns half the heads and the recurrence runs left to right across every token, while in DSA layers GPU 0 owns token chunks 1 and 4, GPU 1 owns chunks 2 and 3, and keys and gate scores are gathered back into sequence order](/imgs/blogs/sequence-and-context-parallelism-8.webp)
+
+**KDA: split heads, not tokens.** A recurrence cannot start in the middle of a sequence without the state of everything before it. Passing compact state summaries between ranks is possible but costs an extra pass, so SkyRL uses the Ulysses layout instead: each GPU receives the whole sequence for a subset of heads and runs the recurrence end to end.
+
+The interesting choice is *what to send*. Megatron's Ulysses path exchanges the projected queries, keys, values and gates, together about 10 times wider than the hidden state. SkyRL instead all-gathers the hidden state and lets each GPU project only its own heads. A rough count shows why this wins and by how much. Take $P$ context-parallel ranks, hidden width $H$, $S$ tokens, and projected width $wH$. Each rank receives this much on the way in:
+
+$$
+\text{all-to-all of projections} \approx \frac{P-1}{P}\cdot\frac{S}{P}\cdot wH,
+\qquad
+\text{all-gather of hidden} \approx \frac{P-1}{P}\cdot S\cdot H
+$$
+
+The ratio is $w/P$. With $w \approx 10$ and $P = 2$ that is the roughly 5 times fewer bytes they report. The same expression says the advantage shrinks as you add ranks: 2.5 times at $P = 4$, and nothing near $P = 10$. That is my estimate from their widths, not a measurement, and it ignores the output exchange. End to end, a 1M step went from 335 s to 307 s.
+
+**DSA: split tokens, gather keys.** The sparse layers keep the token split, with the zigzag assignment described earlier, and gather the indexer's keys back into sequence order. Megatron did this for the keys but not for the per-token gate scores that weight keys within each pool, so each GPU held keys for the whole sequence and scores for only its own tokens. Both have to be gathered and reordered identically. A permutation bug of this kind need not crash, so compare log-probabilities at CP1 and CP2 on a length that fits both ways.
+
+Context parallelism is still a cost here. Going from 512k without it to 1M with CP2 dropped aggregate throughput from 18.2k to 13.7k tokens per second, which is why they enable it only when a sequence would not fit otherwise.
+
+### The rest of the budget: activations
+
+With the quadratic terms gone, the ordinary $O(S)$ activations from the start of this post were the limit again, and this model makes them unusually large. Its manifold-constrained hyper-connections (mHC) carry 4 residual streams per token instead of one. You can reproduce the size of the saved layer inputs yourself. With 8-way sequence parallelism, one GPU holds 131,072 of the 1M tokens:
+
+$$
+131072 \times 4 \times 4096 \times 2\ \text{bytes} = 4\ \text{GiB per layer},
+\qquad
+45 \text{ layers} = 180\ \text{GiB}
+$$
+
+That is larger than the card, before a single matmul. Four changes dealt with it:
+
+| Change | What it does | Reported effect |
+|---|---|---|
+| Full recompute | keep only each layer's input | context 32k to 256k, about 6% slower than no recompute |
+| Release MoE router probabilities | drop a stale reference that kept recomputed graphs alive | about 41 GiB per GPU saved at 256k |
+| Offload saved inputs to CPU | move them off the GPU between forward and backward | 142 to 98 GiB at 256k, step 84 s to 102 s |
+| No stored fp32 copies | recompute the mHC cast, reduce the expert combine in bf16 | 152 to 144 GiB at 512k (mHC fix) |
+
+Offloading is mandatory from 512k. Use pinned host memory: copying from pageable memory stages through a driver buffer, and pinned copies made the step 22% faster (102 s against 130 s). Budget host RAM for it, over 1 TB per 8-GPU node at 1M before context parallelism, shared with any optimizer state you also keep on the CPU. The bf16 reduction is exact only because 2 expert-parallel ranks mean a single addition; with more ranks, partial sums round at each step, so they keep fp32 there.
+
+### Random tokens understate the peak
+
+Random-token runs at 512k fit comfortably. Real books from ProLong-512K ran out of memory at the same length, because real text routes unevenly across experts and the busiest GPU received about 4 times the average token count. Processing the MoE layer over the sequence in chunks fixed it, and the model then trained on real data at 512k (122 GiB peak) and at 1M with CP4 (109 GiB). If your model is a mixture of experts, take your memory benchmark on real text and record the maximum across ranks, not rank 0.
+
+The order of operations is the part worth copying: verify the kernels, remove the hidden quadratic terms, recompute and offload, delete wasted precision, and only then pay for context parallelism.
+
 ## Measuring it honestly
 
 If you cannot measure activation memory and throughput correctly, you cannot tell whether context parallelism helped or whether you just moved the OOM somewhere subtler. Two measurements matter: peak memory and steady-state throughput, and both have traps at long context.
@@ -337,6 +431,7 @@ Context parallelism is the sharpest example in this series of a technique that i
 - **Use striped/zigzag token assignment for causal models**, or contiguous blocks will make the last ring GPU do all the work and the first do none — a 2x throughput hit disguised as a parallelism win.
 - **Ulysses trades a ring for two all-to-alls** and standard local attention, moving less data but capping the parallel degree at the attention head count. Ring scales without a cap; Ulysses wins in the moderate regime under the head count.
 - **Compose it as a device-mesh axis** alongside data/tensor/pipeline, and keep the chatty ring on NVLink inside a node — a context-parallel ring across a slow link stops hiding and starts dominating.
+- **Hybrid long-context models need more than one scheme.** Linear-attention layers split heads, sparse-attention layers split tokens, and a sparse layer can hide a quadratic indexer or a silent dense fallback that no amount of context parallelism should be asked to absorb.
 - **Match the tool to the regime.** Below 32K, don't; past 128K, you must. Context parallelism is mandatory where activations overflow and pure overhead where they don't.
 
 ## Further reading
@@ -345,6 +440,7 @@ Context parallelism is the sharpest example in this series of a technique that i
 - Dao, Fu, Ermon, Rudra, Ré (2022), *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness* — the $O(S)$-memory attention that everything here builds on.
 - Korthikanti et al. (2022), *Reducing Activation Recomputation in Large Transformer Models* — Megatron sequence parallelism and the activation-memory accounting.
 - Jacobs et al. (2023), *DeepSpeed Ulysses: System Optimizations for Enabling Training of Extreme Long Sequence Transformer Models* — the all-to-all alternative.
+- SkyRL Team and Lila Sciences (2026), [*Scaling Training to 1M Token Context on GLM-5.3-Flash*](https://blog.skyrl.ai/blog/1m-context-glm-5-3-flash): the source of the hybrid-attention case study, with links to the Megatron-LM fixes.
 - [Why distributed training](/blog/machine-learning/distributed-training/why-distributed-training) — the four walls and the series map.
 - [The map of parallelism](/blog/machine-learning/distributed-training/the-map-of-parallelism) — where sequence/context parallelism sits among data/tensor/pipeline/expert.
 - [Tensor parallelism the Megatron way](/blog/machine-learning/distributed-training/tensor-parallelism-megatron) — the companion sequence parallelism piggybacks on.
