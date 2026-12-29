@@ -18,6 +18,7 @@ import BlogGraphSidebar from "./BlogGraphSidebar";
 import type { PrecomputedGraph } from "../../lib/blogGraphIndex";
 import BlogHighlighter from "./highlights/BlogHighlighter";
 import PaywallGate from "../../components/PaywallGate";
+import ReadTracker from "@/components/read/ReadTracker";
 import {
   collectTranslatable,
   translateArticleDom,
@@ -1132,6 +1133,15 @@ export default function BlogReader({
             </article>
             {paywalled ? (
               <PaywallGate title={title} substackUrl={substackUrl} />
+            ) : null}
+            {postSlug ? (
+              // A gated teaser is not the post: manual marking only.
+              <ReadTracker
+                key={postSlug}
+                slug={postSlug}
+                readTime={readTime}
+                auto={!paywalled}
+              />
             ) : null}
             {footer ? <div className="article-footer">{footer}</div> : null}
           </div>

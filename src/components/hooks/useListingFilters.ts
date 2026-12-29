@@ -2,6 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Article } from "@/lib/blog";
+import { useReadStatus } from "@/components/hooks/useReadStatus";
+import {
+  isReadFilter,
+  matchesReadFilter,
+  type ReadFilter,
+} from "@/lib/readStatus";
 
 /**
  * Tag / reading-length / sort state for a blog listing, plus the search query,
@@ -101,6 +107,7 @@ function readUrl() {
       lengths: [],
       sort: null as SortKey | null,
       time: null as string | null,
+      status: "all" as ReadFilter,
     };
   }
   const p = new URLSearchParams(window.location.search);
@@ -111,7 +118,9 @@ function readUrl() {
       .map(normTag)
       .filter(Boolean);
   const sort = p.get("sort") as SortKey | null;
+  const status = p.get("status");
   return {
+    status: isReadFilter(status) ? status : ("all" as ReadFilter),
     q: p.get("q") ?? "",
     tags: [...new Set(list("tag"))],
     lengths: [
@@ -132,9 +141,10 @@ function writeUrl(state: {
   lengths: LengthBucket[];
   sort: SortKey | null;
   time: string | null;
+  status: ReadFilter;
 }) {
   const p = new URLSearchParams(window.location.search);
-  ["q", "tag", "len", "sort", "time"].forEach((k) => p.delete(k));
+  ["q", "tag", "len", "sort", "time", "status"].forEach((k) => p.delete(k));
   const others = p.toString();
   const mine = [
     state.q.trim() ? `q=${encodeURIComponent(state.q.trim())}` : "",
@@ -144,6 +154,7 @@ function writeUrl(state: {
     state.lengths.length ? `len=${state.lengths.join(",")}` : "",
     state.sort ? `sort=${state.sort}` : "",
     state.time ? `time=${state.time}` : "",
+    state.status !== "all" ? `status=${state.status}` : "",
   ].filter(Boolean);
   const query = [others, ...mine].filter(Boolean).join("&");
   const url = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
@@ -179,6 +190,8 @@ export function useListingFilters({
     initial.current.sort,
   );
   const [time, setTime] = useState<string | null>(initial.current.time);
+  const [status, setStatus] = useState<ReadFilter>(initial.current.status);
+  const readMap = useReadStatus();
 
   // Seed the search box from ?q= once.
   useEffect(() => {
@@ -187,8 +200,8 @@ export function useListingFilters({
   }, []);
 
   useEffect(() => {
-    writeUrl({ q: searchTerm, tags, lengths, sort: sortChoice, time });
-  }, [searchTerm, tags, lengths, sortChoice, time]);
+    writeUrl({ q: searchTerm, tags, lengths, sort: sortChoice, time, status });
+  }, [searchTerm, tags, lengths, sortChoice, time, status]);
 
   const hasQuery = searchTerm.trim().length >= 2;
   // "Best match" only means something while searching; otherwise the
@@ -227,8 +240,16 @@ export function useListingFilters({
     [time],
   );
 
+  const inStatus = useMemo(
+    () =>
+      status === "all"
+        ? searched
+        : searched.filter((a) => matchesReadFilter(readMap, a.slug, status)),
+    [searched, readMap, status],
+  );
+
   const filtered = useMemo(() => {
-    const out = searched.filter(
+    const out = inStatus.filter(
       (a) => inTopics(a) && inTags(a) && inLengths(a) && inTime(a),
     );
     if (sort === "relevance" || (sort === "newest" && !hasQuery)) return out;
@@ -252,7 +273,7 @@ export function useListingFilters({
         break;
     }
     return sorted;
-  }, [searched, inTopics, inTags, inLengths, inTime, sort, hasQuery]);
+  }, [inStatus, inTopics, inTags, inLengths, inTime, sort, hasQuery]);
 
   const facets = useMemo(() => {
     const topics = new Map<string, number>();
@@ -263,7 +284,7 @@ export function useListingFilters({
     const bump = (m: Map<string, number>, k: string) =>
       m.set(k, (m.get(k) ?? 0) + 1);
     const now = Date.now();
-    for (const a of searched) {
+    for (const a of inStatus) {
       const t = inTopics(a);
       const g = inTags(a);
       const l = inLengths(a);
@@ -292,8 +313,16 @@ export function useListingFilters({
         }
       }
     }
-    return { topics, lengths: lens, tags: tagCounts, times };
-  }, [searched, inTopics, inTags, inLengths, inTime, tagSets]);
+    // Status counts answer "what would I get", so they ignore the status filter.
+    const statuses: Record<ReadFilter, number> = { all: 0, unread: 0, read: 0 };
+    for (const a of searched) {
+      if (inTopics(a) && inTags(a) && inLengths(a) && inTime(a)) {
+        statuses.all++;
+        statuses[matchesReadFilter(readMap, a.slug, "read") ? "read" : "unread"]++;
+      }
+    }
+    return { topics, lengths: lens, tags: tagCounts, times, statuses };
+  }, [inStatus, searched, readMap, inTopics, inTags, inLengths, inTime, tagSets]);
 
   // Tags worth suggesting as a next refinement: frequent in the current
   // results but not in all of them (a tag every result has narrows nothing).
@@ -322,6 +351,7 @@ export function useListingFilters({
     setLengths([]);
     setSortChoice(null);
     setTime(null);
+    setStatus("all");
   }, []);
 
   return {
@@ -337,8 +367,11 @@ export function useListingFilters({
     setSort: (s: SortKey) => setSortChoice(s),
     time,
     setTime,
+    status,
+    setStatus,
     clear,
-    active: tags.length > 0 || lengths.length > 0 || !!time,
+    active:
+      tags.length > 0 || lengths.length > 0 || !!time || status !== "all",
   };
 }
 

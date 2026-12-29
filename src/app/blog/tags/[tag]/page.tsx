@@ -11,6 +11,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import FadeInWrapper from "@/components/FadeInWrapper";
+import ReadBadge from "@/components/read/ReadBadge";
+import ReadFilterChips from "@/components/read/ReadFilterChips";
+import { useReadStatus } from "@/components/hooks/useReadStatus";
+import { matchesReadFilter, type ReadFilter } from "@/lib/readStatus";
 import TagBadge, { TagList } from "@/components/TagBadge";
 import { formatDateMedium } from "@/lib/dateUtils";
 import { getCardImageProps, BLUR_DATA_URL } from "@/lib/articleImage";
@@ -42,6 +46,11 @@ export default function TagPage() {
   const [loading, setLoading] = useState(true);
   const [displayedCount, setDisplayedCount] = useState(12);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [status, setStatus] = useState<ReadFilter>("all");
+  const readMap = useReadStatus();
+  const visibleArticles = articles.filter((a) =>
+    matchesReadFilter(readMap, a.slug, status),
+  );
 
   const ITEMS_PER_PAGE = 12;
   const SCROLL_THRESHOLD = 85; // Percentage of page scrolled to trigger loading
@@ -82,8 +91,8 @@ export default function TagPage() {
   }, [tagSlug]);
 
   // Get displayed articles
-  const displayedArticles = articles.slice(0, displayedCount);
-  const hasMoreArticles = displayedCount < articles.length;
+  const displayedArticles = visibleArticles.slice(0, displayedCount);
+  const hasMoreArticles = displayedCount < visibleArticles.length;
 
   // Load more function
   const loadMoreArticles = useCallback(async () => {
@@ -278,6 +287,26 @@ export default function TagPage() {
               </FadeInWrapper>
             )}
 
+            {articles.length > 0 && (
+              <div className="mb-8">
+                <ReadFilterChips
+                  value={status}
+                  onChange={(v) => {
+                    setStatus(v);
+                    setDisplayedCount(ITEMS_PER_PAGE);
+                  }}
+                />
+                {visibleArticles.length === 0 && (
+                  <p
+                    className="text-center py-8"
+                    style={{ color: "var(--text-secondary)" }}
+                  >
+                    No {status} articles with this tag.
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* Articles Grid */}
             {articles.length > 0 ? (
               <FadeInWrapper duration={600} delay={300}>
@@ -301,6 +330,7 @@ export default function TagPage() {
                         >
                           {/* Image */}
                           <div className="relative h-48 overflow-hidden">
+                            <ReadBadge slug={article.slug} className="absolute top-3 left-3 z-10" />
                             <Image
                               {...getCardImageProps(article)}
                               alt={article.title}

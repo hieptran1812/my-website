@@ -3,6 +3,9 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import FadeInWrapper from "@/components/FadeInWrapper";
+import ReadBadge from "@/components/read/ReadBadge";
+import ReadFilterChips from "@/components/read/ReadFilterChips";
+import { useStatusListing } from "@/components/hooks/useStatusListing";
 import CategoryHero from "@/components/CategoryHero";
 import ArticleCard from "@/components/ArticleCard";
 import ArticleGrid from "@/components/ArticleGrid";
@@ -87,9 +90,6 @@ function convertToLibArticle(
 
 export default function BlogPage() {
   const [articles, setArticles] = useState<Article[]>([]);
-  const [articleSlugs, setArticleSlugs] = useState<Map<string, string>>(
-    new Map(),
-  );
   const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>(
     {},
   );
@@ -101,6 +101,7 @@ export default function BlogPage() {
 
   // Items per page (server-side pagination)
   const ITEMS_PER_PAGE = 9;
+  const filter = useStatusListing<BlogPostMetadata>(ITEMS_PER_PAGE);
 
   useEffect(() => {
     async function fetchInitial() {
@@ -114,13 +115,7 @@ export default function BlogPage() {
         // Posts arrive presorted (newest-first) from the server.
         const convertedArticles = posts.map(convertToArticle);
 
-        const slugMap = new Map<string, string>();
-        posts.forEach((post) => {
-          slugMap.set(`/blog/${post.slug}`, post.slug);
-        });
-
         setArticles(convertedArticles);
-        setArticleSlugs(slugMap);
         setCategoryCounts(data.categoryCounts || {});
         setHasMore(data.pagination?.hasMore ?? false);
         setRemainingCount(
@@ -135,7 +130,6 @@ export default function BlogPage() {
         console.error("Error loading blog posts:", error);
         // Fallback to empty array
         setArticles([]);
-        setArticleSlugs(new Map());
       } finally {
         setIsLoading(false);
       }
@@ -165,11 +159,6 @@ export default function BlogPage() {
       const newArticles = posts.map(convertToArticle);
 
       setArticles((prev) => [...prev, ...newArticles]);
-      setArticleSlugs((prev) => {
-        const next = new Map(prev);
-        posts.forEach((post) => next.set(`/blog/${post.slug}`, post.slug));
-        return next;
-      });
       setPage(nextPage);
       setHasMore(data.pagination?.hasMore ?? false);
       setRemainingCount(
@@ -263,6 +252,12 @@ export default function BlogPage() {
   const featuredArticle = displayedArticles[0];
   const recentArticles = displayedArticles.slice(1, 5); // Next 4 articles
 
+  // The "All Articles" grid; the Latest section above is never filtered.
+  const filtering = filter.status !== "all";
+  const gridArticles = filtering
+    ? filter.posts.map(convertToArticle)
+    : displayedArticles;
+
   return (
     <FadeInWrapper duration={800}>
       <div
@@ -316,6 +311,7 @@ export default function BlogPage() {
                     <div className="grid md:grid-cols-5 gap-0">
                       {/* Left: Featured Image (60%) */}
                       <div className="md:col-span-3 relative w-full aspect-[672/366]">
+                        <ReadBadge slug={featuredArticle.link.replace("/blog/", "")} className="absolute top-3 left-3 z-10" />
                         <Image
                           {...getCardImageProps(featuredArticle)}
                           alt={featuredArticle.title}
@@ -403,6 +399,7 @@ export default function BlogPage() {
                           }}
                         >
                           <div className="relative h-32 overflow-hidden">
+                            <ReadBadge slug={article.link.replace("/blog/", "")} className="absolute top-3 left-3 z-10" />
                             <Image
                               {...getCardImageProps(article)}
                               alt={article.title}
@@ -497,11 +494,49 @@ export default function BlogPage() {
                   ))}
                 </div>
 
+                {/* Reading status */}
+                <div className="flex flex-col items-center gap-2 mb-8">
+                  <ReadFilterChips
+                    value={filter.status}
+                    onChange={filter.setStatus}
+                  />
+                  {filtering && !filter.pending && !filter.error && (
+                    <p
+                      className="text-sm"
+                      aria-live="polite"
+                      style={{ color: "var(--text-secondary)" }}
+                    >
+                      {filter.total.toLocaleString("en-US")} {filter.status}{" "}
+                      articles
+                    </p>
+                  )}
+                </div>
+
                 {/* Three Column Article Grid */}
-                {displayedArticles.length > 0 ? (
+                {filtering && filter.error && (
+                  <div className="text-center py-6">
+                    <p className="mb-3">Couldn&apos;t load this filter.</p>
+                    <button
+                      type="button"
+                      onClick={filter.retry}
+                      className="underline underline-offset-2"
+                      style={{ color: "var(--accent)" }}
+                    >
+                      Try again
+                    </button>
+                  </div>
+                )}
+                {filtering && filter.pending ? (
+                  <div className="flex justify-center py-12">
+                    <div
+                      className="animate-spin rounded-full h-8 w-8 border-b-2"
+                      style={{ borderColor: "var(--accent)" }}
+                    ></div>
+                  </div>
+                ) : gridArticles.length > 0 ? (
                   <>
                     <ArticleGrid>
-                      {displayedArticles.map((article, index) => (
+                      {gridArticles.map((article, index) => (
                         <FadeInWrapper
                           key={`${article.link}-${index}`}
                           duration={400}
@@ -510,7 +545,7 @@ export default function BlogPage() {
                           <ArticleCard
                             article={convertToLibArticle(
                               article,
-                              articleSlugs.get(article.link),
+                              article.link.replace("/blog/", ""),
                             )}
                             index={index}
                             variant="default"
@@ -519,25 +554,25 @@ export default function BlogPage() {
                       ))}
                     </ArticleGrid>
 
-                    {hasMoreArticles && (
+                    {(filtering ? filter.hasMore : hasMoreArticles) && (
                       <div className="flex justify-center mt-12">
                         <button
-                          onClick={loadMoreArticles}
-                          disabled={loadingMore}
+                          onClick={filtering ? filter.loadMore : loadMoreArticles}
+                          disabled={filtering ? filter.loading : loadingMore}
                           className="px-8 py-4 rounded-lg font-medium transition-all duration-300 hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 border"
                           style={{
-                            backgroundColor: loadingMore
+                            backgroundColor: (filtering ? filter.loading : loadingMore)
                               ? "var(--surface)"
                               : "var(--accent)",
-                            color: loadingMore
+                            color: (filtering ? filter.loading : loadingMore)
                               ? "var(--text-secondary)"
                               : "white",
-                            borderColor: loadingMore
+                            borderColor: (filtering ? filter.loading : loadingMore)
                               ? "var(--border)"
                               : "var(--accent)",
                           }}
                         >
-                          {loadingMore ? (
+                          {(filtering ? filter.loading : loadingMore) ? (
                             <div className="flex items-center gap-3">
                               <div
                                 className="inline-block animate-spin rounded-full h-5 w-5 border-b-2"
@@ -548,7 +583,9 @@ export default function BlogPage() {
                           ) : (
                             `Load More Articles (${Math.min(
                               ITEMS_PER_PAGE,
-                              remainingCount,
+                              filtering
+                                ? filter.total - filter.posts.length
+                                : remainingCount,
                             )} more)`
                           )}
                         </button>
@@ -561,7 +598,11 @@ export default function BlogPage() {
                       className="text-lg"
                       style={{ color: "var(--text-secondary)" }}
                     >
-                      No articles found.
+                      {filter.status === "read"
+                        ? "You haven't read any articles yet."
+                        : filter.status === "unread"
+                          ? "You've read everything!"
+                          : "No articles found."}
                     </p>
                   </div>
                 )}

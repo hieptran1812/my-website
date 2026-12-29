@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ReadBadge from "@/components/read/ReadBadge";
 import Image from "next/image";
 import { useState } from "react";
 import type { RelatedPost, RelatedReason } from "@/lib/getRelatedPosts";
@@ -125,6 +126,7 @@ function HeroCard({ post }: { post: RelatedPost }) {
     >
       <div className="related-card-image related-card-image-hero">
         <CardImage post={post} variant="hero" eager />
+        <ReadBadge slug={post.slug} className="absolute bottom-2 left-2 z-10" />
         <span className="related-card-best-badge">Best match</span>
       </div>
       <div className="related-card-body related-card-body-hero">
@@ -174,6 +176,7 @@ function SecondaryCard({ post }: { post: RelatedPost }) {
     >
       <div className="related-card-image related-card-image-secondary">
         <CardImage post={post} variant="secondary" />
+        <ReadBadge slug={post.slug} className="absolute bottom-2 left-2 z-10" />
       </div>
       <div className="related-card-body related-card-body-secondary">
         <div className="related-card-meta">

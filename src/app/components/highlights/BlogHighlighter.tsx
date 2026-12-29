@@ -8,7 +8,15 @@ import React, {
   useState,
 } from "react";
 import type { Highlight, HighlightColor } from "./types";
-import { createId, loadHighlights, saveHighlights } from "./storage";
+import {
+  createId,
+  loadHighlights,
+  loadNote,
+  NOTE_KEY_PREFIX,
+  saveHighlights,
+  saveNoteText,
+} from "./storage";
+import ArticleNote from "./ArticleNote";
 import {
   extractText,
   forEachSlice,
@@ -54,6 +62,8 @@ export default function BlogHighlighter({ slug, containerRef }: Props) {
   const [popover, setPopover] = useState<PopoverState | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
+  const [articleNote, setArticleNote] = useState("");
+  const [noteFailed, setNoteFailed] = useState(false);
 
   // Translate tool state
   const [translate, setTranslate] = useState<TranslateState | null>(null);
@@ -83,10 +93,37 @@ export default function BlogHighlighter({ slug, containerRef }: Props) {
     setHighlights(loadHighlights(slug));
   }, [slug]);
 
-  // Persist on change
+  // Writes happen only on user edits. Persisting from an effect would save the
+  // initial empty list over the stored one before it has loaded.
+  const updateHighlights = useCallback(
+    (change: (prev: Highlight[]) => Highlight[]) => {
+      setHighlights((prev) => {
+        const next = change(prev);
+        saveHighlights(slug, next);
+        return next;
+      });
+    },
+    [slug],
+  );
+
+  // The article note: load per slug, follow edits made in other tabs.
   useEffect(() => {
-    saveHighlights(slug, highlights);
-  }, [slug, highlights]);
+    setArticleNote(loadNote(slug));
+    setNoteFailed(false);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === NOTE_KEY_PREFIX + slug) setArticleNote(e.newValue ?? "");
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [slug]);
+
+  const changeArticleNote = useCallback(
+    (text: string) => {
+      setArticleNote(text);
+      setNoteFailed(!saveNoteText(slug, text));
+    },
+    [slug],
+  );
 
   // Apply/unapply highlight wrappers to DOM
   const applyHighlights = useCallback(() => {
@@ -270,14 +307,14 @@ export default function BlogHighlighter({ slug, containerRef }: Props) {
       };
       // Prevent overlapping highlights (stacked colors). Replace any existing
       // highlights whose range intersects the new one — one color per span.
-      setHighlights((prev) => [
+      updateHighlights((prev) => [
         ...prev.filter((p) => p.end <= h.start || p.start >= h.end),
         h,
       ]);
       window.getSelection()?.removeAllRanges();
       setToolbar(null);
     },
-    [containerRef, toolbar, slug],
+    [containerRef, toolbar, slug, updateHighlights],
   );
 
   const openNoteFromToolbar = useCallback(() => {
@@ -301,7 +338,7 @@ export default function BlogHighlighter({ slug, containerRef }: Props) {
       createdAt: now,
       updatedAt: now,
     };
-    setHighlights((prev) => [
+    updateHighlights((prev) => [
       ...prev.filter((p) => p.end <= h.start || p.start >= h.end),
       h,
     ]);
@@ -321,7 +358,7 @@ export default function BlogHighlighter({ slug, containerRef }: Props) {
     setToolbar(null);
     // schedule popover on next tick so wrap applies first
     setTimeout(() => setPopover({ id, x, y }), 0);
-  }, [toolbar, containerRef, slug]);
+  }, [toolbar, containerRef, slug, updateHighlights]);
 
   // Fetch a translation for the current selection into `lang`.
   const runTranslate = useCallback(async (text: string, lang: string) => {
@@ -429,19 +466,19 @@ export default function BlogHighlighter({ slug, containerRef }: Props) {
 
   const updateHighlight = useCallback(
     (id: string, patch: Partial<Highlight>) => {
-      setHighlights((prev) =>
+      updateHighlights((prev) =>
         prev.map((h) =>
           h.id === id ? { ...h, ...patch, updatedAt: Date.now() } : h,
         ),
       );
     },
-    [],
+    [updateHighlights],
   );
 
   const deleteHighlight = useCallback((id: string) => {
-    setHighlights((prev) => prev.filter((h) => h.id !== id));
+    updateHighlights((prev) => prev.filter((h) => h.id !== id));
     setPopover(null);
-  }, []);
+  }, [updateHighlights]);
 
   const saveNote = useCallback(() => {
     if (!popover) return;
@@ -472,6 +509,8 @@ export default function BlogHighlighter({ slug, containerRef }: Props) {
     },
     [containerRef],
   );
+
+  const noteCount = highlights.length + (articleNote.trim() ? 1 : 0);
 
   return (
     <>
@@ -684,8 +723,8 @@ export default function BlogHighlighter({ slug, containerRef }: Props) {
           <path d="M8 13h8M8 17h5" />
         </svg>
         <span>Notes</span>
-        {highlights.length > 0 && (
-          <span className="bh-fab-count">{highlights.length}</span>
+        {noteCount > 0 && (
+          <span className="bh-fab-count">{noteCount}</span>
         )}
       </button>
 
@@ -696,10 +735,11 @@ export default function BlogHighlighter({ slug, containerRef }: Props) {
       <aside
         className={`bh-panel${panelOpen ? " open" : ""}`}
         aria-hidden={!panelOpen}
+        inert={!panelOpen}
         aria-label="Saved notes"
       >
         <div className="bh-panel-head">
-          <span>Notes ({highlights.length})</span>
+          <span>Notes ({noteCount})</span>
           <button
             className="bh-iconbtn"
             aria-label="Close"
@@ -711,6 +751,11 @@ export default function BlogHighlighter({ slug, containerRef }: Props) {
           </button>
         </div>
         <div className="bh-panel-list">
+          <ArticleNote
+            value={articleNote}
+            onChange={changeArticleNote}
+            failed={noteFailed}
+          />
           {highlights.length === 0 && (
             <div className="bh-panel-empty">
               No highlights yet.

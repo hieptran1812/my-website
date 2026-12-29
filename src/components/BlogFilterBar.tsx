@@ -2,6 +2,8 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import BlogSearchBar from "@/components/BlogSearchBar";
+import ReadFilterChips from "@/components/read/ReadFilterChips";
+import { READ_FILTERS } from "@/lib/readStatus";
 import {
   LENGTH_BUCKETS,
   RECENT_WINDOWS,
@@ -334,6 +336,14 @@ export default function BlogFilterBar({
           },
         ]
       : []),
+    ...(filters.status !== "all"
+      ? [
+          {
+            label: READ_FILTERS.find((f) => f.key === filters.status)!.label,
+            onRemove: () => filters.setStatus("all"),
+          },
+        ]
+      : []),
     ...extraPills,
   ];
 
@@ -546,6 +556,11 @@ export default function BlogFilterBar({
             );
           })}
         </div>
+        <ReadFilterChips
+          value={filters.status}
+          onChange={filters.setStatus}
+          counts={filters.facets.statuses}
+        />
         {extra}
       </div>
 

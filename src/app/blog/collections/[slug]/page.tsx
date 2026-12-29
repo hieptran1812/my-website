@@ -4,6 +4,9 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import FadeInWrapper from "@/components/FadeInWrapper";
 import ArticleCard from "@/components/ArticleCard";
+import ReadFilterChips from "@/components/read/ReadFilterChips";
+import { useReadStatus } from "@/components/hooks/useReadStatus";
+import { matchesReadFilter, type ReadFilter } from "@/lib/readStatus";
 
 interface BlogPostMetadata {
   slug: string;
@@ -106,6 +109,14 @@ export default function CollectionPage({
   const [loading, setLoading] = useState(true);
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [collectionSlug, setCollectionSlug] = useState<string>("");
+  const [status, setStatus] = useState<ReadFilter>("all");
+  const readMap = useReadStatus();
+  const visibleArticles = articles.filter((a) =>
+    matchesReadFilter(readMap, a.slug, status),
+  );
+  const readCount = articles.filter((a) =>
+    matchesReadFilter(readMap, a.slug, "read"),
+  ).length;
 
   // Resolve params
   useEffect(() => {
@@ -365,10 +376,32 @@ export default function CollectionPage({
             </FadeInWrapper>
           )}
 
+          {articles.length > 0 && (
+            <div className="mb-8">
+              <ReadFilterChips
+                value={status}
+                onChange={setStatus}
+                counts={{
+                  all: articles.length,
+                  unread: articles.length - readCount,
+                  read: readCount,
+                }}
+              />
+              {visibleArticles.length === 0 && (
+                <p
+                  className="text-center py-8"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  No {status} articles in this collection.
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Articles Grid */}
           {articles.length > 0 ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {articles.map((article, index) => (
+              {visibleArticles.map((article, index) => (
                 <ArticleCard
                   key={article.id}
                   article={article}

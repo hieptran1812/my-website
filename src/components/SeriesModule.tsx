@@ -3,6 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import ReadBadge from "@/components/read/ReadBadge";
+import { useReadStatus } from "@/components/hooks/useReadStatus";
+import { isRead } from "@/lib/readStatus";
 import type { SeriesContext } from "@/lib/getRelatedPosts";
 
 function SiblingImage({
@@ -50,6 +53,7 @@ function SiblingCard({
     <Link href={`/blog/${sib.slug}`} className={`series-card series-card-${side}`}>
       <div className="series-card-image">
         <SiblingImage slug={sib.slug} image={sib.image} />
+        <ReadBadge slug={sib.slug} className="absolute top-2 left-2 z-10" />
       </div>
       <div className="series-card-body">
         <span className="series-card-direction">
@@ -66,7 +70,9 @@ function SiblingCard({
 }
 
 export default function SeriesModule({ ctx }: { ctx: SeriesContext | null }) {
+  const readMap = useReadStatus();
   if (!ctx || (!ctx.prev && !ctx.next)) return null;
+  const readCount = ctx.slugs.filter((s) => isRead(readMap, s)).length;
   return (
     <section className="series-module section-flat" aria-label="Series navigation">
       <header className="series-module-header">
@@ -79,6 +85,7 @@ export default function SeriesModule({ ctx }: { ctx: SeriesContext | null }) {
         </div>
         <span className="series-module-progress">
           You’re on part {ctx.current.position} of {ctx.current.total}
+          {readCount > 0 ? ` · ${readCount} read` : ""}
         </span>
       </header>
       <div className="series-module-grid">

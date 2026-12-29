@@ -51,6 +51,8 @@ export interface SeriesContext {
   prev?: SeriesSibling;
   next?: SeriesSibling;
   current: { position: number; total: number };
+  /** Every post of the series, for the read-progress count. */
+  slugs: string[];
 }
 
 // ─────────────── Tunables ───────────────
@@ -708,6 +710,7 @@ export async function getSeriesContext(
     prev: i > 0 ? make(sibs[i - 1], i) : undefined,
     next: i < sibs.length - 1 ? make(sibs[i + 1], i + 2) : undefined,
     current: { position: i + 1, total },
+    slugs: sibs.map((s) => s.slug),
   };
 }
 

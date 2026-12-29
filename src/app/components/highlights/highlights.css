@@ -422,3 +422,40 @@ body.graph-fullscreen-open .bh-backdrop { display: none !important; }
   outline: 2px solid var(--accent, #3b82f6);
   outline-offset: 2px;
 }
+
+/* Free-form note for the whole article, above the highlight cards. */
+.bh-article-note {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.bh-article-note label {
+  font-weight: 600;
+}
+.bh-article-note textarea {
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #e5e7eb);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+}
+.bh-article-note textarea:focus {
+  outline: 2px solid var(--accent, #3b82f6);
+  outline-offset: -1px;
+}
+.bh-article-note span {
+  min-height: 1em;
+  font-size: 12px;
+  opacity: 0.6;
+}
+.bh-article-note span.error {
+  color: #dc2626;
+  opacity: 1;
+}
