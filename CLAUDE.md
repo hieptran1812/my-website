@@ -83,9 +83,10 @@ Watch one number: **p50 context**. Baseline was 148k (p90 380k). Target for seri
 
 - **Images are not in git.** `public/imgs/` is gitignored; images live in Cloudflare R2 (bucket `halleywiki-media`) and are served from `https://img.halleywiki.com/imgs/…`. Posts keep referencing `/imgs/blogs/…`; `src/lib/mediaUrl.ts` maps those to the CDN.
 - **After adding images:** run `npm run optimize-blog-images`, then `npm run sync-media` (uploads only new/changed files). Commit the `.md` and `src/lib/generated/blogImageManifest.json`, not the `.webp`. An image that was never synced is a broken image in production.
-- **Markdown stays in git** (`content/blog`, source of truth). Serverless functions do not ship it (Vercel 250 MB limit): every push to `main` mirrors it to the private bucket `halleywiki-content` (`npm run sync-content`, in GitHub Actions) and functions read it via `src/lib/contentSource.ts`.
-- **The Vercel build computes nothing heavy.** `.github/workflows/related-graph.yml` builds the related graph, blog index and search index on each push to `main` and uploads them to R2; `vercel-build` downloads them (`scripts/generatedR2.ts fetch`), falling back to building locally if CI is late or fails.
-- Both syncs go through the gateway Worker in `infra/r2-worker` and need `R2_GATEWAY_URL` + `R2_GATEWAY_SECRET` (in `.env.local` and Vercel env).
+- **Markdown stays in git** (`content/blog`, source of truth). Every push to `main` also mirrors it to the private bucket `halleywiki-content` (`npm run sync-content`, in GitHub Actions); `src/lib/contentSource.ts` is the reader.
+- **Hosting is a self-hosted Oracle VPS, not Vercel** (`next start` behind Caddy, Cloudflare in front; see `deploy/vps/README.md`). `.github/workflows/related-graph.yml` builds the related graph, blog index and search index on each push to `main` and uploads them to R2; then `deploy-vps.yml` runs `deploy/vps/deploy.sh <sha>` over SSH, which downloads them, builds a release and restarts, rolling back if the health check fails.
+- `deploy/vps/run.sh` is copied to the server only by `setup.sh`. A change to it needs installing at `/srv/halleywiki/shared/run.sh` by hand, then a service restart.
+- Both syncs go through the gateway Worker in `infra/r2-worker` and need `R2_GATEWAY_URL` + `R2_GATEWAY_SECRET` (in `.env.local` and `/srv/halleywiki/shared/env` on the VPS).
 
 ## Series conventions
 
@@ -94,4 +95,4 @@ Watch one number: **p50 context**. Baseline was 148k (p90 380k). Target for seri
 - **Check the post doesn't already exist** before running the figure pipeline; a same-slug re-render clobbers committed WebPs. Restore with `git checkout` if it happens.
 - **Agents can go idle mid-pipeline** with no `.md` written. Verify on disk before committing; resume via `SendMessage` rather than re-dispatching.
 - Clear `.cache/<skill>/<slug>/` once each post passes its gates.
-- Production domain is **halleywiki.com**; ISR 3600 plus a 15–30 min build lag.
+- Production domain is **halleywiki.com**; a push goes live after CI and the VPS build finish (check `gh run list`).
