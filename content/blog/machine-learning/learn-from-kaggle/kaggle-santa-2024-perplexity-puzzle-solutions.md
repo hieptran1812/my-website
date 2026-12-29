@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 57
+readTime: 66
 ---
 
 > **TL;DR.** Santa 2024 (November 21, 2024 to January 31, 2025, 1,514 teams) handed out six bags of Christmas words and asked for the ordering of each bag that a frozen Gemma 2 9B found least surprising. The score was the mean perplexity of the six sequences. Nobody trained a model. Every team with a writeup treated the LLM as an expensive black-box cost function and the puzzle as an asymmetric travelling salesman problem over words, and won with classical search: iterated local search (1st, 2nd, 4th), simulated annealing (11 of 14 teams with a source), and at the top a cheap learned filter that kept nine in ten candidates away from Gemma. **13 teams finished at exactly 246.81784**, the optimum as far as anyone ever found. The public leaderboard ordered them by submission time. Hamiltonians did it by December 14, 48 days before the close. **The lesson:** when an LLM is the objective, the craft is optimisation, and the first thing to optimise is the cost of asking the LLM.
@@ -80,7 +80,7 @@ Kaggle staff revised the metric three times in the first week (batch-size depend
 
 **The landscape is full of deep traps.** id3 had a famous basin at 197.5; the optimum, 191.73, sat behind a different first word. id5 had basins at about 32, 30.x, 28.57 and 28.52, each a structurally different arrangement.
 
-**Scoring hardware drifts.** 2nd place saw near-ties flip between a T4 and an RTX 4090.
+**Scoring hardware drifts.** 2nd place saw near-ties flip between a T4 and an RTX 4090. The public code lets us put a size on it. The best id5 sentence, word for word the same, is 28.529695 on Kaggle; it is 28.58822 in a comment in [onodera's gist](https://gist.github.com/KazukiOnodera/ff74dd5d9171cddac773e03f7d3457f3) and works out to 28.515 from the per-token losses in [solverworld's log](https://github.com/dgrunberg/Santa-2024-public/blob/main/losses_best5.txt). The spread between those machines, about 0.07, is larger than the 0.0449 that separates the winning id5 basin from the one below it. Most of the drift is shared by similar sentences, which is why local search still works on a home GPU, but it explains why nobody trusted a near-tie until Kaggle had scored it.
 
 ## The top-20 scorecard
 
@@ -127,7 +127,7 @@ Filled means used, outlined means not used or rejected, "?" means the writeup is
 
 | Question | One side | Other side |
 |---|---|---|
-| Swap moves | Hurt, rarely accepted (6th Shun, 11th) | One of only two moves kept (10th) |
+| Swap moves | Hurt, rarely accepted (6th Shun, 11th) | One of only two moves kept (10th); [tested exactly below](#which-move-wins-an-exact-test-on-row-id0) |
 | Many operators or few | Diverse operators mattered (6th Yuki, 3rd) | Complex neighbourhoods burn compute (10th) |
 | Simulated annealing | "Not methodical enough" (2nd) | Main engine of most of the tie |
 | Genetic algorithms | Failed, no good crossover (2nd) | Worked with EAX (9th) and for 13th |
@@ -275,7 +275,7 @@ So the README's "fewer than one in ten" understates the filter: by construction 
 
 ### Ablations, timeline and budget
 
-The team published **no ablation table**, and nagiss says why: the network "sped up the convergence, but it was somewhat unstable and tended to get stuck in local optima", so they never measured time-to-optimum with and without it from a random start. Its Spearman correlation was printed during search but not reported, because it "varied significantly depending on whether it was right after a kick or not". What the repo does give is a dated history:
+The team published **no ablation table**. Asked whether the search finds the optimum without the network, nagiss explained: the network "sped up the convergence, but it was somewhat unstable and tended to get stuck in local optima", so he could not measure the time to a solution from a random start. Its Spearman correlation was printed during search but not reported, because it "varied significantly depending on whether it was right after a kick or not". What the repo does give is a dated history:
 
 ![Hamiltonians' timeline from the commit log and the discussion: id4 final November 29, network pruning added December 7, id5 final December 9, id3 final and last submission December 14](/imgs/blogs/kaggle-santa-2024-perplexity-puzzle-solutions-22.webp)
 
@@ -290,6 +290,50 @@ The team published **no ablation table**, and nagiss says why: the network "sped
 The budget was modest by the standards of the tie: "I used about one A100 on average while working on this competition. I believe my teammates were also using GPUs with similar computational capabilities." No GPU-hour total is reported. nagiss turned his GPU off once the top scores converged, after [an X post he cites](https://x.com/ethylene_66/status/1875892288607682603); c-number kept his running to the end.
 
 Reading the timeline as an ablation, with care: id4 fell without the network, and id5, the hardest row, fell two days after the network arrived. That is consistent with the network being the decisive speed-up on long rows and is not proof of it, because the sorted-run move landed in the same week.
+
+**The baseline before the redesign.** c-number's folder keeps the version that came first, which makes it the closest thing to a "before" row. [`exp005/main.py`](https://github.com/Lgeu/santa2024/blob/9cdebc2c360e1f977343f9e1deb16fc4d952bc9e/code_ethylene/exp005/main.py) is an ILS whose local search looks at 16 *random* neighbours per iteration for 100 iterations, takes the best, and kicks only after 10 rounds without progress. Its move mix is weighted 10 : 30 : 10 : 1 : 1 : 10 for single-word insert, segment insert, segment to either end, full rotation, adjacent swap and segment **reversal**, so about 16% of proposals (10 of 62) were reversals. On id5 the best saved sentence that kibuna's November 27 notebook loads from that run scores 42.44. The final code differs in every part of that list: it enumerates the neighbourhood instead of sampling it, comments the reversals out, walks through slightly worse sentences by a depth threshold, and filters with the network. id5 then went from 42.44 to 28.53 in 12 days. No one change can be credited with the drop, but sampling 16 random moves out of thousands was clearly the first thing to go.
+
+c-number also tried a [greedy builder](https://github.com/Lgeu/santa2024/blob/9cdebc2c360e1f977343f9e1deb16fc4d952bc9e/code_ethylene/exp005/test_greedy_ver2.py): start with every word as its own fragment and repeatedly insert one fragment into another wherever the length-weighted perplexity falls most. Nothing from it survives in the final search.
+
+**The GA trial, with its log.** kibuna's [notebook](https://github.com/Lgeu/santa2024/blob/9cdebc2c360e1f977343f9e1deb16fc4d952bc9e/code_kibuna/notebook/20241128_GA.ipynb) is a real Edge Assembly Crossover, with AB-cycles and sub-tours rejoined half of the time at random and half of the time by a pheromone matrix that adds 1/perplexity to every edge of every individual. It ran on id4 with 1,001 individuals, most of them drawn from the team's cache (682,080 scored sentences by then, 178,667 of them for id4), and up to 32 children per parent. The saved output stops at generation 15 of 10,000 after 1 hour 30 minutes, at 211 seconds a generation, with 585 hours to go. Its best score was 68.21, and the log line that reports it, "80.06 & 68.21 -> 68.21", shows that one of the parents already had that score. The optimum is 67.54. So this was a trial cut short by its cost, not a verdict on EAX, and 9th place shows what a population of 32 with a better repair step can do.
+
+**A measured ablation of the filter, from another team.** Under the winners' post, vialactea (35th) [asked nagiss for numbers](https://www.kaggle.com/competitions/santa-2024/discussion/560560) and gave their own, the only published measurement of how good such a filter is:
+
+| Question | vialactea's answer |
+| --- | --- |
+| Alternatives tried first | a smaller Gemma, and average word scores by position; "none was nearly as effective as a simple NN model" |
+| Network size | 21k-parameter ConvNet, trained on Kaggle's CPU |
+| Bigger networks, including attention | no better, though trained on a small sample for few epochs |
+| Mean ranking error | 70 to 90 places in batches of 1,024 |
+| Predicted top 10% that is truly top 10% | 60% to 85% |
+| Did the kept 10% hold the 10 best? | yes |
+| Test set | generated by different runs from the training set, to avoid leakage |
+
+This is the evidence the winners could not supply. A filter that keeps one candidate in ten loses 15% to 40% of the good ones and still keeps the very best ten, and a local search only needs one improving move. It also says that 1.3M parameters may be far more than the job needs: 21k already ranks well enough. nagiss never tuned his size. The counterweight is the leaderboard: vialactea had a good filter and finished 35th, at 248.05. A filter multiplies the search behind it and cannot replace a move set that reaches the right basin.
+
+### Which move wins? An exact test on row id0
+
+The repo also contains a dataset that no writeup we found makes use of. kibuna scored **all 3,628,800 orderings of id0** with Gemma in 7 hours 30 minutes, about 134 sentences a second, and committed the [full table](https://github.com/Lgeu/santa2024/blob/9cdebc2c360e1f977343f9e1deb16fc4d952bc9e/code_kibuna/notebook/0000_perplexity.csv.gz). The best ordering scores 467.99, the second best 484.73, the median 3,378 and the worst 37,762. (467.99 is their float16 score; 469.77 is the figure other teams report for this row.) Because every neighbour's score is known, questions the teams argued about can be answered exactly instead of by anecdote.
+
+We took each ordering as a starting point, moved to the best neighbour until no neighbour was better, and recorded where the walk ended. This analysis is ours, on the team's data:
+
+![Share of all 3,628,800 id0 starting orders from which steepest descent reaches the optimum, for five move sets](/imgs/blogs/kaggle-santa-2024-perplexity-puzzle-solutions-28.webp)
+
+| Move set | Neighbours | Local minima | Starts that reach the optimum | Mean change in log perplexity per move |
+| --- | --- | --- | --- | --- |
+| Reverse a segment | 45 | 916 | 2.7% | 0.317 |
+| Swap two words | 45 | 261 | 6.7% | 0.299 |
+| Move one word | 81 | 47 | 35.0% | 0.289 |
+| Move a block, no reversal | 165 | 16 | 42.8% | 0.352 |
+| Move one word, or swap | 117 | 17 | 57.2% | 0.301 |
+
+Three things follow.
+
+- **Insertion beats swap, by a lot.** 35.0% against 6.7%, with a fifth of the local minima. That is what Shun, Ryota and danielphalen each said from experience.
+- **The usual explanation is only half right.** The story is that a swap disturbs the sentence more. Over the whole table the average change in log perplexity is almost the same, 0.299 for a swap and 0.289 for an insertion. On ten words the advantage comes from which orderings a move connects, and from having 81 neighbours instead of 45, more than from gentler steps.
+- **Swap is still worth keeping.** Adding the 45 swaps to the 81 insertions (117 distinct moves in all) lifts the success rate to 57.2%, better than the 165 block moves. A trap for one move is often not a trap for the other. This settles the disagreement in the table above: swap is a poor engine and a good second gear, which is how 10th place used it.
+
+**Assessment.** The limits matter. This is one 10-word row, searched by steepest descent with no kicks, and a 100-word sentence with long sorted runs may reward block moves more. But it is a measurement on the real Gemma landscape, and the ordering of the move types agrees with what the finishers ended up using.
 
 ### A toy: the same budget, four ways to spend it
 
@@ -387,7 +431,7 @@ Random sampling is hopeless, as 2nd place found with 14 million random id5 order
 ### What they tried and dropped
 
 - **Breadth-first search** instead of depth-first (reverted November 29): a breadth-first frontier spends its budget on many shallow nodes, while the threshold makes depth cheap and focused.
-- **A genetic algorithm with EAX** (kibuna's notebook): not in the final pipeline. 9th place made EAX work, so this is a choice of where to spend effort, not proof that it cannot.
+- **A genetic algorithm with EAX** (kibuna's notebook): stopped after 15 generations, at a cost of 211 seconds each (log above). 9th place made EAX work, so this shows the price of a population of 1,001, not that the idea fails.
 - **Reversed-block moves**: commented out, consistent with every team's finding that a causal model punishes reversals.
 - **Offline pretraining**: kept in the repo, unnecessary in the end.
 
@@ -479,7 +523,25 @@ every round (e.g. 15 minutes):
 
 "This program running for 24 hours on id2 will find the 298.9 solution several times" on a 4090; on id3 it "sadly does not find the solution" ([id3 run plot](https://github.com/dgrunberg/Santa-2024-public/blob/main/kjc-350-hil-3_graph.png): 201.543 after about 2 hours, then drift). The docstring says the queue replaced an earlier depth-first version and that "large parts" came from zaburo.
 
-**id3 and hardware.** The id3 escape was zaburo's idea: pin the *last* word, try every word in that slot, and run local search on each; that moved the team from the 197.5 basin to the 191.5 one. Scores on their 4090s and A6000 differed from Kaggle's T4, so they re-scored the best sentences *and all their neighbours* in a Kaggle notebook. They found "a few word sequences that had inverted polarity on T4 vs 4090, but they were not close to the best ones"; no drift magnitude is given.
+**What the optimum costs, word by word.** solverworld also published a [per-token loss log](https://github.com/dgrunberg/Santa-2024-public/blob/main/losses_best5.txt) of the best known id5 sentence, "for amusement's sake". It is the best look anyone gives at why that sentence wins:
+
+![Per-word loss of the best id5 sentence: bake costs 16.4 nats, kaggle 12.7, and most words inside the two sorted runs cost far less](/imgs/blogs/kaggle-santa-2024-perplexity-puzzle-solutions-27.webp)
+
+| Segment | Words | Tokens | Total loss (nats) | Loss per token |
+| --- | --- | --- | --- | --- |
+| Function words, "from" to "have" | 17 | 17 | 51.18 | 3.01 |
+| First sorted run, "bake" to "wreath" | 27 | 38 | 124.77 | 3.28 |
+| "and and and" | 3 | 3 | 9.32 | 3.11 |
+| Second sorted run, "advent" to "workshop" | 52 | 55 | 201.14 | 3.66 |
+| "yuletide" | 1 | 3 | 3.91 | 1.30 |
+| End of sequence | | 1 | 1.68 | 1.68 |
+| **Total** | **100** | **117** | **392.00** | **3.35** |
+
+The segment sums are ours, from the log's own column. Gemma pays 38 nats for the first four content words (bake 16.38, candy 9.08, card 7.81, game 4.83), then "cookie" costs 2.32 and "gingerbread" 1.06. A natural reading is that the model needs a few words to notice that the list is alphabetical, and then the alphabet helps predict what comes next. The second run opens far more cheaply: "advent" costs 7.87 and "angel" 2.09. Some words are expensive wherever they sit, such as "kaggle" at 12.65.
+
+The log also shows how fine the last step was. With 117 scored tokens, going from 28.574555 to 28.529695 is a change of ${117 \times \ln(28.574555/28.529695) \approx 0.18}$ nats in a total of 392. No reader could see a difference that small, and this is why the final basin fell to structured moves and exact scoring. solverworld adds a warning about using such a printout as a guide: it marked "magi" as an expensive word, so he locked "gifts of the magi" in place, and it "never worked".
+
+**id3 and hardware.** The id3 escape was zaburo's idea: pin the *last* word, try every word in that slot, and run local search on each; that moved the team from the 197.5 basin to the 191.5 one. Scores on their 4090s and A6000 differed from Kaggle's T4, so they re-scored the best sentences *and all their neighbours* in a Kaggle notebook. They found "a few word sequences that had inverted polarity on T4 vs 4090, but they were not close to the best ones". They give no size for the drift; the figures from public code are [above](#what-made-it-hard).
 
 **Assessment.** Word Salad is the clearest case of classical TSP engineering applied straight: exhaustive restricted neighbourhoods, ILS, first improvement, a tabu set of local minima. That alone took every row except id5, and their honest list of what failed (below) is the most useful negative evidence in the competition. What carried the last step was not the engine but two hand-written kicks that encode the two-block alphabetical shape of id5, the same structure every other finisher had to discover. Compared with 1st place, the missing piece is a filter: a full sweep costs 18 minutes because every move goes to Gemma, while Hamiltonians sent 1 in 16 or fewer. The neighbourhood code is reusable as is for any sequence-ordering problem scored by a left-to-right model.
 
@@ -487,7 +549,7 @@ every round (e.g. 15 minutes):
 
 ![Three sorted blocks as the seed, and operator weights that grow for whichever move is working](/imgs/blogs/kaggle-santa-2024-perplexity-puzzle-solutions-10.webp)
 
-**What.** siavrez, yuanzhezhou, asalhi and yyyu54 titled their [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/560620) "Sorted stopwords, Sorted verbs, and Sorted Other words are all you need!" and published both engines as notebooks: [engine one](https://www.kaggle.com/code/asalhi/3rd-place-sa-weighted-candidate-generator-sol1) by asalhi and [engine two](https://www.kaggle.com/code/siavrez/3rd-place-sa-weighted-candidate-generator-sol2) by siavrez. By January 15 their public "looking for teammates" card already listed 424.38, 298.93, 191.73, 67.54 and 28.52 on a T4, so they held the optimum two weeks before the end and lost places only to the calendar.
+**What.** siavrez, yuanzhezhou, asalhi and yyyu54 titled their [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/560620) "Sorted stopwords, Sorted verbs, and Sorted Other words are all you need!" and published both engines as notebooks: [engine one](https://www.kaggle.com/code/asalhi/3rd-place-sa-weighted-candidate-generator-sol1) by asalhi and [engine two](https://www.kaggle.com/code/siavrez/3rd-place-sa-weighted-candidate-generator-sol2) by siavrez. By January 15 their public "looking for teammates" card already listed 424.38, 298.93, 191.73, 67.54 and 28.52 on a T4, and their last submission was on January 7, so they held the optimum more than three weeks before the end.
 
 **Engine one.** Each step samples 5,000 candidate moves from a weighted set of operators, scores them in batches of 80, takes the best of the batch, and accepts it by the Metropolis rule against the current sentence, also recording ties with the best when the text differs ("This happens with A100 GPUs at least"). The writeup lists 12 operators; the released notebook has 9 active, with `removeinsertn`, `reverse_all` and `scramble_except_first` commented out. Words with a low single-word perplexity are preferred as the moved word. The weight update, verbatim from engine one (public Kaggle notebook, Apache 2.0 by Kaggle default; docstring removed):
 
@@ -577,6 +639,19 @@ Line by line: the beam starts as the sentence with the removed words missing. Ea
 ![Santa Master's own ablation: plain ILS stalls at 198.93, 74.33 and 36.58 on ids 3 to 5; changing the search space reaches 191.73, 67.54 and 28.53](/imgs/blogs/kaggle-santa-2024-perplexity-puzzle-solutions-24.webp)
 
 **Why it fit.** The structure came from reading the oracle. Finding 1: a few words lengthen the run of well-predicted tokens when placed first (reindeer, jingle, sleigh, gingerbread, magi and others); "if you start with 'magi', the optimal solution can be discovered in about 3 hours". Function words (and, as, from, have, in, is, it, not, of, that, the, to, we, with, you) grouped at the start lower the loss, and "Optimal answer of id4 is Function words + Content(other) words". The writeup writes "50! → 14! + 36!", meaning the two blocks are searched separately; as a count of orderings that is ${14! \times 36!}$, smaller than ${50!}$ by a factor of ${\binom{50}{14} \approx 9.4 \times 10^{11}}$. The released code makes this literal with a "fixed head": the function-word prefix is prepended to every candidate and only the rest is searched. Finding 2, for id5: content words in alphabetical order lower the loss, and splitting them into two sorted runs lowers it more, 32.41 to 28.574555 (leaderboard 246.82532, which is exactly 14th place's final score). The last step to 28.529695 (246.81784) is more than "removing and": the image in the writeup shows the three "and" moved from the function block to sit between the two sorted runs, and "yuletide" moved from the end of the first run to the very end of the sentence.
+
+The gist also shows how such a sentence can be seeded. A helper called `shuffle_and_chunk_sort` keeps the function-word prefix, shuffles the content words, cuts them into N equal chunks and sorts each chunk:
+
+```python
+# Paraphrase of shuffle_and_chunk_sort in onodera's gist (lines 365-384).
+# No licence: pseudocode, not the author's code.
+def seed(prefix, content, n_chunks):
+    shuffle(content)
+    chunks = split_evenly(content, n_chunks)     # leftovers go one per chunk
+    return prefix + concat(sorted(c) for c in chunks)
+```
+
+With `n_chunks = 2` every call gives a different two-block sentence: the shape is fixed and the split between the blocks is random, which is the part the search must still find. The helper is defined but not called in the published file, so it is evidence of a tool the team had, not of the final run. The published id5 settings also search 83 words behind a fixed prefix of 17, with batch 96 on an A100 and 48 on other cards.
 
 ![The optimal id5 sentence as five segments: 17 function words, a sorted run of 27, "and and and", a sorted run of 52, and "yuletide" last](/imgs/blogs/kaggle-santa-2024-perplexity-puzzle-solutions-25.webp)
 
@@ -710,7 +785,7 @@ repeatedly apply the cheapest 2-exchange that joins a sub-tour to the main tour
 
 **Why it fit, and what it bought.** EAX passes on *edges*, which is what perplexity mostly prices, not positions, so a child inherits the good word pairs of both parents. "I tried other crossovers, but almost only EAX worked effectively." In the comments max2020 (7th) said he had considered a GA but feared the TSP version of EAX would introduce reversals; the ATSP variant is exactly what avoids them.
 
-**Assessment.** Two teams said a GA cannot work here: 2nd place's zaburo skipped it for want of "an efficient crossover like EAX", and Hamiltonians tried an EAX notebook and dropped it. fujiwararyo shows the missing piece was the right crossover plus a repair step that uses the oracle's own logits as a cost model. It is the most technically sophisticated method in the top 10 and the one most likely to scale to bigger bags, but it is heavy to implement, and the gist's 48-hour cap per run says it is not cheap to run either.
+**Assessment.** Two teams said a GA cannot work here: 2nd place's zaburo skipped it for want of "an efficient crossover like EAX", and Hamiltonians stopped an EAX trial after 15 slow generations. fujiwararyo shows the missing piece was the right crossover plus a repair step that uses the oracle's own logits as a cost model. It is the most technically sophisticated method in the top 10 and the one most likely to scale to bigger bags, but it is heavy to implement, and the gist's 48-hour cap per run says it is not cheap to run either. The result has a precedent. In a [2023 talk on Santa and genetic algorithms](https://speakerdeck.com/nagiss/santatoahctoyi-chuan-de-arugorizumu), nagiss, later of the winning team, noted that all four teams that reached the best known score in Santa 2022 had used a GA, and argued that GAs suit Santa because the search can run for months, while designing a crossover and keeping diversity are the hard parts. In 2024 he won with ILS, an option that talk also calls viable because it needs no temperature tuning.
 
 ### 10th: B.A.G.E.L., plain annealing and the right seed
 
@@ -761,7 +836,7 @@ On id3, several SA runs (100,000 iterations, linear cooling from 10 to 0.1) all 
 | 3 | Saw three alphabetical blocks; re-seeded with 1, 2, 3 and 4 blocks; 2 blocks best | 28.57 |
 | 4 | Random insert replaced by variable-length insert | 28.52 |
 
-Only the winning 2-block score is reported, not the others. Step 4 is the instructive one: in the 28.57 sentence "card game" and "wrapping paper" broke the alphabetical order, which suggested multi-word units that a one-word move cannot carry, so he let moves carry runs of up to 4 words. In hindsight he notes the "and and and" belonged between the blocks. **Assessment:** a model of disciplined single-variable experimentation on a modest budget; the variable-length insert is the general lesson, since 1st, 2nd and 6th all moved short blocks for the same reason.
+Only the winning 2-block score is reported, not the others. Step 4 is the instructive one: in the 28.57 sentence "card game" and "wrapping paper" broke the alphabetical order, which suggested multi-word units that a one-word move cannot carry, so he let moves carry runs of up to 4 words. In hindsight he notes the "and and and" belonged between the blocks. In December 2025 he turned the solution into a [slide deck](https://speakerdeck.com/nocchi1/santakonpe-plus-shao-kinamasifa-ru-men-975c112e-10de-4043-a38f-c40268674899) (in Japanese), which ranks the ingredients: changing swap to insert "was important", good neighbour moves alone were worth "roughly 30th place", the linear cooling came unchanged from a public notebook, and the final push to gold came from problem-specific tricks for leaving local optima. It also gives the reference points: about 280 for sorting every row alphabetically, about 250 for the best public notebook, 246.81784 for the optimum. He had no background in heuristic search and spent two to three weeks. **Assessment:** a model of disciplined single-variable experimentation on a modest budget; the variable-length insert is the general lesson, since 1st, 2nd and 6th all moved short blocks for the same reason.
 
 ![The id5 descent of five teams, step by step from their writeups: no path reaches 28.5 before the step that brings in two sorted blocks](/imgs/blogs/kaggle-santa-2024-perplexity-puzzle-solutions-26.webp)
 
@@ -796,7 +871,7 @@ Pooling what each team reported about id5's structure gives the closest thing to
 
 ## Below the top 20
 
-Five more teams published, so **19 teams' writeups were found (14 in the top 20, 5 below), all covered here.** **Irene (22nd)** ran batched SA with a top-N candidate pool and a SqliteDict cache, built id4's seed by beam search from every two-word start, and merged two different 31.x id5 solutions by splicing fragments, reaching about 30.0. **to the the the (23rd)**, in TanakaAI's part, ran long SA with fixed positions (the first 10 and last 4 words of id4 once it dropped below 70), then small window and n-gram searches. **bsmelbs (36th)** used parallel tempering across SA instances. Further down, **Santa is Here (140th)** took bronze by sorting id5 alphabetically and re-running a public notebook 10 to 20 times on Colab and Kaggle GPUs (only id5 improved, to 30.988), and **Lyubomir Klyambarski (783rd)** shared an evolutionary-algorithm notebook.
+Five more teams published, so **19 teams' writeups were found (14 in the top 20, 5 below), all covered here.** **Irene (22nd)** ran batched SA with a top-N candidate pool and a SqliteDict cache, built id4's seed by beam search from every two-word start, and merged two different 31.x id5 solutions by splicing fragments, reaching about 30.0. **to the the the (23rd)**, in TanakaAI's part, ran long SA with fixed positions (the first 10 and last 4 words of id4 once it dropped below 70), then small window and n-gram searches. **bsmelbs (36th)** used parallel tempering across SA instances. Further down, **Santa is Here (140th)** took bronze by sorting id5 alphabetically and re-running a public notebook 10 to 20 times on Colab and Kaggle GPUs (only id5 improved, to 30.988), and **Lyubomir Klyambarski (783rd)** shared an evolutionary-algorithm notebook. Two more left material without a writeup: **vialactea qsj (35th)** measured a surrogate filter, covered in the winner's section, and **aruaru0 (54th)** published a [repo](https://github.com/aruaru0/Santa2024) of annealing, beam and exhaustive-window scripts. Its README lists a score of 248.08, with id5 still at 32.64 and id3 at 197.26, the two basins this whole post is about.
 
 ## What the forum taught everyone
 
@@ -812,7 +887,7 @@ Beyond the dead ends already named above (swaps, three id5 blocks, generic cross
 - **Multi-armed bandits over random permutations (2nd)** and **14 million random id5 orderings (2nd)**, best "500" against the optimum's 28.5. *Assessment:* the random baseline is worth knowing: the search space is so large that sampling finds nothing.
 - **Logit-based move heuristics (2nd).** Using per-position losses to predict a move's gain fails because the loss changes at many positions after a move, not one. *Assessment:* 9th place's EAX repair used the same logits successfully, but only to compare a few candidate joins, not to predict a score.
 - **Freezing phrases (2nd, 18th).** Locking "gifts of the magi" or merging phrases risks excluding the optimum: the best id3 starts "magi is of the grinch". *Assessment:* constraints should come from measured structure, not from how English reads.
-- **A genetic algorithm.** Not attempted by 2nd for want of an EAX-quality crossover; tried and dropped by 1st. *Assessment:* 9th shows it works with EAX and an oracle-guided repair, so the lesson is "the crossover is the whole GA".
+- **A genetic algorithm.** Not attempted by 2nd for want of an EAX-quality crossover; stopped early by 1st. *Assessment:* 9th shows it works with EAX and an oracle-guided repair, so the lesson is "the crossover is the whole GA".
 - **Gradient relaxations and MCTS (5th).** Sinkhorn permutation matrices trained by KL "worked somehow, but nowhere near the local search results"; iterated ATSP on a logit cost matrix "didn't work at all"; MCTS with RL "did not work either". *Assessment:* relaxations optimise a smoothed surrogate of a highly non-convex discrete objective; local search on the true objective won everywhere.
 - **Optuna over per-word priorities (18th)**, which found id0's optimum in a few hours but does not scale past 10 words.
 - **Free SA on id5 from scratch (16th)**, about 50, and **logistic-only or linear-only temperature schedules (16th)**; the maximum of the two worked.
@@ -821,8 +896,8 @@ Beyond the dead ends already named above (swaps, three id5 blocks, generic cross
 ## Lessons that transfer
 
 1. **An LLM can be a frozen objective, and then optimisation craft beats ML craft.** The same toolkit applies whenever a model scores your outputs; see [You Can't Please Them All](/blog/machine-learning/learn-from-kaggle/kaggle-llms-you-cant-please-them-all-solutions) for what happens when that judge is exploitable.
-2. **Make the oracle cheap before making the search smart.** Batching, SDPA, a cache, then a learned filter. All four surrogate teams (1st, 6th, 7th, 9th) finished in the top 9.
-3. **Design moves around the model's inductive bias.** A causal LM punishes reversals, so insertion and short block moves win.
+2. **Make the oracle cheap before making the search smart.** Batching, SDPA, a cache, then a learned filter. The four surrogate teams in the top 20 (1st, 6th, 7th, 9th) all finished in the top 9, though vialactea's filter at 35th shows it is not enough alone.
+3. **Design moves around the model's inductive bias.** A causal LM punishes reversals, so insertion and short block moves win. On the enumerated id0 landscape, insertion reaches the optimum from 35.0% of starts and swap from 6.7%, and using both reaches it from 57.2%.
 4. **Read structure off the oracle and turn it into a search space**, as 4th did with function words and sorted runs.
 5. **Pin a variable to escape a basin**, and **verify on the scoring hardware**: at five decimals, T4 and 4090 numerics can flip a near-tie.
 
@@ -830,7 +905,7 @@ If you enter a competition like this: get the metric bit-exact first (batch size
 
 ## References
 
-Ranks, team names and scores come from the Kaggle leaderboard; methods come from the writeups and code below.
+Ranks, team names and scores come from the Kaggle leaderboard; methods come from the writeups and code below. "None found" means our search turned up nothing public.
 
 **Competition**
 
@@ -848,27 +923,28 @@ Ranks, team names and scores come from the Kaggle leaderboard; methods come from
 
 **Top-team writeups**
 
-| Rank | Team | Writeup |
-| --- | --- | --- |
-| 1st | Hamiltonians | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/hamiltonians-1st-place-solution) · [discussion with comments](https://www.kaggle.com/competitions/santa-2024/discussion/560560) · [GitHub repo](https://github.com/Lgeu/santa2024) |
-| 2nd | Word Salad | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/word-salad-2nd-place-solution) · [overview](https://www.kaggle.com/competitions/santa-2024/discussion/560540) · [zaburo](https://www.kaggle.com/competitions/santa-2024/discussion/560533) · [solverworld](https://www.kaggle.com/competitions/santa-2024/discussion/560565) · [basin climber notebook](https://www.kaggle.com/code/danielphalen/santabasinclimberv7-final) · [priority-queue code](https://github.com/dgrunberg/Santa-2024-public) · [One Last Progress Plot](https://www.kaggle.com/competitions/santa-2024/discussion/560573) · [zaburo code](https://www.kaggle.com/code/zaburo/2nd-place-solution-zaburo-s-part) · [move-type plot](https://github.com/dgrunberg/Santa-2024-public/blob/main/deltacompare.png) · [id3 run plot](https://github.com/dgrunberg/Santa-2024-public/blob/main/kjc-350-hil-3_graph.png) |
-| 3rd | SantaMizers | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/santamizers-3rd-place-solution) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560620) · [solution 1](https://www.kaggle.com/code/asalhi/3rd-place-sa-weighted-candidate-generator-sol1) · [solution 2](https://www.kaggle.com/code/siavrez/3rd-place-sa-weighted-candidate-generator-sol2) |
-| 4th | Santa Master | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/santa-master-4th-place-solution) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560536) · [gist](https://gist.github.com/KazukiOnodera/ff74dd5d9171cddac773e03f7d3457f3) |
-| 5th | Moș Noël | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/mo-no-l-5th-solution-cpmp-part) · [CPMP part](https://www.kaggle.com/competitions/santa-2024/discussion/560597) |
-| 6th | Santa Seekers | [Shun Fukuda](https://www.kaggle.com/competitions/santa-2024/discussion/560625) · [Yuki Ohkawa](https://www.kaggle.com/competitions/santa-2024/discussion/560796) · [chris62 surrogate](https://www.kaggle.com/competitions/santa-2024/discussion/560553) |
-| 7th | Miner2024 | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/miner2024-7th-place-solution-sa-sa-sa) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/561091) · [notebook](https://www.kaggle.com/code/max2020/santa24-7th-place-solution) |
-| 9th | Fu Ryo | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/fu-ryo-9th-place-solution) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560601) · [gist](https://gist.github.com/FujiwaraRyo/9a30b1cc7b615789de0aa264d2e63faa) |
-| 10th | B.A.G.E.L. | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/b-a-g-e-l-santa24-10th-place-my-takeaways) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560531) · [notebook](https://www.kaggle.com/code/egortrushin/santa24-improving-sample-2) |
-| 11th | Ryota | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/ryota-11th-place-solution) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560542) |
-| 13th | Honke Santa Master | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/santa-master-13th-place-writeup) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560683) |
-| 16th | Santa Magister | [woosungyoon](https://www.kaggle.com/competitions/santa-2024/discussion/560541) · [hikari30](https://www.kaggle.com/competitions/santa-2024/discussion/560674) · [johnmichaelwu](https://www.kaggle.com/competitions/santa-2024/discussion/560713) · [alphabetical-block explanation](https://www.kaggle.com/competitions/santa-2024/discussion/559339) · [two-block notebook](https://www.kaggle.com/code/woosungyoon/alphabetical-sample-5) |
-| 17th | just team | [atamazian](https://www.kaggle.com/competitions/santa-2024/discussion/560770) |
-| 18th | BeerMind + Denden + Gilles | [denden](https://www.kaggle.com/competitions/santa-2024/discussion/560550) · [isakatsuyoshi](https://www.kaggle.com/competitions/santa-2024/discussion/560557) · [litlit](https://www.kaggle.com/competitions/santa-2024/discussion/560564) · [Gassano](https://www.kaggle.com/competitions/santa-2024/discussion/560567) |
-| 22nd | Irene | [neibyr part](https://www.kaggle.com/competitions/santa-2024/discussion/560672) |
-| 23rd | to the the the | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/to-the-the-the-23rd-solution-tanakaai-s-part) · [TanakaAI part](https://www.kaggle.com/competitions/santa-2024/discussion/560616) |
-| 36th | bsmelbs | [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/560640) · [multiple SA notebook](https://www.kaggle.com/code/bsmelbs/multiple-sa) |
-| 140th | Santa is Here | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/santa-is-here-how-we-barely-secured-a-bronze-medal) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/561747) |
-| 783rd | Lyubomir Klyambarski | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/lyubomir-klyambarski-midboard-solution) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560623) · [evolutionary algorithm notebook](https://www.kaggle.com/code/lyubomirklyambarski/evolutionary-algorithm) |
+| Rank | Team | Writeup | Code | Paper / site |
+| --- | --- | --- | --- | --- |
+| 1st | Hamiltonians | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/hamiltonians-1st-place-solution) · [discussion with comments](https://www.kaggle.com/competitions/santa-2024/discussion/560560) | [GitHub repo](https://github.com/Lgeu/santa2024) | [nagiss, Santa and GAs (2023, slides)](https://speakerdeck.com/nagiss/santatoahctoyi-chuan-de-arugorizumu) |
+| 2nd | Word Salad | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/word-salad-2nd-place-solution) · [overview](https://www.kaggle.com/competitions/santa-2024/discussion/560540) · [zaburo](https://www.kaggle.com/competitions/santa-2024/discussion/560533) · [solverworld](https://www.kaggle.com/competitions/santa-2024/discussion/560565) · [One Last Progress Plot](https://www.kaggle.com/competitions/santa-2024/discussion/560573) | [basin climber notebook](https://www.kaggle.com/code/danielphalen/santabasinclimberv7-final) · [priority-queue code](https://github.com/dgrunberg/Santa-2024-public) · [zaburo code](https://www.kaggle.com/code/zaburo/2nd-place-solution-zaburo-s-part) · [move-type plot](https://github.com/dgrunberg/Santa-2024-public/blob/main/deltacompare.png) · [id3 run plot](https://github.com/dgrunberg/Santa-2024-public/blob/main/kjc-350-hil-3_graph.png) · [per-token loss log](https://github.com/dgrunberg/Santa-2024-public/blob/main/losses_best5.txt) | none found |
+| 3rd | SantaMizers | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/santamizers-3rd-place-solution) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560620) | [solution 1](https://www.kaggle.com/code/asalhi/3rd-place-sa-weighted-candidate-generator-sol1) · [solution 2](https://www.kaggle.com/code/siavrez/3rd-place-sa-weighted-candidate-generator-sol2) | none found |
+| 4th | Santa Master | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/santa-master-4th-place-solution) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560536) | [gist](https://gist.github.com/KazukiOnodera/ff74dd5d9171cddac773e03f7d3457f3) | none found |
+| 5th | Moș Noël | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/mo-no-l-5th-solution-cpmp-part) · [CPMP part](https://www.kaggle.com/competitions/santa-2024/discussion/560597) | none found | [doubly rooted ejection chains](https://leeds-faculty.colorado.edu/glover/469%20-Traveling%20Salesman%20-%20Doubly%20Rooted%20Ejection%20Chain%20ATSP_Final.pdf) |
+| 6th | Santa Seekers | [Shun Fukuda](https://www.kaggle.com/competitions/santa-2024/discussion/560625) · [Yuki Ohkawa](https://www.kaggle.com/competitions/santa-2024/discussion/560796) · [chris62 surrogate](https://www.kaggle.com/competitions/santa-2024/discussion/560553) | none found | none found |
+| 7th | Miner2024 | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/miner2024-7th-place-solution-sa-sa-sa) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/561091) | [notebook](https://www.kaggle.com/code/max2020/santa24-7th-place-solution) | none found |
+| 9th | Fu Ryo | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/fu-ryo-9th-place-solution) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560601) | [gist](https://gist.github.com/FujiwaraRyo/9a30b1cc7b615789de0aa264d2e63faa) | [GA-EAX for the ATSP](https://riunet.upv.es/handle/10251/36442) |
+| 10th | B.A.G.E.L. | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/b-a-g-e-l-santa24-10th-place-my-takeaways) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560531) | [notebook](https://www.kaggle.com/code/egortrushin/santa24-improving-sample-2) | none found |
+| 11th | Ryota | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/ryota-11th-place-solution) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560542) | none found | [slides (2025, Japanese)](https://speakerdeck.com/nocchi1/santakonpe-plus-shao-kinamasifa-ru-men-975c112e-10de-4043-a38f-c40268674899) |
+| 13th | Honke Santa Master | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/santa-master-13th-place-writeup) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560683) | none found | none found |
+| 16th | Santa Magister | [woosungyoon](https://www.kaggle.com/competitions/santa-2024/discussion/560541) · [hikari30](https://www.kaggle.com/competitions/santa-2024/discussion/560674) · [johnmichaelwu](https://www.kaggle.com/competitions/santa-2024/discussion/560713) · [alphabetical-block explanation](https://www.kaggle.com/competitions/santa-2024/discussion/559339) | [two-block notebook](https://www.kaggle.com/code/woosungyoon/alphabetical-sample-5) | none found |
+| 17th | just team | [atamazian](https://www.kaggle.com/competitions/santa-2024/discussion/560770) | none found | none found |
+| 18th | BeerMind + Denden + Gilles | [denden](https://www.kaggle.com/competitions/santa-2024/discussion/560550) · [isakatsuyoshi](https://www.kaggle.com/competitions/santa-2024/discussion/560557) · [litlit](https://www.kaggle.com/competitions/santa-2024/discussion/560564) · [Gassano](https://www.kaggle.com/competitions/santa-2024/discussion/560567) | none found | none found |
+| 22nd | Irene | [neibyr part](https://www.kaggle.com/competitions/santa-2024/discussion/560672) | none found | none found |
+| 23rd | to the the the | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/to-the-the-the-23rd-solution-tanakaai-s-part) · [TanakaAI part](https://www.kaggle.com/competitions/santa-2024/discussion/560616) | none found | none found |
+| 36th | bsmelbs | [writeup](https://www.kaggle.com/competitions/santa-2024/discussion/560640) | [multiple SA notebook](https://www.kaggle.com/code/bsmelbs/multiple-sa) | none found |
+| 54th | aruaru0 | none found | [GitHub repo](https://github.com/aruaru0/Santa2024) | none found |
+| 140th | Santa is Here | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/santa-is-here-how-we-barely-secured-a-bronze-medal) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/561747) | none found | none found |
+| 783rd | Lyubomir Klyambarski | [writeup](https://www.kaggle.com/competitions/santa-2024/writeups/lyubomir-klyambarski-midboard-solution) · [discussion](https://www.kaggle.com/competitions/santa-2024/discussion/560623) | [evolutionary algorithm notebook](https://www.kaggle.com/code/lyubomirklyambarski/evolutionary-algorithm) | none found |
 
 **Code and earlier work**
 
@@ -882,11 +958,9 @@ Ranks, team names and scores come from the Kaggle leaderboard; methods come from
 - [Hamiltonians: score caches](https://github.com/Lgeu/santa2024/blob/9cdebc2c360e1f977343f9e1deb16fc4d952bc9e/code_nagiss/util.py#L149-L204)
 - [Hamiltonians: id0 brute force](https://github.com/Lgeu/santa2024/blob/9cdebc2c360e1f977343f9e1deb16fc4d952bc9e/code_kibuna/notebook/20241127_text0000_bruteforce.ipynb)
 - [Hamiltonians: genetic algorithm trial](https://github.com/Lgeu/santa2024/blob/9cdebc2c360e1f977343f9e1deb16fc4d952bc9e/code_kibuna/notebook/20241128_GA.ipynb)
-
-**Papers**
-
-- [A new genetic algorithm for the asymmetric TSP (Nagata and Soler, 2012)](https://riunet.upv.es/handle/10251/36442)
-- [Doubly rooted ejection chains for the ATSP (Glover)](https://leeds-faculty.colorado.edu/glover/469%20-Traveling%20Salesman%20-%20Doubly%20Rooted%20Ejection%20Chain%20ATSP_Final.pdf)
+- [Hamiltonians: all id0 scores](https://github.com/Lgeu/santa2024/blob/9cdebc2c360e1f977343f9e1deb16fc4d952bc9e/code_kibuna/notebook/0000_perplexity.csv.gz)
+- [Hamiltonians: c-number's early search](https://github.com/Lgeu/santa2024/blob/9cdebc2c360e1f977343f9e1deb16fc4d952bc9e/code_ethylene/exp005/main.py)
+- [Hamiltonians: greedy builder](https://github.com/Lgeu/santa2024/blob/9cdebc2c360e1f977343f9e1deb16fc4d952bc9e/code_ethylene/exp005/test_greedy_ver2.py)
 
 **Related posts on this blog**
 

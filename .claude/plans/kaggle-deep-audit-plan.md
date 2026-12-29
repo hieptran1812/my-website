@@ -12,3 +12,9 @@ Status: Wave A DONE 2026-12-10 (12 posts + ARC 2026 paper track; commits 583fe3a
 | D (audio 1) | kaggle-birdclef-2021-solutions … 2026 (6), kaggle-cornell-birdcall-identification-solutions, kaggle-rainforest-connection-species-detection-solutions, kaggle-freesound-audio-tagging-2018-solutions, kaggle-freesound-audio-tagging-2019-solutions, kaggle-2013-whale-and-bird-challenges-solutions, kaggle-g2net-gravitational-wave-solutions |
 | E (audio 2, Santa, ARC overview) | kaggle-bengali-speech-recognition-solutions, kaggle-brain-to-text-25-solutions, kaggle-tensorflow-speech-commands-solutions, kaggle-text-normalization-challenge-solutions, kaggle-santa-2021-merry-movie-montage-solutions, kaggle-santa-2023-polytope-permutation-puzzle-solutions, kaggle-santa-2025-christmas-tree-packing-solutions, kaggle-arc-prize-2026-solutions (sync with the two track posts) |
 | F (external sweep only; deepened 6c0fb75f) | deep-past, prompt-recovery, llms-you-cant-please, drawing, wsdm, tunix, pii, make-data-count, pokemon-tcg, lux S2, lux S3, hungry-geese |
+
+## Wave B state (2026-12-29, committed locally)
+
+- Done (10): llm-science, map, detect-ai, llm-20q, openai-to-z, measuring-agi, eedi, jigsaw, santa-2024, gemma-gemini-early.
+- PARTIAL: bigquery (3/11 teams unaudited, [bio] safeguard); gpt-oss (14/20 entries unaudited; gate FAIL abstraction-coverage is a false positive on a URL).
+- NOT DONE: gemma-impact-hackathons (safeguards stopped it twice; not retried). 23 dossiers in .cache/blog-writer/kaggle-gemma-impact-hackathons-winners/dossiers/ list errors in the live post, unverified.
