@@ -162,7 +162,7 @@ export default function VenueFilter({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
-        className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border transition-all duration-200 hover:shadow-md"
+        className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border transition-all duration-200 hover:shadow-md"
         style={{
           backgroundColor: "var(--surface)",
           borderColor: isOpen ? "var(--accent)" : "var(--border)",
@@ -214,7 +214,7 @@ export default function VenueFilter({
 
       {isOpen && (
         <div
-          className="absolute z-50 mt-2 right-0 sm:right-auto sm:left-0 rounded-xl border shadow-xl overflow-hidden"
+          className="absolute z-50 mt-2 left-0 rounded-xl border shadow-xl overflow-hidden"
           style={{
             backgroundColor: "var(--surface)",
             borderColor: "var(--border)",

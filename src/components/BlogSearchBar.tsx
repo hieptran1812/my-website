@@ -35,7 +35,7 @@ export default function BlogSearchBar({
   }, []);
 
   return (
-    <div className="relative min-w-[220px] max-w-[320px] flex-auto">
+    <div className="relative min-w-0 flex-auto">
       <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
         <svg
           className="w-4 h-4"

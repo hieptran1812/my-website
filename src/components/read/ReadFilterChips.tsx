@@ -15,14 +15,12 @@ export default function ReadFilterChips({
     <div
       role="group"
       aria-label="Filter by reading status"
-      className="flex flex-wrap items-center justify-center gap-2"
+      className="inline-flex items-center gap-0.5 h-10 p-1 rounded-xl border"
+      style={{
+        backgroundColor: "var(--surface)",
+        borderColor: "var(--border)",
+      }}
     >
-      <span
-        className="shrink-0 text-[11px] font-semibold uppercase tracking-wider"
-        style={{ color: "var(--text-secondary)" }}
-      >
-        Status
-      </span>
       {READ_FILTERS.map((f) => {
         const active = value === f.key;
         const n = counts?.[f.key];
@@ -32,17 +30,16 @@ export default function ReadFilterChips({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(f.key)}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border transition-colors duration-150"
+            className="inline-flex items-center gap-1.5 h-full px-3 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors duration-150"
             style={{
-              backgroundColor: active ? "var(--accent)" : "var(--surface)",
-              borderColor: active ? "var(--accent)" : "var(--border)",
+              backgroundColor: active ? "var(--accent)" : "transparent",
               color: active ? "white" : "var(--text-primary)",
             }}
           >
             {f.label}
             {n !== undefined && (
               <span
-                className="text-xs tabular-nums"
+                className="text-xs font-normal tabular-nums"
                 style={{ opacity: active ? 0.85 : 0.55 }}
               >
                 {n.toLocaleString("en-US")}

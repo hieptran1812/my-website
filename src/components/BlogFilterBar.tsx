@@ -66,7 +66,7 @@ function Chip({
       disabled={disabled}
       aria-pressed={active}
       title={title}
-      className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed"
+      className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[13px] border transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed"
       style={{
         backgroundColor: active ? "var(--accent)" : "var(--surface)",
         borderColor: active ? "var(--accent)" : "var(--border)",
@@ -89,14 +89,33 @@ function Count({ n, active }: { n: number; active?: boolean }) {
   );
 }
 
-function Label({ children }: { children: React.ReactNode }) {
+/**
+ * One labelled row of the panel. From `sm` up the labels share a column so
+ * every group starts at the same x; below that the label sits above its chips,
+ * which scroll sideways.
+ */
+function Row({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
-    <span
-      className="shrink-0 text-[11px] font-semibold uppercase tracking-wider"
-      style={{ color: "var(--text-secondary)" }}
-    >
-      {children}
-    </span>
+    <div className="grid gap-1.5 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-3 sm:items-start">
+      <span
+        className="text-[11px] font-semibold uppercase tracking-wider sm:pt-2"
+        style={{ color: "var(--text-secondary)" }}
+      >
+        {label}
+      </span>
+      <div
+        className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible"
+        style={{ scrollbarWidth: "none" }}
+      >
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -161,9 +180,9 @@ function TagFinder({
   };
 
   return (
-    <div className="relative w-full sm:w-64" ref={ref}>
+    <div className="relative w-full sm:w-56" ref={ref}>
       <div
-        className="flex items-center gap-2 px-3 py-2 rounded-xl border"
+        className="flex items-center gap-2 px-3 py-1.5 rounded-lg border"
         style={{
           backgroundColor: "var(--surface)",
           borderColor: open ? "var(--accent)" : "var(--border)",
@@ -371,197 +390,211 @@ export default function BlogFilterBar({
   };
 
   return (
-    <div className="mb-12 space-y-4">
-      {/* 1. Find */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
-        <BlogSearchBar
-          value={searchTerm}
-          onChange={setSearchTerm}
-          placeholder={placeholder}
-        />
-        <label
-          className="flex items-center gap-2 px-3 py-2.5 rounded-xl border text-sm"
-          style={{
-            backgroundColor: "var(--surface)",
-            borderColor: "var(--border)",
-          }}
-        >
-          <span style={{ color: "var(--text-secondary)" }}>Sort</span>
-          <select
-            value={filters.sort}
-            onChange={(e) =>
-              filters.setSort(e.target.value as typeof filters.sort)
-            }
-            className="bg-transparent outline-none font-medium cursor-pointer"
-            style={{ color: "var(--text-primary)" }}
-          >
-            {SORT_OPTIONS.filter(
-              (o) => o.key !== "relevance" || filters.hasQuery,
-            ).map((o) => (
-              <option key={o.key} value={o.key}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
-      {correctedQuery && (
-        <p
-          className="text-center text-sm"
-          style={{ color: "var(--text-secondary)" }}
-        >
-          Showing results for{" "}
-          <button
-            type="button"
-            className="font-medium underline underline-offset-2"
-            style={{ color: "var(--accent)" }}
-            onClick={() => setSearchTerm(correctedQuery)}
-          >
-            {correctedQuery}
-          </button>
-        </p>
-      )}
-      {hint}
-
-      {/* 2. Browse by topic */}
-      {topicChips.length > 1 && (
-        <div
-          className="flex items-center gap-2 overflow-x-auto -mx-6 px-6 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap sm:justify-center sm:overflow-visible"
-          style={{ scrollbarWidth: "none" }}
-        >
-          <Label>Topics</Label>
-          <Chip
-            active={selectedTopics.length === 0}
-            onClick={() => setSelectedTopics([])}
-          >
-            All
-          </Chip>
-          {visibleTopics.map((t) => {
-            const active = selectedTopics.includes(t.slug);
-            return (
-              <Chip
-                key={t.slug}
-                active={active}
-                disabled={t.count === 0 && !active}
-                onClick={() => toggleTopic(t.slug)}
+    <div className="mb-12 space-y-3">
+      <div
+        className="rounded-2xl border p-3 sm:p-4 space-y-3"
+        style={{
+          backgroundColor: "var(--card-bg)",
+          borderColor: "var(--card-border)",
+        }}
+      >
+        {/* Find: search, then the two view controls */}
+        <div className="flex flex-col lg:flex-row lg:items-center gap-2">
+          <div className="flex-1 flex min-w-0">
+            <BlogSearchBar
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder={placeholder}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <ReadFilterChips
+              value={filters.status}
+              onChange={filters.setStatus}
+              counts={filters.facets.statuses}
+            />
+            <label
+              className="flex items-center gap-2 h-10 px-3 rounded-xl border text-sm grow sm:grow-0"
+              style={{
+                backgroundColor: "var(--surface)",
+                borderColor: "var(--border)",
+              }}
+            >
+              <span style={{ color: "var(--text-secondary)" }}>Sort</span>
+              <select
+                value={filters.sort}
+                onChange={(e) =>
+                  filters.setSort(e.target.value as typeof filters.sort)
+                }
+                className="bg-transparent outline-none font-medium cursor-pointer"
+                style={{ color: "var(--text-primary)" }}
               >
-                {t.name}
-                <Count n={t.count} active={active} />
-              </Chip>
-            );
-          })}
-          {(hiddenCount > 0 || showAllTopics) && (
+                {SORT_OPTIONS.filter(
+                  (o) => o.key !== "relevance" || filters.hasQuery,
+                ).map((o) => (
+                  <option key={o.key} value={o.key}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+
+        {correctedQuery && (
+          <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
+            Showing results for{" "}
             <button
               type="button"
-              onClick={() => setShowAllTopics(!showAllTopics)}
-              className="shrink-0 px-3 py-1.5 text-sm font-medium"
+              className="font-medium underline underline-offset-2"
               style={{ color: "var(--accent)" }}
+              onClick={() => setSearchTerm(correctedQuery)}
             >
-              {showAllTopics ? "Show fewer" : `+${hiddenCount} more`}
+              {correctedQuery}
             </button>
-          )}
-        </div>
-      )}
+          </p>
+        )}
+        {hint}
 
-      {/* Time */}
-      {showTime && years.length > 0 && (
-        <div className="space-y-2">
-          <div
-            className="flex items-center gap-2 overflow-x-auto -mx-6 px-6 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap sm:justify-center sm:overflow-visible"
-            style={{ scrollbarWidth: "none" }}
-          >
-            <Label>Time</Label>
-            <Chip active={!filters.time} onClick={() => filters.setTime(null)}>
-              Any time
-            </Chip>
-            {RECENT_WINDOWS.map((w) => {
-              const active = filters.time === w.key;
-              const n = times.get(w.key) ?? 0;
-              return (
-                <Chip
-                  key={w.key}
-                  active={active}
-                  disabled={n === 0 && !active}
-                  onClick={() => pickTime(w.key)}
-                >
-                  {w.label}
-                  <Count n={n} active={active} />
-                </Chip>
-              );
-            })}
-            {years.map((y) => {
-              const active = activeYear === y;
-              const n = times.get(y) ?? 0;
-              return (
-                <Chip
-                  key={y}
-                  active={active}
-                  disabled={n === 0 && !active}
-                  onClick={() => pickTime(y)}
-                >
-                  {y}
-                  <Count n={n} active={active} />
-                </Chip>
-              );
-            })}
-          </div>
-          {months.length > 0 && (
-            <div
-              className="flex items-center gap-2 overflow-x-auto -mx-6 px-6 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap sm:justify-center sm:overflow-visible"
-              style={{ scrollbarWidth: "none" }}
-            >
-              <Label>{activeYear}</Label>
-              {months.map((m) => {
-                const active = filters.time === m;
-                const n = times.get(m) ?? 0;
+        {/* Narrow: one aligned row per dimension */}
+        <div
+          className="space-y-2.5 pt-3 border-t"
+          style={{ borderColor: "var(--border)" }}
+        >
+          {topicChips.length > 1 && (
+            <Row label="Topics">
+              <Chip
+                active={selectedTopics.length === 0}
+                onClick={() => setSelectedTopics([])}
+              >
+                All
+              </Chip>
+              {visibleTopics.map((t) => {
+                const active = selectedTopics.includes(t.slug);
                 return (
                   <Chip
-                    key={m}
+                    key={t.slug}
                     active={active}
-                    onClick={() => filters.setTime(active ? activeYear : m)}
+                    disabled={t.count === 0 && !active}
+                    onClick={() => toggleTopic(t.slug)}
                   >
-                    {monthName(m)}
-                    <Count n={n} active={active} />
+                    {t.name}
+                    <Count n={t.count} active={active} />
                   </Chip>
                 );
               })}
-            </div>
+              {(hiddenCount > 0 || showAllTopics) && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllTopics(!showAllTopics)}
+                  className="shrink-0 px-2 py-1 text-[13px] font-medium"
+                  style={{ color: "var(--accent)" }}
+                >
+                  {showAllTopics ? "Show fewer" : `+${hiddenCount} more`}
+                </button>
+              )}
+            </Row>
           )}
-        </div>
-      )}
 
-      {/* 3. Narrow */}
-      <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3">
-        <TagFinder
-          counts={filters.facets.tags}
-          selected={filters.tags}
-          onPick={filters.toggleTag}
-        />
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <Label>Length</Label>
-          {LENGTH_BUCKETS.map((b) => {
-            const active = filters.lengths.includes(b.key);
-            const n = filters.facets.lengths.get(b.key) ?? 0;
-            return (
-              <Chip
-                key={b.key}
-                active={active}
-                disabled={n === 0 && !active}
-                onClick={() => filters.toggleLength(b.key)}
-              >
-                {b.label}
-                <Count n={n} active={active} />
-              </Chip>
-            );
-          })}
+          {showTime && years.length > 0 && (
+            <>
+              <Row label="Time">
+                <Chip
+                  active={!filters.time}
+                  onClick={() => filters.setTime(null)}
+                >
+                  Any time
+                </Chip>
+                {RECENT_WINDOWS.map((w) => {
+                  const active = filters.time === w.key;
+                  const n = times.get(w.key) ?? 0;
+                  return (
+                    <Chip
+                      key={w.key}
+                      active={active}
+                      disabled={n === 0 && !active}
+                      onClick={() => pickTime(w.key)}
+                    >
+                      {w.label}
+                      <Count n={n} active={active} />
+                    </Chip>
+                  );
+                })}
+                {years.map((y) => {
+                  const active = activeYear === y;
+                  const n = times.get(y) ?? 0;
+                  return (
+                    <Chip
+                      key={y}
+                      active={active}
+                      disabled={n === 0 && !active}
+                      onClick={() => pickTime(y)}
+                    >
+                      {y}
+                      <Count n={n} active={active} />
+                    </Chip>
+                  );
+                })}
+              </Row>
+              {months.length > 0 && (
+                <Row label={activeYear!}>
+                  {months.map((m) => {
+                    const active = filters.time === m;
+                    const n = times.get(m) ?? 0;
+                    return (
+                      <Chip
+                        key={m}
+                        active={active}
+                        onClick={() =>
+                          filters.setTime(active ? activeYear : m)
+                        }
+                      >
+                        {monthName(m)}
+                        <Count n={n} active={active} />
+                      </Chip>
+                    );
+                  })}
+                </Row>
+              )}
+            </>
+          )}
+
+          <Row label="Length">
+            {LENGTH_BUCKETS.map((b) => {
+              const active = filters.lengths.includes(b.key);
+              const n = filters.facets.lengths.get(b.key) ?? 0;
+              return (
+                <Chip
+                  key={b.key}
+                  active={active}
+                  disabled={n === 0 && !active}
+                  onClick={() => filters.toggleLength(b.key)}
+                >
+                  {b.label}
+                  <Count n={n} active={active} />
+                </Chip>
+              );
+            })}
+          </Row>
+
+          {/* Not a <Row>: its scroll box would clip these popups. */}
+          <div className="grid gap-1.5 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-3 sm:items-start">
+            <span
+              className="text-[11px] font-semibold uppercase tracking-wider sm:pt-2"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              More
+            </span>
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
+              <TagFinder
+                counts={filters.facets.tags}
+                selected={filters.tags}
+                onPick={filters.toggleTag}
+              />
+              {extra}
+            </div>
+          </div>
         </div>
-        <ReadFilterChips
-          value={filters.status}
-          onChange={filters.setStatus}
-          counts={filters.facets.statuses}
-        />
-        {extra}
       </div>
 
       {/* Refine: tags common in the current results */}
@@ -571,7 +604,12 @@ export default function BlogFilterBar({
             className="flex items-center gap-2 overflow-x-auto -mx-6 px-6 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap sm:justify-center sm:overflow-visible"
             style={{ scrollbarWidth: "none" }}
           >
-            <Label>Refine</Label>
+            <span
+              className="shrink-0 text-[11px] font-semibold uppercase tracking-wider"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              Refine
+            </span>
             {filters.suggestedTags.map(({ tag, count }) => (
               <button
                 key={tag}
@@ -593,8 +631,7 @@ export default function BlogFilterBar({
       {/* Active filters */}
       {pills.length > 0 && (
         <div
-          className="flex flex-wrap items-center justify-center gap-2 pt-4 border-t"
-          style={{ borderColor: "var(--border)" }}
+          className="flex flex-wrap items-center justify-center gap-2"
         >
           <span
             className="text-sm mr-1"
