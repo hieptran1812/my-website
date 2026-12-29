@@ -168,25 +168,6 @@ const navLinks = [
           </svg>
         ),
       },
-      {
-        name: "Reading List",
-        href: "/blog/reading-list",
-        icon: (
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M6 3h12v18l-6-4-6 4z"
-            />
-          </svg>
-        ),
-      },
     ],
   },
   {
@@ -277,10 +258,6 @@ export default function Navigation() {
     };
   }, []);
 
-  const handleDropdownToggle = (linkName: string) => {
-    setActiveDropdown(activeDropdown === linkName ? null : linkName);
-  };
-
   return (
     <nav
       className={`fixed top-0 z-50 w-full transition-all duration-500 ease-in-out ${
@@ -368,9 +345,23 @@ export default function Navigation() {
           {navLinks.map((link) => (
             <div key={link.name} className="relative">
               {link.hasDropdown ? (
-                <div className="relative">
-                  <button
-                    onClick={() => handleDropdownToggle(link.name)}
+                <div
+                  className="relative"
+                  onMouseEnter={() => setActiveDropdown(link.name)}
+                  onMouseLeave={() => setActiveDropdown(null)}
+                  onFocus={() => setActiveDropdown(link.name)}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) {
+                      setActiveDropdown(null);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setActiveDropdown(null);
+                  }}
+                >
+                  <Link
+                    href={link.href}
+                    onClick={() => setActiveDropdown(null)}
                     className="navbar-button flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all duration-300 text-sm group font-medium relative overflow-hidden backdrop-blur-sm hover:shadow-lg hover:scale-[1.02]"
                     style={{
                       color:
@@ -459,12 +450,13 @@ export default function Navigation() {
 
                     {/* Hover glow effect */}
                     <span className="absolute inset-0 bg-gradient-to-r from-[var(--accent)]/0 via-[var(--accent)]/5 to-[var(--accent)]/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></span>
-                  </button>
+                  </Link>
 
                   {/* Dropdown Menu */}
                   {activeDropdown === link.name && (
+                    <div className="absolute top-full right-0 pt-3">
                     <div
-                      className="navbar-dropdown absolute top-full right-0 mt-3 w-64 py-3 rounded-2xl shadow-2xl border backdrop-blur-xl"
+                      className="navbar-dropdown w-64 py-3 rounded-2xl shadow-2xl border backdrop-blur-xl"
                       style={{
                         backgroundColor: "var(--card-bg)",
                         borderColor: "var(--border)",
@@ -529,6 +521,7 @@ export default function Navigation() {
                           )}
                         </Link>
                       ))}
+                    </div>
                     </div>
                   )}
                 </div>
@@ -662,13 +655,15 @@ export default function Navigation() {
             <div key={link.name}>
               {link.hasDropdown ? (
                 <div>
-                  <div
+                  <Link
+                    href={link.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-2 py-2 text-sm font-medium"
                     style={{ color: "var(--text-primary)" }}
                   >
                     {link.icon}
                     <span>{link.name}</span>
-                  </div>
+                  </Link>
                   {link.dropdownItems?.map((item) => (
                     <Link
                       key={item.name}

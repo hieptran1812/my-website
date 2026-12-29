@@ -5,6 +5,7 @@ import Image from "next/image";
 import FadeInWrapper from "@/components/FadeInWrapper";
 import ReadBadge from "@/components/read/ReadBadge";
 import SaveButton from "@/components/read/SaveButton";
+import ReadingPanel from "@/components/read/ReadingPanel";
 import ReadFilterChips from "@/components/read/ReadFilterChips";
 import { useStatusListing } from "@/components/hooks/useStatusListing";
 import CategoryHero from "@/components/CategoryHero";
@@ -292,6 +293,8 @@ export default function BlogPage() {
                 ]}
               />
             </FadeInWrapper>
+
+            <ReadingPanel />
 
             {/* Latest Articles Section */}
             {featuredArticle && (
