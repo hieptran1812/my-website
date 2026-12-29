@@ -127,6 +127,15 @@ export default function BlogGraphView({
   const seeded = !universe && initialGraph ? adaptInitial(initialGraph) : null;
   const [payload, setPayload] = useState<GraphPayload | null>(seeded);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  // Hovered node's on-screen position, relative to the container, so the info
+  // card can sit next to it (accounts for zoom/pan).
+  const [anchor, setAnchor] = useState<{
+    x: number;
+    y: number;
+    r: number;
+    width: number;
+    height: number;
+  } | null>(null);
   const [hoveredEdgeEvidence, setHoveredEdgeEvidence] = useState<string | null>(
     null,
   );
@@ -238,10 +247,28 @@ export default function BlogGraphView({
 
     const root = svg.append("g");
 
+    const anchorTo = (el: SVGGElement) => {
+      const circle = el.querySelector("circle");
+      if (!circle || !containerRef.current) return;
+      const c = circle.getBoundingClientRect();
+      const box = containerRef.current.getBoundingClientRect();
+      setAnchor({
+        x: c.left + c.width / 2 - box.left,
+        y: c.top + c.height / 2 - box.top,
+        r: c.width / 2,
+        width: box.width,
+        height: box.height,
+      });
+    };
+
     const zoom = d3
       .zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.4, 4])
-      .on("zoom", (e) => root.attr("transform", e.transform.toString()));
+      .on("zoom", (e) => {
+        root.attr("transform", e.transform.toString());
+        // The node moved under the card — drop it until the next hover.
+        setHoveredId(null);
+      });
     svg.call(zoom);
 
     const linkSel = root
@@ -267,7 +294,10 @@ export default function BlogGraphView({
       .on("click", (_, d) => {
         if (d.slug) router.push(`/blog/${d.slug}`);
       })
-      .on("mouseenter", (_, d) => setHoveredId(d.id))
+      .on("mouseenter", function (_, d) {
+        anchorTo(this);
+        setHoveredId(d.id);
+      })
       .on("mouseleave", () => setHoveredId(null));
 
     nodeSel
@@ -297,6 +327,7 @@ export default function BlogGraphView({
         d.title.length > 38 ? d.title.slice(0, 36) + "…" : d.title,
       );
 
+    let dragging: string | null = null;
     const drag = d3
       .drag<SVGGElement, GraphNode>()
       .on("start", (e, d) => {
@@ -305,10 +336,12 @@ export default function BlogGraphView({
         d.fy = d.y;
       })
       .on("drag", (e, d) => {
+        dragging = d.id;
         d.fx = e.x;
         d.fy = e.y;
       })
       .on("end", (e, d) => {
+        dragging = null;
         if (!e.active) sim.alphaTarget(0);
         if (d.id !== centreId) {
           d.fx = null;
@@ -345,6 +378,14 @@ export default function BlogGraphView({
         .attr("x2", (d) => (d.target as GraphNode).x ?? 0)
         .attr("y2", (d) => (d.target as GraphNode).y ?? 0);
       nodeSel.attr("transform", (d) => `translate(${d.x ?? 0},${d.y ?? 0})`);
+      // Keep the card attached to a node being dragged.
+      if (dragging) {
+        nodeSel
+          .filter((d) => d.id === dragging)
+          .each(function () {
+            anchorTo(this);
+          });
+      }
     });
 
     return () => {
@@ -408,16 +449,24 @@ export default function BlogGraphView({
         </div>
       )}
       <svg ref={svgRef} width={dimensions.width} height={dimensions.height} />
-      {hoveredNode && (
+      {hoveredNode && anchor && (
         <div
           className="absolute pointer-events-none rounded-md border px-2.5 py-1.5 text-xs"
           style={{
             background: "var(--card-bg)",
             borderColor: "var(--border)",
             color: "var(--text-primary)",
-            top: 8,
-            left: 8,
-            maxWidth: dimensions.width - 16,
+            // Below the node in the top half, above it in the bottom half.
+            ...(anchor.y < anchor.height / 2
+              ? { top: anchor.y + anchor.r + 8 }
+              : { bottom: anchor.height - anchor.y + anchor.r + 8 }),
+            // Shifting by the node's relative position keeps the card inside
+            // the container without having to measure it.
+            left: anchor.x,
+            transform: `translateX(-${Math.min(100, Math.max(0, (anchor.x / anchor.width) * 100))}%)`,
+            width: "max-content",
+            maxWidth: Math.min(320, anchor.width - 16),
+            zIndex: 10,
             boxShadow: "0 8px 24px -10px rgba(0,0,0,0.25)",
           }}
         >
