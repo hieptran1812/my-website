@@ -2,6 +2,7 @@
 
 import { useReadStatus } from "@/components/hooks/useReadStatus";
 import { isRead } from "@/lib/readStatus";
+import ReadIcon from "./ReadIcon";
 
 /** "✓ Read" chip; renders nothing for unread posts. */
 export default function ReadBadge({
@@ -22,7 +23,7 @@ export default function ReadBadge({
         backgroundColor: "var(--card-bg)",
       }}
     >
-      <span aria-hidden="true">✓</span> Read
+      <ReadIcon size={13} /> Read
     </span>
   );
 }

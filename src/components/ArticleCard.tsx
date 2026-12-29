@@ -6,6 +6,7 @@ import { getCardImageProps, BLUR_DATA_URL } from "@/lib/articleImage";
 import FadeInWrapper from "./FadeInWrapper";
 import CollectionTag from "./CollectionTag";
 import ReadBadge from "@/components/read/ReadBadge";
+import SaveButton from "@/components/read/SaveButton";
 import { TagList } from "./TagBadge";
 import { formatDateShort, formatDateMedium } from "@/lib/dateUtils";
 
@@ -38,6 +39,7 @@ export default function ArticleCard({
             {/* Image Section */}
             <div className="relative w-full h-48 overflow-hidden">
               <ReadBadge slug={article.slug} className="absolute top-3 left-3 z-10" />
+              <SaveButton slug={article.slug} title={article.title} className="absolute bottom-3 right-3 z-10" />
               <Image
                 {...getCardImageProps(article)}
                 alt={article.title}
@@ -203,6 +205,7 @@ export default function ArticleCard({
             {/* Image Section */}
             <div className="relative w-full h-32 overflow-hidden">
               <ReadBadge slug={article.slug} className="absolute top-3 left-3 z-10" />
+              <SaveButton slug={article.slug} title={article.title} className="absolute bottom-3 right-3 z-10" />
               <Image
                 {...getCardImageProps(article)}
                 alt={article.title}
@@ -327,6 +330,7 @@ export default function ArticleCard({
           {/* Image Section */}
           <div className="relative w-full h-40 overflow-hidden">
             <ReadBadge slug={article.slug} className="absolute top-3 left-3 z-10" />
+            <SaveButton slug={article.slug} title={article.title} className="absolute bottom-3 right-3 z-10" />
             <Image
               {...getCardImageProps(article)}
               alt={article.title}

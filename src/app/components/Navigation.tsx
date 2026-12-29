@@ -168,6 +168,25 @@ const navLinks = [
           </svg>
         ),
       },
+      {
+        name: "Reading List",
+        href: "/blog/reading-list",
+        icon: (
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M6 3h12v18l-6-4-6 4z"
+            />
+          </svg>
+        ),
+      },
     ],
   },
   {

@@ -12,6 +12,7 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 import FadeInWrapper from "@/components/FadeInWrapper";
 import ReadBadge from "@/components/read/ReadBadge";
+import SaveButton from "@/components/read/SaveButton";
 import ReadFilterChips from "@/components/read/ReadFilterChips";
 import { useReadStatus } from "@/components/hooks/useReadStatus";
 import { matchesReadFilter, type ReadFilter } from "@/lib/readStatus";
@@ -331,6 +332,7 @@ export default function TagPage() {
                           {/* Image */}
                           <div className="relative h-48 overflow-hidden">
                             <ReadBadge slug={article.slug} className="absolute top-3 left-3 z-10" />
+                            <SaveButton slug={article.slug} title={article.title} className="absolute bottom-3 right-3 z-10" />
                             <Image
                               {...getCardImageProps(article)}
                               alt={article.title}

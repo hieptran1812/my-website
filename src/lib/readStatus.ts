@@ -4,6 +4,8 @@
  * except as the filter body of the paginated /blog listing.
  */
 
+import { clearFinished } from "./readingList";
+
 export const READ_STORAGE_KEY = "blog-read:v1";
 
 export type ReadMap = Readonly<Record<string, number>>;
@@ -97,8 +99,10 @@ export function setRead(slug: string, read: boolean, now = Date.now()): void {
   const current = getReadSnapshot();
   if (isRead(current, slug) === read) return;
   const next: Record<string, number> = { ...current };
-  if (read) next[slug] = now;
-  else delete next[slug];
+  if (read) {
+    next[slug] = now;
+    clearFinished(slug);
+  } else delete next[slug];
   cache = next;
   try {
     window.localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(next));

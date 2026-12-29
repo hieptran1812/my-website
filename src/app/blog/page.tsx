@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import FadeInWrapper from "@/components/FadeInWrapper";
 import ReadBadge from "@/components/read/ReadBadge";
+import SaveButton from "@/components/read/SaveButton";
 import ReadFilterChips from "@/components/read/ReadFilterChips";
 import { useStatusListing } from "@/components/hooks/useStatusListing";
 import CategoryHero from "@/components/CategoryHero";
@@ -312,6 +313,7 @@ export default function BlogPage() {
                       {/* Left: Featured Image (60%) */}
                       <div className="md:col-span-3 relative w-full aspect-[672/366]">
                         <ReadBadge slug={featuredArticle.link.replace("/blog/", "")} className="absolute top-3 left-3 z-10" />
+                        <SaveButton slug={featuredArticle.link.replace("/blog/", "")} title={featuredArticle.title} className="absolute bottom-3 right-3 z-10" />
                         <Image
                           {...getCardImageProps(featuredArticle)}
                           alt={featuredArticle.title}
@@ -400,6 +402,7 @@ export default function BlogPage() {
                         >
                           <div className="relative h-32 overflow-hidden">
                             <ReadBadge slug={article.link.replace("/blog/", "")} className="absolute top-3 left-3 z-10" />
+                            <SaveButton slug={article.link.replace("/blog/", "")} title={article.title} className="absolute bottom-3 right-3 z-10" />
                             <Image
                               {...getCardImageProps(article)}
                               alt={article.title}

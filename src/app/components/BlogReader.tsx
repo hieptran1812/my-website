@@ -19,6 +19,8 @@ import type { PrecomputedGraph } from "../../lib/blogGraphIndex";
 import BlogHighlighter from "./highlights/BlogHighlighter";
 import PaywallGate from "../../components/PaywallGate";
 import ReadTracker from "@/components/read/ReadTracker";
+import ReadingPosition from "@/components/read/ReadingPosition";
+import SaveButton from "@/components/read/SaveButton";
 import {
   collectTranslatable,
   translateArticleDom,
@@ -1105,6 +1107,12 @@ export default function BlogReader({
               </div>
               )}
 
+              {postSlug && (
+                <div className="flex justify-center mb-6">
+                  <SaveButton slug={postSlug} title={title} withLabel />
+                </div>
+              )}
+
               {/* Tags */}
               {tags.length > 0 && (
                 <div className="flex flex-wrap justify-center gap-2 mb-6">
@@ -1147,6 +1155,15 @@ export default function BlogReader({
           </div>
         </div>
       </div>
+
+      {postSlug && !paywalled && (
+        <ReadingPosition
+          key={postSlug}
+          slug={postSlug}
+          title={title}
+          articleRef={articleRef}
+        />
+      )}
 
       {postSlug && (
         <BlogHighlighter slug={postSlug} containerRef={articleRef} />

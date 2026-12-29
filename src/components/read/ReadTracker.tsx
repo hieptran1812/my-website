@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useReadStatus } from "@/components/hooks/useReadStatus";
+import ReadIcon from "./ReadIcon";
 import { isRead, setRead } from "@/lib/readStatus";
 
 /** Visible-tab time needed before reaching the end counts as reading. */
@@ -95,7 +96,8 @@ export default function ReadTracker({
           color: read ? "white" : "var(--text-primary)",
         }}
       >
-        {read ? "✓ Read · click to unmark" : "Mark as read"}
+        <ReadIcon filled={read} />
+        {read ? "Read · click to unmark" : "Mark as read"}
       </button>
     </div>
   );

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { getMarkdownArticlesByCategory, Article } from "@/lib/blog";
 import FadeInWrapper from "@/components/FadeInWrapper";
 import ReadBadge from "@/components/read/ReadBadge";
+import SaveButton from "@/components/read/SaveButton";
 import CategoryHero from "@/components/CategoryHero";
 import CollectionTag from "@/components/CollectionTag";
 import { useLazyLoading } from "@/components/hooks/useLazyLoading";
@@ -239,6 +240,7 @@ export default function TradingBlogPage() {
                           {/* Left: Featured Image (60%) */}
                           <div className="md:col-span-3 relative w-full aspect-[672/366]">
                             <ReadBadge slug={featuredArticle.slug} className="absolute top-3 left-3 z-10" />
+                            <SaveButton slug={featuredArticle.slug} title={featuredArticle.title} className="absolute bottom-3 right-3 z-10" />
                             <Image
                               {...getCardImageProps(featuredArticle)}
                               alt={featuredArticle.title}
@@ -346,6 +348,7 @@ export default function TradingBlogPage() {
                             >
                               <div className="relative h-32 overflow-hidden">
                                 <ReadBadge slug={article.slug} className="absolute top-3 left-3 z-10" />
+                                <SaveButton slug={article.slug} title={article.title} className="absolute bottom-3 right-3 z-10" />
                                 <Image
                                   {...getCardImageProps(article)}
                                   alt={article.title}
@@ -451,6 +454,7 @@ export default function TradingBlogPage() {
                           >
                             <div className="relative h-48 overflow-hidden">
                               <ReadBadge slug={article.slug} className="absolute top-3 left-3 z-10" />
+                              <SaveButton slug={article.slug} title={article.title} className="absolute bottom-3 right-3 z-10" />
                               <Image
                                 {...getCardImageProps(article)}
                                 alt={article.title}
