@@ -45493,6 +45493,10 @@
     "width": 2221,
     "height": 1050
   },
+  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-36.png": {
+    "width": 2400,
+    "height": 1081
+  },
   "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-4.png": {
     "width": 2400,
     "height": 1360
@@ -47356,6 +47360,46 @@
   "/imgs/blogs/kaggle-llm-science-exam-solutions-3.png": {
     "width": 2300,
     "height": 958
+  },
+  "/imgs/blogs/kaggle-llm-science-exam-solutions-30.png": {
+    "width": 1866,
+    "height": 900
+  },
+  "/imgs/blogs/kaggle-llm-science-exam-solutions-31.png": {
+    "width": 1736,
+    "height": 968
+  },
+  "/imgs/blogs/kaggle-llm-science-exam-solutions-32.png": {
+    "width": 1790,
+    "height": 901
+  },
+  "/imgs/blogs/kaggle-llm-science-exam-solutions-33.png": {
+    "width": 2228,
+    "height": 900
+  },
+  "/imgs/blogs/kaggle-llm-science-exam-solutions-34.png": {
+    "width": 2184,
+    "height": 900
+  },
+  "/imgs/blogs/kaggle-llm-science-exam-solutions-35.png": {
+    "width": 1803,
+    "height": 1180
+  },
+  "/imgs/blogs/kaggle-llm-science-exam-solutions-36.png": {
+    "width": 2050,
+    "height": 900
+  },
+  "/imgs/blogs/kaggle-llm-science-exam-solutions-37.png": {
+    "width": 1914,
+    "height": 900
+  },
+  "/imgs/blogs/kaggle-llm-science-exam-solutions-38.png": {
+    "width": 1790,
+    "height": 968
+  },
+  "/imgs/blogs/kaggle-llm-science-exam-solutions-39.png": {
+    "width": 1845,
+    "height": 901
   },
   "/imgs/blogs/kaggle-llm-science-exam-solutions-4.png": {
     "width": 2280,
@@ -124852,49 +124896,5 @@
   "/imgs/blogs/zipformer-fig4.png": {
     "width": 1400,
     "height": 838
-  },
-  "/imgs/blogs/kaggle-gemma-gemini-early-hackathons-winners-36.png": {
-    "width": 2400,
-    "height": 1081
-  },
-  "/imgs/blogs/kaggle-llm-science-exam-solutions-30.png": {
-    "width": 1866,
-    "height": 900
-  },
-  "/imgs/blogs/kaggle-llm-science-exam-solutions-31.png": {
-    "width": 1736,
-    "height": 968
-  },
-  "/imgs/blogs/kaggle-llm-science-exam-solutions-32.png": {
-    "width": 1790,
-    "height": 901
-  },
-  "/imgs/blogs/kaggle-llm-science-exam-solutions-33.png": {
-    "width": 2228,
-    "height": 900
-  },
-  "/imgs/blogs/kaggle-llm-science-exam-solutions-34.png": {
-    "width": 2184,
-    "height": 900
-  },
-  "/imgs/blogs/kaggle-llm-science-exam-solutions-35.png": {
-    "width": 1803,
-    "height": 1180
-  },
-  "/imgs/blogs/kaggle-llm-science-exam-solutions-36.png": {
-    "width": 2050,
-    "height": 900
-  },
-  "/imgs/blogs/kaggle-llm-science-exam-solutions-37.png": {
-    "width": 1914,
-    "height": 900
-  },
-  "/imgs/blogs/kaggle-llm-science-exam-solutions-38.png": {
-    "width": 1790,
-    "height": 968
-  },
-  "/imgs/blogs/kaggle-llm-science-exam-solutions-39.png": {
-    "width": 1845,
-    "height": 901
   }
 }

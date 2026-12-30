@@ -173,7 +173,7 @@ The four panels look different at a glance. One concentrates on a single content
 | Role | Attends to | Job the paper assigns | Example from Figure 4 |
 |---|---|---|---|
 | Source head | the source word | lexical transfer | head 18, layer 17 |
-| Indicator head | language names, colons, dashes | recognising that this is a translation | head 27, layer 14 and head 4, layer 14 |
+| Indicator head | language names and colons | recognising that this is a translation | head 27, layer 14 and head 4, layer 14 |
 | Positional head | neighbouring tokens | keeping sequence coherence | head 4, layer 31 |
 
 The grid is schematic; measured values are in the paper's Figure 5.
