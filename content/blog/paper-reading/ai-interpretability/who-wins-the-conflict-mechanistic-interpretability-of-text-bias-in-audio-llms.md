@@ -219,7 +219,7 @@ The model takes the mature, late-layer version of the audio tokens and places it
 
 ![Back-patching: audio-token states recorded at a late layer in one pass are written into an early layer of a second pass, and every audio, transcript, question and answer cell above that layer is recomputed](/imgs/blogs/who-wins-the-conflict-mechanistic-interpretability-of-text-bias-in-audio-llms-3.webp)
 
-A note on the ordering drawn above: the figure puts the audio before the transcript. That follows the paper's notation for its primary interventions; its example prompt template shows the transcript first, and the back-patching section does not state the order in words, so treat that detail as my reading.
+The audio-first order drawn above is my reading of the paper's notation; its example template shows the transcript first.
 
 There are two forward passes over the same conflict prompt.
 
