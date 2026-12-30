@@ -121,7 +121,7 @@ Think of a library that shelves one topic across four call numbers. A search tha
 
 ![Feature splitting sketch: a task concept surrounded by a tight fan of related split features, with top-k keeping one plus unrelated high scorers and neighbor integration adding back the rest](/imgs/blogs/enhancing-sae-based-steering-via-neighbor-integrated-feature-selection-1.webp)
 
-The statistical score is computed one feature at a time. If a concept's firing is shared among four siblings, each sibling fires less often and less strongly than the whole. One sibling may clear the cut while the others sit at rank 500, even though pushing along any of them moves the model in a similar direction.
+The statistical score is computed one feature at a time. If a concept's firing is shared among four siblings, each sibling fires less often and less strongly than the whole. One sibling may clear the cut while the others sit at rank 150, even though pushing along any of them moves the model in a similar direction.
 
 That last clause is the paper's hypothesis. Splitting is a documented SAE behavior (see [A is for Absorption](/blog/paper-reading/ai-interpretability/a-is-for-absorption-studying-feature-splitting-and-absorption-in-sparse-autoencoders) for a close study of a related failure). What this paper needs on top is that split siblings have similar **steering** effect, and it does not measure that for individual features.
 
