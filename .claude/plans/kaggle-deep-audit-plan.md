@@ -18,3 +18,8 @@ Status: Wave A DONE 2026-12-10 (12 posts + ARC 2026 paper track; commits 583fe3a
 - Done (10): llm-science, map, detect-ai, llm-20q, openai-to-z, measuring-agi, eedi, jigsaw, santa-2024, gemma-gemini-early.
 - PARTIAL: bigquery (3/11 teams unaudited, [bio] safeguard); gpt-oss (14/20 entries unaudited; gate FAIL abstraction-coverage is a false positive on a URL).
 - NOT DONE: gemma-impact-hackathons (safeguards stopped it twice; not retried). 23 dossiers in .cache/blog-writer/kaggle-gemma-impact-hackathons-winners/dossiers/ list errors in the live post, unverified.
+
+## Wave C state (2026-12-30)
+
+- Done (4): connectx, efficient-chess-ai, google-research-football, halite-iv.
+- To do (7): kaggriculture, kore-2022, lux-ai-season-1, maze-crawler, orbit-wars, rock-paper-scissors, santa-2020-candy-cane.
