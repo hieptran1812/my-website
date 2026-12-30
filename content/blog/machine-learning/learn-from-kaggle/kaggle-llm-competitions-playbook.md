@@ -252,10 +252,9 @@ When this post first shipped, three rings in the timeline were hollow, each with
 The reason the forecast failed is worth more than the forecast. The playbook reasons from the scorer, the test and the box, and ARC 2026 had the same shape as ARC 2025. What changed was outside the competition: an open model good enough at writing and checking code arrived, and every lever reorganised around fitting it. Before forecasting a sequel, check what new open models fit the box.
 
 > **Still to come in this series** (titles only; each post will be drafted after its competition closes and its writeups are fetched):
-> - **Gemma 4 Developer Agent**: final submission 2026-12-02, with an optional paper track due 2026-11-12.
 > - **Name That LLM**: final submission 2027-01-13.
 
-They are the two hollow rings left in the timeline. Name That LLM asks which of 18 frontier LLMs wrote a passage, a fingerprinting sequel to DAIGT, and on this series' record that points at data first. After ARC 2026 the forecast comes with its caveat attached: if a strong open model can already tell the 18 apart, fitting it to the box may matter more than any data you build.
+One of the two hollow rings left in the timeline has since closed: the [Gemma 4 Developer Agent post](/blog/machine-learning/learn-from-kaggle/kaggle-gemma-4-developer-agent-solutions) is out. The top three tied at 13 of 58 private tasks, at least two of them on public notebooks, and the preliminary first place was disqualified for tampering with the grader. Name That LLM asks which of 18 frontier LLMs wrote a passage, a fingerprinting sequel to DAIGT, and on this series' record that points at data first. After ARC 2026 the forecast comes with its caveat attached: if a strong open model can already tell the 18 apart, fitting it to the box may matter more than any data you build.
 
 ## When to reach for this playbook, and when not to
 

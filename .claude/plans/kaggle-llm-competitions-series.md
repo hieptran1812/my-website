@@ -155,7 +155,7 @@ Hackathon posts (Track F) swap 3 to 6 for: the brief and the judging rubric with
 
 | # | Slug | Competition | Earliest draft |
 |---|---|---|---|
-| G1 | `kaggle-gemma-4-developer-agent-solutions` | Gemma 4 Developer Agent (+ paper track) | after 2026-12-02 (re-fetch bank, p3 + p4 §15) | **BLOCKED 2026-12-05:** only 1st place (grader exploit, ruling pending) has a top-10 writeup; re-check after hosts announce winners (~1-2 weeks). Sources refreshed in `kaggle-llm-top20/gemma-4-developer-agent.md` (39 writeups listed). |
+| G1 | `kaggle-gemma-4-developer-agent-solutions` | Gemma 4 Developer Agent (+ paper track) | after 2026-12-02 (re-fetch bank, p3 + p4 §15) | **SHIPPED 2026-12-30:** kaggle-gemma-4-developer-agent-solutions (final top 3 tied 0.22; preliminary 1st disqualified 12-18; 2nd and 3rd public notebooks). Capstone I1 to-come box updated; how-they-work and metric-exploits posts updated with the ruling. |
 | G2 | `kaggle-name-that-llm-solutions` | Name That LLM | after 2027-01-13 (re-fetch bank, p3) |
 
 ## Track H: Cross-cutting techniques (6 posts, 2–3k words)
