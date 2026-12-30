@@ -23,4 +23,4 @@ Status: Wave A DONE 2026-12-10 (12 posts + ARC 2026 paper track; commits 583fe3a
 
 - Done (4): connectx, efficient-chess-ai, google-research-football, halite-iv.
 - Done (4 more): kaggriculture, kore-2022, lux-ai-season-1, maze-crawler.
-- To do (3): orbit-wars, rock-paper-scissors, santa-2020-candy-cane.
+- Done (3 more): orbit-wars, rock-paper-scissors, santa-2020-candy-cane. Wave C COMPLETE 11/11. Next: Wave D.
