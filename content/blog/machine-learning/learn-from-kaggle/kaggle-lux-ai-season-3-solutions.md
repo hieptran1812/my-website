@@ -8,10 +8,10 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 36
+readTime: 48
 ---
 
-> **TL;DR.** Lux AI Season 3 (December 2024 to March 2025, 701 teams, $50,000) is a 1v1 game of 16 ships on a fogged 24x24 map, played as five 100-step matches on one map whose hidden rules are re-rolled every game. Flat Neurons won at 2831.4, about 400 points clear, with large-scale IMPALA self-play, a network with memory and an enemy-prediction head, and schedules that kept rewards and entropy on target. Frog Parade (2nd) rewrote the engine in Rust under tests and trained PPO on two home GPUs. Five of the top ten were imitation learners copying those two. All 16 published writeups are covered. **The one lesson:** when a game hides its state, first write code that recovers everything recoverable, then give the network memory for the rest.
+> **TL;DR.** Lux AI Season 3 (December 2024 to March 2025, 701 teams, $50,000) is a 1v1 game of 16 ships on a fogged 24x24 map, played as five 100-step matches on one map whose hidden rules are re-rolled every game. Flat Neurons won at 2831.4, about 400 points clear, with large-scale IMPALA self-play, a network with memory and an enemy-prediction head, and schedules that kept entropy on target. Frog Parade (2nd) rewrote the engine in Rust under tests and trained PPO on two home GPUs. Five of the top ten were imitation learners copying those two. All 16 published writeups are covered. **The one lesson:** when a game hides its state, first write code that recovers everything recoverable, then give the network memory for the rest.
 
 ![Approach strip with RL self-play lit](/imgs/blogs/kaggle-lux-ai-season-3-solutions-1.webp)
 
@@ -121,7 +121,7 @@ Flat Neurons (TonyK, Kat-ies, Sergei Zhgirovski, Andrew Volchek): "multi-agent r
 
 ![A ship's 15x15 sap window with the brightest target in fog, where an enemy is predicted](/imgs/blogs/kaggle-lux-ai-season-3-solutions-7.webp)
 
-Why 15x15? Sap range is 3 to 7, and 2x7+1 covers the largest. The sap head trains **without masking**, only on steps where the ship chose to sap. Per-ship windows also solve stacking for free: two ships on one tile have different energies and can act differently.
+Why 15x15? Sap range is 3 to 7, and 2x7+1 covers the largest. The sap head trains **without the target mask** (the published code still blocks off-map, out-of-range and unaffordable targets; only the "must hit a known occupied tile" filter is [switched off](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/cpp/main.cpp#L162-L172)), only on steps where the ship chose to sap. Per-ship windows also solve stacking for free: two ships on one tile have different energies and can act differently.
 
 ### Training: IMPALA, plus four stabilisers
 
@@ -129,7 +129,7 @@ The learner is [IMPALA](https://arxiv.org/abs/1802.01561) with V-trace, UPGO (fr
 
 **Teacher KL.** A frozen best-so-far model; a KL term keeps the student's policy near it and a second loss aligns value heads, preventing "forgetting of previously learned skills."
 
-**A frozen opponent pool.** Some games against older checkpoints, against "overfitting to a single self-play style." Fractions are not published.
+**A frozen opponent pool.** Some games against older checkpoints, against "overfitting to a single self-play style." The writeup gives no fractions; the code does (below).
 
 **Dynamic reward scaling.** A sliding average of returns over about 5,000 batches sets a multiplier that keeps returns near [-5, +5], whether the agent scores rarely (early) or constantly (late).
 
@@ -171,11 +171,84 @@ step 100M  target 0.00  entropy 0.05  coef 0.00012
 
 The entropy locks onto the line and the coefficient does whatever keeps it there. Why the balance matters: [exploration vs exploitation](/blog/machine-learning/reinforcement-learning/exploration-vs-exploitation-the-core-tension).
 
+### What the published code says
+
+Flat Neurons released an [MIT-licensed repository](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/README.md) (copyright 2025 Tony Kozlovsky). Its README is the writeup, but the configs in the two final snapshots differ from it in ways that change how to read the win. The repo does not say which snapshot was submitted, so read these as "the code the team published", not as a certified submission.
+
+| Item | Writeup | Published final config |
+| --- | --- | --- |
+| Dynamic reward scaling | one of the stabilisers | [off](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/conf/base.yaml#L27) (`enable_multiplier_scaling: False`) |
+| Entropy targets, move / sap | 0.9 / 3.9, restart 0.45 / 2.0 | [0.2 / 0.6 to 0 at 300M steps](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/conf/x8.yaml#L62-L65); [0.15 / 0.4 to 0 at 200M](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/08_03_tune_against_mask_cont/conf/x8.yaml#L62-L65) |
+| Opponent pool | older checkpoints | [one checkpoint](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/conf/x8.yaml#L104), playing greedily |
+| Test-time views | x and y flips | [one transpose, two views](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/agent.py#L477-L484) |
+| Input features | about 1,000 one-hot, 100 continuous | [875 one-hot, 74 continuous, 3 previous predictions](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/lux_ai/nns/in_blocks.py#L135-L167) |
+
+The sizes behind the diagram: 128 channels, 24 residual blocks with 5x5 kernels and no normalisation, a 3x3 ConvLSTM, 4 transformer blocks with 4 heads and MLP width 256, and an enemy head that is a [single 3x3 convolution](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/lux_ai/nns/models.py#L440) with 3 output channels. The budget in the config: 300M steps (the continuation adds 200M), unroll 16, 20 sequences per learner batch, 4 actor and 4 learner devices, 100 actor processes of 20 environments each (2,000 games at once), Adam at 2.5e-5 decaying linearly to 0 (1e-5 in the continuation), discount 0.999, lambda 0.9, bfloat16 and `torch.compile`. The GPU model is not stated.
+
+Batches come in three kinds in [fixed proportions](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/conf/x8.yaml#L104-L122): 33% against the frozen opponent, 33% frozen-teacher games, 34% pure self-play.
+
+![One frozen-teacher game split by side: the student's side feeds RL losses, the teacher's side feeds KL and value matching, plus the 33/33/34 batch mix](/imgs/blogs/kaggle-lux-ai-season-3-solutions-22.webp)
+
+The teacher term is narrower than "a KL term on the student" suggests. It applies only to the frozen-teacher batches, where the student plays side 0 and the teacher side 1. RL losses use side 0; KL and value matching use side 1, on the teacher's own observations and actions. The weights are small (KL 0.02, value 0.01 in the [final config](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/conf/x8.yaml#L81-L83); 0.01 and 0 in the continuation). Here is the slicing, from [losses_func_frozen_teacher.py](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/lux_ai/torchbeast/core/losses_func_frozen_teacher.py#L28-L49):
+
+```python
+            if not flags.frozen_teacher_both_sides:
+                actions_taken_mask = actions_taken_mask[:, :, :, 1, ...].unsqueeze(3)
+
+            learner_policy_logits = learner_outputs["policy_logits_GPU_CPU"][act_space]
+
+            if not flags.frozen_teacher_both_sides:
+                learner_policy_logits = learner_policy_logits[:, :, :, 1, ...].unsqueeze(3)
+
+            teacher_policy_logits = teacher_output["policy_logits_GPU_CPU"][act_space]
+
+            if not flags.frozen_teacher_both_sides:
+                teacher_policy_logits = teacher_policy_logits[:, :, :, 1, ...].unsqueeze(3)
+
+            # Only take entropy and KL loss for tiles where at least one action was taken
+
+            any_actions_taken = actions_taken_mask.any(dim=-1)
+            teacher_kl_loss_func = compute_teacher_kl_loss_GPT if flags.use_GPT_losses else compute_teacher_kl_loss
+            teacher_kl_loss = teacher_kl_loss_func(
+                learner_policy_logits,
+                teacher_policy_logits,
+                any_actions_taken
+            )
+```
+
+Line by line: axis 3 is the player, so `1` picks the teacher's seat. The mask keeps units that acted there; the student's logits are taken from that same seat (what would you do in the teacher's place), then the teacher's. `any_actions_taken` drops units that took no action of this kind, for example no sap, before the per-unit KL is computed. One game therefore teaches two things: beat the teacher from one side, imitate it from the other.
+
+The entropy controller is not a gradient step but a multiplicative nudge, from [stats.py](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/lux_ai/torchbeast/core/stats.py#L276-L288):
+
+```python
+                            delta_steps_worker = 0 if steps < warmup_end_step else (steps - prev_steps_worker)
+                            prev_steps_worker = steps
+                            multiplier_change_worker = disk_params['entropy_mult_change_speed_per_step'] * delta_steps_worker
+
+                            if current_entropy > disk_params['target_entropy_worker']:
+                                disk_params['entropy_multiplier_worker'] *= (1 - multiplier_change_worker)
+                                if disk_params['entropy_multiplier_worker'] <= 1e-5:
+                                    disk_params['entropy_multiplier_worker'] = 0.
+                            else:
+                                disk_params['entropy_multiplier_worker'] *= (1 + multiplier_change_worker)
+                                if disk_params['entropy_multiplier_worker'] < 1e-5:
+                                    disk_params['entropy_multiplier_worker'] = 1e-5
+                            shared_entropy_multiplier_worker.value = disk_params['entropy_multiplier_worker']
+```
+
+Lines 1 to 3: nothing moves during warm-up, and afterwards the step size is proportional to the environment steps elapsed. Lines 5 to 8: too random, so shrink the bonus, and snap it to zero once negligible. Lines 9 to 12: too deterministic, so grow it, never below 1e-5 so it can recover. The last line publishes the value to the learners. My toy above has the same shape with an exponential update.
+
+![Starting entropy targets in the writeup versus the published final configs, against the uniform maximum of each head](/imgs/blogs/kaggle-lux-ai-season-3-solutions-23.webp)
+
+The final targets are far below the writeup's numbers, which presumably belong to earlier iterations. The reward, too, is concrete in [reward_spaces.py](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/lux_ai/lux_gym/reward_spaces.py#L50-L86): per step `0.0005 * s * (my_points - opp_points)`, where `s` normalises by the true number of point tiles (information only the trainer has), plus ±1 per match, all multiplied by 10 for the learner. The continuation sets the point coefficient to [zero](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/08_03_tune_against_mask_cont/lux_ai/lux_gym/reward_spaces.py#L345-L357) and keeps only match wins. The repo also holds a distillation config that the writeup does not mention, with [teacher losses only on both sides](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/conf/x2_teacher.yaml#L75-L80); its name suggests it moved skill into a larger network, which is my reading.
+
+**Assessment.** The code points to a late phase that looks like fine-tuning: low entropy, no reward scaling, one fixed greedy opponent whose checkpoint name suggests a sap-masked model, then match wins only. That is a sharpening schedule, not the exploration recipe, and both are worth copying in that order. It does not tell us how much any piece is worth, because no ablation or log is published.
+
 ### Reward, scale and test time
 
-They tried ten shaped rewards (relic points, damage, deaths, discovery, vision) and kept almost none: **±1 per match** plus **±2.5 over the whole game for points**. Their check: win all five matches with all points and the return is 5 x 1 + 2.5 = +7.5. The small point term prevents "do nothing" stagnation once a game looks decided (see [reward hacking](/blog/machine-learning/reinforcement-learning/reward-hacking-and-goodharts-law) for why shaped terms get gamed).
+They tried ten shaped rewards (relic points, damage, deaths, discovery, vision) and kept almost none (the writeup's totals; the code form is above): **±1 per match** plus **±2.5 over the whole game for points**. Their check: win all five matches with all points and the return is 5 x 1 + 2.5 = +7.5. The small point term prevents "do nothing" stagnation once a game looks decided (see [reward hacking](/blog/machine-learning/reinforcement-learning/reward-hacking-and-goodharts-law) for why shaped terms get gamed).
 
-The final model took about 1.5B steps over 3 to 4 days, over 20B across all experiments, with bfloat16 and `torch.compile` (about 1.5x). On Kaggle it is mirrored to start at (0, 0), averages x/y flips, and acts **greedily**.
+The final model took about 1.5B steps over 3 to 4 days, over 20B across all experiments, with bfloat16 and `torch.compile` (about 1.5x). On Kaggle it is mirrored to start at (0, 0), averages test-time views (x and y flips in the writeup, a single transpose in the published [agent.py](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/agent.py#L477-L484)), and acts **greedily**.
 
 ### Hiding from the imitators
 
@@ -185,6 +258,8 @@ The most original part is not learning. Other agents were cloning the leaders' r
 
 Top agents played "roughly 1,000 matches per day," so about 150 strong games a day, enough to pin a 50% win rate to about ±8 points at 95% (1.96 x √(0.25/150) ≈ 0.08; our arithmetic). An imitator gets a blend of two policies with different inputs. When two large models no longer fit, they injected **noise into the logits** at a fixed probability instead, playing strong only in some rounds. The final 405-point gap suggests the real strength stayed hidden until the end.
 
+The [published agent](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/agent.py#L34-L40) has `weak_model_probability = 0.8` (not 0.85), `use_weak_model = False` and `strong_all_rounds = True`, which fits a final submission that stopped hiding. The "weak" player in that file is the same network with logits divided by [about 2.94 and then sampled](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/agent.py#L506-L508), and the alternative branch plays strong only in the third match of five.
+
 ### Why it beat Frog Parade
 
 The two RL teams share a lot: self-play, a teacher-KL term, a sparse reward, a hand-written tracker, a mirrored start. Four differences are visible in the two writeups, and none of them was ablated against the other, so what follows is a reading of the evidence, not a measured split.
@@ -193,7 +268,7 @@ The two RL teams share a lot: self-play, a teacher-KL term, a sparse reward, a h
 
 **Memory and belief.** Frog Parade feed a fixed 10-frame window; Flat Neurons carry a ConvLSTM state of unbounded length and train a head to predict unseen enemies. In a fogged game where an enemy can vanish into a nebula for many steps, a 10-frame window forgets it and the ConvLSTM need not.
 
-**Freedom to sap blind.** Frog Parade masked blind saps to tiles on or next to a known point tile; Flat Neurons' sap head was trained without masking, so it could learn to fire into fog where its own enemy head put a ship. Frog Parade's own diagnosis names this as where they lost (figure 10).
+**Freedom to sap blind.** Frog Parade masked blind saps to a narrow set of tiles around known point tiles; Flat Neurons' sap head was trained without that filter, so it could learn to fire into fog where its own enemy head put a ship. Frog Parade's own diagnosis names this as where they lost (figure 10).
 
 **Hidden strength.** Because 85% of Flat Neurons' ladder games used the older model, its rating understated the submission and its replays understated the policy that imitators could copy. The writeup implies, without stating it, that the final submissions played the strong model; the 405-point gap (2831.4 against 2425.8) is then the first clean reading of it.
 
@@ -203,7 +278,7 @@ The two RL teams share a lot: self-play, a teacher-KL term, a sparse reward, a h
 - **Behaviour cloning from Frog Parade's replays.** They built the machinery to mix BC batches into RL batches "since Frog Parade was dominating," then left it out because they "were already seeing significant improvements without it."
 - **Two large models in one submission.** When the models grew, two no longer fitted, so the 85/15 split became logit noise at a fixed probability plus the strong model in some rounds of each match.
 
-What the writeup does not report: per-stabiliser ablations, the opponent-pool fractions, the actor count, GPU type, the learning rate and the size of the leaderboard win from each change. The only measured statements are the 1.5x from `torch.compile`, the step counts, and that augmentation was disabled past 30 seconds of overage.
+What neither the writeup nor the repo reports: per-stabiliser ablations, GPU type, wall-clock per run and the size of the leaderboard win from each change. The batch mix, actor count and learning rate come from the code only. The measured statements are the 1.5x from `torch.compile`, the step counts, and that augmentation was disabled past 30 seconds of overage.
 
 **Assessment.** The bulk of the win is scale applied to a recipe that stays stable at scale: teacher KL, frozen opponents and the two dynamic schedules are what let 1.5B steps turn into skill instead of collapse or forgetting. Each stabiliser is cheap and transfers to any long self-play run; dynamic entropy in particular replaces the most fiddly hyperparameter of policy-gradient training with a schedule you can read. The network is heavy for a 24x24 board, and its value is hard to separate from the compute behind it. The enemy-prediction head is the most transferable architectural idea: an auxiliary supervised target on the future is free in any partially observed game. The 85/15 hiding scheme is pure competition craft with no use outside a public ladder with imitators, but on that ladder it was worth more than any single learning trick, because it protected the gap the learning had built. The weak point is reproducibility: without the team's budget, Frog Parade's one-desktop recipe is the one to copy first.
 
@@ -223,6 +298,32 @@ Their diagnosis of the loss is the best line of the season:
 
 They allowed blind saps only "on or next to a known point tile," and "this may have been a mistake, as team Flat Neurons made excellent use of such blind saps on tiles that would otherwise seem irrelevant." Next time: ban only what is "certain to be useless." A mask is a prior you cannot unlearn. They also left 62 MB of submission budget unused and said they should have scaled. The final month went into a vision transformer with rotary embeddings instead; it learned quickly when imitating a teacher and reached "a comparable performance with many fewer parameters", but they could not stabilise it at a larger size in time.
 
+The [MIT-licensed repo](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/write-up.md) shows the mask is narrower than that sentence. In [action_space.rs](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/src/feature_engineering/action_space.rs#L153-L206), the 3x3 block around each visible enemy is always legal; a known point tile is legal only if it might hold an unseen target; and any other tile is legal only if at least two such point tiles sit in its 3x3 neighbourhood. A second "enemy frontier" mode was [added on 9 March](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/src/env_config/sap_masking.rs#L7-L10); which mode the final submission used is not recorded.
+
+![Frog Parade's sap mask as coded: enemy neighbourhoods, fogged point tiles, and tiles touching at least two of them](/imgs/blogs/kaggle-lux-ai-season-3-solutions-24.webp)
+
+The exact inference of the energy field is equally concrete. The code precomputes 300 candidate fields (one node function, one node position per mirrored pair) and [filters them by observed tiles](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/src/feature_engineering/memory/energy_field.rs#L99-L123) (MIT):
+
+```rust
+        let mut candidate_cached_field = None;
+        for (_, cached_field) in
+            CACHED_ENERGY_FIELDS.iter().filter(|(_, cached_field)| {
+                Zip::from(&self.energy_field).and(cached_field).all(
+                    |known, &cached| known.is_none_or(|known| cached == known),
+                )
+            })
+        {
+            if candidate_cached_field.is_some() {
+                return Ok(());
+            }
+            candidate_cached_field = Some(cached_field);
+        }
+```
+
+The filter keeps every cached field that agrees with each tile seen so far. A second survivor returns early and writes nothing, because the answer is still ambiguous. Exactly one survivor (handled just below) fills in the whole 24x24 field; zero survivors means the nodes moved, so the memory resets, which doubles as evidence about drift speed.
+
+The committed YAML is a [default, not the final run](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/python/rl/config/ppo_default.yaml#L1-L45) (width 64, 4 blocks, against the writeup's 256 and 8), so treat its values as indicative: learning rate 1e-4 decaying to a quarter, 64 environments of 32 steps, GAE lambda 0.85, clip 0.2, entropy 1e-4, teacher KL fading from 1.0 to 5e-4 over 10,000 updates. Loss coefficients are [divided by their sum](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/python/rl/train_ppo.py#L208-L220), so fading the teacher also re-weights everything else. At test time the agent [drops symmetry views one by one](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/python/rux_ai_s3/rl_agent/agent.py#L97-L128) as overage time runs low. No weights, logs or ablations are committed.
+
 **Assessment.** Frog Parade's real contribution is engineering discipline, and it transfers better than anything else in the season. A 110,000 steps per second simulator with parity tests turned a home desktop into a credible RL lab, and exact inference meant the network never had to learn what arithmetic could prove. Their limits were model-side: a 10-frame window instead of recurrent memory, a mask that encoded their own beliefs about where saps are useful, and a model that plateaued around 200M steps with budget unused. Against the winner, the comparison is engineering against scale; given Frog Parade's hardware, the 405-point gap is smaller than the compute gap would suggest.
 
 ### 3rd: aDg4b, imitation that beat a month of rules
@@ -235,7 +336,28 @@ A per-tile policy raises a question every map-level imitator faced: what do stac
 
 ![One tile with four ships and one distribution, split three ways by 3rd, 4th and 9th place](/imgs/blogs/kaggle-lux-ai-season-3-solutions-11.webp)
 
-aDg4b sorts the tile's ships by energy and gives the predicted action to the top half; the writeup does not say what the rest do. His argument for why this is enough: top teams rarely bunch their units, so the training data has few stacks to imitate. Two smaller choices are worth copying: he dropped 95% of steps where every unit chose Center, to stop the commonest label swamping the loss, and he stopped using matches after a game was decided, where play no longer reflects normal behaviour.
+aDg4b sorts the tile's ships by energy and gives the predicted action to the top half; the writeup does not say what the rest do, but the code shows they get no action and stay. His argument for why this is enough: top teams rarely bunch their units, so the training data has few stacks to imitate. Two smaller choices are worth copying: he dropped 95% of steps where every unit chose Center (the [released converter](https://github.com/w9PcJLyb/lux3-bot/blob/afcb40eb88781cedd9cc96e2f4e8a79eea509e66/imitation_learning/dataset/convert_episodes.py#L125-L129) drops about 90%), to stop the commonest label swamping the loss, and he stopped using matches after a game was decided, where play no longer reflects normal behaviour.
+
+The [Apache-2.0 repo](https://github.com/w9PcJLyb/lux3-bot/blob/afcb40eb88781cedd9cc96e2f4e8a79eea509e66/README.md) has the stack rule in a dozen lines, [tasks.py](https://github.com/w9PcJLyb/lux3-bot/blob/afcb40eb88781cedd9cc96e2f4e8a79eea509e66/agent/tasks.py#L39-L50):
+
+```python
+    node_to_ships = defaultdict(list)
+    for ship in sorted(state.fleet, key=lambda s: -s.energy):
+        node_to_ships[ship.node].append(ship)
+
+    sap_ships = []
+    for node, ships in node_to_ships.items():
+        if len(ships) > 1:
+            ships = ships[: len(ships) // 2]
+
+        for ship in ships:
+            if set_action(state, ship, policy) == ActionType.sap:
+                sap_ships.append(ship)
+```
+
+Ships are grouped by tile with the most charged first; a stack of n keeps n // 2 of them (three ships, one acts); each survivor takes the greedy argmax, and sappers are queued for the second network. That network has the last word only up to a point: a sap fires if its sigmoid exceeds 0.5 *and* the tile passes a hand-written [sap mask](https://github.com/w9PcJLyb/lux3-bot/blob/afcb40eb88781cedd9cc96e2f4e8a79eea509e66/agent/tasks.py#L93-L135), otherwise the ship takes its next-best action.
+
+The configs: two U-Nets of widths 64 to 256 (about 5.3M parameters each, my count from the layer definitions), AdamW at 1e-3, batch 128, [50 epochs of 1,000 sampled episodes](https://github.com/w9PcJLyb/lux3-bot/blob/afcb40eb88781cedd9cc96e2f4e8a79eea509e66/imitation_learning/train.py#L295-L431). The "weighted loss for move skew" is [Center 0.3, Right and Down 0.5, the rest 1](https://github.com/w9PcJLyb/lux3-bot/blob/afcb40eb88781cedd9cc96e2f4e8a79eea509e66/imitation_learning/train.py#L418-L419). Episode counts, GPU, training time and the fine-tune step are not in the repo; [tagged releases with weights](https://github.com/w9PcJLyb/lux3-bot/blob/afcb40eb88781cedd9cc96e2f4e8a79eea509e66/README.md) exist, and no ablations.
 
 **Assessment.** This is the cheapest strong agent of the season: no simulator, no self-play, a couple of hours of training on replays someone else paid to generate. The gain is carried almost entirely by data curation (whose replays, which matches, which point of view), not by the UNet. The cost is a ceiling: a clone of Frog Parade fine-tuned on Flat Neurons cannot be expected to exceed its teachers, and aDg4b finished below both. It transfers wherever expert logs exist, which in industry is most places; the point-of-view re-derivation is the step people forget.
 
@@ -247,13 +369,25 @@ YumeNeko, in a first simulation competition, cloned Frog Parade only, with a UNe
 
 ![Imitation training data per team: large Frog Parade bases, short fine-tunes on one best teacher](/imgs/blogs/kaggle-lux-ai-season-3-solutions-12.webp)
 
-Data: 19,787 Frog Parade episodes from mid-February to the final weekend, filtered to wins, and to opponents above a rating threshold because of a temporary matchmaking bug, then a fine-tune on 1,046 episodes of Frog Parade's best final submission. Inference averages 8 views (4 rotations, flip on and off), keeps only the actions inside a cumulative probability of 0.7 (0.6 for sap targets) so a rare bad pick cannot be sampled, and decodes stacks sequentially: after a ship picks Up at 0.50 with four ships on the tile, Up loses 1/4 (to 0.25) and renormalises to 0.25 / 0.75 = 0.33 for the next ship.
+Data: 19,787 Frog Parade episodes from mid-February to the final weekend, filtered to wins, and to opponents above a rating threshold because of a temporary matchmaking bug, then a fine-tune on 1,046 episodes of Frog Parade's best final submission. Inference averages 8 views (4 rotations, flip on and off; for sap targets the [published code](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/src/agent.py#L615-L626) ends up with five weighted views, apparently a bug), keeps only the actions inside a cumulative probability of 0.7 (0.6 for sap targets) so a rare bad pick cannot be sampled, and decodes stacks sequentially: after a ship picks Up at 0.50 with four ships on the tile, Up loses 1/4 (to 0.25) and renormalises to 0.25 / 0.75 = 0.33 for the next ship.
 
 The signature idea is a **model switch** on a hidden parameter.
 
 ![Timeline of one game: model A until a landed sap reveals the dropoff factor, model B after](/imgs/blogs/kaggle-lux-ai-season-3-solutions-21.webp)
 
 The sap dropoff factor (0.25, 0.5 or 1) decides how much a sap hurts ships next to the target, which changes where to sap and how close to stand to enemies. It is unknown until one of your saps lands next to an enemy and you can divide its energy loss by the sap cost. A network trained with the factor as an input sees garbage before then. So every model was trained twice, without and with the feature, and the agent switches once the estimate exists. YumeNeko calls the factor "a crucial factor for performance improvement" but gives no number.
+
+The [MIT-licensed repo](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/README.md) shows the switch itself, [agent.py](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/src/agent.py#L445-L449):
+
+```python
+        if not self.confirmed_sap_dropoff and self.sap_dropoff > 0:
+            # print(f"(step:{step}) sap_dropoff: {self.sap_dropoff}")
+            self.confirmed_sap_dropoff = True
+            self.model = torch.jit.load(self.sap_dropoff_action_model_path, map_location=self.device)
+            self.sap_model = torch.jit.load(self.sap_dropoff_model_path, map_location=self.device)
+```
+
+The first line fires once, the first time an estimate exists; the last two replace both the action and the sap network, and the factor becomes a 12th global input. The estimate is an [exact integer match](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/src/agent.py#L399-L443) of an adjacent enemy's energy loss against the sap cost times 1.0, 0.5 or 0.25, skipping enemies next to one of your ships. Four networks ship, about 4.9M parameters each by my count. The base action model ran [30 epochs at batch 512 and 1e-3](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/src/IL/action_model/config/config.yaml#L17-L118), the fine-tune 15 epochs at 5e-4. The "rating threshold" turns out to be public-leaderboard [rank 50 or better](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/src/data_prepare/add_ignore.py#L33-L41), applied to only the first two of seven source submissions. Stacks are decoded lowest energy first, and although training used per-action BCE, [inference applies a softmax](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/src/agent.py#L505-L545).
 
 **Assessment.** The switch is the cleanest answer anyone gave to "this input is sometimes missing": two specialists beat one network guessing a placeholder, and it costs only double training. It transfers to any feature that arrives mid-episode. The inference tricks (probability cutoff, sequential stack decoding) are small, cheap and probably carry more of the rating than the architecture; the cutoff in particular protects an imitator from the tails of a distribution it learned from noisy labels. The ceiling is the teacher: 4th is the best a pure Frog Parade clone did.
 
@@ -265,13 +399,28 @@ The distinctive piece is the decoder. Following [JointPPO](https://arxiv.org/abs
 
 ![Two ships one step from one point tile: simultaneous heads collide 36% of the time, sequential decoding sends ship 2 elsewhere](/imgs/blogs/kaggle-lux-ai-season-3-solutions-20.webp)
 
-The same 75/25 split between latest and past weights shows up at 10th place, and the winner's mix is unpublished:
+The same 75/25 split between latest and past weights shows up at 10th place. The winner's writeup gives no mix (the figure reflects that; the code's 33/33/34 is in section 4):
 
 ![Opponent mixes: 75/25 latest versus past checkpoints for 5th and 10th, unpublished for 1st](/imgs/blogs/kaggle-lux-ai-season-3-solutions-13.webp)
 
 Training: a 500K-parameter model, predicting all units at once, ran a curriculum of 700K steps each on a 16x16 map with shaped reward, the full map shaped, then the full map sparse, and stopped improving. A larger model was distilled from it for 100M steps (cross-entropy to the small model's logits instead of the PPO loss), then trained about 800M more on shaped reward, because sparse reward made it improve more slowly here. Self-play: 768 of 1,024 environments against the latest weights and the rest against the last 128 checkpoints, all vmapped on one GPU; gamma 0.997, GAE lambda 0.9, clip 0.05, BPTT horizon 16, bfloat16. It was still improving at the deadline. Loudest advice: **visualise** the model's inputs; most bugs surfaced that way.
 
-**Assessment.** Sequential decoding is the right idea for a game where ships compete for the same few point tiles, and it is the only top-ten solution that models the joint action instead of patching it at inference (compare team-k's flow below). The writeup gives no ablation of it, so how much of 5th place it carries is unknown. The curriculum plus distillation is a practical way to grow a model without restarting RL, and the shaped-beats-sparse result is the one real counter-example to the season's sparse-reward consensus. The cost is complexity: a custom xLSTM in JAX was slow and memory-hungry by the author's account. It is the most research-like entry in the top ten.
+Elias Bürger also wrote a [master's thesis](https://epub.jku.at/download/pdf/12796831.pdf) on this agent (JKU Linz, September 2025), and it holds the only architecture ablation I found from any top-ten team. With about 650k-parameter actors on a 16x16 map and dense reward, a plain LSTM core beat an mLSTM core [62.5% to 37.5% over 512 matches](https://epub.jku.at/download/pdf/12796831.pdf#page=59). Without the hand-made features the gap [shrinks to 52.5 / 47.5](https://epub.jku.at/download/pdf/12796831.pdf#page=62), and the model with crude observations loses 94.1% to the full one. Asked what xLSTM added, the author writes that ["our findings suggest that it does not"](https://epub.jku.at/download/pdf/12796831.pdf#page=63). The test model was small and mLSTM-only, not the shipped 2M-parameter mLSTM plus sLSTM, so it does not prove the final core was useless.
+
+![OneUpKiwi's thesis results: LSTM beats mLSTM head to head, and overall win rate climbs across curriculum stages](/imgs/blogs/kaggle-lux-ai-season-3-solutions-25.webp)
+
+The same thesis measures the [curriculum](https://epub.jku.at/download/pdf/12796831.pdf#page=51): overall win rate in a tournament between stages was 1.5% after teacher phase 1, 44.4% after phase 2, 55.1% after phase 3, and 99.0% for the final distilled student. Hardware was [one A100 in MIG mode](https://github.com/Elias-Buerger/kaggle-lux-s3/blob/382c8c4943d1e2b08eca8f99409350b139722e19/README.md) (20 GB of VRAM) and 64 cores, the sap head was masked to 3x3 areas around visible units and estimated relic positions, and the [final stage](https://github.com/Elias-Buerger/kaggle-lux-s3/blob/382c8c4943d1e2b08eca8f99409350b139722e19/config/train_step_2.json#L7-L19) is configured for 1.07B steps, stopped while still improving. Two inconsistencies: the thesis says 25% of games were against the latest weights where the [config](https://github.com/Elias-Buerger/kaggle-lux-s3/blob/382c8c4943d1e2b08eca8f99409350b139722e19/config/train_step_2.json#L12) says 768 of 1,024 environments (75%), and its "700k steps" per teacher stage does not match stage configs that count to 134M, 268M and 402M in total, a likely difference of units.
+
+The repo has no licence, so this is pseudocode for its [decoder](https://github.com/Elias-Buerger/kaggle-lux-s3/blob/382c8c4943d1e2b08eca8f99409350b139722e19/model.py#L491-L527):
+
+```console
+rollout:   kv = [start]; for i in 0..15: a_i = sample(decoder(unit_i, kv)); kv += embed(a_i)
+training:  kv = [start] + embed(a_0 .. a_14); one parallel pass under a causal mask
+```
+
+At play, each ship's action is appended to the context the next ship reads; in training the logged actions are known, so all 16 are scored in one pass (teacher forcing).
+
+**Assessment.** Sequential decoding is the right idea for a game where ships compete for the same few point tiles, and it is the only top-ten solution that models the joint action instead of patching it at inference (compare team-k's flow below). Neither the writeup nor the thesis ablates it, so how much of 5th place it carries is unknown. The curriculum plus distillation is a practical way to grow a model without restarting RL, and the shaped-beats-sparse result is the one real counter-example to the season's sparse-reward consensus. The cost is complexity: a custom xLSTM in JAX was slow and memory-hungry by the author's account. It is the most research-like entry in the top ten, and the only one whose own measurements argue against one of its headline parts: take the sequential decoder and the curriculum, and start with a plain LSTM.
 
 ### 6th: EcoBangBang, RL that worked at the last minute
 
@@ -280,6 +429,8 @@ Training: a 500K-parameter model, predicting all units at once, ran a curriculum
 RL failed for 50+ days with shaped rewards and a move-only agent, never above 700 rating. A rules bot (score every unit-cell pair over exploration, fuel, relic visits and saps, then maximise the sum) reached about 1,500 and fixed feature bugs along the way. Back on RL, it finally worked 16 days out thanks to a **zero-sum value baseline** from [IsaiahP's Season 1 code](https://github.com/IsaiahPressman/Kaggle_Lux_AI_2021): the baseline's outputs for the two players are made zero-sum, as in the linked Season 1 model code. "It's just not enough... to make the reward function zero-sum." It stalled near 1,400 until, ten days out, they dropped the **UPGO** loss, about an order of magnitude larger than the other loss terms on their dashboard, and climbed past 1,900.
 
 The model: a 16-layer ResNet (13,338,906 parameters, a 50 MB weights file) over all feature maps. Each ship reads the trunk's feature vector at its own tile, concatenated with its own energy, so two ships on one tile can act differently. The action space is 230 per ship (5 moves plus 225 sap targets in a 15x15 square), trained with V-trace and teacher KL; the teacher was first the warm-up model, later the latest snapshot of itself. Reward moved from match win-loss in warm-up to game win-loss. A 26-layer version "slowed down the training quite a bit with no improvement." The tracker solved point tiles two ways (Bayes with prior 0.25, and linear equations restricted to recent steps), found the energy field by matching against all node positions, and estimated nebula drift and energy reduction; the dropoff and void-factor estimates were "more noisy, not sure whether they helped."
+
+The repo (no licence, so described, not quoted) fills in the recipe. The [final config](https://github.com/flynnwang/eco_bang_bang/blob/f3d4f45d64f79558fd423b3afd319061ca7383a5/agents/rl_0306_final_243M/ecobangbang/config.yaml#L18-L59) is 16 blocks of width 128 with 5x5 kernels, Adam at 5e-5, discount 0.999, lambda 0.9, unroll 16, batch 4, 20 actors of 4 environments, teacher KL cost 1e-3, UPGO disabled, and an entropy cost of 5e-5, a tenth of the [earlier stage's](https://github.com/flynnwang/eco_bang_bang/blob/f3d4f45d64f79558fd423b3afd319061ca7383a5/conf/luxs3_teacher_stage1.yaml#L89) 5e-4. The final reward is [the game result only](https://github.com/flynnwang/eco_bang_bang/blob/f3d4f45d64f79558fd423b3afd319061ca7383a5/ebb/env/luxenv.py#L1078-L1097). The zero-sum baseline is [a softmax over the two players' value logits](https://github.com/flynnwang/eco_bang_bang/blob/f3d4f45d64f79558fd423b3afd319061ca7383a5/ebb/model.py#L445-L483) rescaled to [-1, 1], so the two values always sum to zero. Unlike the winner, the final agent [samples](https://github.com/flynnwang/eco_bang_bang/blob/f3d4f45d64f79558fd423b3afd319061ca7383a5/agents/rl_0306_final_243M/ecobangbang/agent.py#L27) at test time. An experiment with a [bonus for sap kills](https://github.com/flynnwang/eco_bang_bang/blob/f3d4f45d64f79558fd423b3afd319061ca7383a5/ebb/env/luxenv.py#L1029-L1076) was abandoned, and no result logs are stored.
 
 **Assessment.** The two fixes are the transferable content, and both are about scale of signals, not ideas. A zero-sum baseline removes a whole family of value errors in two-player games at no cost; a loss term ten times bigger than the rest silently becomes the objective. Flat Neurons kept UPGO and won, so the lesson is not "UPGO is bad" but "log every loss term's magnitude and rebalance". Reaching 6th from a 700-rated start in 16 days shows how much of RL failure is plumbing. The design is close to Season 1's winner; with more time the same recipe would likely have gone higher.
 
@@ -293,19 +444,39 @@ When the team gained more points than the known score tiles explain, every tile 
 
 Training: about 20k Frog Parade samples for about 10 epochs, then about 1.4k Flat Neurons samples for about 20, Adam at 1e-3, batch 256, diagonal flips. The 24x24 input is padded to 32x32 for four poolings. The output packs both heads into 11 channels: 6 for actions, 5 counting how many ships target a tile (1 to 5 or more). Two models, one with more feature channels, were averaged. "Validation error served only as an indicator," so versions were compared head to head over 40 games each.
 
+The [repo](https://github.com/zoli1984/LuxAIS3/blob/4bfd2707ccbb9b503537786845ab7c49ca8708af/README.md) shows the cheapest setup documented in the top ten: an i5-6500, 32 GB and an RTX 3060, about a day per model. The two networks use 128 and 192 channels; the loss is a sigmoid plus [weighted cross-entropy](https://github.com/zoli1984/LuxAIS3/blob/4bfd2707ccbb9b503537786845ab7c49ca8708af/Source/Train/train.py#L80-L110), weight 5 on every channel except stay and sap. Inference averages the two ONNX outputs and [halves a move's score](https://github.com/zoli1984/LuxAIS3/blob/4bfd2707ccbb9b503537786845ab7c49ca8708af/Source/LuxRunner/ProcessLogicNN.cs) when another ship has already claimed the destination. The sap-target search appears to [compare one channel and store another](https://github.com/zoli1984/LuxAIS3/blob/4bfd2707ccbb9b503537786845ab7c49ca8708af/Source/LuxRunner/ProcessLogicNN.cs#L97-L123) once a tile already has a shooter; its effect is unmeasured. (No licence, so no excerpt.)
+
 **Assessment.** The candidate-group bookkeeping is the simplest correct point-tile solver in the writeups, and the enemy-from-score estimate is a neat use of the one signal the fog cannot hide; both are cheap and worth stealing. The C# and ONNX stack is a personal choice, not an advantage. The honest evaluation habit (head-to-head games over validation loss) is right, but 40 games is thin: at a 50% win rate the 95% interval is about ±15 points (1.96 x √(0.25/40) ≈ 0.155; our arithmetic), so only large differences were detectable.
 
-### 8th: Gregor Lied, one model for ten teachers
+### 8th: Gregor Lied, one model for ten teacher submissions
 
 Gregor Lied used the same split as aDg4b and YumeNeko: a map-level action UNet (18x24x24 in, 6x24x24 out, cross-entropy, masked to unit tiles, 8 epochs) and a unit-level sap UNet (weighted Dice loss, masked to sap range, 4 epochs), both at learning rate 1e-3 and batch 128. The tracker used Relicbound's reward-node detection; 32 global features include drift speed one-hots, recent reward rates and the agent ID.
 
-The data is the point: 11,681 won games from 10 Flat Neurons and Frog Parade agents, keeping only the matches each agent won, and removing decided matches, because Boey's and aDg4b's agents "stopped playing once a game reached a decided state" and such play would distort the labels.
+The data is the point: 11,681 won games from 10 Flat Neurons and Frog Parade submissions, keeping only the matches each agent won, and removing decided matches (in the [code](https://github.com/gregorlied/lux-s3/blob/61c361ec0a4d2c91a1cee93661999784dc1a816b/data/process_episodes.py#L96-L124), only in games against Boey and aDg4b), because Boey's and aDg4b's agents "stopped playing once a game reached a decided state" and such play would distort the labels.
 
 ![Three teachers acting differently in the same state; averaged policy versus the one conditioned on Frog Parade's best ID](/imgs/blogs/kaggle-lux-ai-season-3-solutions-18.webp)
 
-Different teachers act differently in the same state, and a model trained on all of them averages incompatible policies. So the model is **conditioned on agent ID** at the bottleneck and the prediction head, with a separate head per agent (from [Season 1's 4th place](https://www.kaggle.com/competitions/lux-ai-2021/discussion/296938)), and told at inference to imitate Frog Parade's best. Player-1 games are mirrored along the main diagonal so the model always plays from player 0's side. In the last week a [Diffusion Transformer](https://arxiv.org/abs/2212.09748)-style head, with ID conditioning in every block, was ensembled in. The two final submissions differ only in the sap ensemble and finished 2035.6 and 2030.3, a 5.3-point difference that is within ladder noise.
+Different teachers act differently in the same state, and a model trained on all of them averages incompatible policies. So the model is **conditioned on agent ID** at the bottleneck and the prediction head, with a separate head per ID (the code groups the ten submissions into [five IDs](https://github.com/gregorlied/lux-s3/blob/61c361ec0a4d2c91a1cee93661999784dc1a816b/data/process_episodes.py#L170-L200): four Flat Neurons, two more Flat Neurons, then three single or paired groups) (from [Season 1's 4th place](https://www.kaggle.com/competitions/lux-ai-2021/discussion/296938)), and told at inference to imitate Frog Parade's best. Player-1 games are mirrored along the main diagonal so the model always plays from player 0's side. In the last week a [Diffusion Transformer](https://arxiv.org/abs/2212.09748)-style head, with ID conditioning in every block, was ensembled in. The two final submissions differ only in the sap ensemble and finished 2035.6 and 2030.3, a 5.3-point difference that is within ladder noise.
 
-**Assessment.** Agent-ID conditioning is the reason ten teachers helped here when mixing teachers did not help YumeNeko or team-k: it turns conflicting labels into a multi-task problem and lets the data from weaker teachers train the shared trunk without polluting the head you deploy. That transfers to any logged data from many operators. The cost is small (one-hot input, extra heads). The DiT head added an ensemble member; with no reported delta, its value is unknown. The ceiling is still the best teacher, and 8th is below the pure clone of it at 4th, so the extra data did not buy strength beyond the source.
+The [Apache-2.0 repo](https://github.com/gregorlied/lux-s3/blob/61c361ec0a4d2c91a1cee93661999784dc1a816b/model/model.py#L260-L320) gives the sizes (64-d ID embedding, one 1x1 convolution head per ID; DiT variant of 4 layers, width 64, 4 heads), ships [both final submissions](https://github.com/gregorlied/lux-s3/releases/tag/v73a) as release assets, averages two models for both policy and sap, and adds post-processing the writeup leaves out, [agent.py](https://github.com/gregorlied/lux-s3/blob/61c361ec0a4d2c91a1cee93661999784dc1a816b/agent/agent.py#L437-L449):
+
+```python
+            # Don't perform bad action
+            if unit_policy[action] < 0.15:
+                break
+
+            # Can't move OOB
+            if not ((0 <= x + dx < SPACE_SIZE) and (0 <= y + dy < SPACE_SIZE)):
+                continue
+
+            # Avoid stacking
+            if (x + dx, y + dy) in other_positions:
+                continue
+```
+
+Candidate actions are tried from most to least probable: below 0.15 the loop gives up, off-board moves and moves onto a friendly ship are skipped. It is one more stack decoder, greedy with a probability floor.
+
+**Assessment.** Agent-ID conditioning is the likely reason many teacher submissions helped here when mixing teachers did not help YumeNeko or team-k: it turns conflicting labels into a multi-task problem and lets the data from weaker teachers train the shared trunk without polluting the head you deploy. That transfers to any logged data from many operators, though no ablation is published. The cost is small (one-hot input, extra heads). The DiT head added an ensemble member; with no reported delta, its value is unknown. The ceiling is still the best teacher, and 8th is below the pure clone of it at 4th, so the extra data did not buy strength beyond the source.
 
 ### 9th: team-k, min-cost flow over a cloned policy
 
@@ -315,13 +486,15 @@ The UNet outputs a 6x24x24 policy (Dice loss) and a 1x24x24 sap map trained with
 
 ![Three stacked ships, one shared policy: independent sampling stacks them again, min cost flow spreads them](/imgs/blogs/kaggle-lux-ai-season-3-solutions-19.webp)
 
-Ships on one tile share one policy and tend to pick the same action. Team-k assign actions by **minimum cost flow** in two passes: first sap units, where a sap target costs 1 - sap_map x p(sap) and the next-best move is offered as an alternative so a weak sap map does not force a pointless sap; then move units, with cost 1 - p(action) plus a penalty for moving into a cell already taken. In the figure's illustrative numbers, sending all three ships Up costs 2.50 and the flow finds Up, Right, Stay at 2.10. The penalty value is not published. A change shipped only if it won significantly (they report win rate and p-value) over about 100 local games against the current best.
+Ships on one tile share one policy and tend to pick the same action. Team-k assign actions by **minimum cost flow** in two passes: first sap units, where a sap target costs 1 - sap_map x p(sap) and the next-best move is offered as an alternative so a weak sap map does not force a pointless sap; then move units, with cost 1 - p(action) plus a penalty for moving into a cell already taken. In the figure's illustrative numbers, sending all three ships Up costs 2.50 and the flow finds Up, Right, Stay at 2.10. The writeup gives no penalty value; the [code](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/exp/best/agent.py#L38) sets it to 2.0, larger than any gap in 1 - p, so a free cell always beats a crowded one (the figure's numbers are illustrative). A change shipped only if it won significantly (they report win rate and p-value) over about 100 local games against the current best.
+
+The [repo](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/README.md) (no licence) and the team's Japanese [slides](https://speakerdeck.com/kuto5046/kaggle-lux-ai-season3-9th-place-solution) add detail. The U-Net has widths 64-128-256-256 with scalars joined at the bottleneck; training ran [30 epochs at batch 1024](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/exp/best/train.py#L27-L60). The Focal Tversky settings are [alpha 0.3, beta 0.7, gamma 1](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/exp/best/lux/models.py#L238-L240), and gamma 1 switches the focal part off. The published agent [samples](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/exp/best/agent.py#L493) from the policy, and its test-time augmentation flag [defaults to off](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/exp/best/agent.py#L40), which may not match the submission. The flow solver is C++ with a Python fallback. The team also tried [RL on top of the clone](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/exp/rl_best/rl.py#L90-L135) (IMPALA in RLlib, about a day of training) and, by the author's note, it was not good.
 
 **Assessment.** Min cost flow is the most principled stack decoder in the top ten: it optimises all ships at once instead of greedily, and runs in milliseconds at 16 units. Compare the alternatives: aDg4b's top-half rule is cruder, YumeNeko's sequential renormalisation is greedy, and OneUpKiwi solved it inside the model. Without an ablation, its rating value is unknown; it matters most when stacks are common, which top agents avoid. The statistical promotion gate is the most rigorous evaluation in the writeups and transfers directly to any A/B decision (see [ladder and local evaluation](/blog/machine-learning/learn-from-kaggle/game-agents-ladder-strategy-and-local-evaluation)).
 
 ### 10th: Boey, end-to-end JAX and prioritised fictitious self-play
 
-Boey's first Kaggle competition. The pipeline extends [PureJaxRL](https://github.com/luchris429/purejaxrl) so that everything, observation preprocessing included, is jitted, reaching 80,000 steps per second on one RTX 4090 (Ryzen 7950X; 2 to 4 rented 4090s for about 10 days of tuning). PPO with backpropagation through time; a 1.8M-parameter network over per-unit features (last 5 energies, turns since seen, last known position), persistent spatial maps that drift with the nebula, and binary-encoded scalars. The sap head picks one of 225 targets, masked to tiles around visible enemies and known point tiles. Rewards are zero-sum: +0.002 per point and +1 per match, then +1 per match only for the last 10% of training, which "still led to significant performance gains."
+Boey's first Kaggle competition. The pipeline extends [PureJaxRL](https://github.com/luchris429/purejaxrl) so that everything, observation preprocessing included, is jitted, reaching 80,000 steps per second on one RTX 4090 (Ryzen 7950X; 2 to 4 rented 4090s for about 10 days of tuning). PPO with backpropagation through time; a 1.8M-parameter network over per-unit features (last 5 energies, turns since seen, last known position), persistent spatial maps that drift with the nebula, and binary-encoded scalars. The sap head picks one of 225 targets, masked to tiles around visible enemies and known point tiles. Rewards are zero-sum: +0.002 per point and +1 per match, then +1 per match only for the last 10% of training, which "still led to significant performance gains." Boey has no public code, slides or paper that I could find, so the writeup is the only source.
 
 Opponents: 75% self-play, 25% frozen past versions chosen by **prioritised fictitious self-play** from AlphaStar, playing more against those that still beat the current agent (background: [self-play, leagues and opponent pools](/blog/machine-learning/learn-from-kaggle/game-agents-self-play-leagues-and-opponent-pools)).
 
@@ -351,15 +524,15 @@ The best published rules bot (tr, 1339.4) finished about 545 points below the 10
 
 ## 8. What did not work
 
-**Strict action masks.** Frog Parade allowed blind saps only on or next to a known point tile. That encodes a belief (enemies are only worth hitting where points are) that was false against Flat Neurons, whose unmasked sap head learned to fire into fog where its enemy-prediction head expected ships. 3Comets found the opposite failure: without energy masks, training wasted samples on moves the ship could not pay for. *Assessment:* both are right; mask only what is certainly meaningless (off-map, unaffordable, into an asteroid) and let the policy learn the rest. A mask is a prior the network can never unlearn, so the cost of a wrong one is permanent.
+**Strict action masks.** Frog Parade allowed blind saps only in a narrow band around enemies and known point tiles. That encodes a belief (enemies are only worth hitting where points are) that was false against Flat Neurons, whose unmasked sap head learned to fire into fog where its enemy-prediction head expected ships. 3Comets found the opposite failure: without energy masks, training wasted samples on moves the ship could not pay for. *Assessment:* both are right; mask only what is certainly meaningless (off-map, unaffordable, into an asteroid) and let the policy learn the rest. A mask is a prior the network can never unlearn, so the cost of a wrong one is permanent.
 
 **UPGO at full weight.** UPGO updates only from returns better than the value estimate. EcoBangBang's UPGO term was about ten times the other losses and dominated the gradient; removing it took the agent from about 1,400 to past 1,900 in ten days. Flat Neurons kept UPGO and won. *Assessment:* the failure was loss scale, not the method. Log each loss term's magnitude from day one; the fix is a weight, not a deletion.
 
-**Long memory in imitation.** YumeNeko's LSTM and Conv3D variants "deteriorated significantly," while stacking just the previous frame helped. RL teams with memory (Flat Neurons' ConvLSTM, OneUpKiwi's xLSTM) did well. *Assessment:* an imitator only needs to reproduce what the teacher did, and the teacher's state is mostly in the tracker's features; long memory adds variance with few labels. In RL, memory pays because the agent must discover what to remember.
+**Long memory in imitation.** YumeNeko's LSTM and Conv3D variants "deteriorated significantly," while stacking just the previous frame helped. RL teams with memory (Flat Neurons' ConvLSTM, OneUpKiwi's xLSTM) did well, although OneUpKiwi's own [ablation](https://epub.jku.at/download/pdf/12796831.pdf#page=59) had a plain LSTM ahead of mLSTM. *Assessment:* an imitator only needs to reproduce what the teacher did, and the teacher's state is mostly in the tracker's features; long memory adds variance with few labels. In RL, memory pays because the agent must discover what to remember.
 
 **Imitation, then RL.** YumeNeko spent 2 to 3 weeks fine-tuning the clone with RL; it either collapsed the policy or never improved on it, and they concluded they could not train for enough steps. *Assessment:* fine-tuning a clone with RL is standard (AlphaStar did it) but needs a teacher-KL anchor and the throughput of a real RL pipeline. Without both, the cheap path stays cheap only if you stop at imitation.
 
-**Naive teacher mixing.** YumeNeko and team-k both found that adding other teams or submissions did not help. Gregor Lied made ten teachers work by conditioning on agent ID. *Assessment:* mixed demonstrations are conflicting labels; either pick the best single teacher (4th place) or tell the model whose action it is (8th).
+**Naive teacher mixing.** YumeNeko and team-k both found that adding other teams or submissions did not help. Gregor Lied made ten teacher submissions work by conditioning on agent ID. *Assessment:* mixed demonstrations are conflicting labels; either pick the best single teacher (4th place) or tell the model whose action it is (8th).
 
 **Shaped and point-difference rewards.** Flat Neurons dropped ten shaped terms for ±1 per match plus ±2.5 for points; Boey's switch to sparse for the last 10% of training "still led to significant performance gains"; 3Comets' point-difference reward paid for leading in lost matches, so agents never sacrificed points for an ambush. OneUpKiwi is the counter-example: their larger model improved faster on shaped reward. *Assessment:* start with sparse plus a small, bounded score term, as Flat Neurons did; shaped terms are a curriculum, useful early and harmful when they outlive their purpose.
 
@@ -387,7 +560,7 @@ The next posts in this wave take the thread on: [*Orbit Wars*](/blog/machine-lea
 
 ## References
 
-Ranks, ratings and team names come from the final Kaggle leaderboard; every technical claim comes from the team's own writeup.
+Ranks, ratings and team names come from the final Kaggle leaderboard; technical claims come from each team's writeup, code, thesis or slides, linked where used.
 
 **Competition**
 
@@ -395,33 +568,102 @@ Ranks, ratings and team names come from the final Kaggle leaderboard; every tech
 - [Final leaderboard](https://www.kaggle.com/competitions/lux-ai-season-3/leaderboard)
 - [Organiser conclusion post](https://www.kaggle.com/competitions/lux-ai-season-3/discussion/569919)
 - [NeurIPS 2024 competition page](https://neurips.cc/virtual/2024/competition/84798)
+- [Organisers' pre-competition proposal](https://openreview.net/forum?id=7t8kWYbOcj)
 - [Official game engine](https://github.com/Lux-AI-Challenge/Lux-Design-S3)
 - [Game specification](https://github.com/Lux-AI-Challenge/Lux-Design-S3/blob/main/docs/specs.md)
 - [Kaggle environment config](https://github.com/Kaggle/kaggle-environments/blob/master/kaggle_environments/envs/lux_ai_s3/lux_ai_s3.json)
 
 **Top-team writeups**
 
-| Rank | Team | Writeup |
-| --- | --- | --- |
-| 1st | Flat Neurons | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/flat-neurons-1st-place-approach-by-flat-neurons) · [code](https://github.com/tonykozlovsky/lux-ai3-pub) |
-| 2nd | Frog Parade | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/frog-parade-frog-parade-s-solution) · [code](https://github.com/IsaiahPressman/kaggle-lux-2024) |
-| 3rd | aDg4b | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/adg4b-imitation-learning-3rd-place-solution) · [code](https://github.com/w9PcJLyb/lux3-bot) |
-| 4th | YumeNeko | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/yumeneko-4th-place-solution-imitation-learning-app) · [code](https://github.com/KASSII/Kaggle_LuxAI-s3) |
-| 5th | OneUpKiwi | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/oneupkiwi-kiwis-xlstm-agent-5th-place-solution) · [code](https://github.com/Elias-Buerger/kaggle-lux-s3) |
-| 6th | EcoBangBang | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/ecobangbang-ecobangbang-s-approach-yet-another-rl-) · [code](https://github.com/flynnwang/eco_bang_bang) |
-| 7th | Vadasz | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/vadasz-vadasz-agent-7th-solution) · [code](https://github.com/zoli1984/LuxAIS3) |
-| 8th | Gregor Lied | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/gregor-lied-8th-place-solution-imitation-learning) · [code](https://github.com/gregorlied/lux-s3/tree/main) |
-| 9th | team-k | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/team-k-9th-place-solution) · [code](https://github.com/kuto5046/kaggle-luxai-s3) |
-| 10th | Boey | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/boey-10th-place-solution-boey-end-to-end-jax-rl) |
-| 14th | 3Comets | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/3comets-multi-agent-rl-silver-solution-by-3comets-) |
-| 21st | tr | [discussion](https://www.kaggle.com/competitions/lux-ai-season-3/discussion/568196) |
-| 25th | Hajime.T & Kazuhiro.O | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/hajime-t-kazuhiro-o-a-solution-that-i-hope-will-ea) |
-| ~65th | Pizzaboi and teammate | [discussion](https://www.kaggle.com/competitions/lux-ai-season-3/discussion/567567) |
-| 81st | Monkey | [discussion](https://www.kaggle.com/competitions/lux-ai-season-3/discussion/568409) |
-| 92nd | Akerun-run | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/akerun-run-bronze-medal-border-solution-finally-in) |
+| Rank | Team | Writeup | Code | Paper / site |
+| --- | --- | --- | --- | --- |
+| 1st | Flat Neurons | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/flat-neurons-1st-place-approach-by-flat-neurons) | [code](https://github.com/tonykozlovsky/lux-ai3-pub) |  |
+| 2nd | Frog Parade | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/frog-parade-frog-parade-s-solution) | [code](https://github.com/IsaiahPressman/kaggle-lux-2024) |  |
+| 3rd | aDg4b | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/adg4b-imitation-learning-3rd-place-solution) | [code](https://github.com/w9PcJLyb/lux3-bot) |  |
+| 4th | YumeNeko | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/yumeneko-4th-place-solution-imitation-learning-app) | [code](https://github.com/KASSII/Kaggle_LuxAI-s3) |  |
+| 5th | OneUpKiwi | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/oneupkiwi-kiwis-xlstm-agent-5th-place-solution) | [code](https://github.com/Elias-Buerger/kaggle-lux-s3) | [thesis](https://epub.jku.at/download/pdf/12796831.pdf) |
+| 6th | EcoBangBang | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/ecobangbang-ecobangbang-s-approach-yet-another-rl-) | [code](https://github.com/flynnwang/eco_bang_bang) |  |
+| 7th | Vadasz | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/vadasz-vadasz-agent-7th-solution) | [code](https://github.com/zoli1984/LuxAIS3) |  |
+| 8th | Gregor Lied | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/gregor-lied-8th-place-solution-imitation-learning) | [code](https://github.com/gregorlied/lux-s3/tree/main) |  |
+| 9th | team-k | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/team-k-9th-place-solution) | [code](https://github.com/kuto5046/kaggle-luxai-s3) | [slides](https://speakerdeck.com/kuto5046/kaggle-lux-ai-season3-9th-place-solution) |
+| 10th | Boey | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/boey-10th-place-solution-boey-end-to-end-jax-rl) | none found |  |
+| 14th | 3Comets | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/3comets-multi-agent-rl-silver-solution-by-3comets-) |  |  |
+| 21st | tr | [discussion](https://www.kaggle.com/competitions/lux-ai-season-3/discussion/568196) |  |  |
+| 25th | Hajime.T & Kazuhiro.O | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/hajime-t-kazuhiro-o-a-solution-that-i-hope-will-ea) |  |  |
+| ~65th | Pizzaboi and teammate | [discussion](https://www.kaggle.com/competitions/lux-ai-season-3/discussion/567567) |  |  |
+| 81st | Monkey | [discussion](https://www.kaggle.com/competitions/lux-ai-season-3/discussion/568409) |  |  |
+| 92nd | Akerun-run | [writeup](https://www.kaggle.com/competitions/lux-ai-season-3/writeups/akerun-run-bronze-medal-border-solution-finally-in) |  |  |
 
 **Code and earlier work**
 
+- [Flat Neurons: main.cpp lines 162-172](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/cpp/main.cpp#L162-L172)
+- [Flat Neurons: README.md](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/README.md)
+- [Flat Neurons: base.yaml lines 27](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/conf/base.yaml#L27)
+- [Flat Neurons: x8.yaml lines 62-65](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/conf/x8.yaml#L62-L65)
+- [Flat Neurons: x8.yaml, continuation lines 62-65](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/08_03_tune_against_mask_cont/conf/x8.yaml#L62-L65)
+- [Flat Neurons: x8.yaml lines 104](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/conf/x8.yaml#L104)
+- [Flat Neurons: agent.py lines 477-484](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/agent.py#L477-L484)
+- [Flat Neurons: in_blocks.py lines 135-167](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/lux_ai/nns/in_blocks.py#L135-L167)
+- [Flat Neurons: models.py lines 440](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/lux_ai/nns/models.py#L440)
+- [Flat Neurons: x8.yaml lines 104-122](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/conf/x8.yaml#L104-L122)
+- [Flat Neurons: x8.yaml lines 81-83](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/conf/x8.yaml#L81-L83)
+- [Flat Neurons: losses_func_frozen_teacher.py lines 28-49](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/lux_ai/torchbeast/core/losses_func_frozen_teacher.py#L28-L49)
+- [Flat Neurons: stats.py lines 276-288](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/lux_ai/torchbeast/core/stats.py#L276-L288)
+- [Flat Neurons: reward_spaces.py lines 50-86](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/lux_ai/lux_gym/reward_spaces.py#L50-L86)
+- [Flat Neurons: reward_spaces.py, continuation lines 345-357](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/08_03_tune_against_mask_cont/lux_ai/lux_gym/reward_spaces.py#L345-L357)
+- [Flat Neurons: x2_teacher.yaml lines 75-80](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/conf/x2_teacher.yaml#L75-L80)
+- [Flat Neurons: agent.py lines 34-40](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/agent.py#L34-L40)
+- [Flat Neurons: agent.py lines 506-508](https://github.com/tonykozlovsky/lux-ai3-pub/blob/8001d70d939c78725d198a70586e8ba77efa2a24/final_versions/07_03_tune_against_mask/agent.py#L506-L508)
+- [Frog Parade: write-up.md](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/write-up.md)
+- [Frog Parade: action_space.rs lines 153-206](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/src/feature_engineering/action_space.rs#L153-L206)
+- [Frog Parade: sap_masking.rs lines 7-10](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/src/env_config/sap_masking.rs#L7-L10)
+- [Frog Parade: energy_field.rs lines 99-123](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/src/feature_engineering/memory/energy_field.rs#L99-L123)
+- [Frog Parade: ppo_default.yaml lines 1-45](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/python/rl/config/ppo_default.yaml#L1-L45)
+- [Frog Parade: train_ppo.py lines 208-220](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/python/rl/train_ppo.py#L208-L220)
+- [Frog Parade: agent.py lines 97-128](https://github.com/IsaiahPressman/kaggle-lux-2024/blob/6f91e4eddddcbd0473b6948d23a384fda6b55768/python/rux_ai_s3/rl_agent/agent.py#L97-L128)
+- [aDg4b: convert_episodes.py lines 125-129](https://github.com/w9PcJLyb/lux3-bot/blob/afcb40eb88781cedd9cc96e2f4e8a79eea509e66/imitation_learning/dataset/convert_episodes.py#L125-L129)
+- [aDg4b: README.md](https://github.com/w9PcJLyb/lux3-bot/blob/afcb40eb88781cedd9cc96e2f4e8a79eea509e66/README.md)
+- [aDg4b: tasks.py lines 39-50](https://github.com/w9PcJLyb/lux3-bot/blob/afcb40eb88781cedd9cc96e2f4e8a79eea509e66/agent/tasks.py#L39-L50)
+- [aDg4b: tasks.py lines 93-135](https://github.com/w9PcJLyb/lux3-bot/blob/afcb40eb88781cedd9cc96e2f4e8a79eea509e66/agent/tasks.py#L93-L135)
+- [aDg4b: train.py lines 295-431](https://github.com/w9PcJLyb/lux3-bot/blob/afcb40eb88781cedd9cc96e2f4e8a79eea509e66/imitation_learning/train.py#L295-L431)
+- [aDg4b: train.py lines 418-419](https://github.com/w9PcJLyb/lux3-bot/blob/afcb40eb88781cedd9cc96e2f4e8a79eea509e66/imitation_learning/train.py#L418-L419)
+- [YumeNeko: agent.py lines 615-626](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/src/agent.py#L615-L626)
+- [YumeNeko: README.md](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/README.md)
+- [YumeNeko: agent.py lines 445-449](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/src/agent.py#L445-L449)
+- [YumeNeko: agent.py lines 399-443](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/src/agent.py#L399-L443)
+- [YumeNeko: config.yaml lines 17-118](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/src/IL/action_model/config/config.yaml#L17-L118)
+- [YumeNeko: add_ignore.py lines 33-41](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/src/data_prepare/add_ignore.py#L33-L41)
+- [YumeNeko: agent.py lines 505-545](https://github.com/KASSII/Kaggle_LuxAI-s3/blob/891fab8dfb7e4e8ba7fe820bd894e57dd514c52e/src/agent.py#L505-L545)
+- [OneUpKiwi thesis, page 59](https://epub.jku.at/download/pdf/12796831.pdf#page=59)
+- [OneUpKiwi thesis, page 62](https://epub.jku.at/download/pdf/12796831.pdf#page=62)
+- [OneUpKiwi thesis, page 63](https://epub.jku.at/download/pdf/12796831.pdf#page=63)
+- [OneUpKiwi thesis, page 51](https://epub.jku.at/download/pdf/12796831.pdf#page=51)
+- [OneUpKiwi: README.md](https://github.com/Elias-Buerger/kaggle-lux-s3/blob/382c8c4943d1e2b08eca8f99409350b139722e19/README.md)
+- [OneUpKiwi: train_step_2.json lines 7-19](https://github.com/Elias-Buerger/kaggle-lux-s3/blob/382c8c4943d1e2b08eca8f99409350b139722e19/config/train_step_2.json#L7-L19)
+- [OneUpKiwi: train_step_2.json lines 12](https://github.com/Elias-Buerger/kaggle-lux-s3/blob/382c8c4943d1e2b08eca8f99409350b139722e19/config/train_step_2.json#L12)
+- [OneUpKiwi: model.py lines 491-527](https://github.com/Elias-Buerger/kaggle-lux-s3/blob/382c8c4943d1e2b08eca8f99409350b139722e19/model.py#L491-L527)
+- [EcoBangBang: config.yaml lines 18-59](https://github.com/flynnwang/eco_bang_bang/blob/f3d4f45d64f79558fd423b3afd319061ca7383a5/agents/rl_0306_final_243M/ecobangbang/config.yaml#L18-L59)
+- [EcoBangBang: luxs3_teacher_stage1.yaml lines 89](https://github.com/flynnwang/eco_bang_bang/blob/f3d4f45d64f79558fd423b3afd319061ca7383a5/conf/luxs3_teacher_stage1.yaml#L89)
+- [EcoBangBang: luxenv.py lines 1078-1097](https://github.com/flynnwang/eco_bang_bang/blob/f3d4f45d64f79558fd423b3afd319061ca7383a5/ebb/env/luxenv.py#L1078-L1097)
+- [EcoBangBang: model.py lines 445-483](https://github.com/flynnwang/eco_bang_bang/blob/f3d4f45d64f79558fd423b3afd319061ca7383a5/ebb/model.py#L445-L483)
+- [EcoBangBang: agent.py lines 27](https://github.com/flynnwang/eco_bang_bang/blob/f3d4f45d64f79558fd423b3afd319061ca7383a5/agents/rl_0306_final_243M/ecobangbang/agent.py#L27)
+- [EcoBangBang: luxenv.py lines 1029-1076](https://github.com/flynnwang/eco_bang_bang/blob/f3d4f45d64f79558fd423b3afd319061ca7383a5/ebb/env/luxenv.py#L1029-L1076)
+- [Vadasz: README.md](https://github.com/zoli1984/LuxAIS3/blob/4bfd2707ccbb9b503537786845ab7c49ca8708af/README.md)
+- [Vadasz: train.py lines 80-110](https://github.com/zoli1984/LuxAIS3/blob/4bfd2707ccbb9b503537786845ab7c49ca8708af/Source/Train/train.py#L80-L110)
+- [Vadasz: ProcessLogicNN.cs](https://github.com/zoli1984/LuxAIS3/blob/4bfd2707ccbb9b503537786845ab7c49ca8708af/Source/LuxRunner/ProcessLogicNN.cs)
+- [Vadasz: ProcessLogicNN.cs lines 97-123](https://github.com/zoli1984/LuxAIS3/blob/4bfd2707ccbb9b503537786845ab7c49ca8708af/Source/LuxRunner/ProcessLogicNN.cs#L97-L123)
+- [Gregor Lied: process_episodes.py lines 96-124](https://github.com/gregorlied/lux-s3/blob/61c361ec0a4d2c91a1cee93661999784dc1a816b/data/process_episodes.py#L96-L124)
+- [Gregor Lied: process_episodes.py lines 170-200](https://github.com/gregorlied/lux-s3/blob/61c361ec0a4d2c91a1cee93661999784dc1a816b/data/process_episodes.py#L170-L200)
+- [Gregor Lied: model.py lines 260-320](https://github.com/gregorlied/lux-s3/blob/61c361ec0a4d2c91a1cee93661999784dc1a816b/model/model.py#L260-L320)
+- [Gregor Lied: release v73a](https://github.com/gregorlied/lux-s3/releases/tag/v73a)
+- [Gregor Lied: agent.py lines 437-449](https://github.com/gregorlied/lux-s3/blob/61c361ec0a4d2c91a1cee93661999784dc1a816b/agent/agent.py#L437-L449)
+- [team-k: agent.py lines 38](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/exp/best/agent.py#L38)
+- [team-k: README.md](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/README.md)
+- [team-k: train.py lines 27-60](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/exp/best/train.py#L27-L60)
+- [team-k: models.py lines 238-240](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/exp/best/lux/models.py#L238-L240)
+- [team-k: agent.py lines 493](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/exp/best/agent.py#L493)
+- [team-k: agent.py lines 40](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/exp/best/agent.py#L40)
+- [team-k: rl.py lines 90-135](https://github.com/kuto5046/kaggle-luxai-s3/blob/35ad73ece8ec70060d4440216acfe322777820bc/exp/rl_best/rl.py#L90-L135)
 - [Relicbound rules bot](https://www.kaggle.com/code/egrehbbt/relicbound-bot-for-lux-ai-s3-competition)
 - [PureJaxRL](https://github.com/luchris429/purejaxrl)
 - [IsaiahP's Lux AI Season 1 code](https://github.com/IsaiahPressman/Kaggle_Lux_AI_2021)

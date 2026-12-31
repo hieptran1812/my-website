@@ -40,4 +40,4 @@ Status: Wave A DONE 2026-12-10 (12 posts + ARC 2026 paper track; commits 583fe3a
 
 - Done (4): deep-past, prompt-recovery, llms-you-cant-please, drawing.
 - Done (4 more): wsdm, tunix, pii, make-data-count.
-- Remaining (4): pokemon-tcg, lux-ai-season-2, lux-ai-season-3, hungry-geese.
+- Done (4 more): pokemon-tcg, lux S2, lux S3, hungry-geese. Wave F COMPLETE 12/12. Waves C-F done; open: wave B leftovers (bigquery 3 teams, gpt-oss 6 entries, gemma-impact).
