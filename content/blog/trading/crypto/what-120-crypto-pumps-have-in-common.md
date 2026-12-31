@@ -37,7 +37,7 @@ In April 2026 a token called RAVE closed at \$0.32 on the 8th and at \$21.94 on 
 
 So we took the question literally. We ranked the largest rises and falls on Binance Futures for all 24 months of 2025 and 2026, listed what the tokens had in common, then checked whether those traits would have made money. The chart below is the mental model for everything that follows: a slow start, a vertical middle, and an exit that lasts about two candles.
 
-![RAVE daily closing price in April 2026, rising from 32 cents to almost 22 dollars and collapsing within two days](/imgs/blogs/what-120-crypto-pumps-have-in-common-1.webp)
+![RAVE daily closing price in April 2026, rising from 32 cents to almost 22 dollars and collapsing within two days](/imgs/blogs/what-120-crypto-pumps-have-in-common-8.webp)
 
 This is a study of past data. It is educational, not financial advice, and none of the tokens named here is a recommendation.
 
@@ -91,7 +91,7 @@ In a pump, your entry price matters more than the token.
 
 We compared the 240 cases with every futures token trading at the time. Four traits stood out. (Alpha and spot status use the lists as of December 31, 2026, not the status on each past date.)
 
-![Grouped bars showing that top gainers and top losers have nearly identical traits while the whole market differs](/imgs/blogs/what-120-crypto-pumps-have-in-common-2.webp)
+![Grouped bars showing that top gainers and top losers have nearly identical traits while the whole market differs](/imgs/blogs/what-120-crypto-pumps-have-in-common-9.webp)
 
 Look at the green and red bars. They are almost the same height in every group. A token on Alpha, without a Binance spot market, recently listed, and already swinging 9% a day is a candidate for *both* lists.
 
@@ -103,7 +103,7 @@ One link between the two lists is almost mechanical. Of the biggest losers, 71% 
 
 Why do these tokens go vertical? In most cases the fuel was other people's losing bets.
 
-![Filmstrip of a short position losing its margin as price rises until the exchange is forced to buy](/imgs/blogs/what-120-crypto-pumps-have-in-common-3.webp)
+![Filmstrip of a short position losing its margin as price rises until the exchange is forced to buy](/imgs/blogs/what-120-crypto-pumps-have-in-common-10.webp)
 
 #### Worked example: a short squeeze in four steps
 
@@ -167,7 +167,7 @@ Those numbers are probably flattering, too. We tried several screens and kept th
 
 Next we tested common daily indicators on 655 altcoin contracts. First question: what happens in the 14 days after a signal?
 
-![Four grids of 100 squares comparing how often a volume breakout and an ordinary day reach plus 50 or minus 30 percent](/imgs/blogs/what-120-crypto-pumps-have-in-common-4.webp)
+![Four grids of 100 squares comparing how often a volume breakout and an ordinary day reach plus 50 or minus 30 percent](/imgs/blogs/what-120-crypto-pumps-have-in-common-11.webp)
 
 | Signal | Touched +50% | Touched −30% |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ The strongest signal for a surge is also the strongest signal for a crash. "Over
 
 Second question: what if you simply traded each rule? Buy at the next day's open, sell on the opposite signal, pay 0.15% per round trip. *Profit factor* is total gains divided by total losses, so anything under 1.0 loses.
 
-![Bars of profit factor for eight rules, all stopping short of the break-even line at 1.0](/imgs/blogs/what-120-crypto-pumps-have-in-common-5.webp)
+![Bars of profit factor for eight rules, all stopping short of the break-even line at 1.0](/imgs/blogs/what-120-crypto-pumps-have-in-common-12.webp)
 
 No rule reached 1.0 over the two years. Results also swung by year: Supertrend scored 0.57 for trades opened in 2025 and 1.26 for those opened in 2026. A rule that works in one year out of two is a description of that year.
 
