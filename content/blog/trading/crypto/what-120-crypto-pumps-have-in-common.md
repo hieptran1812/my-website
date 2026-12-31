@@ -22,6 +22,7 @@ subcategory: "Crypto"
 author: "Hiep Tran"
 featured: true
 readTime: 14
+substackUrl: "https://halleytech.substack.com/p/what-120-crypto-pumps-have-in-common"
 ---
 
 > [!important]
