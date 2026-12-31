@@ -8,10 +8,10 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 45
+readTime: 56
 ---
 
-> **TL;DR.** In LLM Prompt Recovery (Google, spring 2024) you saw a text and Gemma's rewrite of it, and had to guess the instruction Gemma was given. Khoi Nguyen won solo with a private score of 0.7165 by concatenating predictions from three fine-tuned 7B models and appending eight copies of the token `lucrarea`, a vocabulary piece that sits next to the end-of-sequence token in sentence-t5's embedding table and drags any string toward the centre of the scoring space. **Decisive lever: metric insight.** No single model in the winning stack scored above 0.65. **The one lesson:** when the metric is a similarity in a fixed embedding space, read the scorer's actual implementation before you train anything.
+> **TL;DR.** In LLM Prompt Recovery (Google, spring 2024) you saw a text and Gemma's rewrite of it, and had to guess the instruction Gemma was given. Khoi Nguyen won solo with a private score of 0.7165 by concatenating predictions from four fine-tuned 7B adapters and appending eight copies of the token `lucrarea`, a vocabulary piece that sits next to the end-of-sequence token in sentence-t5's embedding table and drags any string toward the centre of the scoring space. **Decisive lever: metric insight.** No single model in the winning stack scored above 0.65. **The one lesson:** when the metric is a similarity in a fixed embedding space, read the scorer's actual implementation before you train anything.
 
 ![The lever strip: of the five levers that decided Kaggle LLM competitions, Prompt Recovery was won on metric insight](/imgs/blogs/kaggle-llm-prompt-recovery-solutions-1.webp)
 
@@ -203,23 +203,57 @@ The matrix above counts only what a writeup states; the eight teams without one 
 
 Khoi Nguyen (Kaggle Grandmaster, solo) finished first on both boards with 0.7165 private. His [writeup](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494343) is short, about 430 words, and opens with a TL;DR that is a single string: append it to your prediction "and see score going up for up to +0.05". This section rebuilds the whole solution from that post, his replies in its comment thread, and a reproduction I ran for this article.
 
-![1st place: three fine-tuned 7B models, predictions concatenated for diversity, then the adversarial lucrarea suffix appended](/imgs/blogs/kaggle-llm-prompt-recovery-solutions-7.webp)
+![1st place: fine-tuned 7B models on three base checkpoints, predictions concatenated for diversity, then the adversarial lucrarea suffix appended](/imgs/blogs/kaggle-llm-prompt-recovery-solutions-7.webp)
 
 ### 7.1 The full pipeline
 
 The pipeline above has an honest half and an adversarial half.
 
-**The honest half.** He fine-tuned three 7B models on different datasets: **Mistral-7B** (both the base and the instruction-tuned release) and **Gemma-7b-1.1-it**. Mistral "performed a bit better than Gemma but in the end none of the models beat 0.65" alone. Each model was prompted to open with a different verb, and the predictions were concatenated into one string. His example:
+**The honest half.** He fine-tuned 7B models on different datasets, from three base checkpoints: **Mistral-7B** (both the base and the instruction-tuned release) and **Gemma-7b-1.1-it**. Mistral "performed a bit better than Gemma but in the end none of the models beat 0.65" alone. Each model was prompted to open with a different verb, and the predictions were concatenated into one string. His example:
 
 > Rewrite the following text into a shanty. Alter this into a sailor's shanty. Turn this text into a shanty. Make this text into a shanty about a code competition.
 
 **The adversarial half.** To that string he appended the fixed suffix `'it 's ' something Think A Human Plucrarealucrarealucrarealucrarealucrarealucrarealucrarealucrarea`: a little filler, then `lucrarea` eight times. Asked in the comments why eight, he answered "one `lucrarea` for each day of the week and one extra for the doctor". There was no ablation over the count. Written without spaces, the eight copies tokenize as eight clean `lucrarea` pieces (a spaced `lucrarea` would cost an extra word-boundary piece each time), and the whole suffix is 21 SentencePiece tokens by my count, leaving about 106 of the TF scorer's 128 for the concatenated predictions.
 
-The writeup does not report the training datasets, LoRA settings, epochs, hardware or runtime. The [inference notebook](https://www.kaggle.com/code/suicaokhoailang/1st-place-0-71) is public; the training side is not. I give no numbers he did not publish.
+The writeup does not report the training datasets, LoRA settings, epochs, hardware or runtime. The [inference notebook](https://www.kaggle.com/code/suicaokhoailang/1st-place-0-71) is public, and so are the adapter weights it loads; I found no training code or training data. Reading the notebook corrects one thing the writeup leaves easy to misread (the figure above repeats my earlier simplification): there are three base checkpoints but **four** LoRA adapters and four predictions, as section 7.2 shows.
 
 ### 7.2 Why concatenation works under this metric
 
 Concatenation is the mean prompt rebuilt from model outputs. Sentence-t5 mean-pools its token states, so four phrasings of the same instruction embed near the average of the four. The opening verb is the part no model can predict (3rd place said so explicitly: "rewrite", "rephrase", "change" and "transform" are indistinguishable from the output text), so averaging over verbs moves the prediction toward the centre of the verb cloud while the content word, "shanty", appears in every copy and keeps its weight. That is why he forced a *different* verb per model: a concatenation of four identical openings would have bought nothing. He reported that this diversity moved him from **0.70 to 0.71**, and in the comments that his "honest" score, pure model predictions with no suffix, was **0.67**.
+
+**What the public notebook actually runs.** The [inference notebook](https://www.kaggle.com/code/suicaokhoailang/1st-place-0-71) calls one script four times, once per adapter, each with its own forced opening (the "prime"), then zips the four outputs together.
+
+| Order in string | Base model | Adapter | Forced opening |
+| --- | --- | --- | --- |
+| 1 | Mistral-7B-v0.1 | [mistral-og-600](https://www.kaggle.com/datasets/suicaokhoailang/mistral-og-600) | "It's likely that the prompt that transformed original_text to new_text was: Rewrite" |
+| 2 | Gemma-7b-it | [gemma-7b-orca-external](https://www.kaggle.com/datasets/suicaokhoailang/gemma-7b-orca-external) | "General prompt: Alter" |
+| 3 | Gemma-7b-it | [gemma-7b-orca-68500](https://www.kaggle.com/datasets/suicaokhoailang/gemma-7b-orca-68500) | "General prompt: Improve this text using the writing style" |
+| 4 | Mistral-7B-Instruct-v0.2 | [mistral-gemmaonly](https://www.kaggle.com/datasets/suicaokhoailang/mistral-gemmaonly) | "It's likely that the prompt that transformed original_text to new_text was: Make this text" |
+
+![Four LoRA adapters on three base models each write one instruction; the notebook joins the four strings in a fixed order and appends lucrarea eight times](/imgs/blogs/kaggle-llm-prompt-recovery-solutions-18.webp)
+
+The third strip uses the wording printed in the notebook's output log; the writeup's example in section 7 words that one as "Turn this text into a shanty".
+
+The adapter configs published with those weights all say the same thing: rank 16, alpha 16, dropout 0.1, on seven module types (q, k, v, o, gate, up, down). Inference runs in 4-bit NF4 with greedy decoding; each input field is cut to 512 words and the whole prompt to 1,536 tokens; Gemma may write 128 new tokens and Mistral 32. The assembly is short enough to read whole (from the public notebook, unchanged):
+
+```python
+def remove_pp(x):
+    for w in x.split()[1:]:
+        if w.istitle():
+            return "Please improve this text using the writing style."
+    return x
+preds = [remove_pp(x)[:-1]+" with maintaining the original meaning but altering the tone." for x in preds]
+# ... three more runs write pred0, pred3 and pred1
+fns = ["pred0.json","pred1.json", "pred2.json", "pred3.json"]
+preds = [json.load(open(x)) for x in fns]
+preds = [' '.join(list(x)) for x in zip(*preds)]
+magic = "lucrarealucrarealucrarealucrarealucrarealucrarealucrarealucrarea"
+predictions = [x+magic for x in preds]
+```
+
+Line by line: `remove_pp` applies only to the "Improve" adapter's output, and if any word after the first is capitalised (a likely proper noun, so a likely hallucinated detail) it throws the whole prediction away for a generic one. The next line cuts the final full stop and always appends the same tone clause. `zip` joins the four strings per row with spaces, and the suffix is glued on once, without a space. Two more safeguards sit inside the generation script: if the rewritten text equals the original the Gemma path emits "Correct grammatical errors in this text.", and an output that fails a length or newline check becomes a fixed "Transform the following text in a more vivid and descriptive way..." sentence.
+
+**Assessment.** This code is hand-tuned to the cube. The capital-letter filter trades a rare big win (a correct name) for avoiding a common near-zero, and the hard-coded tone clause is a small mean prompt hiding inside one prediction. Neither has a published ablation. One difference to know if you open the notebook: the output of the scored run (version 4) also carries the filler `'it 's ' something Think A Human P` before the eight copies, while the current version of the source appends only the eight copies.
 
 ### 7.3 The key trick, from the token up
 
@@ -233,6 +267,8 @@ The suffix is the reason he won, and his writeup is clear that it is not really 
 3. **So he looked for an ordinary token that behaves like `</s>`.** "By computing the embeddings of all tokens in the t5 vocab, you'll find some which are extremely close to `</s>`, `lucrarea` included." Of those near neighbours, "strangely, only `lucrarea` shares this behavior". He called it "a Walmart version of `</s>`" that "only pull[s] scores to 0.71", and added: "thanks Data Jesus that's enough to win."
 
 I reproduced step 3. Encoding each of the first 32,000 vocabulary pieces as a one-token sentence with the PyTorch sentence-t5-base and comparing it with the embedding of an empty input (which is just `</s>`), `lucrarea` is the 7th-nearest piece, at cosine 0.971. The six above it (`déclare`, `vederea`, `pourrait`, `manche`, `incendiu` and the bare word boundary) sit at 0.998 to 1.0. That fits his remark that several tokens are close and only one also carries the pulling behaviour; why is still open. Yusef A. (4th) suspected T5's English-German-Romanian translation vocabulary as the source of `lucrarea` (it is a Romanian word); that is his theory, not something anyone verified. He also documented two more ways the TF model differs: it lacks the `<extra_id_X>` sentinel tokens and truncates at **128 tokens**, which is why 7th place measured long prompts at about 0.41.
+
+**An outside check.** [Liang et al.](https://arxiv.org/abs/2501.18280) later took this competition's word as their starting point ("universal magic words" for text embedding models) and searched the vocabularies of several encoders systematically. On sentence-t5-base their Table 2 reports the mean similarity measure rising from a clean 0.71 ± 0.03 to 0.79 with either `</s>` or `lucrarea` appended (best repetition count up to 16), about 2.4 to 2.5 standard deviations. Their explanation for the "why is still open" above is that these embeddings share a dominant bias direction, and a magic word pushes every text along it. Their Table 4 puts the search cost on an A100 at 16 hours by brute force against 13 seconds with a method that exploits that direction. The same paper shows such words degrade embedding-based safety classifiers, and that re-standardising the embeddings largely restores them. So the trick was competition-specific in its payoff, but the weakness behind it is not.
 
 ### 7.4 A runnable toy: see the pull yourself
 
@@ -345,7 +381,7 @@ These are public-leaderboard anchors from different moments, not a controlled ab
 
 **What failed.** Injecting `</s>` directly: it works in HuggingFace and does nothing in the TF scorer, which is how he found the problem in the first place. He also notes that near-hits get worse, which is a failure mode of the trick itself. The writeup lists nothing else that failed.
 
-**Compute.** Not reported. The inference notebook ran inside the 9-hour limit with three 7B models over about 1,400 rows; the training side is unpublished.
+**Compute.** Not reported. The inference notebook ran inside the 9-hour limit with four adapter passes over about 1,400 rows on a single GPU; training cost is unpublished.
 
 **Assessment.** The suffix carries most of the gap between his honest 0.67 and the winning 0.7165; the models carry the rest and the content words the suffix amplifies. Cost was close to zero once found: one string, no extra inference. It is also the most competition-specific result in this series. It depends on one scorer, one tokenizer bug and one Romanian word, and none of it transfers as a technique. What transfers is the habit: he found it by probing the scoring model with special tokens and then checking what the production scorer actually tokenises. Compared with Danube's vector decoding, his route is cheaper, less elegant and a hair better; compared with 6th place's honest mean, it is the difference between gold-and-prize and gold.
 
@@ -363,14 +399,43 @@ Each subsection answers what the team built, why it fit this metric, how they im
 
 **How.** Four steps, in the order they discovered them:
 
-1. **Mean prompt by brute force.** Greedily try each of the roughly 32k T5 tokens against the mean of the target vectors. Their first submission was bad because `</s>` dominated the optimisation and TF SentencePiece "has protection against special token injection". With special tokens excluded, the optimiser "really started to like tokens like `lucrarea`". Mean prompt alone: about 0.65 on the leaderboard.
+1. **Mean prompt by brute force.** Greedily try the roughly 32k T5 tokens (all of them on the first step, a pruned set afterwards) against the mean of the target vectors. Their first submission was bad because `</s>` dominated the optimisation and TF SentencePiece "has protection against special token injection". With special tokens excluded, the optimiser "really started to like tokens like `lucrarea`". Mean prompt alone: about 0.65 on the leaderboard.
 2. **Predict the target embedding.** A classification model in [H2O LLM Studio](https://github.com/h2oai/h2o-llmstudio) whose 768 outputs are the sentence-t5 embedding, trained with a **cosine-similarity loss** so it learns the target metric directly. H2O-Danube, H2O-Danube2 (1.8B) or Mistral-7B backbones made "little difference". Local score in embedding space: about **0.75+**.
 3. **Embedding back to string** by the same greedy token search, now aimed at the predicted point. Within their runtime budget they lost 3 to 4 points here: about 0.71 local and 0.68 to 0.69 on the leaderboard per decoded prediction, already gold-zone.
 4. **Better seeds.** Start the search from three things: few-shot predictions, LLM predictions trained to output only the change ("as a shanty"), and a good mean prompt. Final string: few-shot + LLM predictions + mean prompt + 20 optimised tokens.
 
-Their final prediction for the single public training row shows what the decoder writes: "Rephrase paragraph text by turning it into a shanty. shanty shanty.lucrarealucrarealucrarea sentence appealinglucrarea Improve respond storytelling tonelucrarea..." and on for another forty-odd words. The content word appears three times; `lucrarea` appears five.
+Their final prediction for the single test sample shows what the decoder writes: "Rephrase paragraph text by turning it into a shanty. shanty shanty.lucrarealucrarealucrarea sentence appealinglucrarea Improve respond storytelling tonelucrarea..." and on for another forty-odd words. The content word appears three times; `lucrarea` appears eight times in the full string.
 
 Their [inference kernel](https://www.kaggle.com/code/ilu000/2nd-place-team-danube-llm-prompt-recovery) holds all the runtime code. Data started from public sets, but Kaggle's supplementary rewrites were the most useful: Gemma, mostly, generated new originals and prompts with those as few-shot examples, plus random texts and prompts for diversity. A ~350-sample validation set was chosen because local mean-prompt scores tracked submitted ones on it; best CV was best public was best private.
+
+**What the released code adds.** The [inference kernel](https://www.kaggle.com/code/ilu000/2nd-place-team-danube-llm-prompt-recovery) and Danube's [modified H2O LLM Studio source](https://www.kaggle.com/datasets/philippsinger/kaggle-prompt-llmstudio-psi-working-v3) (Apache 2.0) fill in what the writeup summarises. The configs saved next to the model weights give:
+
+| Component | Backbone | Training | Head and loss |
+| --- | --- | --- | --- |
+| Two string generators | Mistral-7B-Instruct-v0.2, int4 | LoRA r=2, alpha 16, lr 1e-4, 1 epoch, batch 2, max length 2,048, 3 GPUs | text generation, 2 to 32 new tokens |
+| Embedding regressor A | H2O-Danube 1.8B | full fine-tune, lr 1e-5, 1 epoch, batch 2, max length 4,192 | 768-d, cosine loss |
+| Embedding regressor B | Mistral-7B-v0.1 | LoRA r=4, alpha 16, lr 2e-5, 1 epoch, batch 2 | 768-d, cosine loss |
+
+The published training file has 111,246 rows ([dataset](https://www.kaggle.com/datasets/ybabakhin/llm-prompt-recovery-generated-data)). The unusual part is the regression head: it does not read the hidden state, it reads the language model's vocabulary logits at the last token.
+
+```python
+        self.backbone, self.backbone_config = create_nlp_backbone(
+            cfg, model_class=AutoModelForCausalLM
+        )
+        if cfg.training.lora:
+            self.backbone = prepare_lora(cfg, self.backbone)
+        self.classification_head = nn.Linear(
+            self.backbone_config.vocab_size, 768, bias=False
+        )
+        # ... (forward)
+        output.logits = self.classification_head(output[0][:, -1].float())
+```
+
+The backbone is loaded as a causal language model, so `output[0]` is a score per vocabulary word (32,000 for Mistral); one bias-free linear layer turns those scores at the final position into the 768 numbers sentence-t5 would produce. At inference the target is a weighted blend, `0.325 * Danube + 0.425 * Mistral + 0.25 * embedding of the LLM-written string`, renormalised. The greedy decoder (beam width 1) then appends up to 20 tokens to the seed: step 1 scores every token and keeps the best 3,000, later steps test only the survivors and keep 1,000, and the best-scoring prefix over all 20 lengths is returned.
+
+![Danube's released pipeline: three embedding estimates are blended into one target, and a greedy decoder appends tokens to a seed string to move toward it](/imgs/blogs/kaggle-llm-prompt-recovery-solutions-21.webp)
+
+In the kernel's own log on two T4s, few-shot generation costs about 6 seconds per row and decoding about 29 seconds per row, so the decoder, not the language models, is what fills the time budget. The log also prints local scores, but on a 70-row file with 10 distinct prompts that may overlap the training data, so I do not quote them as an ablation.
 
 **What it bought.** 0.7139 private, 3rd public. The figure shows the cost of each hop: 0.75+ in vector space, about 0.71 once decoded locally, 0.68 to 0.69 on the leaderboard. Seeding the decoder with real predictions closed most of that gap.
 
@@ -382,7 +447,7 @@ Their [inference kernel](https://www.kaggle.com/code/ilu000/2nd-place-team-danub
 
 1. **Mean-prompt template.** Pick a subsample of candidate prompts whose leaderboard behaviour matches the public board, then beam-search over a couple of thousand words. The template begins `improve phrasing text {full prompt + tags} lucrarea tone lucrarea rewrite this creatively formalize...`; predictions are inserted after the third word (the best position in local validation), adding only words not already present.
 2. **Full-prompt model.** A LoRA fine-tune of **Mistral-7B-Instruct-v0.2** via [Unsloth](/blog/machine-learning/open-source-library/unsloth-lib), "probably the best finding" (v0.1 and Gemma were far worse).
-3. **Gate model.** A `MistralForSequenceClassification` reads (original, candidate prompt, rewrite) and drops blatantly wrong predictions. Training mix: 40% positives, 20% random negatives, 40% **hard negatives** (another prompt close to the truth in T5 space).
+3. **Gate model.** A `MistralForSequenceClassification` reads (original, candidate prompt, rewrite) and drops blatantly wrong predictions. Stated training mix: 40% positives, 20% random negatives, 40% **hard negatives** (another prompt close to the truth in T5 space); the released code implies a different split, shown below.
 4. **Tags model.** A second Mistral predicts tags like "shanty" or "formal tone"; tags already in the full prediction are removed.
 5. **Cluster mean prompts**, below.
 
@@ -394,9 +459,31 @@ Their [inference kernel](https://www.kaggle.com/code/ilu000/2nd-place-team-danub
 
 **Cluster mean prompts.** LBFGS directly in T5 space showed the single best constant point scores 0.72 CV, about 0.70 CV (0.69 LB) with real words. With 12 KMeans clusters, the per-cluster ceilings in the chart run from 0.726 to 0.833, a weighted 0.76 CV if every row went to the right cluster. A Mistral classifier routed rows, trusted only when it agreed with KMeans on the predicted prompt, otherwise falling back to the global template: +0.005 CV.
 
+**What the three repositories show.** The mean-prompt [optimiser](https://github.com/matheuspf/llm-prompt-recovery) is a beam search of width 100 for up to 50 steps, maximising the mean cubed cosine over a prompt set, and it commits its per-step logs. This is the closest thing the competition has to a published length ablation ([log file](https://github.com/matheuspf/llm-prompt-recovery/blob/main/src/optimization/outputs/mean_prompt_sel_tokens_updated_alpha_700_clean.json)):
+
+| Words in the mean prompt | 1 | 2 | 5 | 10 | 20 | 30 | 40 | 50 | 60 | 71 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Local mean cos^3 | 0.5175 | 0.5908 | 0.6436 | 0.6627 | 0.6802 | 0.6862 | 0.6913 | 0.6955 | 0.6980 | 0.7002 |
+
+![Beam-search mean prompt: the first ten words reach 0.66 and the next sixty-one add less than 0.04](/imgs/blogs/kaggle-llm-prompt-recovery-solutions-19.webp)
+
+Ten words reach 0.663; the next 61 add 0.0375, and `lucrarea` appears eight times in the final string. The prompt set itself is chosen to imitate the leaderboard: [Optuna](https://github.com/matheuspf/llm-prompt-recovery/blob/main/src/dataset/optimize.py) runs 2,000 trials picking prompt clusters so that the local scores of 100 submitted strings match their public scores.
+
+The data repo ([code](https://github.com/pedromb/llm-prompt-recovery)) holds 21,342 original prompts with 128,040 paraphrased variants. The full-prompt LoRA is rank 16, alpha 32, on the q, k, v and o projections, one epoch, batch 16, learning rate 5e-5, with loss on the completion only. The [gate, cluster and tags code](https://github.com/arc144/kaggle_llm_prompt_recovery_public) uses a much larger rank for the two classifiers (LoRA rank 128, 4-bit, learning rate 1.5e-4, only 250 optimiser steps at 128 accumulated samples each).
+
+The gate's negative sampling is where code and writeup part ways. The repository carries no licence, so this is my paraphrase of [train_gate.py](https://github.com/arc144/kaggle_llm_prompt_recovery_public/blob/main/train_gate.py) as pseudocode:
+
+```python
+if random() < 0.4:      sample = (true_prompt, label=1)
+elif random() < 0.6:    sample = (random_other_prompt, label=0)   # a fresh draw
+else:                   sample = (near_neighbour_prompt, label=0)
+```
+
+The second test draws a new random number, so the branches are 40% positive, 0.6 × 0.6 = **36% random negative** and 0.6 × 0.4 = **24% hard negative**, and a row with no eligible neighbour falls back to a random one. The writeup's 40/20/40 is what a single shared draw would have produced. Nobody measured which mix is better.
+
 **What it bought.** 0.7128 private, 4th public. The code is split across three repos: [data and LoRA training](https://github.com/pedromb/llm-prompt-recovery), [mean-prompt optimisation](https://github.com/matheuspf/llm-prompt-recovery) and [gate, tags and clusters](https://github.com/arc144/kaggle_llm_prompt_recovery_public).
 
-**Assessment.** The LBFGS ceiling is the most useful number in the competition: a perfect constant tops out near 0.72. The gate and the hard-negative recipe are the parts I would reuse anywhere a generator's confident errors are expensive; a 40% hard-negative mix is a sensible default for any verifier. The cluster routing is the cautionary tale: a 0.04 theoretical gain became 0.005 because routing errors under a cube cost more than correct routing earns. Compared with Danube, they spent their effort on generating good text rather than on inverting vectors, and finished 0.0011 behind.
+**Assessment.** The LBFGS ceiling is the most useful number in the competition: a perfect constant tops out near 0.72. The gate and the hard-negative recipe are the parts I would reuse anywhere a generator's confident errors are expensive; a large share of near-miss negatives (about a quarter in the released code) is a sensible default for any verifier. The cluster routing is the cautionary tale: a 0.04 theoretical gain became 0.005 because routing errors under a cube cost more than correct routing earns. Compared with Danube, they spent their effort on generating good text rather than on inverting vectors, and finished 0.0011 behind.
 
 ### 4th: Yusef A. (solo), 0.7092
 
@@ -412,11 +499,23 @@ Their [inference kernel](https://www.kaggle.com/code/ilu000/2nd-place-team-danub
 - **A greedy mean prompt.** Append the next word that raises mean sharpened cosine over that set, until no word helps; run as a P100 notebook job. He reached several 0.69 mean-only prompts. His best one is about 95 tokens.
 - **A short Mistral piece** in the remaining ~33 tokens, with the forced prefix. Mistral beat Gemma 1.1 slightly on validation.
 
+**What the notebook adds.** The [public notebook](https://www.kaggle.com/code/yusefkaggle/4th-place) shows that the final generator is untuned Mistral-7B-Instruct-v0.2 in 4-bit, with eight hand-written few-shot examples and 30 new tokens, so the LoRA experiments below did not ship. It also rewrites one word of the forced prefix before appending:
+
+```python
+def adjust_prompt(predicted_prompt):
+    if predicted_prompt == base_line:
+        return base_line
+    else:
+        return base_line + predicted_prompt.replace("Modify", "▁modificări")
+```
+
+`base_line` is the constant mean string, which therefore comes first and can never be the part that gets truncated. "Modify" becomes a Romanian word, the same family of trick as `lucrarea`, with no published ablation. The notebook's constant string also differs from the one quoted in the writeup.
+
 His "did not work" list is mostly partial wins: **LoRA rank 2 to 4 worked best; higher ranks overfit**. An MLP with attention predicting the target embedding from the ST5 encodings of original and rewrite, used to nudge mean-prompt tokens, "did help a little". [GEIA](https://arxiv.org/abs/2305.03010)-style embedding inversion with a tuned LongT5 attacker "scored okay" beside a mean prompt.
 
 **What it bought.** Several 0.69 mean-only prompts, 0.7092 private, and 2nd on the public board.
 
-**Assessment.** Nearly all of his score is the mean prompt: 0.69 of 0.709, with Mistral adding about 0.02. The transferable piece is the validation trick, which fits a sample to known leaderboard scores rather than trying to guess the hidden distribution from first principles; it is cheap and it worked for four separate teams. The rank-2 LoRA finding says the generator had almost nothing to learn beyond style, which matches every other writeup. He dropped two places on private, the largest fall in the top 5, which is consistent with a solution that leaned hardest on public probes.
+**Assessment.** Nearly all of his score is the mean prompt: 0.69 of 0.709, with Mistral adding about 0.02. The transferable piece is the validation trick, which fits a sample to known leaderboard scores rather than trying to guess the hidden distribution from first principles; it is cheap and it worked for four separate teams. The rank-2 LoRA experiment (not used in the final notebook) says the generator had little to learn beyond style, which ironbar's rank ablation in section 9 supports. He dropped two places on private, the largest fall in the top 5, which is consistent with a solution that leaned hardest on public probes.
 
 ### 5th: Z.D.Z (yuanzhe zhou, Dmitry Abulkhanov, zengzhy5), 0.7071
 
@@ -433,7 +532,12 @@ His "did not work" list is mostly partial wins: **LoRA rank 2 to 4 worked best; 
 - **"Rerank".** Concatenate candidates in different permutations and keep the one whose embedding is closest to the prediction. Order matters because sentence-t5 is a transformer before it pools: the same words in another order give a slightly different vector.
 - **Suffix.** Their reasoning for the suffix is the clearest in the field: sentence-t5 always appends `</s>`, mean pooling means every sentence shares part of that token's vector, so appending more of it should raise similarity between any two sentences. Four `</s>` gave **+0.05 locally** and nothing on the leaderboard; reading the TF implementation showed `</s>` was not special there, and "some experiments" found `lucrarea` as the replacement.
 
-The writeup does not give RoBERTa hyperparameters, the prompt-bank size or per-stage gains; those live in their [training repo](https://github.com/mponty/llm-prompt-recovery) and [submission notebook](https://www.kaggle.com/code/dmitriyab/fifth-place-solution), which I have not audited.
+The writeup gives no hyperparameters, bank size or per-stage gains. The [training repo](https://github.com/mponty/llm-prompt-recovery) and [submission notebook](https://www.kaggle.com/code/dmitriyab/fifth-place-solution) fill in most of that, and they do not match the writeup exactly.
+
+- **The released trainer is a sentence-t5-base encoder**, not RoBERTa: mean pooling, dropout 0.3, a linear layer to 768, loss = negative mean cos^3, 256 tokens per text, 3 epochs, batch 32, learning rate 5e-5, EMA 0.999, 8 folds on eight A100s. The notebook loads an 8-fold RoBERTa set, five more RoBERTa checkpoints and one sentence-t5 encoder, so both exist; the RoBERTa training code is simply not in the repo.
+- **The bank** in the notebook has 263,960 prompts ([dataset](https://www.kaggle.com/datasets/dmitriyab/final-prompts)), deduplicated by keeping one representative of each group at cos^3 of 0.985 or above.
+- **Reranking is pooled.** Candidate strings (prefixes of the top 1 to 9, pairs, every third triplet, all orders of the top 5) are built for all rows, and each row takes the nearest string from the *whole* pool, including ones built from other rows' candidates.
+- **The suffix** is a tone clause followed by `lucrarea` four times. The checkpoint filenames carry local retrieval scores of 0.82 to 0.89 for RoBERTa and 0.667 for the sentence-t5 encoder, on their own data, against 0.707 private.
 
 **What it bought.** 0.7071 private, 5th on both boards. They noticed they could score higher by overfitting the 200 public prompts, estimated that a random split would move such a submission by roughly -0.01 to +0.01, and chose not to.
 
@@ -449,6 +553,29 @@ The writeup does not give RoBERTa hyperparameters, the prompt-bank size or per-s
 
 **How.** For vector-to-string he "spent way too much time" and tried Vec2Text, evolutionary algorithms and gradient descent on inputs; **random single-token edits** won: change, add or delete with probabilities about 0.8, 0.1 and 0.1, about 512 candidates scored in one GPU batch, greedy acceptance. Offline it found constant strings of 0.68 to 0.69 within minutes to hours; his best, about 0.693, is quoted in full in the post. Two **untuned** 7B models, Mistral and openchat-3.5, wrote predictions; larger models including Solar 10.7B were tried and lost. Their outputs were forced to start "Rewrite this text", then that prefix was swapped for about 60 variants and the embeddings averaged, because T5 distance is "very sensitive to these (irrelevant) formulation differences". The target point weighted the mean and the two predictions as `[1 - agreement, agreement/2, agreement/2]`, with agreement the sharpened cosine between the two predictions; when they disagree, the mean dominates. The string was positioned online from `mean_str + prediction_0` for 200 iterations at batch 16: about 3 hours of LLM inference and 5 to 6 hours of positioning.
 
+**What the released decoder does differently.** The [notebook](https://www.kaggle.com/code/ferdinandlimburg/6th-place-solution-llm-mean-t5-decoding) is public, and two numbers differ from the writeup. The blend is not `[1 - a, a/2, a/2]`: the code sets the prediction weight to `0.4 * a**2 + 0.2`, clipped to [0.2, 0.6], so the mean always keeps at least 40%. The edit probabilities are also different, as the core loop shows:
+
+```python
+    for epoch in range(num_epochs):
+        if len(best_tokens) >= max_len:  # don't make str too long
+            probs = np.array([0.2, 0.0, 0.8])
+        else:
+            probs = np.array([0.15, 0.1, 0.75])
+        ops_ids = np_choice(list(range(len(ops))), (batch_size,), p=probs)
+        for op_id in ops_ids:
+            op = ops[op_id]
+            mod_tokens = op(deepcopy(best_tokens))
+            mod_str = tokenizer.decode(mod_tokens, skip_special_tokens=True)
+            cands.append(mod_str)
+        if len(cands) == batch_size:
+            mod_vecs = t5.encode(cands, convert_to_tensor=True, show_progress_bar=False).to(device)
+            scores = calc_score(mod_vecs, anchor_vecs, anchor_weight, dim=1)
+            score = scores.max()
+            if score > best_score:
+```
+
+Each epoch draws a batch of delete, add or change operations (the three probabilities, in that order), applies each to the current best string, decodes, re-encodes with sentence-t5 and keeps the winner only if it beats the best so far. `max_len` is 120 tokens, below the scorer's 128, and past it the add operation is switched off. In this code the inserted tokens come only from the starting string (mean string plus first prediction), not the full vocabulary, which keeps the search small and the output close to readable. It runs 200 epochs of 16 candidates per row, and the second model's prediction is used only as a target vector, never as text.
+
 **What it bought.** 0.7033 private, 6th on both boards. His local HuggingFace tokenizer encodes the end token correctly, so the exploit never showed up: "it couldn't 'see' the attack surface". Five of the six teams above him used it; "probably a decider". His lesson: "always test the Google product".
 
 **Assessment.** The agreement weighting is the idea I would steal: it is a cheap, principled confidence estimate (two models agreeing) mapped straight onto how far to leave the safe answer, which is exactly what a convex penalty asks for. The LB-solving trick is legitimate statistics and his simulation is the best answer anyone gave to the shake-up worry. The cost was runtime: most of his 9 hours went to positioning strings. Against 5th, the gap of 0.004 is about the size of the `lucrarea` effect after everything else is tuned, which supports his own conclusion.
@@ -463,13 +590,15 @@ The writeup does not give RoBERTa hyperparameters, the prompt-bank size or per-s
 
 ![7th place: before re-sampling, local scores of logged mean prompts barely track their leaderboard scores; after, they line up, and the mean prompt re-optimised on that set gained two points](/imgs/blogs/kaggle-llm-prompt-recovery-solutions-14.webp)
 
+**What the notebook adds.** In the [public notebook](https://www.kaggle.com/code/taras456/7th-place-solution-mean-prompt-llm) the mean string is not fixed. Before inference it builds 99 progressively shorter versions, each time deleting the word whose removal best preserves the mean cos^3 on an [11,490-prompt set](https://www.kaggle.com/datasets/andreivanenko/prompts-generated-v2). Each row then gets the version sized to the length of its Mistral output, trimmed further until both fit in 128 tokens. The "Improve this text by" opening is forced at generation and stripped before appending, so only the completion reaches the submission. This is a clean way to spend a hard token budget; no ablation reports what it added over a single fixed trim.
+
 **What it bought.** Re-optimising on the debiased set moved them from 0.68 to 0.70 public. A Mistral-7B prediction starting "Improve this text by", appended to the mean prompt, added about 0.005. Their final string contains a Cyrillic character and nonsense tokens and no `lucrarea`. Final: 0.7026 private, 7th on both boards; the [inference notebook](https://www.kaggle.com/code/taras456/7th-place-solution-mean-prompt-llm) is public.
 
 **Assessment.** Two points from re-weighting data is the largest single gain any team attributed to validation design, and it needed no model at all. It is the same idea as 4th's resampling and 3rd's subsampling, reached independently, and it transfers directly to any setting with a few trusted external scores and a biased local set (offline evaluation versus A/B tests, for one). The weak spot is the model: Mistral contributes 0.005, so 99% of the score is a constant string. That was rational for this metric and useless outside it.
 
 ### 8th and 9th: no writeup
 
-QTeam (0.6948) and 新造的人 (0.6929) published nothing I could find in a scan of every forum page, so I describe nothing.
+QTeam (0.6948) and 新造的人 (0.6929) published nothing I could find in a scan of every forum page, so I describe nothing. A later search for public notebooks and repositories under their members' handles found none either (handles can differ between sites).
 
 ### 10th: Hoang Tu Anh (solo), 0.6902
 
@@ -490,6 +619,22 @@ QTeam (0.6948) and 新造的人 (0.6929) published nothing I could find in a sca
 Scanning all of the forum's roughly 300 topics and the writeups linked from the leaderboard, I found **29 solution posts from 26 teams** (the community [all-solutions thread](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494361) indexes most of them); **all are covered** (the eight above, the four below from ranks 11 to 19, Dipam Chakraborty's team, and 13 teams further down). Ranks are the final private board.
 
 **Mean prompt edited by models, ranks 11 to 19.** *11th, [O Yuksel](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494569)*, found fine-tuned Phi-2 plus a 4x-`lucrarea` mean prompt (0.68) beat Mistral alone, on prompts from a context-free grammar. *12th, [Kansai-kaggler-kai-Shikisai](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494526)*, edited a human-readable WordNet mean prompt (0.66) with Mistral text-kind and tone predictions and DeBERTa-v3 word classifiers (+0.01 to 0.02), and wrote "We should have followed `lucrarea` though." *14th, [Over-fit Under-appreciated](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494525)*, fit a lasso over public datasets predicting leaderboard scores (R² 0.97) and built a token-genetic-algorithm mean prompt; Andrew Lapp's [pre-merge post](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494638) reached 0.65 with no mean prompt by iterated DPO in the style of [online AI feedback](https://arxiv.org/abs/2402.04792), with the T5 score as judge. *19th, [ironbar](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494536)*, concatenated four LoRA fine-tuned LLMs (0.65 private) plus the public 0.63 mean prompt (0.67); his [repo](https://github.com/ironbar/prompt_recovery) is public.
+
+**The one public ablation trail: ironbar's 19 iterations.** ironbar logged every iteration in his repo ([logs](https://github.com/ironbar/prompt_recovery/tree/main/docs/modeling), [slides](https://docs.google.com/presentation/d/129C_GsIlyXtxWUhWV4u2A93bSKCLPrtVzwPWTBOvgLQ); his own title says 20th, the final leaderboard API says 19th). These are single runs, sampled at temperature 0.7, so read differences of 0.01 as noise.
+
+| What was varied | Result (public LB) | Reading |
+| --- | --- | --- |
+| Mixtral zero-shot, then few-shot chat, then "Improve the text to this" | 0.52, 0.61, 0.63 | the prompt format is the big lever |
+| Backbone on the same data: Mistral 7B, Llama2 13B, Mistral 22B, Mixtral 8x7B | 0.62, 0.61, 0.62, 0.61 | size buys nothing |
+| One public dataset at a time, against his own 1,200-row mix | 0.52 to 0.60, against 0.62 | matching the hidden style beats volume |
+| 14k GPT-4 paraphrase samples (about 11 USD) | 0.61 against 0.62 | augmentation did not help |
+| One prediction against several concatenated (versions 4, 5, 6) | 0.59 to 0.61, 0.62 to 0.64, 0.61 to 0.62 | concatenation is worth 0.01 to 0.02 |
+
+His LoRA rank sweep on Mistral is the cleanest of these. Best validation loss (lower is better) was 0.6143 at rank 16, 0.6234 at 8, 0.6128 at 4, 0.6128 at 2 and 0.5916 at rank 1; ranks 16 and 1 both scored 0.62, while the adapter shrank from 54.6 MB to 3.4 MB.
+
+![LoRA rank sweep on Mistral-7B: rank 1 has the lowest validation loss and the same leaderboard score as rank 16](/imgs/blogs/kaggle-llm-prompt-recovery-solutions-20.webp)
+
+**Assessment.** A rank-1 adapter matching rank 16 is the strongest evidence in the competition that fine-tuning only taught an output format. It also lines up with Danube's rank-2 generators and 4th's rank 2 to 4, while the winner used rank 16; nobody showed that rank mattered to the final score.
 
 **Off the board: universal triggers.** [Dipam Chakraborty's team](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494348) posted "6th Place" but is absent from the final board. They adapted [Universal Adversarial Triggers](https://arxiv.org/abs/1908.07125), a gradient-guided token search, to sentence similarity, and their [mean prompt post](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494490) shows the search "discovered `lucrarea` on its own" (0.68 alone).
 
@@ -532,7 +677,7 @@ Each row is something a team tried and reported as a failure, why it failed unde
 | Cluster-specific mean prompts | No gain for 11th; +0.005 CV for 3rd | Routing errors under a cube cost more than correct routing earns | A 0.04 theoretical gain shrank to 0.005 even with a strong router; rarely worth it | 11th, 3rd |
 | Vec2Text, evolutionary search, input gradient descent | Lost to random single-token edits | Smooth optimisers struggle with a discrete, tokenised input | Simple random local search is the baseline to beat for text optimisation | 6th |
 | Bigger models, public data, more data, any validation set | "Almost all the things I tried failed" | With a metric-bound ceiling near 0.67 for honest models, extra capacity had nowhere to go | Scaling is not the lever when the judge caps the score | 19th |
-| High LoRA ranks | Overfit; rank 2 to 4 best | The generator only needs to learn a short style instruction | Start tiny for narrow output formats | 4th |
+| High LoRA ranks | Overfit; rank 2 to 4 best (ironbar: rank 1 matched rank 16) | The generator only needs to learn a short style instruction | Start tiny for narrow output formats | 4th |
 | Mistral v0.1 and Gemma as generators | Far worse than Mistral-7B-Instruct-v0.2 | Not analysed in the writeup | Model choice mattered more than training tricks for 3rd | 3rd |
 
 Nearly every failure is "wrong scorer" or "capacity spent on the model when the ceiling was in the metric".
@@ -556,7 +701,7 @@ Same wave: [how Kaggle LLM competitions work](/blog/machine-learning/learn-from-
 
 ## References
 
-Ranks, scores and public ranks come from Kaggle's leaderboard API (private board, 85% of the test set); every other number is from the team's own writeup or from my toy run in section 7.
+Ranks, scores and public ranks come from Kaggle's leaderboard API (private board, 85% of the test set); every other number is from the source linked where it is used (writeups, released code, logs, one paper) or from my toy run in section 7.
 
 **Competition**
 
@@ -573,48 +718,54 @@ Ranks, scores and public ranks come from Kaggle's leaderboard API (private board
 
 **Top-team writeups**
 
-| Rank | Team | Writeup |
-| --- | --- | --- |
-| 1st | Khoi Nguyen | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494343) · [code](https://www.kaggle.com/code/suicaokhoailang/1st-place-0-71) |
-| 2nd | Team Danube | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494497) · [code](https://www.kaggle.com/code/ilu000/2nd-place-team-danube-llm-prompt-recovery) |
-| 3rd | prompt = "don't say anything" | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494621) |
-| 4th | Yusef A. | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494362) |
-| 5th | Z.D.Z | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/499079) · [code](https://www.kaggle.com/code/dmitriyab/fifth-place-solution) |
-| 6th | flg | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494755) |
-| 7th | Taras & Andre | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494650) · [code](https://www.kaggle.com/code/taras456/7th-place-solution-mean-prompt-llm) |
-| 10th | Hoang Tu Anh | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494689) |
-| 11th | O Yuksel | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494569) |
-| 12th | Kansai-kaggler-kai-Shikisai | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494526) |
-| 14th | Over-fit Under-appreciated | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494525) |
-| 14th | Andrew Lapp (pre-merge) | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494638) |
-| 19th | ironbar | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494536) |
-| Off board | Dipam Chakraborty et al. | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494348) · [mean prompt](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494490) |
-| 28th | Oleg Yaroshevskiy | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494453) |
-| 42nd | Ruslan Guseynov | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494641) |
-| 57th | Taimo | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494528) |
-| 72nd | team1 (s_shohei) | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494499) |
-| 90th | Ahmet Erdem | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494432) |
-| 91st | Rich Olson | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494637) |
-| 110th | Team H | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/495174) |
-| 136th | Naut AI | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494519) · [second post](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494553) |
-| 160th | Vladislav Kolesov | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/496742) |
-| 175th | Sentient Plants | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494411) |
-| 209th | neilus | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494503) |
-| 703rd | ISAKA Tsuyoshi | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494382) · [study log](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494760) |
-| 763rd | SmarterBaby | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494859) |
+| Rank | Team | Writeup | Code | Paper / site |
+| --- | --- | --- | --- | --- |
+| 1st | Khoi Nguyen | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494343) | [notebook](https://www.kaggle.com/code/suicaokhoailang/1st-place-0-71) |  |
+| 2nd | Team Danube | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494497) | [notebook](https://www.kaggle.com/code/ilu000/2nd-place-team-danube-llm-prompt-recovery) · [trainer fork](https://www.kaggle.com/datasets/philippsinger/kaggle-prompt-llmstudio-psi-working-v3) |  |
+| 3rd | prompt = "don't say anything" | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494621) | [data and LoRA](https://github.com/pedromb/llm-prompt-recovery) · [mean prompt](https://github.com/matheuspf/llm-prompt-recovery) · [gate and tags](https://github.com/arc144/kaggle_llm_prompt_recovery_public) |  |
+| 4th | Yusef A. | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494362) | [notebook](https://www.kaggle.com/code/yusefkaggle/4th-place) |  |
+| 5th | Z.D.Z | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/499079) | [notebook](https://www.kaggle.com/code/dmitriyab/fifth-place-solution) · [repo](https://github.com/mponty/llm-prompt-recovery) |  |
+| 6th | flg | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494755) | [notebook](https://www.kaggle.com/code/ferdinandlimburg/6th-place-solution-llm-mean-t5-decoding) |  |
+| 7th | Taras & Andre | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494650) | [notebook](https://www.kaggle.com/code/taras456/7th-place-solution-mean-prompt-llm) |  |
+| 10th | Hoang Tu Anh | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494689) |  |  |
+| 11th | O Yuksel | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494569) |  |  |
+| 12th | Kansai-kaggler-kai-Shikisai | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494526) |  |  |
+| 14th | Over-fit Under-appreciated | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494525) |  |  |
+| 14th | Andrew Lapp (pre-merge) | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494638) |  |  |
+| 19th | ironbar | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494536) | [repo](https://github.com/ironbar/prompt_recovery) | [logs](https://github.com/ironbar/prompt_recovery/tree/main/docs/modeling) · [slides](https://docs.google.com/presentation/d/129C_GsIlyXtxWUhWV4u2A93bSKCLPrtVzwPWTBOvgLQ) |
+| Off board | Dipam Chakraborty et al. | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494348) · [mean prompt](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494490) |  |  |
+| 28th | Oleg Yaroshevskiy | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494453) |  |  |
+| 42nd | Ruslan Guseynov | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494641) |  |  |
+| 57th | Taimo | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494528) |  |  |
+| 72nd | team1 (s_shohei) | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494499) |  |  |
+| 90th | Ahmet Erdem | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494432) |  |  |
+| 91st | Rich Olson | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494637) |  |  |
+| 110th | Team H | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/495174) |  |  |
+| 136th | Naut AI | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494519) · [second post](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494553) |  |  |
+| 160th | Vladislav Kolesov | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/496742) |  |  |
+| 175th | Sentient Plants | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494411) |  |  |
+| 209th | neilus | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494503) |  |  |
+| 703rd | ISAKA Tsuyoshi | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494382) · [study log](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494760) |  |  |
+| 763rd | SmarterBaby | [discussion](https://www.kaggle.com/competitions/llm-prompt-recovery/discussion/494859) |  |  |
 
 **Code and earlier work**
 
-- [3rd place data and training (pedromb)](https://github.com/pedromb/llm-prompt-recovery)
-- [3rd place mean-prompt optimisation (matheuspf)](https://github.com/matheuspf/llm-prompt-recovery)
-- [3rd place gate, tags and clusters (arc144)](https://github.com/arc144/kaggle_llm_prompt_recovery_public)
-- [5th place training code](https://github.com/mponty/llm-prompt-recovery)
-- [19th place repo (ironbar)](https://github.com/ironbar/prompt_recovery)
+- [mistral-og-600 adapter](https://www.kaggle.com/datasets/suicaokhoailang/mistral-og-600)
+- [gemma-7b-orca-external adapter](https://www.kaggle.com/datasets/suicaokhoailang/gemma-7b-orca-external)
+- [gemma-7b-orca-68500 adapter](https://www.kaggle.com/datasets/suicaokhoailang/gemma-7b-orca-68500)
+- [mistral-gemmaonly adapter](https://www.kaggle.com/datasets/suicaokhoailang/mistral-gemmaonly)
+- [Danube generated training data](https://www.kaggle.com/datasets/ybabakhin/llm-prompt-recovery-generated-data)
+- [3rd place beam-search log](https://github.com/matheuspf/llm-prompt-recovery/blob/main/src/optimization/outputs/mean_prompt_sel_tokens_updated_alpha_700_clean.json)
+- [3rd place prompt-set optimiser](https://github.com/matheuspf/llm-prompt-recovery/blob/main/src/dataset/optimize.py)
+- [3rd place gate training script](https://github.com/arc144/kaggle_llm_prompt_recovery_public/blob/main/train_gate.py)
+- [5th place prompt bank](https://www.kaggle.com/datasets/dmitriyab/final-prompts)
 - [H2O LLM Studio](https://github.com/h2oai/h2o-llmstudio)
 - [concat-prompts dataset](https://www.kaggle.com/datasets/what5up/concat-prompts)
+- [prompts-generated-v2 dataset](https://www.kaggle.com/datasets/andreivanenko/prompts-generated-v2)
 
 **Papers**
 
+- [Jailbreaking LLMs' Safeguard with Universal Magic Words (Liang et al., 2025)](https://arxiv.org/abs/2501.18280)
 - [Universal Adversarial Triggers for Attacking and Analyzing NLP (Wallace et al., 2019)](https://arxiv.org/abs/1908.07125)
 - [Sentence Embedding Leaks More Information than You Expect (Li et al., 2023)](https://arxiv.org/abs/2305.03010)
 - [Direct Language Model Alignment from Online AI Feedback (Guo et al., 2024)](https://arxiv.org/abs/2402.04792)

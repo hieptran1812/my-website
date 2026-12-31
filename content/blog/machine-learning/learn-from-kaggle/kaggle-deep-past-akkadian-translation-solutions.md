@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 41
+readTime: 58
 ---
 
 > **TL;DR.** The Deep Past Challenge asked for English translations of Old Assyrian clay tablets, transliterated into Latin script, from a notebook with 9 hours of compute and no internet. DataTech Club won with 42.8957 private, ahead of KE WU (41.9311) and darraghdog with conjuring92 (41.5091). All 17 top-20 teams with a writeup shipped **ByT5**, a small byte-level encoder-decoder, and at least 15 of them used a **frontier LLM or vision-language model as the data engineer**. Only 2 let a decoder LLM translate in the final submission. **The one lesson:** when labelled data is tiny but unlabelled scholarship is large, spend the LLM budget building the training set and the notebook budget on a small specialist.
@@ -258,6 +258,64 @@ KE WU (2nd) also won on data, with one ByT5-large and about 90,500 pairs built f
 
 **Assessment.** The data pipeline carries most of the win and transfers directly: a multimodal model reading pages per logical unit, a model-in-the-loop audit that turns "is this pair wrong?" into a ranked queue, and validation loss as the checkpoint signal when the validation set is not the test. The 110-candidate MBR is competition engineering; it is worth about a point and a half here and costs 9 GPU hours per test pass, a trade that makes sense on a leaderboard and rarely in production, where one distilled model would ship. The fragile parts are the ones they named: LB-tuned post-processing, and the synthetic sets, which were neutral to harmful as single-model data and justified only as ensemble diversity that the writeup does not measure.
 
+### Published outside the writeup: notebooks, checkpoints and one ablation
+
+DataTech Club released no repository and the training data is shared only on request, but they did put code and weights on Kaggle: a [training notebook](https://www.kaggle.com/code/guoqingu/train-byt5) (which the author calls an example), a [data cleaner](https://www.kaggle.com/code/guoqingu/cleaner), the [inference notebook](https://www.kaggle.com/code/guoqingu/t4-ct2-byte-t5-mbr-ensemble), a dozen ByT5-XL checkpoints (for example [this one](https://www.kaggle.com/datasets/guoqingu/byt5-xl-0321-data2-all1452), about 13.9 GB, licence unstated) and the [quality-weighted model](https://www.kaggle.com/models/hongori/byt-5-weighted-bs48-epoch4). The [writeup's comment thread](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684353) and a [ShanghaiTech news item](https://www.shanghaitech.edu.cn/en/2026/0430/c1260a1121534/page.htm) add the rest.
+
+**Configs and budget.** The training notebook runs `google/byt5-xl` on 8 GPUs, batch 8 per device, 3 epochs, learning rate 2e-4 with linear decay to 1.33e-4, weight decay 0.01, gradient checkpointing, maximum length 1024, FP16 off and TF32 on. In the comments they report a 9:1 split on every dataset, 4-fold cross-validation on some, the lowest evaluation loss always at epoch 3, and a total LLM API bill of roughly USD 100 to 200 or less, held down with regex text anchoring and manual screenshots. SIST, the university's information science school, supplied the compute.
+
+**The weighted-loss ablation.** The comments give the numbers the writeup left out. The per-sample mean token loss was multiplied by a source weight: 1.3 to 1.4 for high-quality OCR (AKT, ICK 4), 1.0 for other English OCR, 0.8 for Turkish and German OCR, 0.5 to 0.7 for LLM-labelled and synthetic rows and 0.45 for poor OCR.
+
+| Ensemble (best unselected submission) | Public | Private |
+| --- | --- | --- |
+| Without the weighted model | 41.4 | 43.0 |
+| With the weighted model | 41.6 | 43.2 |
+
+The weighted model scored slightly lower on its own and still added 0.2 to the ensemble. That is a textbook diversity gain, though one pair of submissions at this resolution is close to noise. Note also that 43.2 was never selected: the official result is 42.8957.
+
+**What the inference code does.** The notebook converts each model to CTranslate2 `int8_float32`, uses one thread per T4, sorts test rows by length and interleaves them across the two GPUs. Candidates come from 8-beam search keeping 4, plus sampling with `top_p` 0.92. The sampling loop, from the public notebook (Kaggle's default licence for public notebooks is Apache 2.0):
+
+```python
+    all_sample_texts = [[] for _ in range(batch_size)]
+    for temperature in SAMPLE_TEMPERATURES:
+        for _ in range(NUM_SAMPLE_PER_TEMP):
+            sample_results = translator.translate_batch(
+                source_tokens,
+                beam_size=1,
+                num_hypotheses=1,
+                sampling_topk=0,
+                sampling_topp=MBR_TOP_P,
+                sampling_temperature=temperature,
+                repetition_penalty=REPETITION_PENALTY,
+                max_decoding_length=MAX_NEW_TOKENS,
+                max_input_length=MAX_LENGTH,
+            )
+            for i, result in enumerate(sample_results):
+                all_sample_texts[i].append(_decode_ct2_tokens(result.hypotheses[0], tokenizer))
+
+    pools = [beam_texts[i] + all_sample_texts[i] for i in range(batch_size)]
+```
+
+`SAMPLE_TEMPERATURES` is 0.60, 0.80 and 1.05 with 2 draws each, so each model gives 6 samples on top of 4 beams. `beam_size=1` with `sampling_topk=0` turns the call into pure nucleus sampling, and the last line concatenates the two lists into one pool per sentence, capped at 200. The selector then scores candidates with 0.55 chrF++, 0.25 BLEU and 0.20 Jaccard, plus 0.10 times a Gaussian length bonus centred on the pool's median word count. That is not the competition metric (a geometric mean of BLEU and chrF++), and it won anyway: with 100-odd candidates the ranking is dominated by agreement, whatever the similarity function.
+
+**Two ways the public notebook differs from the writeup.** It runs 10 models, not 11: the weighted model's line is commented out, so this is not the 43.2 submission as published. And the post-processing function applied to every candidate has a bug that we found by reading it (we did not run it):
+
+```python
+    processed_text = text.replace("ḫ", "h").replace("Ḫ", "H")
+    processed_text = unicodedata.normalize("NFKC", text)
+    processed_text = text.lower()
+    processed_text = re.sub(r'[āâ]', 'a', text)
+    # ... more lines, each reading `text` again ...
+    processed_text = re.sub(r'\{[^}]+\}', '', text)
+    processed_text = re.sub(r'\([^)]*\)', '', text)
+```
+
+Every line reads the untouched input `text` and overwrites `processed_text`, so lowercasing, accent stripping and determinative removal are all thrown away. Only the last assignment, which deletes parentheticals, survives into the later steps.
+
+![Each post-processing step reads the original text and overwrites the output, so only the final parenthesis removal survives](/imgs/blogs/kaggle-deep-past-akkadian-translation-solutions-25.webp)
+
+**Assessment.** The bug is probably harmless or even helpful: a function that had really lowercased every translation would have cost BLEU and chrF++ dearly. It is a reminder that winning code is not audited code, and that "post-processing helped" or "did nothing" in a writeup can mean that most of it never executed.
+
 ## 7. 2nd to 10th, one by one
 
 ### 2nd: KE WU, one model and two LLM alignment pipelines (41.9311)
@@ -276,6 +334,27 @@ The biggest single gain was external: **~60,654 pairs from 149 sources** he loca
 
 **Assessment.** The cleanest data-only result in the competition: one unmodified model, 0.96 behind a team running 11 XL models. The Breaker/Fixer pattern, constrain the LLM to cut and label a text that already exists, transfers to any alignment job and is far safer than asking it to generate. Against 1st, he read text layers where DataTech read page images, and he did not ensemble; his own closing note is that the next point was in more external data, not the model.
 
+#### Published outside the writeup: cleaning code, data and a single-model notebook
+
+KE WU published the [text-normalisation code](https://www.kaggle.com/datasets/wukeneth/text-normalization) and a [training dataset](https://www.kaggle.com/datasets/wukeneth/akkadian-v9-experi-dataset) (metadata says 96,849 train and 968 eval rows, matching neither of the writeup's run sizes of about 90.5k and 100.1k), both CC0, plus the [inference notebook](https://www.kaggle.com/code/wukeneth/submission-word-dict). The notebook is a single ByT5-large with no MBR: batch 16 sorted by length, 4 beams, maximum length 768, **repetition penalty 1.2**. In [the comments](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684345) he says the segmentation LLM was commercial ("such as gpt-5.4"), that GLM-OCR and Qwen-VL were tried and lost, and that the step from 39+ to 40+ came from adding sources he found himself, one example being *Women of Assur and Kanesh*.
+
+The gap handler shows how much care the source side needed. It protects single `x` signs inside sign groups before turning runs of them into a large-gap token (CC0):
+
+```python
+    def protect_x(m):
+        return m.group(0).replace('x', '___X___')
+
+    for _ in range(3):
+        text = re.sub(r'([a-zA-ZšŠṣṢṭṬḫḪ0-9]-x|x-[a-zA-ZšŠṣṢṭṬḫḪ0-9]|x-x)', protect_x, text)
+        text = re.sub(r'(___X___-x|x-___X___)', protect_x, text)
+
+    text = re.sub(r'(x[\s-]*){2,}', ' <big_gap> ', text)
+    text = re.sub(r'\bx\b', ' <gap> ', text)
+    text = text.replace('___X___', '<gap>')
+```
+
+An `x` is an unreadable sign. Joined to a readable sign by a hyphen (`ma-x`) it marks one missing sign inside a word, so the loop hides it behind a placeholder, repeating three times to handle chains. What is left unprotected and repeated becomes `<big_gap>`, an isolated `x` becomes `<gap>`, and the placeholders are restored as `<gap>`. **Assessment:** this distinction is invisible to a generic cleaner and it decides what the model is allowed to translate around.
+
 ### 3rd: darraghdog and conjuring92, a synthetic curriculum and an LLM judge (41.5091)
 
 ![The 3rd-place curriculum: Claude-written drills for continued pre-training, scholarly pairs for fine-tuning, and a Qwen3-8B judge picking between ByT5-Large and ByT5-XL](/imgs/blogs/kaggle-deep-past-akkadian-translation-solutions-10.webp)
@@ -292,6 +371,33 @@ Real data: train.csv plus the sentence file, deduplicated to ~2,700 tablets and 
 
 **Assessment.** The curriculum is the most transferable idea in the competition, and the authors say so: it is how you would teach any model a new language or post-cutoff facts. Here it was worth about +1.1 private (40.3 to 41.4), comparable to what 5th got from plain span-corruption pre-training on untranslated text (+3.5 from a much weaker start), so the drills are not obviously better than cheap CPT, just more controllable. The LLM-chosen checkpoint is clever and fragile. The judge is expensive for a 0.1 that the writeup does not isolate; MBR would likely have done as well.
 
+#### Published outside the writeup: a repo, a wiki, datasets and two blog posts
+
+This is the richest public record after 9th place: a [reproduction repo](https://github.com/darraghdog/deep_past_challenge_3rd_place) with a [wiki](https://darraghdog.github.io/deep_past_challenge_3rd_place/) generated from its notes, the [inference notebook](https://www.kaggle.com/code/conjuring92/dpc-a08-inference-rm), the [checkpoints](https://www.kaggle.com/models/conjuring92/dpc_byt5_xl), the [extracted data](https://www.kaggle.com/datasets/darraghdog/akkadian-3rd-place-training-data) and [pretraining mixes](https://www.kaggle.com/datasets/conjuring92/dpc-mix-pretrain-a05), and Darragh's posts on [how he worked](https://darragh.bearblog.dev/i-stopped-coding-for-11-weeks-and-still-placed-3rd-on-kaggle/) and on [the repo-as-wiki afterwards](https://darragh.bearblog.dev/i-got-it-wrong-the-agent-needs-a-brain/). The repo has no licence file, so its mechanisms appear here as descriptions only.
+
+**Training configs** from the repo, all on an 8x H100 node with BF16, maximum length 1024, gradient clipping 0.3 and betas 0.9 and 0.98:
+
+| Run | Epochs | Learning rate | Adversarial weights (AWP) | EMA | Name swap |
+| --- | --- | --- | --- | --- | --- |
+| Continued pre-training, ByT5-large | 3 | 6e-5 | yes | no | 0 |
+| Continued pre-training, ByT5-XL | 3 | 5e-5 | no | no | 0 |
+| Fine-tune large, from step 14k | 4 | 6e-5 | yes | 0.9992 | 0.3 |
+| Fine-tune XL, from step 8k | 3 | 4e-5 | no | 0.9995 | 0.3 |
+
+The judge is Qwen3-8B with a rank-32 LoRA over three classes (A, B, equal), 3 epochs, EMA 0.998. A results comment in its config records accuracy of 0.71 in one run and 0.80 in another, with per-class figures from 0.46 to 0.84. So the referee is wrong often, which explains the guard in the inference notebook (Apache 2.0 by Kaggle's default):
+
+```python
+    b_threshold = cfg.b_threshold
+    df["pick"] = np.where(df["prob_B"] >= b_threshold, "B", "A")
+    df["translation"] = np.where(df["pick"] == "B", df["translation_b"], df["translation_a"])
+```
+
+Model A (ByT5-large) is the default and model B (ByT5-XL) wins only when the judge gives it at least 0.65 probability; a tie or a hesitation keeps A. Each model runs 8-beam search once, with no real MBR, and the weight-soup model has a config whose launch is commented out. **Assessment:** this is a gated fallback, not a ranker. It can only move a sentence when the judge is confident, which bounds the damage of a weak judge and also bounds the gain, consistent with the 0.1 we could attribute to it.
+
+**The name swap**, in pseudocode: with probability p, find onomasticon names in the source, skip ambiguous tokens, pick a replacement among names with a single spelling, replace it in source and target, and keep the change only if the target side matched. The writeup says it cost 0.2 private, yet the final configs still set it to 0.3.
+
+**How it was built.** Darragh says he wrote no code: Claude Code did, while he handled quality checks and decisions. His post reports 10,593 user messages, 266,631 agent messages, 30,636 tool calls across 332 sessions, 16 custom skills and a `CLAUDE.md` of 681 lines, and he notes these totals include other projects. One skill had Gemini Pro blind-judge samples from each new data source, which is the same model-as-auditor idea as DataTech's out-of-fold check. He found Gemini stronger than Claude on Old Assyrian review. Raja adds in the [thread](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684425) that a long warmup with tight clipping and AWP absorbed the initial gradient shock better than a short warmup with almost none.
+
 ### 4th: Wisdom and Vitaly, page images by hand and a mixed candidate pool (40.8899)
 
 ![4th place: Gemini read 15 to 20 page images at a time into 14.5k pairs, and 10 candidates from four models went through chrF++ MBR](/imgs/blogs/kaggle-deep-past-akkadian-translation-solutions-11.webp)
@@ -305,6 +411,26 @@ Real data: train.csv plus the sentence file, deduplicated to ~2,700 tablets and 
 **What it bought.** Up 4 places, from 8th public to 4th private (39.97 to 40.89, +0.92), which fits a team that refused to tune post-processing on the board (their LB-tuned rules "tanked" public). No per-component ablation is reported. Capitalising names from the lexicon failed ("a-na" is both a name and a preposition), as did re-splitting to match the host's sentence file. A 9,237-chunk pseudo-labelled set was built on the last day and never trained.
 
 **Assessment.** The least-engineered extraction in the top 5, by hand in a chat UI, and it finished 1.0 behind 2nd with only 14.5k pairs, less than half of 1st's OCR set alone (34,146). That is the strongest evidence here that pair quality beats pair count. The weight averaging and dropout variant are cheap and transferable; the hand pipeline does not scale past a few books.
+
+#### Published outside the writeup: a repo with data and notebooks
+
+Wisdom (Anaphase21) posted [training and inference notebooks with the CSVs](https://github.com/Anaphase21/Deep-Past-Challenge-2026); Vitaly's [model datasets](https://www.kaggle.com/datasets/vitalykudelya/dpc26-models-2) are public. There is no licence, so nothing is copied. The files fill several gaps:
+
+- The training run is mT5-large for 45 epochs, batch 5 with 6 accumulation steps, learning rate 1.2e-4 cosine, warmup 800, FP16 off.
+- The CSVs count 14,532 training rows, plus a 198-row and a 193-row split that together make the writeup's 392 (one row overlaps). A further file folds the 193 "test" rows back into training, and the folder name says one model was trained that way.
+- The XL model that the code labels `mt5_xl_bf16` is in fact ByT5-XL (its `config.json` says so), with dropout 0.2. The writeup is right and the label is wrong.
+- The source prefix in code is "translate Old Assyrian transliteration to English", slightly longer than the writeup's.
+
+The model folder names also record a local weight-averaging ladder, in their own metric units, which the writeup only summarised:
+
+| Checkpoint folder | Local score |
+| --- | --- |
+| Single ByT5-large checkpoint | 52.45 |
+| Weight average of two large checkpoints, 0.5 and 0.5 | 53.64 |
+| Same, with older and newer data mixed | 53.93 |
+| Newest data, mixed | 54.04 |
+
+**Assessment.** The first step, +1.2 from averaging two checkpoints, is by far the largest, and these are folder-name scores on a local split that does not match the board, so read them as ordering only.
 
 ### 5th: ebi & okumura, an engineered extractor and a measured ladder (40.8077)
 
@@ -320,6 +446,30 @@ Real data: train.csv plus the sentence file, deduplicated to ~2,700 tablets and 
 
 **Assessment.** The engineering benchmark of the top 10: an auditable, cheap extractor and one model with every gain measured. Pre-training carries most of it, and the size of that step says their PDF-only baseline was data-starved, not that CPT is worth 3.5 everywhere (3rd measured +0.1 for CPT alone on a stronger base). An LGBM reranker gained +0.2 on CV and nothing on the board, a fine-tuned LLM reranker nothing anywhere, and per-step logit averaging stopped helping once models reached about 37. Against 1st, one averaged model finished 2.1 behind an 11-model MBR pool built on similar page-image data.
 
+#### Published outside the writeup: the whole code package
+
+Not linked in the writeup text, but public under CC0: a [code package](https://www.kaggle.com/datasets/ebinan92/akkadian-v2-pkg) holding extraction, preprocessing, augmentation, pre-training, training, rerankers and inference as a wheel, the [20,251 extracted pairs](https://www.kaggle.com/datasets/yukiokumura1/deep-past-challenge-pdf-derived-parallel-corpus), the [final models](https://www.kaggle.com/datasets/yukiokumura1/byt5-xl-final-ft), and even the [ablation checkpoints](https://www.kaggle.com/datasets/yukiokumura1/ablation-byt5-xl-baseline), so the ladder above can be re-measured by anyone. The [inference notebook](https://www.kaggle.com/code/ebinan92/5th-solution) is public too.
+
+Code defaults (actual run flags may differ): span-corruption noise density 0.15, mean span 20 bytes, 40 epochs at 1e-4, selected on evaluation loss; fine-tuning 30 epochs at 1e-4 with warmup 0.1 and training length 2048. The context mechanism behind the +0.1 row is short:
+
+```python
+    prefixes: list[str] = []
+    for i in range(len(inputs)):
+        ctx_parts: list[str] = []
+        for j in range(1, num_prev + 1):
+            prev_idx = i - j
+            if prev_idx < 0 or group_keys[prev_idx] != group_keys[i]:
+                break
+            ctx_parts.append(inputs[prev_idx])
+        if ctx_parts:
+            ctx_parts.reverse()  # oldest first
+        prefixes.append(build_context_prefix(ctx_parts, max_bytes))
+```
+
+For each row it walks backwards up to `num_prev` rows, stops at the first row from a different tablet (the `group_keys` check), restores reading order, and wraps the lines in `[context]` tags, trimming the oldest first when over the byte budget. At inference the notebook sets 2 previous lines and 1024 bytes, 8 beams keeping the first, length penalty 1.3, float32 with CTranslate2 tensor parallelism over both T4s, and caps new tokens at 1.7 times the input length. Unlike 6th, this context is causal and fixed: only earlier lines, never random ones.
+
+Two places where code and writeup differ: the extraction scripts default to `gpt-5.4-mini` for translating Turkish and German, not the Gemini 3.1 Flash Lite the writeup names (a command-line override may have been used), and they sample each page several times and pick a chrF++ consensus, a detail the writeup omits. **Assessment:** that consensus-over-samples step is MBR applied to data extraction, and it is probably part of why a USD 15 extraction was clean enough to finish 5th.
+
 ### 6th: M & J & M, dynamic context sampling and 15 models (40.7360)
 
 ![Dynamic context sampling: each training example draws a random number of neighbouring sentences, sometimes from elsewhere in the document](/imgs/blogs/kaggle-deep-past-akkadian-translation-solutions-12.webp)
@@ -333,6 +483,28 @@ Real data: train.csv plus the sentence file, deduplicated to ~2,700 tablets and 
 **What it bought.** Their data ladder (ByT5-large, private): cleaned train.csv only 34.3; + Turkish-to-English 37.0 (+2.7); + quality publications 38.9 (+1.9); + 5-epoch pre-training on all publications 39.5 (+0.6); ByT5-**base** trained on everything formally 39.9; the 15-model ensemble **40.7** (+0.8). Notably XL on data v3 scored 38.3 private against large's 38.9. The writeup gives no isolated number for context sampling.
 
 **Assessment.** Data carries 5.6 of their 6.4 points; the ensemble the rest. Context sampling is the most reusable trick for any pipeline trained on automatically aligned pairs, but it is unmeasured here, so its weight is a judgement call. Weight averaging was worse than single models for them (it helped 4th and 5th), and sampling inside MBR hurt, against 1st, who sampled at three temperatures; the difference is likely 1st's 11 XL models making a large pool robust to a few noisy samples. XL scoring below large on the same v3 data (38.3 against 38.9) is the opposite of 7th's size ladder and suggests XL overfit their noisier mix.
+
+#### Published outside the writeup: code, data, logs and the 15 inference notebooks
+
+The author's [28 GB dataset](https://www.kaggle.com/datasets/wscmisx/dpc-allmodels-datas-codes) (Apache 2.0) has the cleaning notebooks, per-model training notebooks, training logs and weights; the [cleaning functions](https://www.kaggle.com/code/wscmisx/dpc-clean-function) and the [15-model MBR notebook](https://www.kaggle.com/code/wscmisx/final-dpc-ensemble-mbr-infer) are public notebooks. The ByT5-base run: 5 epochs, learning rate 2e-4 times the square root of 2, 300 warmup steps, DeepSpeed ZeRO-2, EMA 0.999 from step 250, R-Drop alpha 0.8, PGD 3 steps with epsilon 0.5 on the embeddings, Zipf context up to 10 with random-context probability 0.20, and 73,857 training examples. The MBR selector (Apache 2.0):
+
+```python
+        unique_candidates = list(set([c for c in candidates if c]))
+        ...
+        for hyp in unique_candidates:
+            total_score = 0.0
+            for ref in unique_candidates:
+                if hyp != ref:
+                    total_score += sentence_level_score(hyp, ref)
+            expected_score = total_score / max(1, n_unique - 1)
+            if expected_score > best_score:
+                best_score = expected_score
+                best_candidate = hyp
+```
+
+`sentence_level_score` is the square root of sentence BLEU times sentence chrF++, so the utility matches the competition metric. The `set()` call is the detail the writeup does not mention: it collapses duplicates, so a translation produced by 12 of the 15 models counts once, the same as a stray one. Standard sample-based MBR keeps duplicates, because frequency is the probability estimate. **Assessment:** this selects the most central of the distinct outputs and discards a free popularity signal. Keeping duplicates is a one-line experiment none of the public material reports.
+
+Their training log also shows EMA weights slightly **below** the raw ones offline (47.63 against 47.98 on the local score), while the writeup lists EMA among the gains without an ablation. The local scores sit near 48 while the board sat near 39, the usual optimism of a train-derived hold-out here.
 
 ### 7th: Yurnero, size matters (40.4372)
 
@@ -362,6 +534,12 @@ Real data: train.csv plus the sentence file, deduplicated to ~2,700 tablets and 
 
 **Assessment.** Proof that the frontier APIs were not required: open models finished 0.6 behind 4th and 2.6 behind 1st with no commercial calls. The two-stage noisy-then-clean schedule is the same idea as 3rd's CPT and 5th's span corruption, and the one-epoch limit is a practical rule for small clean sets. His failure list is the most useful in the competition: dictionary and RAG pseudo-labelling with open models, name and commodity augmentation, automated and manual alignment, LLM post-processing, and four RL methods (DPO, minimum risk training, PPO, GRPO) all failed; and his 500-pair CV scored 42 to 43.5 for all 40+ models, uncorrelated with the board, which is why his selection was board-driven and carries the usual risk.
 
+#### Published outside the writeup: the source repo
+
+The [rank 8 repository](https://github.com/Hrithik2212/Kaggle-DPC-NMT-Akkadin2English-Rank8) has the extraction, training, DPO and minimum-risk scripts but no licence, so only descriptions follow. Extraction used GLM-OCR, gpt-oss-120b through a local server (temperature 0.7, medium reasoning), Mistral's 14B model for the first pass and a Qwen 35B vision model for columnar pages (the script's default is Qwen3.5-35B where the writeup names GLM-4.7V-Flash). Stage 1 in the script is 5 epochs (writeup: 3) with adafactor at 5e-5; stage 2 is fp32 at 2e-5 for 1 epoch, matching the writeup. A script also averages every checkpoint of a run, and evaluation loads that average with greedy decoding and repetition penalty 1.4; whether the final submission did so is not stated.
+
+The reinforcement scripts explain the failures. Minimum risk training draws 12 samples (temperature 1.2), uses **sentence BLEU only** as the reward (the geometric mean is computed but not used), subtracts the per-input minimum, weights with a softmax of 0.3 times log probability, and trains ByT5-large. DPO used about 700 pairs. **Assessment:** "RL failed" here means these settings failed: a BLEU-only reward on short sentences is very sparse, and 700 preference pairs is tiny. It does not show that a chrF++-weighted objective on more data would fail.
+
 ### 9th: Eleftheria 14, thirty cleaning passes and source-grounded MBR (40.1770)
 
 ![Gap augmentation, illustrative: an aligned span is deleted on both sides and replaced by matching gap tokens](/imgs/blogs/kaggle-deep-past-akkadian-translation-solutions-15.webp)
@@ -377,6 +555,58 @@ Real data: train.csv plus the sentence file, deduplicated to ~2,700 tablets and 
 **What it bought.** "Diverse training runs generalise; diverse checkpoints of the same run don't." Model B's three-checkpoint MBR scored 39.6 public, 38.4 private; the four-model SG-MBR scored 39.2 public, **40.1 private**. The writeup's +2.58 is measured from model A alone (37.6 private); against the best single-model result (38.4) the gain is +1.7. CV was useless here too: hold-out chrF rose 4 points with no board gain.
 
 **Assessment.** The best-documented writeup in the competition and the most transferable engineering: LLM-judged error classes with invariant tests is how a data pipeline should be maintained anywhere. SG-MBR is an inexpensive way to put domain knowledge into selection and is the clearest improvement on plain MBR among the top 10. The limit is model size: four base models, while every team above had a large or XL model in its final submission, which probably explains most of the 2.7 to 1st.
+
+#### Published outside the writeup: a full Apache-2.0 repo
+
+Eleftheria 14's [repository](https://github.com/Eleftheria14/Deep_Past_Gold_Solution) is the most complete artefact of the competition: extraction, cleaning, augmentation, training, lookups, 91 invariant tests, a [model card](https://github.com/Eleftheria14/Deep_Past_Gold_Solution/blob/main/MODEL_CARD.md), the [training pairs](https://www.kaggle.com/datasets/eleftheria14/akkadian-english-translation-pairs), the [four checkpoints](https://www.kaggle.com/models/eleftheria14/source-grounded-ensemble-v1) and the [submission notebook](https://www.kaggle.com/code/eleftheria14/4-model-source-grounded-mbr-chrf-35-10-55). Compute: a DGX Spark and an H100, about 30 GPU hours in total, and about 3 hours of T4 inference for 4,000 sentences. Its score table is the closest thing to an ensemble ablation anyone published:
+
+| Submission | Public | Private |
+| --- | --- | --- |
+| Model A alone (average of epochs 3, 5, 6) | 37.7 | 37.6 |
+| Model B alone (gap training) | 38.9 | 37.3 |
+| Model C, 3 checkpoints, chrF MBR | 39.0 | 37.9 |
+| Model B, 3 checkpoints, chrF MBR | 39.6 | 38.4 |
+| B and D, chrF MBR | 39.4 to 39.8 | 38.4 to 38.6 |
+| A, B, C and D, source-grounded MBR | 39.2 | 40.18 |
+
+![Public against private score for each 9th place submission: only the four distinct models jump upward on private](/imgs/blogs/kaggle-deep-past-akkadian-translation-solutions-22.webp)
+
+The jump arrives only with the fourth distinct model **and** the grounded selector together; the table cannot separate the two, which the writeup's framing tends to blur. Also note model B: better than A on public, worse on private.
+
+The other measured results from the [solution write-up](https://github.com/Eleftheria14/Deep_Past_Gold_Solution/blob/main/docs/solution_writeup.md): ByT5-large did not beat base (one run), and sampling-based MBR gained 2.95 on 200 local samples while losing 2.7 on the board. The model card also claims FP16 or BF16 training cost 12+ points, without a run table.
+
+One cleaning repair is worth reading, because it fixes OCR's habit of dropping diacritics without a dictionary (Apache 2.0, [source](https://github.com/Eleftheria14/Deep_Past_Gold_Solution/blob/main/cleaning/repairs/source_ocr.py#L67-L93)):
+
+```python
+    for tok, count in token_freq.items():
+        if count > min_rare or tok.isupper() or '<' in tok:
+            continue
+        for i, ch in enumerate(tok):
+            if ch == 's':
+                candidate = tok[:i] + 'š' + tok[i+1:]
+                cf = token_freq.get(candidate, 0)
+                if cf >= min_common and cf / max(count, 1) >= min_ratio:
+                    replacements[tok] = candidate
+                    break
+```
+
+Only rare tokens are candidates (`count > min_rare` skips the rest; all-caps Sumerograms and tags are exempt). For each `s`, try `š` and accept it if that spelling is both common and many times more frequent than the rare one; the same loop then runs for `t` to `ṭ`. The corpus acts as its own spelling dictionary. **Assessment:** cheap, transferable to any OCR'd text, and risky exactly where a rare word is real.
+
+The selector's weights are not fixed, despite the writeup saying none were hand-tuned:
+
+```python
+        alpha = base_alpha + (1.0 - verifiable) * 0.30
+        gamma = base_gamma + verifiable * 0.20
+        rare_shift = min(rare_fraction, 0.5) * 0.50
+        alpha -= rare_shift
+        gamma += rare_shift
+        total = alpha + beta + gamma
+        alpha /= total
+```
+
+When the source has few checkable facts (`verifiable` near 0) consensus gains weight; when it has many numbers, names and Sumerograms, or many rare words, the source-grounding term gains it. All these constants are hand-set.
+
+Three things in the code differ from the writeup. The GitHub notebook takes 2 beam and 2 **dropout-on** candidates per model (`model.train()` during generation), while the latest Kaggle-hosted version takes 4 beams and 2 dropout; the writeup lists only beams. Inference loads the FP32-trained weights as `float16`. And the data counts differ slightly between the writeup, model card and provenance file. Dropout-on decoding is a zero-training way to get extra candidates that sit near the model's mode, the opposite trade from high-temperature sampling.
 
 ### 10th: Kelvin, three stages and a third model family (39.9717)
 
@@ -394,13 +624,43 @@ Real data: train.csv plus the sentence file, deduplicated to ~2,700 tablets and 
 
 ## 8. Every other writeup, by approach
 
-**Ranks 11 to 20.** *11th kwa* pre-trained on multilingual publication pairs and used the metric itself as MBR utility. *12th Ha-ar-pì-im* extracted everything in NotebookLM, added ~11k template pairs and ended with a LoRA. *13th DataBoom* used public Akkadian corpora plus **test-time source repair**, regexes moving corrupted test transliterations toward the training distribution. *14th H&B&Z* made Qwen3-14B the translator, with RL and a **transductive online-learning** loop alternating between LLMs and ByT5 on test pseudo-labels. *15th It's showtime!* extracted ~31k pairs with Kimi K2 and ensembled five ByT5 with three Qwen3 models. *19th vinpro* did denoising pre-training, mixed then gold data, a soup and fuzzy name matching. *20th Karl* shipped one ByT5-base; Gemini-3 Pro pseudo-labels were worth +4.0. 16th, 17th and 18th published no writeup.
+**Ranks 11 to 20.** *11th kwa* pre-trained on multilingual publication pairs and used the metric itself as MBR utility. *12th Ha-ar-pì-im* extracted everything in NotebookLM, added ~11k template pairs and ended with a LoRA. *13th DataBoom* used public Akkadian corpora plus **test-time source repair**, regexes moving corrupted test transliterations toward the training distribution. *14th H&B&Z* made Qwen3-14B the translator, with RL and a **transductive online-learning** loop alternating between LLMs and ByT5 on test pseudo-labels. *15th It's showtime!* extracted ~31k pairs with Kimi K2 and ensembled five ByT5 with three Qwen3 models. *19th vinpro* did denoising pre-training, mixed then gold data, a soup and fuzzy name matching. *20th Karl* shipped one ByT5-base; Gemini-3 Pro pseudo-labels were worth +4.0. 16th, 17th and 18th published no writeup (18th released a repository, covered below).
 
 **ByT5 with extraction and MBR ensembles.** *25th FX-6300*: contextual ByT5-large with a chi-square chunker and closed-model pseudo-labels. *26th No regrets.*: ByT5-base on one RTX 4090, Gemini-3.0 data, data volume as the only reliable lever. *48th Giovanny Rodríguez*: a seven-phase curriculum from dictionary pairs to PDF pairs. *50th Musa Peker*: CPT, two-stage validation and MBR. *51st Aaron Bornstein's team*: task-adaptive pre-training and four ByT5-base under MBR. *60th ikgm*: ~10,700 pairs and cross-family MBR after mBART-50 and NLLB plateaued. *73rd less submissions*: their own ByT5 plus three public models under metric-based MBR. *161st Taimo*: Gemini Vision grew ~1,500 rows to ~36,750 for a 4-fold mT5-large, rising about 220 places. *450th Jeki Wan Taufik #2*: two ByT5 over a mixed-decoding candidate pool. Two forum-only posts match no team: kirito1sasa's "17th" (Optuna-weighted MBR) and guoyihao's "36th" (~80k Hugging Face samples, base plus large).
 
 **Domain pre-training.** *22nd epikt*: CPT on ~1M DeepSeek-augmented pairs, then GRPO with no SFT. *28th nawta*: ByT5-XL CPT on dictionaries with KL-anchored LoRA, finding CV and board inversely correlated. *31st Luke Li*: word-level DAPT on ~510k pairs. *33rd Neural Scribes*: no LLMs, ~69k Akkademia pairs first. *90th xavier fernando*: span-masking pre-training.
 
 **Other routes.** *24th Logistic A* post-trained Qwen2.5 32B and 72B on ~55k Gemini pairs with their autonomous agent Qgentic-AI. *69th kyotoman* hand-curated train.csv from 1,561 to 2,600 records. *105th Meta Learners* ensembled four Helsinki-NLP and four ByT5-base models in under 33 minutes. *106th perpetual motion machine* logged how most data additions lowered a 33.1 baseline. *1879th Amritha Sudheer* fine-tuned NLLB-200 and found `<gap>` silently deleted at decode.
+
+### Public material from outside the top 10
+
+**18th, team JoJoImpact (TaiE64).** No writeup, but a [repository](https://github.com/TaiE64/Kaggle-DeepPast-Akkadian2English) with PDF extraction scripts and notes, and [ByT5-XL weights](https://huggingface.co/TaiE64/OA2Eng-ByT5XL-V4-14000) (3.74B parameters, BF16). Final private 39.1357; the best submission it did not select scored 39.4779 private with 36.9959 public. Notes list continued pre-training for 10 epochs at 1e-3 and label smoothing 0.1; training code is not included and no licence is declared.
+
+**24th, Logistic A.** Their agent, [Qgentic-AI](https://github.com/bogoconic1/Qgentic-AI), is public: a planner with a research subagent, an idea pool stored as one file per idea, an LLM safety judge on every shell command and an LLM watching training logs. The team reports 38.6113 and 6 days of work, two people writing the design while the agent ran experiments, about 55,000 Gemini-extracted pairs and Qwen2.5 32B and 72B with LoRA on 8x B200. The repo holds the general agent only: no competition goals or run logs, no licence, and it was updated after the competition.
+
+**28th, nawta.** The [writeup](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684537) is a small ablation study in itself, with [weights on Hugging Face](https://huggingface.co/nawta/expJ00-ft-fold0):
+
+| Setup | Local CV | Public LB |
+| --- | --- | --- |
+| ByT5-XL starting checkpoint, no fine-tuning | 12.4 | 38.0 |
+| 400-step pre-training plus 5-epoch fine-tune | 40.5 | 35.0 |
+| 1,600-step pre-training (English included) plus fine-tune | 43.7 | 37.6 |
+| Same with transliteration-only corpus | 44.2 | 36.7 |
+| KL-anchored LoRA | not reported | 37.1 |
+| ByT5-base, heavy fine-tuning | 53.3 | 29.2 |
+
+The starting checkpoint already had public Akkadian pre-training, so "no fine-tuning" is not zero Akkadian. The headline is real all the same: local CV ranked these runs almost backwards, and model size from base to XL was worth 14.4 public points in their setup.
+
+**After the competition.** The host's [challenge page](https://www.deeppast.org/challenge/intro/) repeats the results and announces a sign-recognition sequel from tablet images, and its [thank-you post](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685051) adds no technical analysis. We found no winners' paper. There is, however, a controlled study on the competition corpus: La Rosa, Choi and Siu, [What improves Akkadian machine translation, and what only seems to?](https://aclanthology.org/2026.mrl-1.11.pdf) (MRL 2026), with [code](https://github.com/larosafrancesco289/akkadian-mt). It is not a leaderboard analysis (own hold-outs, scores not comparable), but it runs three seeds where competitors ran one:
+
+| Factor | Result |
+| --- | --- |
+| Training data 25, 50, 75, 100% (ByT5-base) | 19.03, 27.81, 33.55, 36.46 |
+| ByT5-small, base, large | 29.11, 36.46, 38.55 |
+| External mix of about 29k pairs, three seeds | +1.11, -1.37, -1.70 |
+| Dictionary glosses, ByT5-large, three seeds | -0.96, -0.14, -1.25 |
+
+**Assessment.** It agrees with the board on data and size, and warns that "external data helps" depends entirely on which external data: a 29k-pair mix was noise there, while curated page-image extraction won the competition.
 
 ## 9. What did not work
 
@@ -412,6 +672,33 @@ Real data: train.csv plus the sentence file, deduplicated to ~2,700 tablets and 
 - **Post-processing tuned on the public board.** 1st's repeated n-gram cleanup bought 0.1 public and cost 0.4 private; 4th's LB-tuned rules lowered public outright; 2nd's 18k-entry name matcher and 4th's lexicon-based name capitalisation gave nothing. A rule tuned on 34% of the test fits that 34%. *Assessment:* keep post-processing to deterministic format fixes (fractions, gap tokens) that hold for every row.
 - **Rerankers.** 5th's LGBM reranker gained +0.2 on CV and nothing on the board; their fine-tuned LLM listwise reranker gained nothing anywhere. With beams this close, features like beam confidence carry little signal. *Assessment:* MBR or a pairwise LLM judge (3rd) did this job better.
 - **Local CV as the selection signal.** 8th's 500-pair CV scored 42 to 43.5 for all 40+ models; 9th's hold-out chrF rose 4 points with no board gain. Training-set slices share the training set's style, unlike the test. 1st and 5th instead selected on validation loss, which tracked the board. *Assessment:* when the metric on a hold-out disagrees with the board, try the loss before trusting either.
+
+**What the controlled study says about preprocessing.** Six popular ideas, three seeds each, from the MRL 2026 paper above:
+
+| Intervention | ByT5-small | ByT5-base |
+| --- | --- | --- |
+| Strip determinatives | +0.39 | -0.42 |
+| Tag Sumerograms | -0.00 | -0.80 |
+| Dictionary glosses | +0.55 | -0.43 |
+| Genre conditioning | -0.21 | -1.16 |
+| Numeral normalisation | +0.35 | -0.52 |
+| Retrieval augmentation | +0.65 | -0.65 |
+
+![Six preprocessing ideas barely move ByT5-small and all hurt ByT5-base, while doubling the data adds far more](/imgs/blogs/kaggle-deep-past-akkadian-translation-solutions-23.webp)
+
+Every idea that looks helpful on the small model hurts the base one, and all are under 1.2 points, against +8.65 for doubling the data from half to full. *Assessment:* a gain from a preprocessing trick on a small proxy model should not be assumed to survive scaling.
+
+**Post-processing and selection bugs.** A post-competition audit by a bronze finisher, [YOIMIYA66](https://github.com/YOIMIYA66/kaggle-solutions/tree/main/deep-past-akkadian) (MIT), shows how loosely written regex rules corrupt numbers: two lack a left boundary and the third makes the unit optional and swallows the space:
+
+| Input | Output of the submitted rules |
+| --- | --- |
+| `10.5 shekels` | `1½ shekels` |
+| `11/12 shekel` | `115 grains` |
+| `1/12 mina` | `15 grainsmina` |
+
+![Three quantities corrupted by loosely anchored post-processing regexes](/imgs/blogs/kaggle-deep-past-akkadian-translation-solutions-24.webp)
+
+The same audit found the MBR utility fell back to half the larger of BLEU and chrF++ when either was zero, which on a synthetic three-candidate pool flips the pick from "five shekels" to "five minas"; the effect on score was never measured. *Assessment:* test post-processing on quantities and fractions before trusting it; with DataTech's dead assignments above, that is two public notebooks whose text rules did not do what they appear to.
 
 ## 10. Lessons that transfer
 
@@ -436,46 +723,49 @@ Ranks and scores are the final private leaderboard from Kaggle's API, pulled 202
 
 **Top-team writeups**
 
-| Rank | Team | Writeup |
-| --- | --- | --- |
-| 1st | DataTech Club | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684353) |
-| 2nd | KE WU | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684345) |
-| 3rd | darraghdog and conjuring92 | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684425) |
-| 4th | Wisdom and Vitaly | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685925) · [training notebook](https://github.com/Anaphase21/Deep-Past-Challenge-2026/blob/main/code/DPC26_Training.ipynb) · [submission notebook](https://www.kaggle.com/code/anaphase21/vitaly-deep-past-challenge-submission-code-a93e45) |
-| 5th | ebi & okumura | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684847) · [synthetic data](https://www.kaggle.com/datasets/yukiokumura1/deep-past-challenge-back-translated-synthetic-data) |
-| 6th | M & J & M | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684231) · [cleaning notebook](https://www.kaggle.com/code/wscmisx/dpc-clean-function) · [inference notebook](https://www.kaggle.com/code/wscmisx/final-dpc-ensemble-mbr-infer) |
-| 7th | Yurnero | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684215) |
-| 8th | Hrithik Reddy | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684329) |
-| 9th | Eleftheria 14 | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685928) · [code](https://github.com/Eleftheria14/Deep_Past_Gold_Solution) |
-| 10th | Kelvin | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684211) |
-| 11th | kwa | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684429) |
-| 12th | Ha-ar-pì-im | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684866) |
-| 13th | DataBoom | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/686956) |
-| 14th | H&B&Z | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684236) |
-| 15th | It's showtime! | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684819) |
-| 19th | vinpro | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684381) |
-| 20th | Karl | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684267) |
-| 22nd | epikt | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684206) |
-| 24th | Logistic A | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684189) |
-| 25th | FX-6300 | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684368) |
-| 26th | No regrets. | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684213) |
-| 28th | nawta | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684537) |
-| 31st | Luke Li | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684419) |
-| 33rd | Neural Scribes | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684910) |
-| 48th | Giovanny Rodríguez | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684203) |
-| 50th | Musa Peker | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684246) |
-| 51st | Aaron Bornstein's team | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684243) |
-| 60th | ikgm | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/686304) |
-| 69th | kyotoman | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684274) |
-| 73rd | less submissions | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684235) |
-| 90th | xavier fernando | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684278) |
-| 105th | Meta Learners | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684422) |
-| 106th | perpetual motion machine | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684187) |
-| 161st | Taimo | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685251) |
-| 450th | Jeki Wan Taufik #2 | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/704840) |
-| 1879th | Amritha Sudheer | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/699983) |
-| "17th" (unmatched) | kirito1sasa | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684332) |
-| "36th" (unmatched) | guoyihao | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684265) |
+| Rank | Team | Writeup | Code | Paper / site |
+| --- | --- | --- | --- | --- |
+| 1st | DataTech Club | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684353) | [inference](https://www.kaggle.com/code/guoqingu/t4-ct2-byte-t5-mbr-ensemble), [training](https://www.kaggle.com/code/guoqingu/train-byt5) | [university news](https://www.shanghaitech.edu.cn/en/2026/0430/c1260a1121534/page.htm) |
+| 2nd | KE WU | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684345) | [notebook](https://www.kaggle.com/code/wukeneth/submission-word-dict), [cleaning](https://www.kaggle.com/datasets/wukeneth/text-normalization) |  |
+| 3rd | darraghdog and conjuring92 | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684425) | [repo](https://github.com/darraghdog/deep_past_challenge_3rd_place), [inference](https://www.kaggle.com/code/conjuring92/dpc-a08-inference-rm) | [wiki](https://darraghdog.github.io/deep_past_challenge_3rd_place/), [blog](https://darragh.bearblog.dev/i-stopped-coding-for-11-weeks-and-still-placed-3rd-on-kaggle/) |
+| 4th | Wisdom and Vitaly | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685925) · [training notebook](https://github.com/Anaphase21/Deep-Past-Challenge-2026/blob/main/code/DPC26_Training.ipynb) · [submission notebook](https://www.kaggle.com/code/anaphase21/vitaly-deep-past-challenge-submission-code-a93e45) | [repo](https://github.com/Anaphase21/Deep-Past-Challenge-2026) |  |
+| 5th | ebi & okumura | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684847) · [synthetic data](https://www.kaggle.com/datasets/yukiokumura1/deep-past-challenge-back-translated-synthetic-data) | [package](https://www.kaggle.com/datasets/ebinan92/akkadian-v2-pkg), [notebook](https://www.kaggle.com/code/ebinan92/5th-solution) |  |
+| 6th | M & J & M | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684231) · [cleaning notebook](https://www.kaggle.com/code/wscmisx/dpc-clean-function) · [inference notebook](https://www.kaggle.com/code/wscmisx/final-dpc-ensemble-mbr-infer) | [code and data](https://www.kaggle.com/datasets/wscmisx/dpc-allmodels-datas-codes) |  |
+| 7th | Yurnero | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684215) |  |  |
+| 8th | Hrithik Reddy | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684329) | [repo](https://github.com/Hrithik2212/Kaggle-DPC-NMT-Akkadin2English-Rank8) |  |
+| 9th | Eleftheria 14 | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685928) · [code](https://github.com/Eleftheria14/Deep_Past_Gold_Solution) | [repo](https://github.com/Eleftheria14/Deep_Past_Gold_Solution) | [model card](https://github.com/Eleftheria14/Deep_Past_Gold_Solution/blob/main/MODEL_CARD.md) |
+| 10th | Kelvin | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684211) |  |  |
+| 11th | kwa | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684429) |  |  |
+| 12th | Ha-ar-pì-im | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684866) |  |  |
+| 13th | DataBoom | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/686956) |  |  |
+| 14th | H&B&Z | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684236) |  |  |
+| 15th | It's showtime! | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684819) |  |  |
+| 19th | vinpro | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684381) |  |  |
+| 20th | Karl | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684267) |  |  |
+| 22nd | epikt | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684206) |  |  |
+| 24th | Logistic A | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684189) | [agent](https://github.com/bogoconic1/Qgentic-AI) |  |
+| 25th | FX-6300 | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684368) |  |  |
+| 26th | No regrets. | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684213) |  |  |
+| 28th | nawta | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684537) |  | [weights](https://huggingface.co/nawta/expJ00-ft-fold0) |
+| 31st | Luke Li | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684419) |  |  |
+| 33rd | Neural Scribes | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684910) |  |  |
+| 48th | Giovanny Rodríguez | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684203) |  |  |
+| 50th | Musa Peker | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684246) |  |  |
+| 51st | Aaron Bornstein's team | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684243) |  |  |
+| 60th | ikgm | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/686304) |  |  |
+| 69th | kyotoman | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684274) |  |  |
+| 73rd | less submissions | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684235) |  |  |
+| 90th | xavier fernando | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684278) |  |  |
+| 105th | Meta Learners | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684422) |  |  |
+| 106th | perpetual motion machine | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684187) |  |  |
+| 161st | Taimo | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685251) |  |  |
+| 450th | Jeki Wan Taufik #2 | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/704840) |  |  |
+| 1879th | Amritha Sudheer | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/699983) |  |  |
+| "17th" (unmatched) | kirito1sasa | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684332) |  |  |
+| "36th" (unmatched) | guoyihao | [discussion](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/684265) |  |  |
+| 18th | JoJoImpact | none | [repo](https://github.com/TaiE64/Kaggle-DeepPast-Akkadian2English) | [weights](https://huggingface.co/TaiE64/OA2Eng-ByT5XL-V4-14000) |
+
+**Other sources:** [MRL 2026 controlled study](https://aclanthology.org/2026.mrl-1.11.pdf) and its [code](https://github.com/larosafrancesco289/akkadian-mt); [YOIMIYA66 post-competition audit](https://github.com/YOIMIYA66/kaggle-solutions); [host challenge page](https://www.deeppast.org/challenge/intro/); [host thank-you post](https://www.kaggle.com/competitions/deep-past-initiative-machine-translation/discussion/685051).
 
 **Related posts on this blog**
 
