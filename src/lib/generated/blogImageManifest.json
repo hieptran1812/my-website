@@ -125812,5 +125812,149 @@
   "/imgs/blogs/the-router-is-the-precision-trap-6.png": {
     "width": 2320,
     "height": 1240
+  },
+  "/imgs/blogs/flash-decoding-split-kv-for-80k-contexts-1.png": {
+    "width": 2400,
+    "height": 1522
+  },
+  "/imgs/blogs/flash-decoding-split-kv-for-80k-contexts-2.png": {
+    "width": 1734,
+    "height": 955
+  },
+  "/imgs/blogs/flash-decoding-split-kv-for-80k-contexts-3.png": {
+    "width": 1774,
+    "height": 1075
+  },
+  "/imgs/blogs/flash-decoding-split-kv-for-80k-contexts-4.png": {
+    "width": 2400,
+    "height": 1570
+  },
+  "/imgs/blogs/flash-decoding-split-kv-for-80k-contexts-5.png": {
+    "width": 1778,
+    "height": 940
+  },
+  "/imgs/blogs/flash-decoding-split-kv-for-80k-contexts-6.png": {
+    "width": 1748,
+    "height": 935
+  },
+  "/imgs/blogs/fusing-qk-norm-rope-and-the-sigmoid-gate-into-attention-1.png": {
+    "width": 2055,
+    "height": 1001
+  },
+  "/imgs/blogs/fusing-qk-norm-rope-and-the-sigmoid-gate-into-attention-2.png": {
+    "width": 1900,
+    "height": 1075
+  },
+  "/imgs/blogs/fusing-qk-norm-rope-and-the-sigmoid-gate-into-attention-3.png": {
+    "width": 2161,
+    "height": 1000
+  },
+  "/imgs/blogs/fusing-qk-norm-rope-and-the-sigmoid-gate-into-attention-4.png": {
+    "width": 1900,
+    "height": 1053
+  },
+  "/imgs/blogs/fusing-qk-norm-rope-and-the-sigmoid-gate-into-attention-5.png": {
+    "width": 1900,
+    "height": 1056
+  },
+  "/imgs/blogs/fusing-qk-norm-rope-and-the-sigmoid-gate-into-attention-6.png": {
+    "width": 2153,
+    "height": 1001
+  },
+  "/imgs/blogs/fusing-the-projections-into-one-launch-1.png": {
+    "width": 1956,
+    "height": 901
+  },
+  "/imgs/blogs/fusing-the-projections-into-one-launch-2.png": {
+    "width": 1976,
+    "height": 940
+  },
+  "/imgs/blogs/fusing-the-projections-into-one-launch-3.png": {
+    "width": 1990,
+    "height": 906
+  },
+  "/imgs/blogs/fusing-the-projections-into-one-launch-4.png": {
+    "width": 1879,
+    "height": 1035
+  },
+  "/imgs/blogs/fusing-the-projections-into-one-launch-5.png": {
+    "width": 1900,
+    "height": 956
+  },
+  "/imgs/blogs/fusing-the-projections-into-one-launch-6.png": {
+    "width": 2000,
+    "height": 1017
+  },
+  "/imgs/blogs/gqa-head-packing-and-a-paged-fp8-cache-with-page-size-one-1.png": {
+    "width": 2800,
+    "height": 1375
+  },
+  "/imgs/blogs/gqa-head-packing-and-a-paged-fp8-cache-with-page-size-one-2.png": {
+    "width": 2800,
+    "height": 1258
+  },
+  "/imgs/blogs/gqa-head-packing-and-a-paged-fp8-cache-with-page-size-one-3.png": {
+    "width": 2800,
+    "height": 1651
+  },
+  "/imgs/blogs/gqa-head-packing-and-a-paged-fp8-cache-with-page-size-one-4.png": {
+    "width": 2800,
+    "height": 1268
+  },
+  "/imgs/blogs/gqa-head-packing-and-a-paged-fp8-cache-with-page-size-one-5.png": {
+    "width": 2800,
+    "height": 1264
+  },
+  "/imgs/blogs/gqa-head-packing-and-a-paged-fp8-cache-with-page-size-one-6.png": {
+    "width": 2800,
+    "height": 1489
+  },
+  "/imgs/blogs/skinny-bf16-gemm-on-hopper-split-k-and-stream-k-1.png": {
+    "width": 1976,
+    "height": 1008
+  },
+  "/imgs/blogs/skinny-bf16-gemm-on-hopper-split-k-and-stream-k-2.png": {
+    "width": 1600,
+    "height": 1335
+  },
+  "/imgs/blogs/skinny-bf16-gemm-on-hopper-split-k-and-stream-k-3.png": {
+    "width": 2075,
+    "height": 1067
+  },
+  "/imgs/blogs/skinny-bf16-gemm-on-hopper-split-k-and-stream-k-4.png": {
+    "width": 2115,
+    "height": 928
+  },
+  "/imgs/blogs/skinny-bf16-gemm-on-hopper-split-k-and-stream-k-5.png": {
+    "width": 2310,
+    "height": 1100
+  },
+  "/imgs/blogs/skinny-bf16-gemm-on-hopper-split-k-and-stream-k-6.png": {
+    "width": 2207,
+    "height": 950
+  },
+  "/imgs/blogs/speculative-verify-blocks-8-token-causal-decode-attention-1.png": {
+    "width": 1832,
+    "height": 900
+  },
+  "/imgs/blogs/speculative-verify-blocks-8-token-causal-decode-attention-2.png": {
+    "width": 1744,
+    "height": 1166
+  },
+  "/imgs/blogs/speculative-verify-blocks-8-token-causal-decode-attention-3.png": {
+    "width": 1768,
+    "height": 978
+  },
+  "/imgs/blogs/speculative-verify-blocks-8-token-causal-decode-attention-4.png": {
+    "width": 2069,
+    "height": 901
+  },
+  "/imgs/blogs/speculative-verify-blocks-8-token-causal-decode-attention-5.png": {
+    "width": 1808,
+    "height": 1100
+  },
+  "/imgs/blogs/speculative-verify-blocks-8-token-causal-decode-attention-6.png": {
+    "width": 1792,
+    "height": 936
   }
 }
