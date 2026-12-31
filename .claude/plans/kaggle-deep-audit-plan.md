@@ -39,3 +39,5 @@ Status: Wave A DONE 2026-12-10 (12 posts + ARC 2026 paper track; commits 583fe3a
 ## Wave F state (2026-12-31)
 
 - Done (4): deep-past, prompt-recovery, llms-you-cant-please, drawing.
+- Done (4 more): wsdm, tunix, pii, make-data-count.
+- Remaining (4): pokemon-tcg, lux-ai-season-2, lux-ai-season-3, hungry-geese.

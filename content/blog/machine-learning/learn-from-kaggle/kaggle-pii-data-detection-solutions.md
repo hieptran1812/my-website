@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 45
+readTime: 59
 ---
 
 > **TL;DR.** In The Learning Agency Lab's PII Data Detection competition (2024), 2,048 teams had to find seven kinds of personal information, token by token, in student essays. Every one of the 13 top-20 teams that published a writeup used DeBERTa-v3-large, and 12 of 13 trained on the same free dataset of Mixtral-written essays. The winners, Fold Zero (private F5 0.96988), stacked ten DeBERTa variants under a rule layer they called "the key". The decisive lever was **data**: an LLM used as a factory for labelled training essays, because the real training set had only 945 essays with any PII. The one lesson: when labels are scarce and you can write the labels yourself, a stronger generator beats a bigger classifier.
@@ -127,7 +127,7 @@ How much each table-stakes technique was worth, as far as the writeups say:
 
 ## 6. The winning solution, explained
 
-Fold Zero were Patrick Chan, Gaurav Rawat, YoungPaik, Geremie Yeo and Yevhenii Maslov, writeup by Geremie Yeo ([497374](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497374)), with training code at [bogoconic1/pii-detection-1st-place](https://github.com/bogoconic1/pii-detection-1st-place) and inference at [pii-1st-place-solution](https://www.kaggle.com/code/yeoyunsianggeremie/pii-1st-place-solution). They were 14th on the public board. Everything below comes from the writeup, the repository README and the team's answers in the thread's comments; where they report no number, this section says so.
+Fold Zero were Patrick Chan, Gaurav Rawat, YoungPaik, Geremie Yeo and Yevhenii Maslov, writeup by Geremie Yeo ([497374](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497374)), with training code at [bogoconic1/pii-detection-1st-place](https://github.com/bogoconic1/pii-detection-1st-place) and inference at [pii-1st-place-solution](https://www.kaggle.com/code/yeoyunsianggeremie/pii-1st-place-solution). They were 14th on the public board. The account below follows the writeup and the team's answers in its comments, then checks it against what else they published: the training code (MIT licence), the inference notebook and a short [walkthrough video](https://www.youtube.com/watch?v=v98oFyLj0CA) on Kaggle's channel. Where they report no number, this section says so.
 
 ![First place pipeline: competition essays plus three generated sets feed 4-fold training with O weight 0.05, ten DeBERTa-v3-large variants in seven groups, an Optuna-tuned weighted vote, and a rule layer, to private F5 0.96988](/imgs/blogs/kaggle-pii-data-detection-solutions-6.webp)
 
@@ -286,13 +286,97 @@ The writeup calls post-processing "the key towards improving our CV and LB", der
 
 The one number the team gave: asked which trick mattered most, they answered that post-processing "by far" did, boosting a single model by **+0.01 on public LB**. That is at least as large as distillation's gain and roughly 50 times the 0.00018 gap to 2nd place. Name propagation is the F5 logic in miniature: the toy's essay goes from 0.342 to 1.000 when one confident tag is copied to the name's other two occurrences, because a miss costs 25 and a false alarm 1. To hedge against the rules overfitting, two of the three final submissions used the full rule layer and one a more conservative version.
 
+### What the published code and video add
+
+The writeup gives deltas without baselines. The team's [video](https://www.youtube.com/watch?v=v98oFyLj0CA) supplies the baselines; the numbers here are read from its auto-generated captions, so treat the last digit with care.
+
+| Configuration | CV | Public | Private |
+|---|---|---|---|
+| Best single model (pre-train on external, fine-tune on competition), 4 folds | 0.978 | 0.974 | 0.966 |
+| Final ensemble | 0.980 | not stated | 0.96988 |
+| Gain from all post-processing rules | not stated | +0.009 | +0.007 |
+
+![First place from best single model to final ensemble: CV 0.978 to 0.980, private 0.966 to 0.96988, with post-processing alone worth 0.009 public and 0.007 private](/imgs/blogs/kaggle-pii-data-detection-solutions-19.webp)
+
+Read the columns together. The ensemble adds 0.002 on CV but about 0.004 on private, so its value shows mainly on data the team never tuned on. The rules are worth 0.007 on private, roughly 39 times the 0.00018 margin over 2nd place. The video also reports that two runs with identical settings could differ by 0.01 on the leaderboard, which is as large as the post-processing gain itself and larger than any single modelling trick. That is the strongest argument for their ten-model vote: it averages out seed noise that no amount of single-model tuning can.
+
+The [published ensemble](https://www.kaggle.com/code/yeoyunsianggeremie/pii-1st-place-solution) also lists what each group is and where its per-label thresholds sit (order: EMAIL, ID_NUM, NAME_STUDENT, PHONE_NUM, STREET_ADDRESS, URL_PERSONAL, USERNAME).
+
+| Group | Models | Weight | Thresholds on P(O) |
+|---|---|---|---|
+| basic-model-2 | 2 full fits | 9.942 | .5 .6 .8 .5 .5 .5 .8 |
+| distilled | folds 0 and 1 | 8.743 | .5 .6 .8 .5 .5 .5 .8 |
+| exp073 | 1 | 4.958 | .5 .9 .9 .6 .6 .5 .9 |
+| exp076 | 1 | 4.596 | .5 .9 .9 .6 .6 .5 .9 |
+| custom-model-2 | 2 full fits | 2.551 | .5 .6 .8 .5 .5 .5 .8 |
+| custom-model-23 | 1 full fit | 2.314 | .5 .6 .8 .5 .5 .5 .8 |
+| BiLSTM | fold 3 | 2.070 | .5 .6 .8 .5 .5 .5 .8 |
+
+A token may take a PII label when P(O) is below the threshold, so a higher number means more recall. There are only two distinct threshold rows: exp073 and exp076 run far more aggressive than the rest on ID_NUM, NAME_STUDENT and USERNAME. So "per label and per model" tuning collapsed in practice to two profiles, which is less to overfit than the description suggests. Inference tokenises without truncation or stride, one essay at a time.
+
+**The distillation loss, as released.** From [`distillation.py`](https://github.com/bogoconic1/pii-detection-1st-place/blob/c91a0d552dfdcfd651f6c6e057f1fa339c291167/distillation.py#L932-L953):
+
+```python
+with torch.no_grad():
+    teacher_outputs = self.teacher_model(**inputs)
+
+teacher_logits = teacher_outputs.logits
+logits = outputs.logits
+loss_fct = torch.nn.CrossEntropyLoss(
+    weight=self.class_weights.to(self.args.device)
+)
+
+loss_student = loss_fct(
+    logits.view(-1, self.model.config.num_labels), labels.view(-1)
+)
+distillation_loss = (
+    torch.nn.KLDivLoss()(
+        F.log_softmax(logits / self.temperature, dim=-1),
+        F.softmax(teacher_logits / self.temperature, dim=-1),
+    )
+    * self.temperature**2
+)
+loss = loss_student * self.alpha + distillation_loss * (1 - self.alpha)
+```
+
+Line by line: the teacher runs without gradients on the same batch; the hard-label term is weighted cross-entropy, where the O weight lives; the soft term compares both distributions at temperature 3 and multiplies by 9 to restore gradient scale; `alpha` mixes them. Two details matter. First, `KLDivLoss()` with no argument uses `reduction='mean'`, which divides by every element (batch, sequence and all 13 labels), not by the number of tokens, so the soft term is 13 times smaller than the per-token KL the formula implies. Second, that call applies no mask, so padding positions count too. In the released file `alpha` stays at 0.5, with no sign of the "slowly reduced" schedule. None of this makes the reported +0.005 to 0.01 wrong, but it means the distillation signal was much gentler than the written loss suggests, and anyone copying it with `batchmean` is running a different experiment.
+
+**Name propagation, as released.** From [`src/piidd_postprocessing.py`](https://github.com/bogoconic1/pii-detection-1st-place/blob/c91a0d552dfdcfd651f6c6e057f1fa339c291167/src/piidd_postprocessing.py#L418-L432), called with a frame already filtered to NAME_STUDENT predictions:
+
+```python
+def postprocess_same_name(df, doc2tokens, doc_id):
+
+    same_names = []
+    doc_piis = set(df["token_str"].unique())
+    for i in range(len(doc2tokens[str(doc_id)])):
+        cur = doc2tokens[str(doc_id)][i]
+        if len(cur) > 1 and cur in doc_piis:
+            if len(same_names) > 0 and same_names[-1][1] == i - 1:
+                same_names.append([doc_id, i, "I-NAME_STUDENT", cur, 0])
+            else:
+                same_names.append([doc_id, i, "B-NAME_STUDENT", cur, 0])
+```
+
+It collects the strings ever tagged as a name in the essay, scans every token, and tags each exact match longer than one character, choosing `I-` when the previous token was also matched. There is no confidence condition: one weak prediction is enough to tag every copy. That is correct under F5 and would be harsh under precision-weighted scoring.
+
+**Where the code and the writeup differ.** These are worth knowing before copying the recipe:
+
+| Writeup says | Released code or config shows |
+|---|---|
+| PII-free essays were not downsampled | the exp073 and exp076 configs keep only 20% of them |
+| Freezing layers did not work | the same two configs freeze 6 layers |
+| Learning rate 1e-5, 3 to 4 epochs | configs use 2e-5 to 8e-5 and 3 to 10 epochs |
+| O-class weight 0.05 | not applied in exp073 and exp076, which train with the default unweighted loss |
+
+The released repository may not be the exact state of every submitted run, but the safe reading is that the seven groups differed in training data, sampling and freezing as well as in architecture. That is more real diversity than "four variants of one backbone". The regex fallback for phone numbers also has a bug as released: the loop that records matched spans sits outside the loop over matches, so only the last phone number found in an essay is added. The notebook's rule layer goes further than the writeup's table, for example dropping ID_NUM strings that parse as dates and titles such as Dr, Mr, Ms and Mrs tagged as names.
+
 ### What did not work, and why they beat 2nd place
 
 The writeup lists nine failures: MLM pre-training on essays; freezing layers (which 5th and 6th used successfully, so this is about their setup, not a law); repairing I-URL_PERSONAL predictions; causal-LM inference ("too slow"); training or inference with stride (4th, by contrast, inferred at 4,000 tokens with stride 1,024); Longformer and LLM backbones; label-specific models; augmenting with rare or multinational names; and pseudo-labelling the test set. On the label-specific NAME_STUDENT model the comments add the reason: it missed the same hard names as the all-label models ("Miriam, Cobus Mpanza, Bk Bk, Art Street") and so "didn't add diversity".
 
 Why did this beat dott's simpler bag by 0.00018? Honestly, a margin of a few tokens on 75% of the test is not evidence that one recipe is better. What the writeups do show is where the two differ: dott averaged six full-data models of one architecture and applied one global O scale tuned on public; Fold Zero tuned every threshold and weight on out-of-fold predictions, added a distilled member and three architectural variants, and ran a bigger rule layer. The first design is cheaper; the second is less exposed to the public board, which held no `PHONE_NUM` at all.
 
-**Assessment:** roughly, the rule layer carried the most (+0.01 public on a single model), distillation the next (+0.005 to 0.01), and the variants supplied the diversity the vote needs (+0.004 private for multi-sample dropout). The machinery is fragile in one specific way, Optuna weights and per-label thresholds tuned on four folds of a small positive set, and the team hedged it explicitly with a conservative submission. What transfers to real PII redaction is the shape rather than the numbers: generate labelled data, distill noisy sources instead of mixing them, decide per class against the cost of a miss, and write rules from your own error list, not from a public notebook.
+**Assessment:** roughly, the rule layer carried the most (+0.01 public on a single model, +0.009 public and +0.007 private for the full set in the video), distillation the next (+0.005 to 0.01), and the variants supplied the diversity the vote needs (+0.004 private for multi-sample dropout). The machinery is fragile in one specific way, Optuna weights and per-label thresholds tuned on four folds of a small positive set, and the team hedged it explicitly with a conservative submission. What transfers to real PII redaction is the shape rather than the numbers: generate labelled data, distill noisy sources instead of mixing them, decide per class against the cost of a miss, and write rules from your own error list, not from a public notebook.
 
 ## 7. Ranks 2 to 10, one section each
 
@@ -316,9 +400,23 @@ Models: a bag of 6 deberta-v3-large models trained on full data, maximum lengths
 
 **Assessment:** this is the best cost-to-score ratio in the top 10. One architecture, no distillation, no stacking, 0.00018 behind first and up from 7th on public. The O scale carries most of the recall gain and is free; the 7-class trick is a real modelling improvement that transfers to any NER task whose spans never touch. The one weak spot is that the coefficient was tuned on public, which lacked PHONE_NUM; the fact that it sat in a narrow 0.02 to 0.03 band is what made it safe.
 
+**From the published notebook and weights.** dott released the [six checkpoints](https://www.kaggle.com/datasets/dott1718/piid-modelweights) (MIT) and the inference notebook, but deliberately no training code. The bag is one model at 512 tokens, three at 1,024 and two at 2,048, and probabilities are pooled over every window of every model for each word. The whole decision layer of the [notebook](https://www.kaggle.com/code/dott1718/piid-2nd-place-solution) fits in a few lines:
+
+```python
+probs[:,0] *= scaler                      # column 0 is O, scaler = 0.02
+preds_df["preds"] = probs.argmax(-1)
+# ... merge back to tokens, missing words become O
+test_chunk_df.loc[test_chunk_df["tokens"] == "\n", "preds"] = 5   # STREET_ADDRESS
+test_chunk_df.loc[(test_chunk_df["preds"] == 1)
+                  & (~test_chunk_df["tokens"].str.istitle()), "preds"] = 0
+# propagate: max class id per (document, string); if it is 1, every copy is a name
+```
+
+The comments document what the code cannot: the same model with different seeds scored anywhere from 0.960 to 0.974 on the public board, CV and LB were too unstable to fit per-class thresholds, and moving from 512 to 1,024 tokens helped more than a shorter stride. He published no ablation table. Two subtleties sit in the code. Propagation fires only when the highest class id for that string is 1 (NAME_STUDENT), so a string also predicted as a URL or username somewhere in the essay is not propagated. And the writeup says 1-character strings are relabelled O, while the notebook tests only `istitle()`, which a single capital letter passes. The 0.014 seed spread is the number to remember: it is why a single global scale, rather than seven tuned thresholds, was the sensible choice.
+
 ### 3rd: Rai, one backbone and a two-stage diet
 
-Rai ([497482](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497482), code at [srai9/pii-data-detection-3rd-place-solution](https://github.com/srai9/pii-data-detection-3rd-place-solution)) shows the recipe mattering more than the ensemble. One backbone, deberta-v3-large, trained in two stages: **pre-train on mpware's Mixtral essays**, then fine-tune on the competition data plus Broad's set. In his words, mpware's set "was very useful but using it directly reduced the model's performance for some of the classes. However, using it for pre-training increased both CV and LB." He then retrained on full data with several seeds.
+Rai ([497482](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497482), whose linked training repository is no longer online) shows the recipe mattering more than the ensemble. One backbone, deberta-v3-large, trained in two stages: **pre-train on mpware's Mixtral essays**, then fine-tune on the competition data plus Broad's set. In his words, mpware's set "was very useful but using it directly reduced the model's performance for some of the classes. However, using it for pre-training increased both CV and LB." He then retrained on full data with several seeds.
 
 ![Third place's two-stage diet: pre-train on mpware's essays, fine-tune on competition data plus nbroad's set, refit with several seeds, while a separate pile of generated essays is used only to evaluate rare classes](/imgs/blogs/kaggle-pii-data-detection-solutions-9.webp)
 
@@ -328,9 +426,27 @@ Details: `\n\n`, `\t\r` and `\n` added as new tokens ("helpful"); learning rate 
 
 **Assessment:** 28th on public to 3rd on private with one architecture is the strongest evidence in the competition that the data schedule matters more than model count. The stage order costs nothing extra at inference. The synthetic evaluation set is the idea most worth stealing for production PII work, where the rare classes (phone numbers, addresses) are exactly the ones a validation split never contains. What is not reported: any number for the gain from pre-training alone, so its share of the 0.96950 cannot be separated from the rules.
 
+**What survives of the code.** Rai's own repository now returns 404. A [third-party copy](https://github.com/zhanyi0119/pii-data-detection-3rd-place-solution) (MIT) matches the writeup and the author's two public datasets, [final weights](https://www.kaggle.com/datasets/rai555/pii-model-with-mp-pretrain-fulldata) and the [stage-1 checkpoint](https://www.kaggle.com/datasets/rai555/pii-data-detection-3rd-place-add-data), but it cannot be verified as the original, so read what follows with that caveat. Its config trains both stages at 1,024 tokens for 2 epochs, infers at 2,560, and decodes by taking the best PII class unless P(O) reaches 0.9875, a far more recall-hungry setting than the thresholds most teams reported:
+
+```python
+preds_without_O = raw_preds[:,:,:13].argmax(-1)
+O_preds = raw_preds[:,:,13]
+threshold = cfg.train_params.pred_thresh
+preds2 = np.where(O_preds < threshold, preds_without_O , preds)
+```
+
+Line one picks the best of the 13 PII labels ignoring O; line two reads P(O), stored last; the final line overrides the plain argmax wherever O is not almost certain ([source](https://github.com/zhanyi0119/pii-data-detection-3rd-place-solution/blob/8c712d4de11983b0be13542aff342b1adea971e9/code/train.py#L207-L212)). The log shipped with the final weights shows the effect, F5 with plain argmax against F5 with the rule:
+
+| Fold | Argmax | O rule at 0.9875 |
+|---|---|---|
+| 3 | 0.979 | 0.987 |
+| 4 | 0.953 | 0.973 |
+
+These are not out-of-fold scores, because the run trains on all data including the validation fold, and the log's run id does not clearly match the final checkpoints. The direction is credible, the size is not a measurement. The copy also shows that the "new tokens" are placeholder strings substituted into the word list for the three whitespace forms, and that none of the instructor-name or title rules in the writeup are in it.
+
 ### 4th: Llama3 70B is all you need
 
-**Rashmi B, Luca Massaron, steubk, AK and Priyanshu Kumar** gave their writeup that title ([497367](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497367)), and the title is the finding: a better essay factory. Personas came from Mistral-7B-Instruct, Gemini Pro 1.0 or GPT-3.5-turbo; each prompt also carried a sample of one design-thinking tool (Learning Launch, Visualization, Mind Mapping, Story Telling) and PII values from Faker. Llama-3-70B-Instruct and Mixtral-8x7B-Instruct, served with [vLLM](https://github.com/vllm-project/vllm), wrote about 4,600 essays. Non-PII samples where the model had flagged instructor or character names were paraphrased with [dipper-paraphraser-xxl](https://huggingface.co/kalpeshk2011/dipper-paraphraser-xxl) and added back, so the model saw names that must stay `O`.
+**Rashmi B, Luca Massaron, steubk, Aman Kapoor and Priyanshu Kumar** gave their writeup that title ([497367](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497367)), and the title is the finding: a better essay factory. Personas came from Mistral-7B-Instruct, Gemini Pro 1.0 or GPT-3.5-turbo; each prompt also carried a sample of one design-thinking tool (Learning Launch, Visualization, Mind Mapping, Story Telling) and PII values from Faker. Llama-3-70B-Instruct and Mixtral-8x7B-Instruct, served with [vLLM](https://github.com/vllm-project/vllm), wrote about 4,600 essays. Non-PII samples where the model had flagged instructor or character names were paraphrased with [dipper-paraphraser-xxl](https://huggingface.co/kalpeshk2011/dipper-paraphraser-xxl) and added back, so the model saw names that must stay `O`.
 
 ![Fourth place's essay factory: a persona, a design-thinking tool and Faker PII go into a Llama-3-70B prompt, and the essay comes back with every planted value's label already known](/imgs/blogs/kaggle-pii-data-detection-solutions-10.webp)
 
@@ -339,6 +455,21 @@ Why it fitted: the real essays all answer one prompt about design-thinking tools
 How: two 5-fold sets of DeBERTa-v3-large, 10 models, with [focal loss](https://arxiv.org/abs/1708.02002) and a BiLSTM plus GRU head, 3 epochs, batch 1 or 2, learning rate 1e-5 or 2e-5, written in plain PyTorch. They trained at length 1,280 and **inferred at 4,000 with stride 1,024**, under 7 hours. Two details carry numbers: models trained with stride were "restricted to 0.967 on public", and training beyond 1,280 did not work. Every string for which `.isspace()` is true became a new `[SPACE]` token, which they call "high impact", and Unicode was normalised with `unidecode` so the two token mappings agreed. Folds were stratified by PII present or absent, because `document % 4` folds had high variance. Tried and dropped: a BERT classifier to filter false-positive names (teachers, fictional characters), an XGBoost validator on logit features, Longformer-base and Gemma-2B backbones, CoNLL-2003 NER pre-training.
 
 **Assessment:** the generator upgrade carries this result, by the team's own single-model-beats-ensemble comparison, though no number is given for it. Its cost is real (a 70B model served for thousands of essays) but one-off and outside the 9-hour limit, which makes it the most transferable lever in the competition: if you can afford one strong generator run, it pays more than another five encoders. Train short, infer long is the second lesson and is cheap. Their failed false-positive filters tell the same story as 3rd's and 5th's: under F5, a model that removes predictions has to be almost perfect to pay.
+
+**What the team published.** More than the writeup: the [Llama-3 dataset](https://www.kaggle.com/datasets/rashmibanthia/pii-llama3-70b-external-dataset) (MIT), [five fold weights](https://www.kaggle.com/models/rashmibanthia/pii-data-detection-deberta-v3-large) (MIT), an [inference notebook](https://www.kaggle.com/code/rashmibanthia/pii-data-detection-deberta-v3-large-4th-rank) and a [dataset comparison notebook](https://www.kaggle.com/code/rashmibanthia/pii-external-dataset-comparison-eda). No training code. The dataset file holds 4,632 essays, mean 812 tokens, and **every one contains PII**, against 945 of 6,807 in the competition train set. It has 13,257 names and exactly 6,522 each of the other six types, which points to a fixed bundle of values planted per insertion.
+
+![PII density: 945 of 6,807 competition essays contain PII, about 14 percent, while all 4,632 Llama-3 essays do](/imgs/blogs/kaggle-pii-data-detection-solutions-21.webp)
+
+The prompt has three parts: a system message casting the model as a fictitious student persona in a design-thinking course, a task naming one tool with a required length and section list (at least 800 words, seven to ten paragraphs), and a full one-shot sample reflection for that tool. The one-shot example is probably what makes the style match, more than the model size alone, though the team ran no ablation to separate the two.
+
+The released model card says 1,280 tokens, 3 epochs, batch 1, learning rate 1e-5 for all five folds. The notebook runs those five at up to 5,000 tokens with no stride, averages logits, and applies an O threshold of 0.85 and a single filter that drops the token "Dr". The writeup describes ten models, 4,000 tokens with stride 1,024 and more rules, so this is not the full scoring submission. Its head is also more specific than "BiLSTM and GRU": two parallel 2-layer bidirectional branches on the backbone output, mixed by a fixed 0.5 weight that is not learned.
+
+```python
+lstm_output_new = self.lstm_weights * lstm_output + (1 - self.lstm_weights) * gru_output
+logits = self.fc(lstm_output_new)
+```
+
+Here `lstm_weights` is a parameter created with `requires_grad=False`, so the head is a plain average of the two recurrent outputs. It is a cheap way to smooth a head's noise; nothing published says it beat a linear layer.
 
 ### 5th: R & T & M, one context length per member
 
@@ -358,6 +489,26 @@ Why it is instructive: short contexts won CV and public; the longest won private
 
 **Assessment:** diversity by context length is a sound ensemble idea, but the vote weights (10, 13, 8) were set where CV and public pointed, which here meant toward the short member that fell furthest on private. The table is the single most useful dataset in this competition for anyone choosing a context length: a 0.007 private gap between 128 and 4,096 tokens, invisible on the public board. The transfer lesson: when a property of the input (document length) differs in kind between short and long models, keep the long model even if validation does not ask for it.
 
+**Ryota's repository.** One member published full training code, [nocchi1/kaggle-pii-5th-place-solution](https://github.com/nocchi1/kaggle-pii-5th-place-solution) (MIT); nothing was found for the other two members' parts, and the repo carries no score logs. The position features from the table are two numbers per token, `token_idx / document length` and `token_idx / 3298` (the longest document), projected up and added to the last two hidden states ([`model.py`](https://github.com/nocchi1/kaggle-pii-5th-place-solution/blob/4e2587da1aeb69de7c5a8de4a0fd9689b834e235/src/model/model.py#L78-L88)):
+
+```python
+def forward(self, input_ids, attention_mask, positions):
+    x_pos = self.pos_emb(positions)
+    x_bb = self.backbone(input_ids=input_ids, attention_mask=attention_mask)
+    x_bb = torch.cat(x_bb.hidden_states[-self.use_hidden_states :], dim=-1)
+    x = x_bb + x_pos
+    x = self.layer_norm(x)
+    if self.lstm_type != "none":
+        x, _ = self.lstm(x)
+        x = self.dropout(x)
+    x = self.head(x)
+    return x
+```
+
+`pos_emb` is a linear layer from 2 inputs to the concatenated hidden size; `torch.cat` joins the last layers; adding before the LayerNorm lets a 128-token window know whether it is at the top of an essay (where names live) or in its last paragraph. The head is then a small 128-unit MLP, with an optional one-layer GRU in one config. The six configs vary only a few things: 13 or 8 labels, window 128 or 512, which external sets, GRU or not, EMA and a second stage trained after dropping most external data. All use a backbone learning rate of 1e-6 against 1e-4 for the head, and a sampler that up-weights windows containing PII, which the writeup does not mention. Positions and the sampler are both compensation for the short window: they restore context and class balance that 128 tokens destroy. A long-context model needs neither, which fits min fuka's private score.
+
+The code also differs from the text in small ways: the README counts 13 models in the final vote where the writeup says 12, and the download script pulls a different third external set from the one the writeup names. Its post-processing is stricter than the writeup suggests: it drops phone numbers with fewer than 10 digits and street addresses under 10 characters.
+
 ### 6th: Yusuke Nakayama, a fine-tuned generator and a head on the scored tokens
 
 Yusuke Nakayama ([498304](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/498304)), solo, was the only top-20 entrant to **fine-tune the generator**. Inspired by DAIGT's 2nd place, he fine-tuned Mistral-7B-Instruct-v0.2 on pairs from the training data: input = the design-thinking tool the essay is about, the essay's PII and the hosts' task instruction; output = the essay. He then sampled tools from nine (Visualization, Storytelling, Mind Mapping, Learning Launch, Brainstorming, Persona, Value chain analysis, Journey Mapping, Ethnography) and Faker PII, and generated 1,722 essays over several prompts. The point: a fine-tuned generator imitates the real essays' voice and PII placement rather than a chat model's.
@@ -375,7 +526,23 @@ Loss: 8 classes without BIO, focal loss with O weight 0.1, plus auxiliary charac
 | 3: base, comp only | 0.9533 | 0.9416 | 0.9517 |
 | Weighted blend | 0.9765 | 0.9770 | 0.9681 |
 
-**Assessment:** the table makes the case better than the prose: model 2, the one with the generated data and the scored-token head, was 0.0063 worse than model 1 on public and 0.0050 better on private, and alone it carries almost all of the blend's private score. He noted "not much correlation between CV and LB", and picking the blend anyway is what kept him in gold. Fine-tuning the generator is more work than prompting one, but it is the version most likely to transfer to private data, where no chat model knows the house style. The custom head is a clean fix for the tokenizer mismatch, at the cost of a training loop nobody else can reuse off the shelf.
+**His training runs are public.** No code, blog or generated essays turned up, but Nakayama's Kaggle account holds timestamped dumps of training runs with their arguments and fold scores, for example [this large-model run](https://www.kaggle.com/datasets/nakayamar/20240427-050250) and the [deadline-day ensemble](https://www.kaggle.com/datasets/nakayamar/20240423-135929). The saved ensemble config gives the three models **equal** weights of 0.3333, not the tuned weights the word "weighted" implies (the unpublished inference notebook could differ). The config shows 4,600 tokens, 5 frozen layers, focal gamma 0.5 and no post-processing during training.
+
+His dumps also contain runs made after the deadline that work as an ablation study. We computed the mean of the per-fold best F5 from each run's JSON; they are single-seed, without post-processing, never scored on the leaderboard, and fold spread is wide enough that gaps under about 0.005 are noise.
+
+| deberta-v3-large run | Mean F5 |
+|---|---|
+| Scored-token head, auxiliary and start/end losses | 0.9680 |
+| Same head and auxiliary losses, no start/end | 0.9621 |
+| Plain head | 0.9627 |
+| Pre-train on generated essays, then fine-tune, 4,600 tokens | 0.9563 |
+| Same, 1,024 tokens | 0.9343 |
+
+![Sixth place's post-deadline runs: start and end losses gain about 0.006, the custom head alone does not beat a plain head, and cutting length from 4,600 to 1,024 tokens costs 0.022](/imgs/blogs/kaggle-pii-data-detection-solutions-20.webp)
+
+Three readings. The start and end losses gained 0.006 on the large model but only 0.0002 on deberta-v3-base, so it is borderline. The scored-token head **without** them did not beat a plain head, at either size. And context length is the only large effect: 0.022 from 4,600 down to 1,024 tokens, which corroborates 5th's finding from an independent codebase.
+
+**Assessment:** the competition-time table makes the case better than the prose: model 2, the one with the generated data and the scored-token head, was 0.0063 worse than model 1 on public and 0.0050 better on private, and alone it carries almost all of the blend's private score. He noted "not much correlation between CV and LB", and picking the blend anyway is what kept him in gold. Fine-tuning the generator is more work than prompting one, but it is the version most likely to transfer to private data, where no chat model knows the house style. The custom head is a clean fix for the tokenizer mismatch, but his own later runs suggest the gain comes from the span losses and the long window more than from the head itself, at the cost of a training loop nobody else can reuse off the shelf.
 
 ### 7th: Mike & Wasjaip, spend the clock not the GPU
 
@@ -384,6 +551,12 @@ Mike & Wasjaip ([497310](https://www.kaggle.com/competitions/pii-detection-remov
 ![Seventh place's nine-hour budget: the best checkpoints cover every essay in the first three hours, the rest cover only the shortest two-thirds in the remaining five and a half](/imgs/blogs/kaggle-pii-data-detection-solutions-13.webp)
 
 Why it fitted, in their words: "the number of PII tokens does not depend so much on the length of the text. And the prediction time depends on the length of the text." Transformer runtime grows at least linearly with length, so the longest third of essays costs the most compute per expected PII token, and the ensemble is widest where each extra model is cheapest. Per-label thresholds: lower for NAME_STUDENT, higher for rare labels, on the reasoning that a model trained on few examples of a class would over-predict it at a low threshold. Rules: names must match `^[A-Z][a-z]+$`; a B- token with no following I- is dropped if too short, and a lone B-ID_NUM needs at least 2 consecutive digits and 4 characters (multi-token spans skip these filters); `\n` and other unlabelled tokens inside an address are filled. The writeup gives no per-model or ablation scores.
+
+**What the published notebook shows.** A copy of the submission notebook is on GitHub ([Michael-Golubchik's repo](https://github.com/Michael-Golubchik/pii-detection-removal-from-educational-data); [wasjaip's](https://github.com/wasjaip/The-Learning-Agency-Lab---PII-Data-Detection) has the same code). Neither has a licence, so this is paraphrase. The 14 entries carry integer weights from 5 down to 1, summing to 25; essays run at up to 3,500 tokens with truncation and no stride. The averaged probability of each PII class is zeroed below 0.10 for names and 0.15 for everything else, and any class that survives wins the token whatever P(O) says. Some checkpoints use a different label set (first name, last name, street and so on) that the code folds into the competition's labels by summing probabilities.
+
+![Seventh place's time budget: the writeup describes about 3 hours for all essays and 5.5 for short ones, while the published code sets limits of 5 hours and 8 hours 30 minutes](/imgs/blogs/kaggle-pii-data-detection-solutions-22.webp)
+
+The code does not match the writeup's timing: the limit for all-essay models is 5 hours, not 3, and short-essay models stop at 8 h 30 min. Those are ceilings, so the real runtime could be shorter. It also computes regex emails and phone numbers and then leaves them out of the submission. A comment from the team reports 0.958 private for a version with more post-processing, including those regexes, against 0.968 submitted. That one unplanned ablation says their restraint was worth about 0.01, the same size as the winner's entire rule layer, with the opposite sign.
 
 **Assessment:** 0.96796, public 21st to private 7th, tied to five decimals with 8th, with no training run. That is a result about the competition as much as about the team: by April the public checkpoints were strong, and the remaining edge was in the decision layer and the time budget. The length-aware allocation is the transferable idea, a scheduling trick for any batch inference job where value per item does not scale with cost per item. The weakness is the one 72nd and 142nd fell into: per-label thresholds set by intuition rather than OOF, which worked here but come with no evidence they would again.
 
@@ -399,19 +572,38 @@ The numbers: Broad's set 0.998 overall with every class above 0.99; mpware 0.883
 
 **Assessment:** one model in 5 folds, 84th on public to 8th on private, 0.0019 behind the winner's ten-model ensemble. The audit is cheap (one inference pass per candidate set) and is the most directly reusable practice in this post for anyone mixing labelled data from different sources. The open question is the counterfactual: 3rd and 1st show mpware *could* help when staged or distilled, so the audit's verdict "drop it" is right for mixing and possibly wrong for pre-training.
 
+We found no code, dataset or model from Amed for this competition on GitHub, Hugging Face or Kaggle, so the writeup is the whole record.
+
 ### 9th: Nicholas Broad, the dataset's author
 
 Nicholas Broad ([497177](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497177), code at [nbroad1881/pii-data-detection](https://github.com/nbroad1881/pii-data-detection)) wrote the Mixtral dataset 12 of 13 writeup teams trained on, and climbed from 159th to 9th. For his own run he **improved the set with hard cases**: quotes by famous people, whose names are not PII; team-mate phrases ("With my teammates Joe and Sally", where the names are PII); and "please check out my work at my site [URL]" phrases. "You can easily prompt the model to add this to the essays." He also **fixed about 30 training labels by hand**.
 
 ![Ninth place's hard cases: a famous person's quoted name stays O, team-mate names in a student's sentence are NAME_STUDENT, and a link to the student's own work is URL_PERSONAL](/imgs/blogs/kaggle-pii-data-detection-solutions-15.webp)
 
-Why it fitted: the hard part of NAME_STUDENT is the definition (students only), so examples that sit on the boundary teach more than more easy names. Models: deberta-v3-large; deberta-v3-large with layer drop and multi-sample dropout; deberta-v2-xlarge with LoRA (see [debugging LoRA and PEFT](/blog/machine-learning/debugging-training/debugging-lora-and-peft)); all at length 512 with stride 128. Because v2 and v3 tokenize differently, predictions were mapped to characters and each spaCy token took the **max** over its characters, a more recall-friendly choice than 6th's mean. He tuned settings on 4 folds, then trained on all data, with a callback swapping every name for a new one each epoch. Rules: names title-cased and only A-Z, a-z and "."; titles (dr, mr, miss) removed with the next token turned into B-; names propagated within a document; an orphan I- becomes B-; coursera, wikipedia and .edu URLs dropped; phone predictions with more than 6 digits become ID_NUM; a phone-number regex. "It can be really annoying making sure the mappings align properly. I can't tell you how much time I spent debugging alignment errors."
+Why it fitted: the hard part of NAME_STUDENT is the definition (students only), so examples that sit on the boundary teach more than more easy names. Models: deberta-v3-large; deberta-v3-large with layer drop and multi-sample dropout; deberta-v2-xlarge with LoRA as the writeup puts it (see [debugging LoRA and PEFT](/blog/machine-learning/debugging-training/debugging-lora-and-peft)); all at length 512 with stride 128. Because v2 and v3 tokenize differently, predictions were mapped to characters and each spaCy token took the **max** over its characters, a more recall-friendly choice than 6th's mean. He tuned settings on 4 folds, then trained on all data, with a callback swapping every name for a new one each epoch. Rules: names title-cased and only A-Z, a-z and "."; titles (dr, mr, miss) removed with the next token turned into B-; names propagated within a document; an orphan I- becomes B-; coursera, wikipedia and .edu URLs dropped; phone predictions with more than 6 digits become ID_NUM; a phone-number regex. "It can be really annoying making sure the mappings align properly. I can't tell you how much time I spent debugging alignment errors."
 
 **Assessment:** 0.96755 with three models at 512 tokens, a counterexample to 5th's long-context lesson, which suggests the hard-case data did work that context length did elsewhere. No ablation separates the improved data from the 30 hand fixes or the name-swap callback, so the shares are unknown. The transferable point is the cheapest one in the post: write the boundary cases of your label definition into the generator prompt. The public version of his dataset moved the whole field; the private improvements moved him 150 places.
 
+**What the repository shows.** [Broad's repo](https://github.com/nbroad1881/pii-data-detection) (Apache-2.0) is the richest in the top 10: training, inference, post-processing, the generation notebooks, hand corrections to `train.json` (28 distinct essays) and written error analysis. The name-swap callback is short ([`utils.py`](https://github.com/nbroad1881/pii-data-detection/blob/70aa9a106a9f7a8e224febb4319b1ff42a02ded8/piidd/training/utils.py)):
+
+```python
+for token, label in zip(example["tokens"], example["provided_labels"]):
+    if "NAME_STUDENT" in label:
+        if label[0] == "B":
+            if token not in mapping:
+                mapping[token] = random.choice(first_names).title()
+        elif label[0] == "I":
+            if token not in mapping:
+                mapping[token] = random.choice(last_names).title()
+```
+
+A `B-` token maps to a random first name and an `I-` token to a random surname, consistently within the mapping, so a name repeated through an essay stays the same person. The committed basic configs do not switch it on, so the repo does not prove it was in the final runs. The generation side explains the hard cases: each [Mixtral prompt](https://github.com/nbroad1881/pii-data-detection/blob/70aa9a106a9f7a8e224febb4319b1ff42a02ded8/piidd/data_generation/mixtral.ipynb) combines an assignment instruction and a persona with guidelines such as "Mention somewhere in the essay how your {relation} {name_str} helped you" and a decoy line naming a famous person who "inspired you", drawn from a list of about 740 names. A Claude 3 Haiku notebook does the same with placeholders for personal and public URLs. His public [dataset](https://www.kaggle.com/datasets/nbroad/pii-dd-mistral-generated) (Apache-2.0) is the 2,355-essay set everyone used; the improved final set is not on the pages checked.
+
+The configs train at 512 tokens with stride 128, newline added as a token, layer drop 0.1 and only 30% of PII-free essays. In a comment on his writeup he says adding repeated names was the largest post-processing gain, about **+0.01**, the same size the winners report for their whole rule layer. The code also disagrees with the text in places: the config for the v2-xlarge model has LoRA off (the LoRA config is for DeBERTa-v1-xlarge), the URL filter is defined but never called, and the phone rule tests for more than 4 characters without punctuation, not 6 digits.
+
 ### 10th: DarioAr, no writeup
 
-DarioAr finished 10th at 0.96705, climbing from 80th on public. No writeup, forum post or comment describing the method was found, so the method is unknown.
+DarioAr finished 10th at 0.96705, climbing from 80th on public. No writeup, forum post or comment describing the method was found, and neither was any code, dataset or model under DarioAr's Kaggle, GitHub or Hugging Face names, so the method is unknown.
 
 ## 8. Ranks 11 to 20 and the long tail, by approach
 
@@ -421,7 +613,7 @@ The writeups tab holds 26 posts and the forum 15 more solution posts (8th, 18th,
 
 **Generated data and loss shaping.** 12th, GoGo, had Qwen and Mistral models continue real essays' openings with PII sampled from the competition's own values (Mistral-7B with 8k essays: best single model, 0.966), weighted PII 10 to O 1, and used **no pre- or post-processing**; an unselected notebook would have scored 0.96816, above 6th ([498130](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/498130)). 18th, Dileep Jayamal (titled "19th"), froze 6 layers and dropped 30% of O labels from the loss with O weight 0.01 ([497266](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497266)). 61st, Hyunsoo Lee, used no external data; Faker PII injected at the front, middle and back raised CV but not LB ([497181](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497181)). 88th, crayola, rose from about 1,232nd on public by generating synthetic data and submitting nothing in the last two months ([497438](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497438)).
 
-**Diversity by length, label scheme or backbone.** 13th, Yuki Okumura, made the top 20's biggest climb (226 to 13) ensembling DeBERTa and RoBERTa at 512, 1,024 and 2,048, picking settings stable across folds ([497371](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497371), code at [okumura2997/kaggle-pii-solution](https://github.com/okumura2997/kaggle-pii-solution)). 14th, M & Y & K, mixed 13-class and 8-class DeBERTa and Longformer models tagged "high recall" or "high precision" and fell from 5th on public ([497968](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497968)). Ritesh Bhalerao (private 0.958, rank not stated) concatenated per-class "expert" Longformers with a public DeBERTa ([497292](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497292)).
+**Diversity by length, label scheme or backbone.** 13th, Yuki Okumura, made the top 20's biggest climb (226 to 13) ensembling DeBERTa and RoBERTa at 512, 1,024 and 2,048, picking settings stable across folds ([497371](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497371), code at [okumura2997/kaggle-pii-solution](https://github.com/okumura2997/kaggle-pii-solution)). His [configs](https://github.com/okumura2997/kaggle-pii-solution/tree/3f8638e279ce05475d32e255bee4110f2b4f82ad/configs) add what the writeup omits: the five final models freeze 6 or 12 layers, use focal loss with gamma 2, and each trains on **one** external set (mpware or Broad's) rather than a merge, so his diversity was data source as much as length and backbone. 14th, M & Y & K, mixed 13-class and 8-class DeBERTa and Longformer models tagged "high recall" or "high precision" and fell from 5th on public ([497968](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497968)). Ritesh Bhalerao (private 0.958, rank not stated) concatenated per-class "expert" Longformers with a public DeBERTa ([497292](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497292)).
 
 **One external set per model.** Yacine Bouaouni's "20th place" post, which matches no team on the final board, kept external data under 4,000 essays; its best single model (0.967) used mpware alone ([497405](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497405)). 23rd, nishimoto, kept 30% of mpware's negatives ([497258](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497258)); 37th, Rushali Grandhe, voted models each trained with one external set ([497293](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497293)); 70th, Shohei Goda, did the same with 7 models plus grid-searched rules ([497211](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497211)); 87th, Maksym Dolgikh, filtered four sets to match the original distributions ([497399](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497399)).
 
@@ -436,6 +628,18 @@ The contrasts are the lesson: **7th trained nothing** and won gold by spending i
 ## 9. What the forum taught everyone
 
 Raja Biswas's "Impact of External Datasets" ([473139](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/473139), 169 votes) showed each shared synthetic set (pjmathematician's 2k, moth's 4.4k, Broad's 2.3k) giving a strong boost. Broad's "2355 essays generated by Mixtral 8x7b" ([472221](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/472221), 134 votes) lifted his public score from 0.854 to 0.888 and became the dataset 12 of 13 writeup teams trained on. moth's "+4400 external generated texts" ([469493](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/469493)) gave the 945-of-6,807 statistic. For PII removal in a production data pipeline, see [PII, safety and toxicity filtering](/blog/machine-learning/training-data/pii-safety-and-toxicity-filtering).
+
+**After the competition: the corpus.** The organisers describe the source data in a [dataset paper](https://educationaldatamining.org/edm2024/proceedings/2024.EDM-posters.88/2024.EDM-posters.88.pdf) (Holmes et al., 2024) with [cleaning code](https://github.com/langdonholmes/CRAPII): 22,688 course essays, 31.2% containing PII of 14 types (the competition scores 7), annotated by two people plus an adjudicator with 83% agreement before adjudication, then given surrogate values. That agreement figure is context for the label fixes competitors made by hand. The paper reports no results for the winning solutions, and we found no organiser or academic source that does. A [later study](https://arxiv.org/abs/2501.09765) (Ji et al.) benchmarks de-identifiers on the same corpus:
+
+| Model | Precision | Recall | F5 |
+|---|---|---|---|
+| Presidio (transformer) | 0.209 | 0.837 | 0.750 |
+| Azure AI Language | 0.246 | 0.921 | 0.833 |
+| GPT-4o-mini, prompted | 0.659 | 0.778 | 0.773 |
+| GPT-4o-mini, fine-tuned | 0.604 | 0.959 | 0.938 |
+| Fine-tuned plus a verifier with reasoning | 0.760 | 0.865 | 0.860 |
+
+These are **not** comparable with the leaderboard: a different split, four entity types and entity-level exact match rather than token micro-F5. The pattern does carry over: both verifier stages raised precision and lost recall, and F5 fell, which is the same result the top teams got from their second-stage false-positive filters.
 
 Then the board shook.
 
@@ -453,7 +657,7 @@ The negative results are scattered through the sections above. Grouped by idea, 
 
 **Faker swapped into real essays.** What: 8th replaced real surrogate PII with Faker values (at 100%, 50% and 10%) or inserted Faker PII at the training distribution; 61st inserted it at the front, middle and back. Neither helped LB. Yet 4th's and 6th's recipes depend on Faker. Our reading: 4th and 6th had an LLM write an essay around the planted values, so the surrounding prose explains them ("My name is", "reach me at"); a string swapped into an existing essay arrives without that context. Assessment: the transferable rule is that synthetic PII is worth what its context is worth.
 
-**Pre-training and freezing tricks.** What: MLM pre-training on essays (1st), CoNLL-2003 NER pre-training (4th), layer freezing (1st). The first two did not help; freezing failed for 1st but worked for 5th's min fuka (first 6 layers) and 6th (5 layers) at longer contexts. Assessment: the general-purpose pre-training brought nothing DeBERTa-v3 did not already know; freezing is a memory and stability trade that depends on batch size and length, not a rule either way.
+**Pre-training and freezing tricks.** What: MLM pre-training on essays (1st), CoNLL-2003 NER pre-training (4th), layer freezing (1st). The first two did not help; 1st's writeup lists freezing as a failure, yet two of its released configs freeze 6 layers, and it worked for 5th's min fuka (first 6 layers) and 6th (5 layers) at longer contexts. Assessment: the general-purpose pre-training brought nothing DeBERTa-v3 did not already know; freezing is a memory and stability trade that depends on batch size and length, not a rule either way.
 
 **Other backbones.** What: Longformer, Gemma-2B, causal-LM inference, RoBERTa. Every top-10 team that tried them dropped them; 1st found causal-LM inference "too slow" for the 9-hour budget. Only 13th kept RoBERTa-large as an ensemble member. Assessment: DeBERTa-v3-large ([He et al., 2021](https://arxiv.org/abs/2111.09543)) was, in 1st's words, "fast in inference and good at both LB and CV", which is the whole case under a 9-hour limit; this was not a competition where a bigger model won.
 
@@ -480,7 +684,7 @@ Related posts in this series: [Eedi mining misconceptions](/blog/machine-learnin
 
 ## References
 
-Ranks and private F5 scores come from the Kaggle leaderboard API; methods, settings and numbers come from each team's own writeup and its comment thread.
+Ranks and private F5 scores come from the Kaggle leaderboard API; methods, settings and numbers come from each team's writeup, its comment thread and the public code, datasets and talks listed below.
 
 **Competition**
 
@@ -522,29 +726,32 @@ Ranks and private F5 scores come from the Kaggle leaderboard API; methods, setti
 
 **Top-team writeups**
 
-| Rank | Team | Writeup |
-| --- | --- | --- |
-| 1st | Fold Zero | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497374) · [code](https://github.com/bogoconic1/pii-detection-1st-place) · [code](https://www.kaggle.com/code/yeoyunsianggeremie/pii-1st-place-solution) |
-| 2nd | dott | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497352) · [code](https://www.kaggle.com/code/dott1718/piid-2nd-place-solution) |
-| 3rd | Rai | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497482) · [code](https://github.com/srai9/pii-data-detection-3rd-place-solution) |
-| 4th | Rashmi B, Luca Massaron, steubk, AK, Priyanshu Kumar | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497367) |
-| 5th | R & T & M | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497306) |
-| 6th | Yusuke Nakayama | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/498304) |
-| 7th | Mike & Wasjaip | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497310) · [code](https://www.kaggle.com/code/mikhailgolubchik/fork-of-the-lalab-pii-data) |
-| 8th | Amed | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497323) |
-| 9th | Nicholas Broad | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497177) · [code](https://github.com/nbroad1881/pii-data-detection) |
-| 12th | GoGo | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/498130) |
-| 13th | Yuki Okumura | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497371) · [code](https://github.com/okumura2997/kaggle-pii-solution) |
-| 14th | M & Y & K | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497968) |
-| 18th | Dileep Jayamal | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497266) |
+| Rank | Team | Writeup | Code | Paper / site |
+| --- | --- | --- | --- | --- |
+| 1st | Fold Zero | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497374) | [repo](https://github.com/bogoconic1/pii-detection-1st-place) · [notebook](https://www.kaggle.com/code/yeoyunsianggeremie/pii-1st-place-solution) | [video](https://www.youtube.com/watch?v=v98oFyLj0CA) |
+| 2nd | dott | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497352) | [notebook](https://www.kaggle.com/code/dott1718/piid-2nd-place-solution) · [weights](https://www.kaggle.com/datasets/dott1718/piid-modelweights) |  |
+| 3rd | Rai | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497482) | [third-party copy](https://github.com/zhanyi0119/pii-data-detection-3rd-place-solution) · [weights](https://www.kaggle.com/datasets/rai555/pii-model-with-mp-pretrain-fulldata) · [stage 1](https://www.kaggle.com/datasets/rai555/pii-data-detection-3rd-place-add-data) |  |
+| 4th | Llama3 70B is all you need | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497367) | [notebook](https://www.kaggle.com/code/rashmibanthia/pii-data-detection-deberta-v3-large-4th-rank) · [weights](https://www.kaggle.com/models/rashmibanthia/pii-data-detection-deberta-v3-large) · [dataset](https://www.kaggle.com/datasets/rashmibanthia/pii-llama3-70b-external-dataset) · [EDA](https://www.kaggle.com/code/rashmibanthia/pii-external-dataset-comparison-eda) |  |
+| 5th | R & T & M | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497306) | [repo (Ryota)](https://github.com/nocchi1/kaggle-pii-5th-place-solution) |  |
+| 6th | Yusuke Nakayama | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/498304) | [run dump](https://www.kaggle.com/datasets/nakayamar/20240427-050250) · [ensemble](https://www.kaggle.com/datasets/nakayamar/20240423-135929) |  |
+| 7th | Mike & Wasjaip | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497310) | [notebook](https://www.kaggle.com/code/mikhailgolubchik/fork-of-the-lalab-pii-data) · [repo](https://github.com/Michael-Golubchik/pii-detection-removal-from-educational-data) · [repo](https://github.com/wasjaip/The-Learning-Agency-Lab---PII-Data-Detection) |  |
+| 8th | Amed | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497323) |  |  |
+| 9th | Nicholas Broad | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497177) | [repo](https://github.com/nbroad1881/pii-data-detection) · [dataset](https://www.kaggle.com/datasets/nbroad/pii-dd-mistral-generated) |  |
+| 12th | GoGo | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/498130) |  |  |
+| 13th | Yuki Okumura | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497371) | [repo](https://github.com/okumura2997/kaggle-pii-solution) |  |
+| 14th | M & Y & K | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497968) |  |  |
+| 18th | Dileep Jayamal | [discussion](https://www.kaggle.com/competitions/pii-detection-removal-from-educational-data/discussion/497266) |  |  |
 
 **Code and earlier work**
 
 - [vLLM](https://github.com/vllm-project/vllm)
 - [dipper-paraphraser-xxl](https://huggingface.co/kalpeshk2011/dipper-paraphraser-xxl)
+- [CRAPII cleaning code](https://github.com/langdonholmes/CRAPII)
 
 **Papers**
 
+- [The Cleaned Repository of Annotated PII (Holmes et al., 2024)](https://educationaldatamining.org/edm2024/proceedings/2024.EDM-posters.88/2024.EDM-posters.88.pdf)
+- [Enhancing the de-identification of PII in educational data (Ji et al., 2025)](https://arxiv.org/abs/2501.09765)
 - [DeBERTaV3 (He, Gao and Chen, 2021)](https://arxiv.org/abs/2111.09543)
 - [Multi-sample dropout (Inoue, 2019)](https://arxiv.org/abs/1905.09788)
 - [Distilling the knowledge in a neural network (Hinton, Vinyals and Dean, 2015)](https://arxiv.org/abs/1503.02531)
