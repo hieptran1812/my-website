@@ -114,7 +114,7 @@ bf16 weights  rel L2 = 1.63e-03  FAIL (tol 1e-4)
 bf16 hi+lo    rel L2 = 2.58e-06  PASS (tol 1e-4)
 ```
 
-BF16 keeps 8 bits of significand, so each weight carries a relative rounding error of up to $2^{-9} \approx 0.2\%$, and the output inherits about that: 1.6e-3, sixteen times over the bound. The hi + lo pair recovers roughly 16 bits and lands well inside. The tolerance sits in the gap between the allowed trick and the forbidden one.
+BF16 keeps 8 bits of significand, so each weight carries a relative rounding error of up to ${2^{-8}} \approx 0.39\%$, and the output inherits an error of that order: 1.6e-3, sixteen times over the bound. The hi + lo pair recovers roughly 16 bits and lands well inside. The tolerance sits in the gap between the allowed trick and the forbidden one.
 
 ### Probe rows: catching quietly lower precision
 

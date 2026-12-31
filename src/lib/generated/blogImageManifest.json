@@ -125684,5 +125684,133 @@
   "/imgs/blogs/warp-specialization-producer-consumer-pipelines-6.png": {
     "width": 2160,
     "height": 1235
+  },
+  "/imgs/blogs/accumulation-error-and-tolerance-budgets-1.png": {
+    "width": 2040,
+    "height": 1238
+  },
+  "/imgs/blogs/accumulation-error-and-tolerance-budgets-2.png": {
+    "width": 2060,
+    "height": 1285
+  },
+  "/imgs/blogs/accumulation-error-and-tolerance-budgets-3.png": {
+    "width": 2120,
+    "height": 1285
+  },
+  "/imgs/blogs/accumulation-error-and-tolerance-budgets-4.png": {
+    "width": 2120,
+    "height": 1123
+  },
+  "/imgs/blogs/accumulation-error-and-tolerance-budgets-5.png": {
+    "width": 2224,
+    "height": 1198
+  },
+  "/imgs/blogs/accumulation-error-and-tolerance-budgets-6.png": {
+    "width": 2120,
+    "height": 1135
+  },
+  "/imgs/blogs/accumulation-error-and-tolerance-budgets-7.png": {
+    "width": 2052,
+    "height": 1220
+  },
+  "/imgs/blogs/fp8-e4m3-kv-cache-scales-and-in-kernel-dequant-1.png": {
+    "width": 2600,
+    "height": 1204
+  },
+  "/imgs/blogs/fp8-e4m3-kv-cache-scales-and-in-kernel-dequant-2.png": {
+    "width": 2600,
+    "height": 1080
+  },
+  "/imgs/blogs/fp8-e4m3-kv-cache-scales-and-in-kernel-dequant-3.png": {
+    "width": 2600,
+    "height": 1467
+  },
+  "/imgs/blogs/fp8-e4m3-kv-cache-scales-and-in-kernel-dequant-4.png": {
+    "width": 2600,
+    "height": 1044
+  },
+  "/imgs/blogs/fp8-e4m3-kv-cache-scales-and-in-kernel-dequant-5.png": {
+    "width": 2600,
+    "height": 1088
+  },
+  "/imgs/blogs/fp8-e4m3-kv-cache-scales-and-in-kernel-dequant-6.png": {
+    "width": 2600,
+    "height": 1480
+  },
+  "/imgs/blogs/lossless-weight-repacking-in-prepare-1.png": {
+    "width": 2400,
+    "height": 1101
+  },
+  "/imgs/blogs/lossless-weight-repacking-in-prepare-2.png": {
+    "width": 2400,
+    "height": 1187
+  },
+  "/imgs/blogs/lossless-weight-repacking-in-prepare-3.png": {
+    "width": 2400,
+    "height": 1244
+  },
+  "/imgs/blogs/lossless-weight-repacking-in-prepare-4.png": {
+    "width": 2400,
+    "height": 1569
+  },
+  "/imgs/blogs/lossless-weight-repacking-in-prepare-5.png": {
+    "width": 2400,
+    "height": 1107
+  },
+  "/imgs/blogs/lossless-weight-repacking-in-prepare-6.png": {
+    "width": 2400,
+    "height": 1353
+  },
+  "/imgs/blogs/nvfp4-on-a-gpu-with-no-fp4-tensor-cores-1.png": {
+    "width": 2068,
+    "height": 1015
+  },
+  "/imgs/blogs/nvfp4-on-a-gpu-with-no-fp4-tensor-cores-2.png": {
+    "width": 2077,
+    "height": 1027
+  },
+  "/imgs/blogs/nvfp4-on-a-gpu-with-no-fp4-tensor-cores-3.png": {
+    "width": 2100,
+    "height": 1067
+  },
+  "/imgs/blogs/nvfp4-on-a-gpu-with-no-fp4-tensor-cores-4.png": {
+    "width": 1979,
+    "height": 1103
+  },
+  "/imgs/blogs/nvfp4-on-a-gpu-with-no-fp4-tensor-cores-5.png": {
+    "width": 1992,
+    "height": 960
+  },
+  "/imgs/blogs/nvfp4-on-a-gpu-with-no-fp4-tensor-cores-6.png": {
+    "width": 2260,
+    "height": 1140
+  },
+  "/imgs/blogs/nvfp4-on-a-gpu-with-no-fp4-tensor-cores-7.png": {
+    "width": 2040,
+    "height": 1147
+  },
+  "/imgs/blogs/the-router-is-the-precision-trap-1.png": {
+    "width": 2226,
+    "height": 1432
+  },
+  "/imgs/blogs/the-router-is-the-precision-trap-2.png": {
+    "width": 2140,
+    "height": 1388
+  },
+  "/imgs/blogs/the-router-is-the-precision-trap-3.png": {
+    "width": 2168,
+    "height": 998
+  },
+  "/imgs/blogs/the-router-is-the-precision-trap-4.png": {
+    "width": 2190,
+    "height": 1376
+  },
+  "/imgs/blogs/the-router-is-the-precision-trap-5.png": {
+    "width": 2167,
+    "height": 1382
+  },
+  "/imgs/blogs/the-router-is-the-precision-trap-6.png": {
+    "width": 2320,
+    "height": 1240
   }
 }
