@@ -125956,5 +125956,161 @@
   "/imgs/blogs/speculative-verify-blocks-8-token-causal-decode-attention-6.png": {
     "width": 1792,
     "height": 936
+  },
+  "/imgs/blogs/fusing-swiglu-post-expert-norm-and-weighted-sum-1.png": {
+    "width": 2310,
+    "height": 1240
+  },
+  "/imgs/blogs/fusing-swiglu-post-expert-norm-and-weighted-sum-2.png": {
+    "width": 2220,
+    "height": 1120
+  },
+  "/imgs/blogs/fusing-swiglu-post-expert-norm-and-weighted-sum-3.png": {
+    "width": 2222,
+    "height": 1295
+  },
+  "/imgs/blogs/fusing-swiglu-post-expert-norm-and-weighted-sum-4.png": {
+    "width": 2071,
+    "height": 1610
+  },
+  "/imgs/blogs/fusing-swiglu-post-expert-norm-and-weighted-sum-5.png": {
+    "width": 2235,
+    "height": 1172
+  },
+  "/imgs/blogs/fusing-swiglu-post-expert-norm-and-weighted-sum-6.png": {
+    "width": 2154,
+    "height": 1416
+  },
+  "/imgs/blogs/fusing-swiglu-post-expert-norm-and-weighted-sum-7.png": {
+    "width": 2312,
+    "height": 1307
+  },
+  "/imgs/blogs/grouped-gemm-under-skewed-routing-1.png": {
+    "width": 3348,
+    "height": 1356
+  },
+  "/imgs/blogs/grouped-gemm-under-skewed-routing-2.png": {
+    "width": 2110,
+    "height": 1274
+  },
+  "/imgs/blogs/grouped-gemm-under-skewed-routing-3.png": {
+    "width": 2042,
+    "height": 1162
+  },
+  "/imgs/blogs/grouped-gemm-under-skewed-routing-4.png": {
+    "width": 2338,
+    "height": 1112
+  },
+  "/imgs/blogs/grouped-gemm-under-skewed-routing-5.png": {
+    "width": 1966,
+    "height": 1654
+  },
+  "/imgs/blogs/grouped-gemm-under-skewed-routing-6.png": {
+    "width": 2038,
+    "height": 1319
+  },
+  "/imgs/blogs/grouped-gemm-under-skewed-routing-7.png": {
+    "width": 1872,
+    "height": 1152
+  },
+  "/imgs/blogs/inside-fa3-and-sglangs-attention-baseline-1.png": {
+    "width": 2393,
+    "height": 1151
+  },
+  "/imgs/blogs/inside-fa3-and-sglangs-attention-baseline-2.png": {
+    "width": 2319,
+    "height": 1230
+  },
+  "/imgs/blogs/inside-fa3-and-sglangs-attention-baseline-3.png": {
+    "width": 2217,
+    "height": 1168
+  },
+  "/imgs/blogs/inside-fa3-and-sglangs-attention-baseline-4.png": {
+    "width": 2431,
+    "height": 1478
+  },
+  "/imgs/blogs/inside-fa3-and-sglangs-attention-baseline-5.png": {
+    "width": 2466,
+    "height": 1267
+  },
+  "/imgs/blogs/inside-fa3-and-sglangs-attention-baseline-6.png": {
+    "width": 2343,
+    "height": 1370
+  },
+  "/imgs/blogs/inside-fa3-and-sglangs-attention-baseline-7.png": {
+    "width": 2450,
+    "height": 1338
+  },
+  "/imgs/blogs/marlin-w4a16-anatomy-1.png": {
+    "width": 2339,
+    "height": 1230
+  },
+  "/imgs/blogs/marlin-w4a16-anatomy-2.png": {
+    "width": 1864,
+    "height": 1355
+  },
+  "/imgs/blogs/marlin-w4a16-anatomy-3.png": {
+    "width": 2285,
+    "height": 1485
+  },
+  "/imgs/blogs/marlin-w4a16-anatomy-4.png": {
+    "width": 2241,
+    "height": 1305
+  },
+  "/imgs/blogs/marlin-w4a16-anatomy-5.png": {
+    "width": 2240,
+    "height": 1368
+  },
+  "/imgs/blogs/marlin-w4a16-anatomy-6.png": {
+    "width": 2298,
+    "height": 1338
+  },
+  "/imgs/blogs/moe-routing-kernels-sigmoid-topk-sort-and-align-1.png": {
+    "width": 2200,
+    "height": 1377
+  },
+  "/imgs/blogs/moe-routing-kernels-sigmoid-topk-sort-and-align-2.png": {
+    "width": 2200,
+    "height": 1260
+  },
+  "/imgs/blogs/moe-routing-kernels-sigmoid-topk-sort-and-align-3.png": {
+    "width": 2226,
+    "height": 1000
+  },
+  "/imgs/blogs/moe-routing-kernels-sigmoid-topk-sort-and-align-4.png": {
+    "width": 2200,
+    "height": 1430
+  },
+  "/imgs/blogs/moe-routing-kernels-sigmoid-topk-sort-and-align-5.png": {
+    "width": 2200,
+    "height": 1236
+  },
+  "/imgs/blogs/moe-routing-kernels-sigmoid-topk-sort-and-align-6.png": {
+    "width": 2200,
+    "height": 1241
+  },
+  "/imgs/blogs/the-prefill-grouped-nvfp4-gemm-is-compute-bound-1.png": {
+    "width": 2300,
+    "height": 1328
+  },
+  "/imgs/blogs/the-prefill-grouped-nvfp4-gemm-is-compute-bound-2.png": {
+    "width": 2321,
+    "height": 1312
+  },
+  "/imgs/blogs/the-prefill-grouped-nvfp4-gemm-is-compute-bound-3.png": {
+    "width": 2317,
+    "height": 1172
+  },
+  "/imgs/blogs/the-prefill-grouped-nvfp4-gemm-is-compute-bound-4.png": {
+    "width": 2352,
+    "height": 1332
+  },
+  "/imgs/blogs/the-prefill-grouped-nvfp4-gemm-is-compute-bound-5.png": {
+    "width": 2317,
+    "height": 1248
+  },
+  "/imgs/blogs/the-prefill-grouped-nvfp4-gemm-is-compute-bound-6.png": {
+    "width": 2168,
+    "height": 1331
   }
 }
