@@ -19,7 +19,7 @@ I found that while reading the source for the *glue*: the norms, casts, gates an
 
 The diagram above is the mental model. Think of a delivery van with 46 stops. Eight stops unload a truckload. The other 38 hand over an envelope, but the van still has to park, ring the bell and wait for a signature each time.
 
-The challenge closed on 2026-11-19, so this is a look back. Operation counts come from [SGLang's source at the pinned commit](https://github.com/sgl-project/sglang/tree/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f) and the challenge's published baseline. I did not time anything on a GPU, and every assumed timing is labeled as one.
+The challenge closed on 2026-11-19, so this is a look back. Operation counts come from [SGLang's source at `a55ab7d5`](https://github.com/sgl-project/sglang/tree/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f), the originally announced base, and the challenge's published baseline. I did not time anything on a GPU, and every assumed timing is labeled as one.
 
 ## 1. Counting the stops
 

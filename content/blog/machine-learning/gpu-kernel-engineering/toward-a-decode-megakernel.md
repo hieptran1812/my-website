@@ -72,7 +72,7 @@ A launch boundary wastes time in two ways, and a megakernel promises to remove b
 
 In this made-up schedule, separate launches keep the SMs busy 71% of the time and end at 36. The persistent version keeps them 95% busy and ends at 27. But read the condition in the lower panel: *independent chains*. Each SM moves straight on because it needs nothing from its neighbors.
 
-SGLang's baseline had a lot to gain here. At one request I count more than thirty separate GPU operations per layer in its [source](https://github.com/sgl-project/sglang/tree/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f), including [a 14-op fallback](/blog/machine-learning/gpu-kernel-engineering/fusing-swiglu-post-expert-norm-and-weighted-sum) after the experts. Its layer took 170.1 µs in one judged run. The published entry ran nine or ten kernels and took 69.9 µs. The megakernel has to beat *that*.
+SGLang's baseline had a lot to gain here. At one request I count more than thirty separate GPU operations per layer in its source at [`a55ab7d5`](https://github.com/sgl-project/sglang/tree/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f), the originally announced base, including [a 14-op fallback](/blog/machine-learning/gpu-kernel-engineering/fusing-swiglu-post-expert-norm-and-weighted-sum) after the experts. Its layer took 170.1 µs in one judged run. The published entry ran nine or ten kernels and took 69.9 µs. The megakernel has to beat *that*.
 
 ## How big is the prize?
 

@@ -248,7 +248,7 @@ Only the last segment was scored. The same logic applies to the other tools' JIT
 
 ### Second-order: versions are part of the program
 
-SGLang at the challenge's commit `a55ab7d5` pinned `tilelang==0.1.12` and `torch==2.14.1` in its `pyproject.toml`. TileLang had released 0.1.16 by late November 2026, so a kernel written against current documentation could use an API the image lacked. Print the versions inside the container, as in the [lab setup post](/blog/machine-learning/gpu-kernel-engineering/setting-up-the-lab-okc-sglang-image-and-nsight), before writing against them.
+SGLang at `a55ab7d5`, the originally announced base, pinned `tilelang==0.1.12` and `torch==2.14.1` in its `pyproject.toml`. TileLang had released 0.1.16 by late November 2026, so a kernel written against current documentation could use an API the image lacked. Print the versions inside the container, as in the [lab setup post](/blog/machine-learning/gpu-kernel-engineering/setting-up-the-lab-okc-sglang-image-and-nsight), before writing against them.
 
 ## 4. A decision table per problem
 

@@ -19,7 +19,7 @@ So why ship 4-bit weights to it at all? Because decode is limited by bytes. Thin
 
 The diagram above is the mental model. Nine bytes arrive from HBM, 32 bytes of BF16 appear in registers, the tensor cores consume them, and nothing wide ever travels back. This post covers the format, which of its steps are exact, what the unpacking costs per word, and where the unpacked weights should sit. The general pattern is in [dequant-fused GEMM](/blog/machine-learning/inference-engineering/dequant-fused-gemm-int4-weights-on-the-fly); here we apply it to one format on one chip.
 
-Everything numeric below is derived from the challenge's published files, from SGLang's source at the pinned commit, or from a CPU script shown here. There are no GPU timings of my own.
+Everything numeric below is derived from the challenge's published files, from SGLang's source at `a55ab7d5`, the originally announced base, or from a CPU script shown here. There are no GPU timings of my own.
 
 ## 1. What the nine bytes say
 

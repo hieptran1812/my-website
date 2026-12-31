@@ -164,7 +164,7 @@ Read the last three columns closely, because the ranking is not the one I expect
 
 ## 4. How Marlin already solves it
 
-It is easy to assume the baseline ignores skew. It does not. In the [pinned source](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/kernels/jit/csrc/gemm/marlin_moe/marlin_template.h), every block of the launch computes one number:
+It is easy to assume the baseline ignores skew. It does not. In the [source at `a55ab7d5`](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/kernels/jit/csrc/gemm/marlin_moe/marlin_template.h), the originally announced base, every block of the launch computes one number:
 
 $$\text{iters} = \left\lceil \frac{k_{\text{tiles}} \times n_{\text{tiles}} \times \text{valid tiles}}{\text{SMs}} \right\rceil$$
 

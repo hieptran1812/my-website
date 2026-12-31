@@ -90,7 +90,7 @@ The merge is exact to rounding at any split count. The plain mean is a 94% error
 
 **Rule of thumb: count tiles against 132 before you count anything else.**
 
-SGLang at the challenge's commit builds FA3 from a pinned fork, `sgl-attn` at `f89bc23`. The split count comes from two places. A host-side [heuristic](https://github.com/sgl-project/sgl-attn/blob/f89bc2306632d1ec5f97b014dded4254f5b4a907/hopper/heuristics.h) computes an upper bound: for each candidate split count it computes how well the tiles fill whole waves of 132 SMs, finds the best efficiency, and takes the smallest count within 85% of it. Then a small [prepare kernel](https://github.com/sgl-project/sgl-attn/blob/f89bc2306632d1ec5f97b014dded4254f5b4a907/hopper/flash_prepare_scheduler.cu) sets each request's actual count from its length, aiming at 1.1 × the average blocks per SM.
+SGLang at `a55ab7d5`, the originally announced base, builds FA3 from a pinned fork, `sgl-attn` at `f89bc23`. The split count comes from two places. A host-side [heuristic](https://github.com/sgl-project/sgl-attn/blob/f89bc2306632d1ec5f97b014dded4254f5b4a907/hopper/heuristics.h) computes an upper bound: for each candidate split count it computes how well the tiles fill whole waves of 132 SMs, finds the best efficiency, and takes the smallest count within 85% of it. Then a small [prepare kernel](https://github.com/sgl-project/sgl-attn/blob/f89bc2306632d1ec5f97b014dded4254f5b4a907/hopper/flash_prepare_scheduler.cu) sets each request's actual count from its length, aiming at 1.1 × the average blocks per SM.
 
 The efficiency curve is a sawtooth, because the last wave is only useful when it is full.
 

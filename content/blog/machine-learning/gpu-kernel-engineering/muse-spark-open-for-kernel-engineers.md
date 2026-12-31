@@ -178,7 +178,7 @@ The curves cross at $g \approx 0.26$, where both coefficients equal ${1/\sqrt{2}
 
 ![Kernel sequence of SGLang's stock layer: 18 main-stream launches in three rows from qkv_gate GEMM to the final fused norm, with the router on a side stream joining at moe_align_block_size](/imgs/blogs/muse-spark-open-for-kernel-engineers-6.webp)
 
-The baseline you are timed against is SGLang's own `MuseSpark1xDecoderLayer.forward` at commit `a55ab7d5`, reproduced module by module in `baseline.py`. Read the figure as a launch count, not a timeline (block widths are not time). Some of it is already fused: `FusedQKNorm` folds RoPE into the q/k norm, `FusedRMSNormGate` does the output gate, and `FusedPostNormResidualPreNorm` collapses the post-norm, residual mix and next pre-norm into one JIT kernel at each boundary. The router runs on a side stream that overlaps the pooler GEMM.
+The baseline you are timed against is SGLang's own `MuseSpark1xDecoderLayer.forward` at commit `a55ab7d5`, the originally announced base, reproduced module by module in `baseline.py`. Read the figure as a launch count, not a timeline. Some of it is already fused: `FusedQKNorm` folds RoPE into the q/k norm, `FusedRMSNormGate` does the output gate, and `FusedPostNormResidualPreNorm` collapses the post-norm, residual mix and next pre-norm into one JIT kernel at each boundary. The router runs on a side stream, overlapping the pooler GEMM.
 
 What is not fused is just as informative:
 

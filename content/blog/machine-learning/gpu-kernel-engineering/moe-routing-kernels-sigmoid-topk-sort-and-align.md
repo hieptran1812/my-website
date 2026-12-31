@@ -48,7 +48,7 @@ $$s_e = \sigma(0.17678\, z_e), \qquad S = \mathrm{top8}(s_e + b_e), \qquad g_e =
 
 The bias takes part in the choice and then disappears. The weights $g_e$ come from the unbiased scores.
 
-At the pinned commit, [SGLang's `routing.cuh`](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/kernels/jit/csrc/muse_spark_v12/routing.cuh) has a design worth studying. A warp has 32 lanes, and 256 experts divided by 32 lanes is 8 scores each. One warp therefore holds the entire row in registers.
+At `a55ab7d5`, the originally announced base, [SGLang's `routing.cuh`](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/kernels/jit/csrc/muse_spark_v12/routing.cuh) has a design worth studying. A warp has 32 lanes, and 256 experts divided by 32 lanes is 8 scores each. One warp therefore holds the entire row in registers.
 
 ![A warp drawn as 32 columns of eight sorted scores, with the 32 heads outlined, one winning head moving to a tray of eight seats, and its column shifting up](/imgs/blogs/moe-routing-kernels-sigmoid-topk-sort-and-align-2.webp)
 
@@ -112,7 +112,7 @@ The better answer is to stop choosing one size. The align kernel already knows e
 
 **Rule of thumb: size the histogram by the experts you own, not the experts that exist.**
 
-At the pinned commit, [SGLang's wrapper](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/srt/layers/moe/moe_runner/triton_utils/moe_align_block_size.py) chooses between three implementations:
+At the same commit, [SGLang's wrapper](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/srt/layers/moe/moe_runner/triton_utils/moe_align_block_size.py) chooses between three implementations:
 
 | Path | Condition | Launches |
 | --- | --- | --- |

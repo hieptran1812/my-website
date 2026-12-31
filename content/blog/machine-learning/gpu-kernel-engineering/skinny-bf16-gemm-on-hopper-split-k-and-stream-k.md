@@ -188,7 +188,7 @@ This is why one tile cannot serve every m. A 256-slot tile at one token pads 256
 
 ### 1. The kernel SGLang already had
 
-SGLang's pinned commit contains a Hopper one-token kernel, [`hopper_bf16_gemv.py`](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/kernels/ops/gemm/hopper_bf16_gemv.py). It uses no tensor cores: one warp computes one or two output rows and streams weights with evict-first loads. For `qkv_gate` its settings give $2304 / 8 = 288$ blocks, and no split at all. Its comments say cuBLAS ran at 3.2 to 3.9 TB/s on H200 for mid-sized weights, against a copy ceiling of 4.3 TB/s.
+SGLang at `a55ab7d5`, the originally announced base, contains a Hopper one-token kernel, [`hopper_bf16_gemv.py`](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/kernels/ops/gemm/hopper_bf16_gemv.py). It uses no tensor cores: one warp computes one or two output rows and streams weights with evict-first loads. For `qkv_gate` its settings give $2304 / 8 = 288$ blocks, and no split at all. Its comments say cuBLAS ran at 3.2 to 3.9 TB/s on H200 for mid-sized weights, against a copy ceiling of 4.3 TB/s.
 
 It only loads when you pass `--bf16-gemm-backend gemv`. The challenge baseline did not, and says so: its projections are cuBLAS on H200. The lesson is that at m = 1 you can skip `wgmma` altogether. The harder part is m = 8 to 128, where that kernel does not apply.
 

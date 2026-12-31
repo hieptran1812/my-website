@@ -69,7 +69,7 @@ Every load counted equally in the geometric mean, and two of the six loads had o
 
 ## A cheap first rung, with a trapdoor
 
-You do not need to write CUDA to start. At the pinned commit, SGLang's own [`FusedQKNorm`](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/kernels/ops/muse_spark_v12/fused_qk_norm.py) takes an optional `kv_store` argument. Pass it the FP8 cache and it also casts k and v, writes them at `cache_loc`, and returns q already in FP8. Launches 1 to 5 become one. Seven become three. The challenge's baseline file simply does not pass that argument.
+You do not need to write CUDA to start. At `a55ab7d5`, the originally announced base, SGLang's own [`FusedQKNorm`](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/kernels/ops/muse_spark_v12/fused_qk_norm.py) takes an optional `kv_store` argument. Pass it the FP8 cache and it also casts k and v, writes them at `cache_loc`, and returns q already in FP8. Launches 1 to 5 become one. Seven become three. The challenge's baseline file simply does not pass that argument.
 
 There are two catches in the source. First, it requires cache scales of exactly 1. Two of the sixteen tests used 1/64.
 

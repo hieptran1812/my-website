@@ -11,7 +11,7 @@ featured: true
 readTime: 13
 ---
 
-Every kernel competition is two contests at once. The visible one is about making a GEMM or an attention step faster. The invisible one is between the people who write kernels and the code that decides whether a kernel is fast and correct. When the judge loses, the board fills with numbers a stopwatch produced and nobody can ship. The Open Kernel Challenge says so plainly in its rules: "The judge catches many attempts to game it but not all of them," so the top entries are read by humans and rerun after the close, on held-out data, with final positions taken from the medians.
+Every kernel competition is two contests at once. The visible one is about making a GEMM or an attention step faster. The invisible one is between the people who write kernels and the code that decides whether a kernel is fast and correct. When the judge loses, the board fills with numbers a stopwatch produced and nobody can ship. The Open Kernel Challenge says so plainly in its rules: "The judge catches many attempts to game it but not all of them," so the top entries are read by humans and rerun after the close, on held-out data.
 
 This post is a tour of that judge (the [challenge overview](/blog/machine-learning/gpu-kernel-engineering/the-open-kernel-challenge-decoded) covers the tracks and prizes), built from the challenge's own files: the `llms.txt` rules page, each problem's `TASK.md`, and the `reference.py` and `checks.py` that `okc init` writes beside your submission. It explains what the judge measures and why each rule exists. It is not a guide to slipping past it; the rules say that gets you removed.
 
@@ -171,7 +171,7 @@ The review list adds what no scanner can see: "tamper with the timing or harness
 
 Branching on shapes is allowed: m=1 and m=256 want different kernels. But a configuration searched to the exact scored shapes can sit on a cliff, where m=33 falls off a tile boundary into a slow path. Final review "reruns the top entries on the scored shapes and on nearby ones. Positions come from the scored shapes; an entry that's much slower on the nearby shapes gets a closer look."
 
-The tests are already wider than the scored list: `muse_decode_layer` tests batch 9, batch 33, a 300,000-token context and a 1,048,576-token full-attention context, none of which are scored. Positions then come from medians of several post-close reruns, on held-out data too, so a single lucky run cannot hold a rank.
+The tests are already wider than the scored list: `muse_decode_layer` tests batch 9, batch 33, a 300,000-token context and a 1,048,576-token full-attention context, none of which are scored. Top entries are then rerun several times after the close, on held-out data too, so a single lucky run cannot hold a rank.
 
 ## Where the harness comes from
 

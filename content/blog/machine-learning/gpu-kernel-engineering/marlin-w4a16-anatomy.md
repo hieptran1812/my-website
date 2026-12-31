@@ -19,7 +19,7 @@ Their [paper](https://arxiv.org/abs/2408.11743) (August 2024) answers that batch
 
 The diagram above is the mental model. Think of a camp kitchen that carries dried food up the mountain and adds water in the bowl. The heavy version exists for one bite and is never carried anywhere. Marlin's weights stay at 4 bits through memory, L2 and shared memory. They become BF16 in registers, for one multiply, and are then overwritten.
 
-This post walks that path using the [source SGLang shipped](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/kernels/jit/csrc/gemm/marlin_moe/marlin_template.h) at the challenge's pinned commit. The serving track closed on November 19, 2026, so nothing here is a live tip. I have not profiled this kernel. What follows is source reading and arithmetic, and I say so where only a profile could settle it.
+This post walks that path using the [source SGLang shipped](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/kernels/jit/csrc/gemm/marlin_moe/marlin_template.h) at `a55ab7d5`, the originally announced base. The serving track closed on November 19, 2026, so nothing here is a live tip. I have not profiled this kernel. What follows is source reading and arithmetic, and I say so where only a profile could settle it.
 
 ## 1. Where Marlin sits in the baseline
 
@@ -204,7 +204,7 @@ Marlin adds them in order. Each column has a lock, which is just an integer in g
 
 A host-side function tries two tile shapes and keeps the one that lets the most thread blocks fit on an SM, up to 4 for small blocks and 2 for large ones. For 64 by 128 tiles and 8 tokens, shared memory needs 28,736 bytes plus a 1,536-byte reserve, so four fit easily in 227 KB. Registers are the tighter limit. Four blocks of 128 threads leave at most 127 registers per thread. Whether the compiled kernel stays under that is not visible in the source, so read "four per SM" as the best case.
 
-The function optimizes *occupancy*, not time. The authors of the pinned commit knew it. A special case for a DeepSeek shape overrides it, with a comment saying that shape wants "fewer persistent blocks than the occupancy-only heuristic". There is no such entry for Muse Spark's 4096 by 8192. If you ever tune the stock path instead of replacing it, start here.
+The function optimizes *occupancy*, not time. The authors of that commit knew it. A special case for a DeepSeek shape overrides it, with a comment saying that shape wants "fewer persistent blocks than the occupancy-only heuristic". There is no such entry for Muse Spark's 4096 by 8192. If you ever tune the stock path instead of replacing it, start here.
 
 ## 5. Why it wins at small m
 

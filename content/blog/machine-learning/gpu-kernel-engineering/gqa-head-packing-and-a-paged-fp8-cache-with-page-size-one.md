@@ -49,7 +49,7 @@ $$
 m = 8j + h, \qquad j = \lfloor m/8 \rfloor, \quad h = m \bmod 8.
 $$
 
-Here $m$ is the row in the packed tile, $j$ is the token inside the block, and $h$ is the head inside the group. Head varies fastest, which matches how [FlashAttention-3 at SGLang's pinned commit](https://github.com/sgl-project/sgl-attn/blob/f89bc2306632d1ec5f97b014dded4254f5b4a907/hopper/pack_gqa.h) orders it.
+Here $m$ is the row in the packed tile, $j$ is the token inside the block, and $h$ is the head inside the group. Head varies fastest, which matches how [the FlashAttention-3 fork pinned by SGLang at `a55ab7d5`, the originally announced base,](https://github.com/sgl-project/sgl-attn/blob/f89bc2306632d1ec5f97b014dded4254f5b4a907/hopper/pack_gqa.h) orders it.
 
 ![Three 64-row query tiles: one row used without packing, eight rows used with packing for one token, and all 64 used for an eight-token verify block](/imgs/blogs/gqa-head-packing-and-a-paged-fp8-cache-with-page-size-one-3.webp)
 

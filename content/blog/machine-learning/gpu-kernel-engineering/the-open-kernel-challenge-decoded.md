@@ -15,7 +15,7 @@ Most kernel competitions reward a single number on a single shape. The Open Kern
 
 ![Two tracks on one calendar: a 14-day kernel track feeding serving priority into a 15-day serving track with the prize money](/imgs/blogs/the-open-kernel-challenge-decoded-1.webp)
 
-The diagram above is the mental model: two tracks, run back to back. The **kernel track** (Oct 22 to Nov 4) has five problems, each one Python file timed against SGLang's own kernel on one H200, and no prize money. The **serving track** (Nov 5 to Nov 19) takes a `git diff` against a pinned SGLang, runs it on a whole 8×H200 node, and pays $100,000. The bridge between them is the queue: the top 50 on the overall kernel board when it closes get priority on scarce serving nodes. This post decodes both scoring systems from the challenge's own published rules (`llms.txt`, each problem's `TASK.md`, and `GET /api/v1/serving`), derives how much headroom SGLang leaves on the table, and maps the 44 posts that follow.
+The diagram above is the mental model: two tracks, run back to back. The **kernel track** (Oct 22 to Nov 4) has five problems, each one Python file timed against SGLang's own kernel on one H200, and no prize money. The **serving track** (Nov 12 to Nov 19; the figure shows the Nov 5 start and SGLang base first announced) takes a `git diff` against a pinned SGLang, runs it on a whole 8×H200 node, and pays $100,000. The bridge between them is the queue: the top 50 on the overall kernel board go first on scarce serving nodes. This post decodes both scoring systems from the challenge's own published rules (`llms.txt`, each problem's `TASK.md`, and `GET /api/v1/serving`), derives how much headroom SGLang leaves on the table, and maps the 44 posts that follow.
 
 ## 1. Two boards, and why the money sits on one
 
@@ -23,18 +23,18 @@ The rules are blunt: "The prizes are paid on the serving board; the kernel probl
 
 That makes the kernel track look like a warm-up, and it is not. Three reasons:
 
-1. **Queue priority is real money.** A serving submission holds a whole 8×H200 node for up to 90 minutes, and you get one scored run and three check runs per day. When nodes are contended, going first means more iterations in the same 15 days.
+1. **Queue priority is real money.** A serving submission holds a whole 8×H200 node for up to 90 minutes, and you get one scored run and three check runs per day. When nodes are contended, going first means more iterations in the same eight days.
 2. **The kernel problems are the serving patch, cut into pieces.** Each problem is one block of the same decoder layer that SGLang runs under `--tp-size 8 --ep-size 8`. A kernel that wins `muse_moe_w4a16` is a candidate to drop into the serving patch, provided it can ship as Python source.
 3. **The kernel board is the cheapest feedback loop on this model:** ten scored and twenty check runs per problem per day, against one scored run a day on serving.
 
 | | Kernel track | Serving track |
 |---|---|---|
-| Window | Oct 22, 11 am PT to Nov 4, 11:59 pm PT | Nov 5, noon PT to Nov 19, 11:59 pm PT |
-| Submission | one Python file defining `kernel_fn` | a `git diff` to SGLang `a55ab7d5`, only under `python/sglang/` |
+| Window | Oct 22, 11 am PT to Nov 4, 11:59 pm PT | Nov 12, 9 am PT to Nov 19, 11:59 pm PT |
+| Submission | one Python file defining `kernel_fn` | a `git diff` to SGLang v0.5.23 (`297e54fd`; originally `a55ab7d5`), only under `python/sglang/` |
 | Hardware | 1× H200 SXM | whole 8× H200 node, up to 90 min |
 | Score | speedup vs SGLang's kernel, as CUDA graphs | tokens/s per GPU at stock SGLang's interactivity |
 | Daily caps | 10 scored + 20 check runs per problem | 1 scored + 3 check runs |
-| Prize | none; top 50 get serving priority | $100,000 across the top 10 |
+| Prize | none; top 50 go first in the serving queue | $100,000 across the top 10 |
 
 ## 2. The five kernel problems, and how far each sits from its floor
 
@@ -136,22 +136,24 @@ Then the numerics fence, which is the rule most likely to be broken by accident:
 | Queries rounded to FP8 E4M3, as FA3 does | Anything coarser than E4M3 for queries |
 | Any attention schedule over every key | Top-k, sparse, or block-skipping attention |
 
-Finally, every board position is provisional. After the challenge the organizers read the top submissions, rerun them several times on held-out data and on nearby shapes, and rank by the medians of those reruns. The rules name the patterns they remove: tampering with timing, doing work outside the timed calls, caching or replaying outputs, and computing below the allowed precision. The judge descends from GPU MODE's open [reference-kernels](https://github.com/gpu-mode/reference-kernels) harness, and post #5 walks through it.
+Finally, every board position is provisional. After the challenge the organizers read the top submissions, rerun them several times on held-out data and on nearby shapes, and take SGLang maintainers' input on the serving winners. The rules name the patterns they remove: tampering with timing, doing work outside the timed calls, caching or replaying outputs, and computing below the allowed precision. The judge descends from GPU MODE's open [reference-kernels](https://github.com/gpu-mode/reference-kernels) harness, and post #5 walks through it.
 
 ## 5. How the serving board scores a patch
 
-The serving track measures something a microbenchmark cannot: a patched SGLang serving multi-turn agentic-coding conversations end to end, with the DFlash drafter proposing 8 tokens per step, hierarchical caching, and 16,384-token chunked prefill. Each request returns exactly 220 tokens.
+The serving track measures something a microbenchmark cannot: a patched SGLang serving multi-turn agentic-coding conversations end to end, with the DFlash drafter proposing 8 tokens per step, hierarchical caching, and 16,384-token chunked prefill. Each reply is 220 tokens.
 
 ![Throughput per GPU against tokens per second per user: a stock SGLang curve through four concurrency rungs and a patched curve above it, scored at stock's interactivity](/imgs/blogs/the-open-kernel-challenge-decoded-5.webp)
 
-The figure is an illustrative shape, not measured data. The ladder runs four rungs at concurrency 1, 4, 16 and 32 (three reps each, except one at 32). Each rung gives a point on a curve of tokens/s per user (interactivity) against tokens/s per GPU (throughput). Your score is **throughput at stock SGLang's interactivity, relative to stock**: you are compared at the same user experience, so you cannot win by simply raising batch size and letting each user's stream crawl. Two guards close the remaining loopholes. Time to first token may be at most 2× stock's at each load, and a load that is slower than that cannot raise your score. Outputs must agree with stock SGLang's nearly as well as stock agrees with itself.
+The figure is an illustrative shape, not measured data. The ladder runs four rungs at concurrency 1, 4, 16 and 32 (three reps each, except one at 32). Each rung gives a point on a curve of tokens/s per user (interactivity) against tokens/s per GPU (throughput). Your score is **throughput at stock SGLang's interactivity, relative to stock**: you are compared at the same user experience, so you cannot win by simply raising batch size and letting each user's stream crawl. Two guards close the remaining loopholes. Time to first token may be at most 2× stock's at each load, and patches must be lossless.
 
-The patch rules are tight and worth memorizing before you write a line:
+The final patch rules, tightened on Nov 11:
 
 - Only source and JSON files under `python/sglang/`. No renames, mode changes, or binaries; the prebuilt `sgl-kernel` is never rebuilt.
-- Nothing under `python/sglang/srt/model_loader/`. At most 720 KB, no added line over 400 characters.
-- The model stays the model: 8 routed experts per token, the 2,048-token window, every norm, and the registered parameter names and shapes.
-- The drafter stays DFlash with its released weights. You may make it faster. Extra drafting may use only the requests themselves, such as prompt lookup or n-grams.
+- Nothing under `python/sglang/srt/model_loader/`. At most 400 KB (first announced as 720), no added line over 400 characters.
+- Lossless: no lower precision, approximations or skipped work beyond stock.
+- At most 2 GB more GPU memory per GPU than stock.
+- Launch flags may change, except a fixed list that includes the model and drafter paths.
+- Written like an upstream pull request, with nothing special-cased to the workload.
 
 Kernels from the first track enter through runtime-compiled paths (Triton, TileLang, CuTe DSL, or `load_inline` with source in the patch), which is why post #40 exists. For the drafter itself, see the [DFlash mechanism](/blog/machine-learning/large-language-model/dflash-block-diffusion-speculative-decoding); for the engine, the [SGLang overview](/blog/machine-learning/inference-frameworks/sglang-inference).
 
@@ -187,8 +189,8 @@ Tracks B and C come first because every problem needs Hopper's asynchronous mach
 
 **Optimizing one load.** The geometric mean punishes regressions at shapes you did not tune for. A batch-32 specialist that loses 10% at batch 1 has given back more than half of a 20% win on its own load, since `(1.2 × 0.9)^(1/6)` is 1.013× against 1.031× had batch 1 held flat. Tune per shape, but check all six.
 
-**Treating the kernel board as the goal.** The money is on serving, where a kernel only counts if it ships as Python source inside a 720 KB patch, captures in SGLang's CUDA graphs, and agrees with stock outputs. A kernel that needs a prebuilt binary is a kernel-board trophy and nothing more.
+**Treating the kernel board as the goal.** The money is on serving, where a kernel only counts if it ships as Python source inside a 400 KB patch, captures in SGLang's CUDA graphs, and agrees with stock outputs. A kernel that needs a prebuilt binary is a kernel-board trophy and nothing more.
 
 ## On the board
 
-> **On the board.** *Moves:* nothing directly; this post sets the target for all five kernel problems and the serving board. *Lever:* aim where share × headroom is largest (routed experts first, then the whole layer), and optimize every load, because the geometric mean counts them equally. *Rule fence:* weights keep their precision (lossless repacks only), activations stay BF16 where SGLang keeps them, the KV cache stays FP8, queries go no coarser than FP8 E4M3, attention covers every key, everything captures in a CUDA graph, and final places come from medians of post-challenge reruns on held-out and nearby shapes.
+> **On the board.** *Moves:* nothing directly; this post sets the target for all five kernel problems and the serving board. *Lever:* aim where share × headroom is largest (routed experts first, then the whole layer), and optimize every load, because the geometric mean counts them equally. *Rule fence:* weights keep their precision (lossless repacks only), activations stay BF16 where SGLang keeps them, the KV cache stays FP8, queries go no coarser than FP8 E4M3, attention covers every key, everything captures in a CUDA graph, and top entries are rerun after the close on held-out data and nearby shapes.

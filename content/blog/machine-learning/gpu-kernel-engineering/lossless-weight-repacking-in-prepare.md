@@ -51,7 +51,7 @@ Word 0 holds K positions 0, 1, 8 and 9 for N position 0, and the same four for N
 
 A second shuffle, inside the word, spares the 4-bit to 16-bit conversion some register moves.
 
-Here is that mapping, written from the logic in [SGLang's repack kernel](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/kernels/jit/csrc/gemm/marlin/gptq_marlin_repack.cuh) as a small host-side model:
+Here is that mapping, written from the logic in [SGLang's repack kernel at `a55ab7d5`, the originally announced base](https://github.com/sgl-project/sglang/blob/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f/python/sglang/kernels/jit/csrc/gemm/marlin/gptq_marlin_repack.cuh) as a small host-side model:
 
 ```python
 import numpy as np
@@ -212,7 +212,7 @@ Round-trip tests use the weights you were given, so they also expose the subtle 
 
 **Memory.** In a kernel problem you can keep two layouts, say one for small batches and one for large, and never notice. In serving you cannot. With 60 NVFP4 expert layers, one copy is $60 \times 906\ \text{MB} = 54.4$ GB of the GPU's 141 GB. A second would take the space the KV cache lives in. Repack in place, one expert at a time, and let one layout serve every shape. The 6-bit scales help slightly: $60 \times 25.2$ MB is 1.5 GB back per GPU.
 
-**Integration.** The serving track forbade changes to weight loading and required the registered parameter names and shapes to survive, while allowing repacking after loading. After repacking, check the assumptions on every rank so that all GPUs choose the same path.
+**Integration.** The serving track forbade changes to weight loading, required patches to be lossless, and capped extra memory at 2 GB per GPU. Repack after loading. After repacking, check the assumptions on every rank so that all GPUs choose the same path.
 
 ## When to repack, and when not to
 

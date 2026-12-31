@@ -58,16 +58,16 @@ The grid above is the whole allowance. Spend checks like experiments and submits
 | Run wall clock | 10 minutes, compile included | A slow `load_inline` build eats your timing window |
 | `prepare()` | up to 300 s, untimed | Repack weights here, never in `kernel_fn` |
 | Rate limit | 6 submissions/min per token, 10/min per account | Do not script a tight resubmit loop |
-| Serving (from Nov 5) | 1 scored + 3 checks per day | Each check is one rung at concurrency 16 |
+| Serving (Nov 12 to 19) | 1 scored + 3 checks per day | Each check is one load: 16 users, or 1, 4 or 32 on request |
 | Reset | 00:00 UTC | Plan your heavy experiments for just before reset |
 
 Across five kernel problems that is ${5 \times (10 + 20) = 150}$ judge runs a day, and each check answers exactly one question. Write it down before spending the check ("does `BLOCK_N=128` beat 64 on the m=256 verify shapes?"); if you cannot phrase it, the check is premature.
 
 ## 3. The image: pin it, then live inside it
 
-Every submission runs inside `lmsysorg/sglang:dev-muse-spark-open`, with no network and nothing else installed. You may import anything already in the image: PyTorch, Triton, FlashInfer, DeepGEMM, TileLang, CuTe DSL and CUTLASS, plus SGLang itself and its prebuilt `sgl-kernel`. Your local lab should be the same image, not a conda environment that happens to have similar versions, because a Triton or PyTorch version skew changes autotuning results and compile behavior.
+Every kernel submission runs inside `lmsysorg/sglang:dev-muse-spark-open`, with no network and nothing else installed. You may import anything already in the image: PyTorch, Triton, FlashInfer, DeepGEMM, TileLang, CuTe DSL and CUTLASS, plus SGLang itself and its prebuilt `sgl-kernel`. Your local lab should be the same image, not a conda environment that happens to have similar versions, because a Triton or PyTorch version skew changes autotuning results and compile behavior.
 
-Tags move; digests do not. The serving spec (`GET /api/v1/serving`) pins its image as `lmsysorg/sglang@sha256:8cfc5a72cb296771f5f8a4a4688cb6d05685610a830cbb616fa4ab0eb7bb2b0a` alongside SGLang commit `a55ab7d5`. Pull the tag, compare its digest, and record which one you developed against.
+Tags move; digests do not. Serving patches use a different image, `lmsysorg/sglang:v0.5.23`. The final spec (`GET /api/v1/serving`) pins it as `lmsysorg/sglang@sha256:f832b5c39559c9caa900b22ad37c76fcce66470676855c42052102c537812f1f`, alongside SGLang commit `297e54fd`. (The originally announced base was `a55ab7d5`, with another digest.) Pull the tag for your track and record the digest you developed against.
 
 ```bash
 docker pull lmsysorg/sglang:dev-muse-spark-open
@@ -243,13 +243,13 @@ Every kernel problem is single-GPU, so use the second card for parallel experime
 
 ## 7. The serving track cannot run locally
 
-The serving track (opening Nov 5) scores a `git diff` to SGLang `a55ab7d5` on a whole 8×H200 node, launched with `--tp-size 8 --ep-size 8 --quantization modelopt_fp4 --moe-runner-backend marlin` and DFlash speculative decoding, per `GET /serving`.
+The serving track (Nov 12 to 19) scores a `git diff` to SGLang v0.5.23 (`297e54fd`) on a whole 8×H200 node, launched with `--tp-size 8 --ep-size 8 --quantization modelopt_fp4 --moe-runner-backend marlin` and DFlash speculative decoding, per `GET /serving`.
 
 ![Memory blocks drawn to scale: two L40S cards hold 96 GB, one H200 holds 141 GB, an 8xH200 node holds 1,128 GB; the roughly 459 GB of NVFP4 weights overflow the first two and fit in the node](/imgs/blogs/setting-up-the-lab-okc-sglang-image-and-nsight-6.webp)
 
 The arithmetic is short. The model has 816B parameters, and NVFP4 stores 4 bits per weight plus one FP8 scale per 16 weights, so 4.5 bits per parameter: ${816 \times 10^9 \times 4.5 / 8 \approx 459}$ GB, treating every parameter as NVFP4 (the BF16 parts make the true figure larger). Two L40S cards hold 96 GB. The serving model is about 4.8 times that before a single KV page is allocated.
 
-So the serving lab splits the same way as the kernel lab. Locally, test patch logic on a shrunken model: a Muse Spark config with fewer layers, fewer experts and a narrower hidden size, loaded with random weights through SGLang's dummy load format, so the same model code, scheduler and CUDA-graph capture paths execute on hardware you have. The challenge's rules do not let a submitted patch shrink the model (8 routed experts per token, the 2,048-token window and every norm stay), but nothing stops you exercising your control flow on a toy locally. Then spend the three daily `okc serve check` runs, each one short rung at concurrency 16 with a 35-minute deadline, as the real-hardware timer, the same way `okc check` serves the kernel track. [SGLang's internals post](/blog/machine-learning/inference-frameworks/sglang-inference) is the right primer for where a patch can live.
+So the serving lab splits the same way as the kernel lab. Locally, test patch logic on a shrunken model: a Muse Spark config with fewer layers, fewer experts and a narrower hidden size, loaded with random weights through SGLang's dummy load format, so the same model code, scheduler and CUDA-graph capture paths execute on hardware you have. A submitted patch must be lossless and stay within 2 GB of stock's memory per GPU, so it cannot shrink the model, but nothing stops you exercising your control flow on a toy locally. Then spend the three daily `okc serve check` runs, each one load (16 users by default) with a 40-minute deadline, as the real-hardware timer, the same way `okc check` serves the kernel track. [SGLang's internals post](/blog/machine-learning/inference-frameworks/sglang-inference) is the right primer for where a patch can live.
 
 ## 8. Two ways the local lab lies
 

@@ -213,7 +213,7 @@ Part A of the script measures how much. Reversing the order of eight slices chan
 
 For the kernel checks this is noise. It matters in two other places:
 
-- **Decisions.** One flipped bit in a logit can break a tie differently. The serving track required outputs that agree with stock SGLang "nearly as well as it agrees with itself", so its bar was the baseline's own run-to-run noise.
+- **Decisions.** One flipped bit in a logit can break a tie differently. The serving track first asked for outputs that agree with stock SGLang "nearly as well as it agrees with itself", so the bar was the baseline's own run-to-run noise. The final rules also required patches to be lossless.
 - **Debugging.** If two runs differ, you cannot tell a race from rounding. A fixed reduce tree costs little and turns "sometimes wrong" into "always wrong", which you can bisect.
 
 SGLang's baseline makes both safe choices for the routed experts. It calls the Marlin kernel with `use_atomic_add=False` and `use_fp32_reduce=True`.

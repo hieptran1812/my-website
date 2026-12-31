@@ -188,7 +188,7 @@ The same picture shows the limit. The second kernel needs free registers and sha
 
 ## 4. SGLang used PDL. Did it help?
 
-I expected the baseline at commit `a55ab7d5` to have no PDL at all. It has plenty. I read the source of each kernel on the main stream of the decoder layer and marked which ones opt in. The figure groups the smallest PyTorch operations, so the real launch count is higher.
+I expected the baseline at commit `a55ab7d5`, the originally announced base, to have no PDL at all. It has plenty. I read the source of each kernel on the main stream of the decoder layer and marked which ones opt in. The figure groups the smallest PyTorch operations, so the real launch count is higher.
 
 ![Nineteen kernel tiles in layer order, six opting into PDL, none of them next to each other, with closed cuBLAS calls and plain kernels in between](/imgs/blogs/launch-overhead-pdl-and-cuda-graphs-4.webp)
 

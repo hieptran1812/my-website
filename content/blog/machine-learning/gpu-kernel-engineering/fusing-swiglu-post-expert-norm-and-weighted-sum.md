@@ -34,7 +34,7 @@ out[t] += g * rmsnorm(y * (1 + post_norm_w))
 
 [SwiGLU](https://arxiv.org/abs/2002.05202) is the middle line: one half of the first multiply decides how much of the other half gets through. RMSNorm divides a row by the root of its mean square, so every expert's output ends up with the same length before weighting.
 
-The [baseline](https://github.com/sgl-project/sglang/tree/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f) runs these steps in order:
+The [baseline](https://github.com/sgl-project/sglang/tree/a55ab7d5ae1bba59ac351e55026fe7f7644ecc5f), read at `a55ab7d5`, the originally announced base, runs these steps in order:
 
 | Pass | Reads | Writes |
 |---|---|---|
