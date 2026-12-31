@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 80
+readTime: 241
 ---
 
 > **TL;DR.** ARC Prize 2026 ran three Kaggle competitions: ARC-AGI-2 (the 2025 grid puzzles again, four L4 GPUs, 12 hours), ARC-AGI-3 (turn-based games with no instructions, one RTX PRO 6000, 9 hours) and a paper track. The winning ARC-AGI-2 score went from 24.03% in 2025 to **91.25%** (Yi-Chia Chen @ Fields Model), and four teams crossed the 85% Grand Prize line. Tufa Labs won ARC-AGI-3 with **72.56%**; the 100% prize stayed unclaimed. Nearly every top team ran one open model, Qwen3.8-Flash-Next, as a Python coding agent. **Decisive lever: model fit plus test-time compute.** Winners cut a huge mixture-of-experts model until it fit, then served it fast enough to spend more tokens per task. **The one lesson:** once a strong general model exists, the contest becomes tokens per hour, and the harness should get out of its way.
@@ -17,7 +17,7 @@ readTime: 80
 
 The chart above is the mental model for this post. In [ARC Prize 2024](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2024-solutions) the ARChitects won ARC-AGI-1 with 53.5% by fine-tuning a small model on each puzzle at test time. In [ARC Prize 2025](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions) the harder ARC-AGI-2 cut the winning score to 24.03%, and the podium was the three teams that pretrained their own model on synthetic puzzles. In 2026 the same benchmark on the same compute was won at 91.25%, and 10th place scored 82.36%, more than three times last year's winner. Test-time training appears in one of 16 top-20 ARC-AGI-2 writeups. The [series playbook](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-playbook) predicted last year's recipe would be the floor; it was not even on the board.
 
-**Coverage.** I found 64 solution writeups on the two scored tracks and 705 paper-track writeups. All 64 are covered: the top 10 of each track in depth, everyone else in one sentence. Section 10 covers the paper track: its rubric, each of the 11 papers ARC Prize recognised in depth, and the other 695 by approach family; the appendix links all 706.
+**Coverage.** I found 68 solution writeups on the two scored tracks (44 on ARC-AGI-2, 24 on ARC-AGI-3) and 705 paper-track writeups. All 68 are covered: the top 10 of each track in depth, everyone else in one sentence. Section 10 covers the paper track: its rubric, each of the 11 papers ARC Prize recognised in depth, and the other 695 by approach family; the appendix links all 706.
 
 ## 1. The task in 60 seconds
 
@@ -27,7 +27,7 @@ The chart above is the mental model for this post. In [ARC Prize 2024](/blog/mac
 
 ![An illustrative toy ARC-AGI-3 game: three frames of a grid world, the actions taken, and the per-level efficiency score worked for three agents against a 20-action human](/imgs/blogs/kaggle-arc-prize-2026-solutions-2.webp)
 
-**ARC-AGI-3** is new on Kaggle. The agent receives frames of a hand-made game (a grid up to 64 by 64, 16 colours) and sends one of seven actions, including a click at coordinates. Nobody says what the actions do or what winning means. 110 hidden games with several levels each run within 9 hours on one RTX PRO 6000 (96 GB). Reasoning tokens are free for the score but burn the clock.
+**ARC-AGI-3** is new on Kaggle. The agent receives frames of a hand-made game (a grid up to 64 by 64, 16 colours) and sends one of seven numbered actions (including a click at coordinates) or RESET. Nobody says what the actions do or what winning means. 110 hidden games with several levels each run within 9 hours on one RTX PRO 6000 (96 GB). Reasoning tokens are free for the score but burn the clock.
 
 The **paper track** asked for a 1,500-word writeup documenting an entry to either track. ARC Prize counted 708 submissions, up from 90.
 
@@ -35,13 +35,13 @@ Money: ARC-AGI-2 paid USD 75k down to 15k for places 1 to 8, a USD 275k Grand Pr
 
 ## 2. The metrics, with worked toy scores
 
-ARC-AGI-2 keeps the 2025 rule: a test output counts only on an exact match by either attempt, and a task scores the fraction of its test outputs solved:
+ARC-AGI-2 keeps the 2025 rule: a test output counts only on an exact match by either attempt, and the score is the share of all test outputs solved:
 
 $$
-\text{score} = \frac{100}{T}\sum_{t=1}^{T}\frac{1}{K_t}\sum_{k=1}^{K_t}\mathbb{1}\left[\hat{y}^{(1)}_{t,k} = y_{t,k} \;\lor\; \hat{y}^{(2)}_{t,k} = y_{t,k}\right]
+\text{score} = \frac{100}{N}\sum_{j=1}^{N}\mathbb{1}\left[\hat{y}^{(1)}_{j} = y_{j} \;\lor\; \hat{y}^{(2)}_{j} = y_{j}\right]
 $$
 
-$T$ is the number of tasks, $K_t$ the test outputs in task $t$. One private task is about 0.83 points, so ranks 5 to 10 (83.61 down to 82.36) sit within two tasks.
+$N$ is the number of test outputs across all tasks. One private task is about 0.83 points, so ranks 5 to 10 (83.61 down to 82.36) sit within two tasks.
 
 ARC-AGI-3 scores efficiency. With $h$ the human baseline actions for a level and $a$ the agent's:
 
@@ -49,12 +49,12 @@ $$
 s_{\text{level}} = \min\left(115,\; 100\left(\frac{h}{a}\right)^{2}\right)
 $$
 
-An uncleared level scores 0, levels are weighted by index, and a game caps at 100. Twice a human's actions earns a quarter of the credit:
+An uncleared level scores 0, levels are weighted by index, and a game is capped at the weighted share of levels actually cleared (so 100 needs the last level). Twice a human's actions earns a quarter of the credit:
 
 ```python
 # Illustrative toy, not any team's code: ARC-AGI-3 style efficiency scoring.
 # Per level: min(115, 100 * (human_actions / agent_actions)^2); an unsolved level scores 0.
-# Game: levels weighted by their index (later levels count more), capped at 100.
+# Game: levels weighted by their index, capped at the weighted share of levels cleared.
 
 def level_score(human_actions, agent_actions):
     if agent_actions is None:          # level never cleared
@@ -64,7 +64,8 @@ def level_score(human_actions, agent_actions):
 def game_score(human, agent):
     weights = range(1, len(human) + 1)
     total = sum(w * level_score(h, a) for w, h, a in zip(weights, human, agent))
-    return min(100.0, total / sum(weights))
+    cap = 100.0 * sum(w for w, a in zip(weights, agent) if a is not None) / sum(weights)
+    return min(cap, total / sum(weights))
 
 human = [10, 20, 30]                   # human baseline actions per level
 runs = {
@@ -89,7 +90,7 @@ Getting stuck on the last level costs half the game, because later levels weigh 
 
 ## 3. What changed: a general model arrived
 
-The 2025 podium pretrained small specialists because reasoning models and code generation were "too slow" for the Kaggle box (CPMP of NVARC). In 2026 open mixture-of-experts models got good enough at writing and checking Python that, compressed hard, they fit. In mid-October Anil Thomas noticed a flood of 55+ public scores and suspected a Python-REPL harness around a new Qwen model. By the deadline, 12 of 15 top-20 ARC-AGI-2 writeups and all 8 ARC-AGI-3 writeups shipped Qwen3.8-Flash-Next, a hybrid MoE with 512 routed experts per layer, linear-attention layers and a very large n-gram embedding table.
+The 2025 podium pretrained small specialists because reasoning models and code generation were "too slow" for the Kaggle box (CPMP of NVARC). In 2026 open mixture-of-experts models got good enough at writing and checking Python that, compressed hard, they fit. In mid-October Anil Thomas noticed a flood of 55+ public scores and suspected a Python-REPL harness around a new Qwen model. By the deadline, 13 of 16 top-20 ARC-AGI-2 writeups and all 8 top-20 ARC-AGI-3 writeups shipped Qwen3.8-Flash-Next, a hybrid MoE with 512 routed experts per layer, linear-attention layers and a very large n-gram embedding table.
 
 The binding constraint became memory, not ideas: the model does not fit 96 GB of L4s at 8 bits, and every reasoning token is decoded on PCIe-connected GPUs. okiek's line sums up the year: "accuracy is a function of tokens." The [big-models-in-small-GPUs](/blog/machine-learning/learn-from-kaggle/kaggle-llm-fitting-big-models-in-small-gpus) and [test-time compute](/blog/machine-learning/learn-from-kaggle/kaggle-llm-test-time-compute-playbook) posts cover both levers in general.
 
@@ -108,11 +109,11 @@ ARC-AGI-2 (3,543 teams). Ranks 6 and 7 tie at 83.47; the API lists nvbanana firs
 | 7 | _hans | 83.47 | 23 (73.89) | Tokens where verification fails | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/spend-the-next-token-where-verification-cannot-rea) |
 | 8 | Ravi Teja Chilakala | 83.19 | 7 (80.56) | 4 attempts, distrust late answers | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/public-7th-make-the-model-fit-multiply-the-attem) |
 | 9 | S & M & N & S & Y | 82.50 | 9 (77.36) | Two independent harnesses | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/9th-public-lb-place-writeup) |
-| 10 | guoqin gu | 82.36 | 12 (76.39) | ? | none |
+| 10 | guoqin gu | 82.36 | 12 (76.39) | Self-distilled INT4, judged traces | [paper-track writeup](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1794191757972) |
 | 11 | Domdolus Tolus | 81.94 | 4 (83.47) | 2-bit experts, images only | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/Domdolus-Tolus-Solution) |
 | 12 | rabbithole | 81.81 | 6 (81.39) | Distilled 27B + RLAIF | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-2-public-6th-place-solution) |
 | 13 | Datatech Club | 81.39 | 5 (81.81) | DeepSeek at 2.54 bits | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/fit-the-whale-in-running-deepseek-v4-1-flash-on-4) |
-| 14 | tascj | 81.11 | 11 (76.81) | ? | none |
+| 14 | tascj | 81.11 | 11 (76.81) | Untrained, 110 sessions | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/14th-place-solution) |
 | 15 | ArcVN | 80.69 | 20 (74.31) | Codex prompt, no post-training | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/no-post-training-pure-harness-inference-optimis) |
 | 16 | この遥かなる旅路に祝福を | 80.00 | 32 (70.14) | ? | none |
 | 17 | Youssef Nader | 78.33 | 27 (72.64) | ? | none |
@@ -125,35 +126,37 @@ ARC-AGI-3 (4,923 teams):
 | Rank | Team | Private | Public rank (score) | Key idea | Source |
 |---|---|---|---|---|---|
 | 1 | Tufa Labs | 72.56 | 2 (70.24) | Agent writes its own emulator | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/general-approaches-now-beat-domain-specific-tricks) |
-| 2 | Yi-Chia Chen @ Fields Model | 71.16 | 1 (75.56) | Codex workspace agent | [report](https://github.com/ycchen-tw/ARC-Forge-2026/blob/main/paper.pdf) |
+| 2 | Yi-Chia Chen @ Fields Model | 71.16 | 1 (75.56) | Codex workspace agent | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-2nd-place-solution), [report](https://preprints.friederrrr.org/ARC_Prize_2026_Chen_Frieder.pdf) |
 | 3 | NVARC3 | 59.30 | 3 (60.95) | Exact speedups, distilled model | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-nvidia-team-solution) |
 | 4 | xz | 56.68 | 4 (58.59) | 4-bit codebook KV, eviction | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/public-lb-4th) |
 | 5 | Grigoriy Zatravkin & co | 55.67 | 6 (54.55) | Live 400 to 512 expert switch | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/6th-public-54-55-let-the-model-tell-you-where-t) |
 | 6 | the last dance | 54.27 | 7 (54.52) | Priority seats, oracle test | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/public-lb-7-short-overview) |
 | 7 | Van-Phuc Huynh & Tran M Tien | 53.99 | 9 (53.12) | ? | none |
 | 8 | mtg | 53.22 | 12 (50.37) | ? | none |
-| 9 | All your GPU are belong to us | 53.21 | 11 (51.03) | ? | none |
-| 10 | artificialagencylab.com | 53.01 | 16 (45.41) | ? | none (ARC-AGI-2 one below) |
+| 9 | All your GPU are belong to us | 53.21 | 11 (51.03) | Franzen's stack, p90 memory gate | [notebook](https://www.kaggle.com/code/dipamc77/arc-agi-3-hsplay4-s55-mg5c-25g2p-10m) |
+| 10 | artificialagencylab.com | 53.01 | 16 (45.41) | Duck port, pruned 3-bit model | [repo, report](https://github.com/ricsinaruto/arc-agi-aal) |
 | 11 | Team Turducken | 51.92 | 5 (56.02) | Notes memory +8.8 | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/public-lb-5th-stuffing-the-turducken) |
-| 12 | Michael Poluektov | 50.69 | 18 (43.88) | ? | none |
+| 12 | Michael Poluektov | 50.69 | 18 (43.88) | Own harness, log-probability scheduler | [notebook](https://www.kaggle.com/code/michaelpoluektov/18th-place-harness) |
 | 13 | tascj | 50.35 | 29 (39.88) | ? | none |
-| 14 | Majkel1337 | 50.05 | 8 (53.96) | ? | none |
+| 14 | Majkel1337 | 50.05 | 8 (53.96) | Own harness, reused vLLM patches | [notebook](https://www.kaggle.com/code/majkel1337/arcagi3-submission) |
 | 15 | Md Boktiar Mahbub Murad | 48.66 | 13 (47.29) | ? (Milestone 1 3rd) | none |
 | 16 | 15세 인생 최대의 점수 끌어치기 | 48.63 | 23 (41.38) | ? | none |
 | 17 | yktori | 48.08 | 10 (51.04) | ? | none |
-| 18 | The ARChitects | 47.23 | 14 (47.19) | ? (Franzen's public agent) | none |
+| 18 | The ARChitects | 47.23 | 14 (47.19) | ? (Franzen's public agent) | [Milestone-2 code](https://github.com/da-fr/arc-agi-3-solution) |
 | 19 | ARCane | 46.77 | 31 (39.32) | ? | none |
 | 20 | 復活の混テキスト | 46.36 | 15 (46.82) | Post-WIN banking | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/15th-public-tokens-are-progress-serving-enginee) |
 
 ## 5. The top-20 landscape
 
-![Technique matrix for the 15 ARC-AGI-2 top-20 writeups: all 15 used a Python coding agent checked on train pairs, 12 used Qwen3.8-Flash-Next, 14 ran weights at 4 bits or lower, 1 used test-time training](/imgs/blogs/kaggle-arc-prize-2026-solutions-4.webp)
+![Technique matrix drawn from the first 15 ARC-AGI-2 top-20 writeups (before tascj's was added): all 15 used a Python coding agent checked on train pairs, 12 used Qwen3.8-Flash-Next, 14 ran weights at 4 bits or lower, 1 used test-time training](/imgs/blogs/kaggle-arc-prize-2026-solutions-4.webp)
 
-**Table stakes.** All 15 ARC-AGI-2 writeups run a Python coding agent whose program must reproduce every training pair before its answer is trusted. Twelve ship Flash-Next, two cut DeepSeek-V4.1-Flash to 2 to 3 bits, two keep Qwen3.8-27B. Fourteen run weights at 4 bits or lower, 13 prune experts, 10 use [speculative decoding](/blog/machine-learning/speculative-decoding/speculative-decoding-core-idea-draft-and-verify), and almost all park KV cache in host RAM. Five shipped trained solver weights; one used test-time training.
+*The matrix covers the 15 writeups available when it was drawn; tascj's, the sixteenth, is counted only in the text below.*
+
+**Table stakes.** Of 16 top-20 ARC-AGI-2 writeups, 15 state a Python coding agent whose program must reproduce every training pair before its answer is trusted (tascj's does not say). Thirteen ship Flash-Next, two cut DeepSeek-V4.1-Flash to 2 to 3 bits, one keeps a Qwen3.8-27B as its only solver. Fifteen run weights at 4 bits or lower, 13 prune experts, 11 use [speculative decoding](/blog/machine-learning/speculative-decoding/speculative-decoding-core-idea-draft-and-verify), and almost all park KV cache in host RAM. Five shipped trained solver weights; one used test-time training.
 
 **What separated the top 4.** Not a secret technique. Fields spent tokens on two independent interpretations plus a refiner, Tufa on up to ten bare passes, rank 3 on a lean training-free agent, okiek on raw speed. They share throughput and independent attempts. Below them, run-to-run noise of 2 to 3 points dominates: rank 11 resubmitted its final notebook five times and read 83.47, 72.36, 74.58, 79.19 and 78.06 public.
 
-**Contradictions.** Distilling the compressed model toward its full-precision self helped ranks 1 and 13; distilling other models hurt ranks 2, 4 and 18. Speculative decoding was Tufa's biggest ARC-AGI-3 speedup and was dropped by ranks 9, 18 and 20 for its KV cost.
+**Contradictions.** Distilling the compressed model toward its full-precision self helped ranks 1, 10 and 13 but cost okiek (rank 4) 3.9 to 4.5 points; distilling a different model hurt ranks 2 and 18. Speculative decoding was Tufa's largest single ARC-AGI-3 step, yet on ARC-AGI-2 ranks 9, 11, 18 and 20 ran without it (9 and 18 to save memory).
 
 ## 6. ARC-AGI-2: the top 10, solution by solution
 
@@ -165,17 +168,17 @@ ARC-AGI-3 (4,923 teams):
 
 **What.** Per task, two Codex-based solvers in separate workspaces see the grids as numbers and images and write and test Python programs (200k generated tokens each). A refiner then opens both workspaces, can run and edit either program, and may write grids directly. Their summary: "spend computation on different initial interpretations and then let another agent inspect concrete work."
 
-**Why it works on ARC.** Failures are usually a wrong reading of the rule, not a bug. Two independent readings double the chance one is right, and a refiner holding two concrete programs can tell which generalises. Paired local ablations: the second solver added 6.11 points, the refiner 4.58, a third candidate nothing at 37% more tokens.
+**Why it works on ARC.** Failures are usually a wrong reading of the rule, not a bug. Two independent readings double the chance one is right, and a refiner holding two concrete programs can tell which generalises. Paired local ablations: the second solver added 6.11 points, the refiner 2.92 (4.58 in a confirmation run), a third candidate nothing at 37% more tokens. The team released a 72-page [report](https://preprints.friederrrr.org/ARC_Prize_2026_Chen_Frieder.pdf), [MIT-0 code](https://github.com/ycchen-tw/ARC-Forge-2026) and the distillation data; the [deep-dive](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-2-2026-solutions) goes through the ablations, including seven conclusions the authors retracted.
 
-**How it fit.** Flash-Next pruned from 512 to 320 experts per layer with a saliency score computed on ARC agent trajectories, INT3 experts with FP8 activations, then distilled back toward the FP8 original on its own trajectories (local pass@1 81.63 to 85.00). A forked SGLang ran 128 sessions at about 1,240 tok/s with an 8-layer drafter accepting about 3.1 tokens per step. RL lowered pass@1 by 3.8 points on 513 held-out tasks; the best submission did not use it.
+**How it fit.** Flash-Next pruned from 512 to 320 experts per layer with a saliency score computed on ARC agent trajectories, INT3 experts with FP8 activations, then distilled back toward the FP8 original on its own trajectories (local pass@1 81.63 to 85.00). A forked SGLang ran 128 sessions at about 1,240 tok/s with an 8-layer drafter accepting about 3.1 tokens per step. RL lowered pass@1 by up to 3.8 points on 513 held-out tasks; the best public submission did not use it, and which of the two picks scored the private 91.25 is not stated.
 
 ### Rank 2: Tufa Labs (90.00)
 
 ![Tufa Labs' ARC-AGI-2 ablations: text-only input cost 6.2 points and pruning old reasoning rounds from the context cost 4.7, while file tools, the check function and the audit turn were within noise](/imgs/blogs/kaggle-arc-prize-2026-solutions-6.webp)
 
-Tufa's title is the thesis of the year: "General approaches now beat domain-specific tricks." Their duck harness is a Python REPL holding `train_in`, `train_out` and `test_in`, grids also as images, file tools, an optional `check(fn)` and an audit turn. Each pass returns up to two grids; up to ten fresh passes run per task as time allows, and grids are ranked by how many passes returned them. The model is untrained Flash-Next (NVFP4, 307 experts) at about 900 tok/s.
+Tufa's title is the thesis of the year: "General approaches now beat domain-specific tricks." Their duck harness is a Python REPL holding `train_in`, `train_out` and `test_in`, grids shown as images only, file tools, an optional `check(fn)` and an audit turn. Each pass returns up to two grids; up to ten fresh passes run per task as time allows, and grids are ranked by how many passes returned them. The model is untrained Flash-Next (NVFP4, 307 experts) at about 900 tok/s.
 
-The method is the lesson: randomized sweeps that simulated full 12-hour runs on B200s, analysed with regression. Most features turned out to be noise; what mattered was what the model sees (text only: -6.2) and keeping its reasoning (pruning old reasoning rounds from the context: -4.7). RL, the bulk of their effort, gave nothing on Flash-Next.
+The method is the lesson: randomized sweeps that simulated full 12-hour runs on B200s, analysed with regression. Most features turned out to be noise; what mattered was what the model sees (text only: -6.2) and keeping its reasoning (pruning old reasoning rounds from the context: -4.7). RL, the bulk of their effort, gave nothing on Flash-Next, and passes 3 to 10 measured -0.2 ± 1.3. The [code is public](https://github.com/Tufalabs/arc-prize-2026) (MIT-0); the [deep-dive](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-2-2026-solutions) explains why structured diversity or raw token budget probably separated them from Fields.
 
 ### Rank 3: I have an overfitting problem (87.22)
 
@@ -199,25 +202,25 @@ A solo entry with no training; the staircase is the whole story. The harness giv
 
 ![nvbanana's direct-grid model: one puzzle seen in 16 augmented views, 48 sampled grids mapped back and voted, with Flash-Next rechecking the least confident 20%](/imgs/blogs/kaggle-arc-prize-2026-solutions-10.webp)
 
-The only top-10 team that kept last year's recipe, from CPMP of NVARC with Darragh. A Qwen3.8-27B is fine-tuned to output grids directly from about 6M verified synthetic puzzles: Gemini turns pages of puzzle books from 1588 to 1949 into specs, and an agentic GPT-OSS-120B writes input generators plus three independent output programs that must agree. At test time each puzzle gets its own LoRA fine-tune on its demos, worth roughly 20 to 25 points, then 16 augmented views times 3 samples give 48 grids, mapped back and voted: 81.39 public. Flash-Next then reruns the 20% of outputs with the fewest votes and may only overwrite with a verified answer the 27B also proposed: 83.89. "Direct grid prediction and program search solve partly different tasks."
+The only top-10 team that kept last year's recipe, from CPMP of NVARC with Darragh. A Qwen3.8-27B is fine-tuned to output grids directly from about 6M verified synthetic puzzles: Gemini turns pages of puzzle books from 1588 to 1949 into specs, and an agentic GPT-OSS-120B writes input generators plus three independent output programs that must agree. At test time each puzzle gets its own LoRA fine-tune on its demos, worth roughly 20 to 25 points, then 16 augmented views times 3 samples give 48 grids, mapped back and voted: 81.39 public. Flash-Next then reruns the 20% of outputs with the fewest votes and ranks verified answers the 27B also proposed, then verified answers seen twice, ahead of the 27B's own top vote: 83.89. "Direct grid prediction and program search solve partly different tasks."
 
 ### Ranks 7 and 8: _hans (83.47) and Ravi Teja Chilakala (83.19)
 
 ![Two teams, one finding: a program accepted early is usually right, one accepted after 80k to 96k tokens usually is not](/imgs/blogs/kaggle-arc-prize-2026-solutions-11.webp)
 
-**_hans** (23rd public) found 60 of 71 lost test inputs were "train-consistent wrong": the program fit every demo and failed the test. A first train-passing program found within 10k tokens was right about 90% of the time; after 80k, 17 to 29%. So the budget goes where verification cannot reach: 86k tokens per task, doubted tasks raised to 160k to 192k, and a fresh second chain whose first train-passing program becomes attempt 2. Two independent runs scored 93.2 offline versus 80.6 for one. Same-conversation critics "never helped."
+**_hans** (23rd public) found 60 of 71 lost test inputs were "train-consistent wrong": the program fit every demo and failed the test. A first train-passing program found within 10k tokens was right about 94% of the time; after 80k, 29% (95% interval 17 to 44). So the budget goes where verification cannot reach: 86k tokens per task, doubted tasks raised to 160k to 192k, and a fresh second chain whose first train-passing program becomes attempt 2. Two independent runs scored 93.2 offline versus 80.6 for one. Same-conversation critics "never helped."
 
-**Ravi Teja** saw 26 of 28 programs accepted before 32k tokens were right, against 1 of 8 after 96k: "How late a program is accepted says how far to trust it." Up to four attempts per task, extra attempts aimed first at tasks with no program, then at late acceptances; an 8-bit all-reduce summed by CPU threads raised concurrency from 12 to 64.
+**Ravi Teja** saw 26 of 28 programs accepted before 32k tokens were right, against 1 of 8 after 96k: "How late a program is accepted says how far to trust it." Up to four attempts per task, extra attempts aimed first at tasks with no program, then at late acceptances; concurrency climbed from 1 to 64 conversations over the season, helped by an 8-bit all-reduce summed by CPU threads, and experts were pruned by output error rather than usage counts.
 
 ### Rank 9: S & M & N & S & Y (82.50)
 
 ![Evidence from four teams that a fresh, independent second attempt beats a same-session review or a second attempt that sees the first](/imgs/blogs/kaggle-arc-prize-2026-solutions-12.webp)
 
-Two independently developed harnesses, one per pass, so attempt 2 does not share attempt 1's blind spots. Pass 1 shows grids as PNGs with a train check at high effort; pass 2 shows text at medium effort without one. Grids both agree on rank first. The model keeps half its experts at 3 bits with an INT4 KV cache, about 700 tok/s, speculative decoding off. The figure collects the same finding from four other teams.
+Two independently developed harnesses, one per pass, so attempt 2 does not share attempt 1's blind spots. Pass 1 shows grids as PNGs with a train check at xhigh effort; pass 2 shows text at medium effort without one. Grids both agree on rank first. The model keeps half its experts at 3 bits with an INT4 KV cache, about 700 tok/s, speculative decoding off. The figure collects the same finding from four other teams.
 
 ### Rank 10: guoqin gu (82.36)
 
-No writeup found; method unknown.
+The writeup sits in the paper track ([Rollout at scale, then judge](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1794191757972)). A REPL agent on Flash-Next pruned to 384 experts at INT4, then distilled from the full BF16 model on 275 traces that passed hard gates and a twice-run Claude rubric judge. Public eval pass@2 recovered from 0.749 to 0.807, about the uncompressed model's level (0.799), and the public score climbed 72.64 to 76.39. See the [deep-dive section](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-2-2026-solutions).
 
 ## 7. ARC-AGI-3: the top 10, solution by solution
 
@@ -225,25 +228,25 @@ No writeup found; method unknown.
 
 ![Technique matrix for the 8 ARC-AGI-3 writeups: all 8 used Qwen3.8-Flash-Next with images and drafters tuned on their own games, 7 used the Tufa duck lineage, 4 gave the agent world-model support](/imgs/blogs/kaggle-arc-prize-2026-solutions-13.webp)
 
-All eight writeups use one model, and seven inherit one harness: Tufa's Duck, which won Milestone 1 at about 1.2%, passed on through Daniel Franzen's public Milestone-2 notebook. The track was an open-source relay.
+All eight top-20 writeups use one model, and seven inherit one harness, Tufa's Duck, which won Milestone 1 at about 1.2%: Tufa and the last dance through their own branches, five others through Daniel Franzen's public Milestone-2 notebook. The track was an open-source relay.
 
 ### Rank 1: Tufa Labs (72.56)
 
 ![Tufa Labs' seal agent on one game: it writes world_model.py, tests predictions against real frames, searches with BFS, then spends actions](/imgs/blogs/kaggle-arc-prize-2026-solutions-14.webp)
 
-The "seal" harness gives the agent a Python REPL, the board as an image, a frame `history`, and frame differences as exact Python code. The new piece is an optional `world_model.py` (`initial_state`, `do_move`, `render`): once written, `test_world_model()` halts a move batch at the first misprediction, and an automatic BFS hunts for winning or unknown states before a real action is spent. ARC Prize's summary: an agent that "could write its own emulator and try out a plan before spending a move." Used on about half the games; mandatory cost 3.5 points, absent cost 2.7. Serving: 205 experts per layer on average with distillation repair, INT4 KV after a Hadamard rotation, a drafter tuned on game traces (the largest single step, +18.0), up to 80 games at about 3,200 tok/s.
+The "seal" harness gives the agent a Python REPL, the board as an image, a frame `history`, and frame differences as exact Python code. The new piece is an optional `world_model.py` (`initial_state`, `do_move`, `render`): once it replays the level's history exactly (`test_world_model()`), every real move is checked against it and a batch halts at the first misprediction, while a best-first search (BFS as fallback) hunts for winning or unknown states before an action is spent. ARC Prize's summary: an agent that "could write its own emulator and try out a plan before spending a move." Used on about half the games; mandatory cost 3.5 points, absent cost 2.7. Serving: 205 experts per layer on average with distillation repair, INT4 KV after a Hadamard rotation, speculative decoding with a drafter tuned on game traces (speculation was the largest single step, +18.0), up to 80 games at about 3,200 tok/s. The [code is public](https://github.com/Tufalabs/arc-prize-2026); Tufa's own estimate is that at least half the improvement is the base model ([deep-dive](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-3-2026-solutions)).
 
 ### Rank 2: Yi-Chia Chen @ Fields Model (71.16)
 
 ![Fields Model on ARC-AGI-3: the duck harness leads at 150k tokens per game, the Codex workspace agent leads at 800k](/imgs/blogs/kaggle-arc-prize-2026-solutions-15.webp)
 
-First on public, second on private, and the one top team without the duck. A patched Codex CLI works in a directory: the board as hex digits plus a 640 px image, a click report, and files it maintains (`notes.md`, `lib/`, one document per cleared level). Their measurement explains the bet: at 150k tokens per game the duck scored 36.1 and Codex about 21 to 23; at 800k Codex reached 64.69 to 69.99 against the duck's 57.80. All 110 games ran at once on their INT3, 320-expert model. RL "taught the agent to think less and act more," and a reviewer for stuck games did not help.
+First on public, second on private, and the one top team without the duck. A patched Codex CLI works in a directory: the board as hex digits plus a 640 px image, a click report, and files it maintains (`notes.md`, `lib/`, one document per cleared level). Their measurement explains the bet: at 150k tokens per game the duck scored 36.1 and Codex about 21 to 23; at 800k Codex reached 64.69 to 69.99 against the duck's 57.80. All 110 games ran at once on their INT3, 320-expert model. RL "taught the agent to think less and act more," and a reviewer for stuck games did not help. The selected notebook scored 71.16 while two late reruns read 74.56 and 74.74 private, so the 1.4-point gap is noise. [Code is MIT-0](https://github.com/fieldsmodelorg/ARC-Forge) ([deep-dive](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-3-2026-solutions)).
 
 ### Rank 3: NVARC3 (59.30)
 
 ![NVARC3: their SGLang fork served 96 games at 2,211 tok/s against 640 tok/s at 22 games upstream; LLM-rebuilt synthetic games were won 56% of the time versus 9%](/imgs/blogs/kaggle-arc-prize-2026-solutions-16.webp)
 
-The NVIDIA team (Giba, CPMP, Darragh, Ivan, Elad, Gal, Yeyin) ran the duck lineage and made the model faster without changing what it says. Flash-Next pruned to 320 experts on 8.5M gameplay tokens, distilled from the full model on verified wins from about 2,000 generated games (an LLM rebuild pass made them winnable 56% of the time instead of 9%), then quantised to about 3.6 bits per weight. Their SGLang fork kept sparse-attention KV in CPU memory with GPU hot blocks: 2,211 tok/s over 9 hours. "Each speed-up that kept the output distribution exact improved our score."
+The NVIDIA team (Giba, CPMP, Darragh, Ivan, Elad, Gal, Yeyin) moved from the Duck to Franzen's Milestone-2 harness, hardened it, and built a compressed model plus a much faster engine. Flash-Next pruned to 320 experts on 8.5M gameplay tokens, distilled from the full model on verified wins from about 2,000 generated games (an LLM rebuild pass made them winnable 56% of the time instead of 9%), then quantised the experts to about 3.6 bits per weight. It was trained with 8 active experts and served with 10, which changes the output but moves it closer to the full model (local 70.7 to 73.9). Their SGLang fork kept sparse-attention KV in CPU memory with GPU hot blocks: 2,211 tok/s over 9 hours. "Each speed-up that kept the output distribution exact improved our score."
 
 ### Ranks 4 and 5: xz (56.68) and Grigoriy Zatravkin & co (55.67)
 
@@ -251,7 +254,7 @@ The NVIDIA team (Giba, CPMP, Darragh, Ivan, Elad, Gal, Yeyin) ran the duck linea
 
 **xz** trained nothing in the main model and attacked memory: a 4-bit codebook KV cache with an exact BF16 window, a fix for a BF16 rounding defect in the linear-attention state, and eviction of the token groups the sparse-attention indexer selects least. They showed why context hygiene matters: level clears per 1M tokens fell from 17.5 in the first 50k tokens of context to 6.0 at 150k to 200k.
 
-**Zatravkin & co** ran 400 experts (ordered by router usage on agent traffic) on 110 sessions, then at minute 360 copied 112 cold experts per layer into memory (12.79 GiB in about 25 to 30 seconds) and finished with all 512 on 45 sessions: wide early, smart late. Public 50.48 before the switch, 54.55 with it. Reverting lossy speedups took them from 47.19 to 50.48: "Speed bought with quality is worth nothing."
+**Zatravkin & co** ran 400 experts (ordered by router usage on agent traffic) on 110 sessions, then at minute 360 copied 112 cold experts per layer into memory (12.79 GiB in about 25 to 30 seconds) and finished with all 512 on 45 sessions: wide early, smart late. Public 50.48 before the switch, 54.55 with it, though that is one submission confounded with a second change, so the gain is not isolated. Reverting lossy speedups took them from 47.19 to 50.48: "Speed bought with quality is worth nothing."
 
 ### Rank 6: the last dance (54.27)
 
@@ -261,29 +264,29 @@ A JKU Linz team with its own port of the duck: one `python(code)` tool, per-acti
 
 ### Ranks 7 to 10
 
-Van-Phuc Huynh & Tran M Tien, mtg, All your GPU are belong to us and artificialagencylab.com published no ARC-AGI-3 writeup I could find. Four teams within one point is about one game of noise.
+None of the four posted an ARC-AGI-3 writeup, but two left a lot behind. All your GPU are belong to us published their final [notebook](https://www.kaggle.com/code/dipamc77/arc-agi-3-hsplay4-s55-mg5c-25g2p-10m) (Franzen's stack at 55 streams with a p90 memory gate). artificialagencylab.com published an Apache-2.0 [repo and technical report](https://github.com/ricsinaruto/arc-agi-aal): its largest gain (+12.82) came from a 4-bit KV cache that ran 24 games at once instead of 2. Van-Phuc Huynh & Tran M Tien left only forum posts, mtg nothing. Four teams within one point is inside run noise. The [deep-dive](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-3-2026-solutions) gives each what exists.
 
 ## 8. Ranks 11 to 20, grouped by approach
 
-**DeepSeek instead of Qwen.** Datatech Club (ARC-AGI-2 13) ran DeepSeek-V4.1-Flash on four L4s at 2.54 bits, protecting the experts that emit tool-call tags: unprotected, pass@1 at about 192 experts was 24.2 instead of 75.4. V | A | M (20) kept 128 of 384 experts at 2 bits and climbed from 50.97 to 76.25 public in ten days.
+**DeepSeek instead of Qwen.** Datatech Club (ARC-AGI-2 13) ran DeepSeek-V4.1-Flash on four L4s at 2.54 bits, protecting the experts that emit tool-call tags: unprotected, pass@1 at about 192 experts was 24.2 instead of 75.4. V | A | M (20) kept 128 of 384 experts at 2 bits and climbed from 50.14 to 76.25 public in ten days; its [repo](https://github.com/hav4ik/arcprize2026-arcagi2) has 81 experiments.
 
 **A dense 27B, post-trained.** rabbithole (12) distilled a larger teacher's trajectories into Qwen3.8-27B, then trained with RLAIF and a length penalty for about 15% lower inference cost.
 
-**Training-free Flash-Next variants.** Domdolus Tolus (11) ran 2-bit experts and showed puzzles as images only (66.81 versus 58.75 as text), on about USD 350 with code "almost entirely written by Claude Opus 5.5." ArcVN (15) found private score tracked the share of work finished in 12 hours while public-board decisions flipped sign. 復活の混テキスト (18) had the model estimate the probability its answer was wrong and searched for a second rule at 0.3 or more, fixing 16 of 137 wrong tasks.
+**Training-free Flash-Next variants.** tascj (14) used off-the-shelf NVFP4 and let Claude Opus 5.5 optimise throughput to 110 sessions at over 1,000 tok/s. Domdolus Tolus (11) kept all 512 experts at about 2 bits and showed puzzles as images only (66.81 versus 58.75 as text), on about USD 350 with code "almost entirely written by Claude Opus 5.5." ArcVN (15) found private score tracked the share of work finished in 12 hours while public-board decisions flipped sign. 復活の混テキスト (18) had the model estimate the probability its answer was wrong and searched for a second rule at 0.3 or more, fixing 16 of 137 wrong tasks. Daniel Franzen (19) wrote nothing for this track, but his resharded checkpoints and drafter sit under several entries above. More in the [deep-dive](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-2-2026-solutions).
 
-**ARC-AGI-3.** Team Turducken (11) shipped 69 of 191 speed changes; only three harness changes moved Kaggle, led by notes that survive trims (+8.8). 復活の混テキスト (20) added "post-WIN banking," replaying winning action sequences (local 48.3 to 59.3).
+**ARC-AGI-3.** Team Turducken (11) shipped 69 of 191 speed changes; only three harness changes moved Kaggle, led by notes that survive trims (+8.8). 復活の混テキスト (20) added "post-WIN banking," replaying winning action sequences (local 48.3 to 59.3; its leaderboard value was never measured, and Tufa's Jeroen Cottaar flagged it as a possible exploit). Michael Poluektov (12) published a [notebook](https://www.kaggle.com/code/michaelpoluektov/18th-place-harness) with a log-probability scheduler. More in the [deep-dive](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-3-2026-solutions).
 
 ## 9. Every other writeup, one sentence each
 
-**ARC-AGI-2, Flash-Next coding agents.** Enes Kulak (22, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/twenty-days-no-training)) built an untrained agent in twenty days, growing KV cache 24 times. artificialagencylab.com (28, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-3-solutions-transfer-to-arc-2)) moved its ARC-AGI-3 scheduler over and found independent tries beat verification. ANKIT VIKAL (40, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/49th-place-writeup-engineering-qwen-fn-for-max-t)) reached 760 tok/s with 320 experts and a no-preemption scheduler. Laureano Arcanio (46, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/61-25-without-training-a-model-48-repl-agents-on)) used 3-bit quantisation to grow KV from 300k to 2.3M tokens for 48 agents. Flying Pandas (49, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/independent-sessions-arc-agi-2-4xl4)) found in-session refinement never helped but independent sessions did. KaggleARC (63, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/60th-place-public-lb-solution)) forced a submit at 22.5k tokens. ARC Mutants (70, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-mutants-programs-explicit-and-implicit-a-pr)) kept 192 experts and repaired pruning damage with RL.
+**ARC-AGI-2, Flash-Next coding agents.** Enes Kulak (22, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/twenty-days-no-training)) built an untrained agent in twenty days, growing KV cache 24 times. artificialagencylab.com (28, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-3-solutions-transfer-to-arc-2)) moved its ARC-AGI-3 scheduler over and found independent tries beat verification. ANKIT VIKAL (40, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/49th-place-writeup-engineering-qwen-fn-for-max-t)) reached 760 tok/s with 320 experts and a no-preemption scheduler. Laureano Arcanio (46, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/61-25-without-training-a-model-48-repl-agents-on)) used 3-bit quantisation to grow KV from 300k to 2.3M tokens for 48 agents. Flying Pandas (49, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/independent-sessions-arc-agi-2-4xl4)) found in-session refinement never helped but independent sessions did. KaggleARC (63, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/60th-place-public-lb-solution)) forced a submit at 22.5k tokens. ARC Mutants (70, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-mutants-programs-explicit-and-implicit-a-pr)) kept 192 experts and repaired pruning damage with RL. Nikita Makarov (86, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/lb-86th-speed-for-tokens-qwen3-8-flash-next-on)) scored 2.50 at 47 tok/s and 47.08 at 279 tok/s with the same agent.
 
 **ARC-AGI-2, trained models.** Lashen Learning (25, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-is-an-experience-problem-where-do-you-get)) fine-tuned Qwen3.5 4B and 9B on 17,470 generated tasks, no tools, 74.58 private (76.1 public). Ichnia (30, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/80-97-with-a-27b-model-sft-rl-rsft-and-state-p)) post-trained a 27B with SFT, RL and RSFT: 80.97 public, 72.22 private. Mithil Vakde (104, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/looped-mdlarc-autoregressive-transformer-trained)) trained a looped transformer from scratch, no LLM. Richard Freinschlag (168, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/best-solution-trained-from-scratch)) trained an 80M masked recurrent reasoning model, 39.17 semi-private.
 
-**ARC-AGI-2, NVARC lineage.** Null Hypothesis Enthusiasts (135, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/missing-or-misranked)) found nine in ten missed outputs were never generated, not misranked. yu_kuo14 (144, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/half-cost-nvarc-ttt-qwen3-8-27b-verified-program)) capped TTT at 6.5 hours and gave the rest to verified 27B programs (30.21 versus 22.88). Chih-Kai Wang (152, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/152-silver-medal-solution-v13-progsynth-hybrid)) sent unsure tasks to 27B program synthesis. Дворкин Евгений (476, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/275th-place-public-lb-solution)) replaced attempt 2 with hand-written symbolic experts. loxigicck (892, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/when-more-is-less-in-neuro-symbolic-test-time-reas)) fused TTT with program induction and sped TTT 2.49 times. Viswa262003 (935, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-2-ttt-rslora-solution)) ran per-puzzle RSLoRA at rank 256. InSociEUP (1327, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/what-one-submission-a-day-can-learn-ablating-an-n)) ablated NVARC over 25 public reads. Adil Shamim (1788, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/the-refinement-engine-for-arc-agi-2)) added a symbolic gap-filler to per-task LoRA. Oscar Ariza (1799, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/where-test-time-training-stops-time-aware-nvarc-o)) saw the right answer generated for only 13 of 24 tasks. GoalsAchieved (2076, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc2-candidate-coverage-two-pool-ttt-and-negativ)) found two-pool TTT won locally and lost publicly.
+**ARC-AGI-2, NVARC lineage.** Null Hypothesis Enthusiasts (135, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/missing-or-misranked)) found nine in ten missed outputs were never generated, not misranked. yu_kuo14 (144, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/half-cost-nvarc-ttt-qwen3-8-27b-verified-program)) capped TTT at 6.5 hours and gave the rest to verified 27B programs (30.21 versus 22.88). Chih-Kai Wang (152, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/152-silver-medal-solution-v13-progsynth-hybrid)) sent unsure tasks to 27B program synthesis. Дворкин Евгений (476, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/275th-place-public-lb-solution)) replaced attempt 2 with hand-written symbolic experts. loxigicck (892, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/when-more-is-less-in-neuro-symbolic-test-time-reas)) fused TTT with program induction and sped TTT 2.49 times. Viswa262003 (935, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-2-ttt-rslora-solution)) ran per-puzzle RSLoRA at rank 256. InSociEUP (1327, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/what-one-submission-a-day-can-learn-ablating-an-n)) ablated NVARC over 25 public reads. Adil Shamim (1788, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/the-refinement-engine-for-arc-agi-2)) added a symbolic gap-filler to per-task LoRA. GoalsAchieved (2076, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc2-candidate-coverage-two-pool-ttt-and-negativ)) found two-pool TTT won locally and lost publicly.
 
 **ARC-AGI-2, program search and analyses.** AlexNot (2034, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/alexnot-a-pure-symbolic-arc-agi-2-program-inducto)) is a pure-symbolic inductor at 30 CPU-seconds per task. CORA (2309, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/cora-learning-what-to-change-through-executable-r)) built verified operators, useful only as NVARC's checked second attempt. NVARC-Plus (2536, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/nvarc-plus-a-verified-first-hybrid-solver-for-arc)) ranked DSL programs with a small neural proposer. Vignesh A (394, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/the-baseline-you-cannot-measure-locally-contamina)) showed the 2025 NVARC model saw all 120 public-eval test pairs in training. Liew Keong Han (604, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/the-30-point-plateau-what-3627-arc-agi-2-scores)) showed 120 tasks resolve only about 5.4-point differences. Mark_RowSet (2351, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/out-of-reach-answer-coverage-in-test-time-trainin)) found TTT puts the right answer in the pool for 8% of ARC-AGI-2 tasks versus 77% on ARC-AGI-1. Mason Gilhool (3524, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/solving-for-the-rerun)) fit 196 of 240 tasks' demos and solved 0 of 40 test pairs.
 
-**ARC-AGI-3.** Lam Dang (31, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/more-tokens-from-public-nb-to-lb-161th-missed-4)) kept Franzen's agent and only sped up the engine. 大阪公立大学 & Maciej & Natalia (32, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/19th-public-lb-place-writeup)) served 48 games at about 1,480 tok/s. Tong Hui Kang (38, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/public-lb-41-cache-eviction-and-fp4-kv-cache)) used cache eviction and FP4 KV without a drafter. Cakpo Vital (46, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/46th-place-solution-fixing-the-plumbing-beat)) fixed two prefix-cache bugs, which beat six prompt rewrites. Adil Shamim (95, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/think-about-agi)) tested an action-prefix verifier that did not beat per-action checks. arc-needs-to-be-agi (355, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-agent-d-slot-priority-engine-rerun-su)) built a slot-priority allocator and redrew configs. Raviksh Singh Dikola (726, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/avo-style-supervisor-and-memory-for-the-duck-harne)) added a stagnation supervisor that lowered the score. Viswa262003 (1342, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-solution)) ran the duck with MTP decoding. Shehab Anwer (1623, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/ARCAID-ARC-AGI-Instructive-Datafication)) found a probe-first spend governor modestly helpful. Дворкин Евгений (1768, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/solution-writeup-172rd-place-nov-3-2026)) combined public notebooks with CPU exploration heuristics. InSociEUP (2087, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/carrying-state-forward-on-arc-agi-3-with-and-with)) showed wiping within-level memory cut levels from 62 to 21. Pandora (2125, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/33-39-and-a-bag-of-scars-maxreq-tests-the-0-00-t)) gained 1.80 from more concurrent requests. Tsitsino Dzotsenidze (2362, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/recovery-task-progress-and-execution-evidence-in)) found recovery interventions slightly hurt. Adrien Thomas (3638, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/lattice-law)) describes no ARC method.
+**ARC-AGI-3.** Lam Dang (31, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/more-tokens-from-public-nb-to-lb-161th-missed-4)) kept Franzen's agent and only sped up the engine. 大阪公立大学 & Maciej & Natalia (32, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/19th-public-lb-place-writeup)) served 48 games at about 1,480 tok/s. Tong Hui Kang (38, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/public-lb-41-cache-eviction-and-fp4-kv-cache)) used cache eviction and FP4 KV without a drafter. Cakpo Vital (46, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/46th-place-solution-fixing-the-plumbing-beat)) fixed two prefix-cache bugs, which beat six prompt rewrites. Adil Shamim (95, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/think-about-agi)) tested an action-prefix verifier that did not beat per-action checks. arc-needs-to-be-agi (355, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-agent-d-slot-priority-engine-rerun-su)) built a slot-priority allocator and redrew configs. Raviksh Singh Dikola (726, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/avo-style-supervisor-and-memory-for-the-duck-harne)) added a stagnation supervisor that lowered the score. Viswa262003 (1342, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-solution)) ran the duck with MTP decoding. Narenthira Balaji (266, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/building-an-adaptive-agent-for-interactive-reasoni)) described the standard stack at 35.02 private. Pls hire me (66, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/safe-guards-verified-solvers-arc-agi-3)) fixed a no-op guard and saw two runs of one notebook land 4.00 private points apart. Shehab Anwer (1623, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/ARCAID-ARC-AGI-Instructive-Datafication)) found a probe-first spend governor modestly helpful. Дворкин Евгений (1768, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/solution-writeup-172rd-place-nov-3-2026)) combined public notebooks with CPU exploration heuristics. InSociEUP (2087, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/carrying-state-forward-on-arc-agi-3-with-and-with)) showed wiping within-level memory cut levels from 62 to 21. Pandora (2125, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/33-39-and-a-bag-of-scars-maxreq-tests-the-0-00-t)) gained 1.80 from more concurrent requests. Tsitsino Dzotsenidze (2362, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/recovery-task-progress-and-execution-evidence-in)) found recovery interventions slightly hurt. Adrien Thomas (3638, [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/lattice-law)) describes no ARC method.
 
 ## 10. The paper track: 706 writeups, 11 awards
 
@@ -304,6 +307,8 @@ ARC Prize announced every 2026 winner in one 15-post [thread on X](https://x.com
 | 13 | OPINE-World: "Their agent builds a Python model of each game. When a move breaks its prediction, the agent revises the rules." | [arXiv PDF](https://arxiv.org/pdf/2607.01531) |
 | 14 | Honourable mentions, USD 2,500 each: Tufa Labs, Null Hypothesis Enthusiasts, Hazem Lashen, Yi-Chia Chen, Third Intelligence, kittyhawkarc and irideon, Daniel Franzen, Jack Cole | one paper link each, no description |
 | 15 | "Read the full ARC Prize 2026 results and analysis" | the results post |
+
+One name in post 14 needs decoding. "kittyhawkarc and irideon" are Kaggle accounts: the [results post](https://arcprize.org/blog/arc-prize-2026-results-analysis#paper-awards) credits that paper to Nicky Case and Nora Danger (whose link there is the irideon profile), and Case's [ensemble notebook](https://www.kaggle.com/code/kittyhawkarc/alexnot-plus-nvarc) sits under kittyhawkarc. It is the pure-symbolic solver AlexNot, covered in the honourable-mention subsection "Nicky Case and Nora Danger: AlexNot" below.
 
 Four things stand out.
 
@@ -400,7 +405,7 @@ Where the tool calls go ([Table 4](https://arxiv.org/pdf/2607.20064), GPT-5.5, s
 
 Without the log the agent spends 59.2% of its calls maintaining its own workspace; with it, that falls to 19.1% and the freed calls go to analysis. The gain is also concentrated by game type. On m0r0, PRO-LONG scored 100% on all five runs against 34.2% without the log; the agent wrote transition functions and a BFS over joint block positions to find routes of 50 or more actions. On sb26 and cd82, where the current board specifies the puzzle, the gain vanishes and only the action count drops (median 157 and 213 actions for successful runs, against 174 and 271). In the authors' Fable 5 example on s5i5 level 7, the agent wrote a `regress.py` that replays the logged actions through its own coded simulator, checks the simulator's predicted boards against the logged ones, and revises an inferred rule; that run is not among the released logs, but the released transcripts show the same habit (`sim.py`, `planner3.py` to `planner6.py`, `replay6.py`, `search6.py`).
 
-Context and k. Shrinking the Codex compaction threshold from 244K to 64K did not hurt PRO-LONG at all: 44.3 at 64K against 41.2 at default, inside the interval (n=1 at 64K), while the no-log agent fell monotonically. Kimi K3 from 1M to 100K stayed within 0.3 points, while no-log dropped more than five. Smaller context does not save money either: GPT-5.5 billed 6.9M tokens per game at 64K, 6.0M at 128K and 7.1M at the default, because the cache-hit rate falls from 97.3% to 90.7% ([Table 6](https://arxiv.org/pdf/2607.20064)). And the gap widens with attempts: GPT-5.5 goes from 41.2 pass@1 to 60.1 best@5 (the figure label prints 60.6), so a full log expands the set of games solvable at all, not just the average.
+Context and k. Shrinking the Codex compaction threshold from 244K to 64K did not hurt PRO-LONG at all: 44.3 at 64K against 41.2 at default, inside the interval (n=1 at 64K), while the no-log agent fell monotonically. Kimi K3 from 1M to 100K stayed within 0.3 points, while no-log dropped more than five. A side ablation in [Appendix B and Figure 8](https://arxiv.org/pdf/2607.20064) checks whether the no-log baseline was handicapped by how it receives the board. Serving the current board through the read-only `observe` MCP tool instead of the prompt scores 3.0 points higher at the default threshold but degrades faster as the threshold shrinks, falling below the in-prompt variant at 128K and 64K, so the delivery channel does not explain the size of the gap to PRO-LONG. Smaller context does not save money either: GPT-5.5 billed 6.9M tokens per game at 64K, 6.0M at 128K and 7.1M at the default, because the cache-hit rate falls from 97.3% to 90.7% ([Table 6](https://arxiv.org/pdf/2607.20064)). And the gap widens with attempts: GPT-5.5 goes from 41.2 pass@1 to 60.1 best@5 (the figure label prints 60.6), so a full log expands the set of games solvable at all, not just the average.
 
 NetHack ([Fig. 6](https://arxiv.org/pdf/2607.20064), BALROG progression, mean best@5 over a five-episode lifetime):
 
@@ -872,7 +877,7 @@ def find_restore(records: list[dict], cut_nominal: int) -> dict | None:
 
 #### Third Intelligence: How Many Exposures Does a World Model Need?
 
-Ku Onoda, Haruto Kawano, Shota Takashiro and Kohei Hayashi (Third Intelligence and the University of Tokyo) submitted [How Many Exposures Does a World Model Need?](https://storage.googleapis.com/kaggle-forum-message-attachments/3539657/54284/WARC_paper_track_2026.pdf), the awarded paper that stores what it learns about a new ARC-AGI-3 game in network weights, updated during play. Numbers below are from the paper-track PDF; the later [arXiv v2](https://arxiv.org/abs/2611.12324) reframes the headline metric and is not mixed in.
+Ku Onoda, Haruto Kawano, Shota Takashiro and Kohei Hayashi (Third Intelligence and the University of Tokyo) submitted [How Many Exposures Does a World Model Need?](https://storage.googleapis.com/kaggle-forum-message-attachments/3539657/54284/WARC_paper_track_2026.pdf), the awarded paper that stores what it learns about a new ARC-AGI-3 game in network weights, updated during play. Numbers below are from the paper-track PDF; the later [arXiv v2](https://arxiv.org/abs/2611.12324) reframes the headline metric and is not mixed in. The revision that followed the competition has its own paragraph after the closed-loop results.
 
 **Problem.** World models are normally fitted on ten thousand to a hundred million interactions with the environment they model; ARC-AGI-3 asks for the rules of an unseen game from one play. The authors name two gaps. In-context and gradient-based adaptation have never been compared under one protocol, and nobody measures the adaptation itself, because "an agent's return confounds model learning with exploration and planning." Whole-frame accuracy is no help either: copying the last frame already gets 98.8% of cells right. Their question is the title: how many exposures to a new mechanic does a model need before it predicts that mechanic's effects?
 
@@ -927,6 +932,17 @@ Closed loop on the 25 public games, 10 seeds, first 1,000 actions, RHAE on the 0
 | Graph + oracle world model | 61.6 | 26.8 | 1.392 |
 
 The explorer is a simplified Rudakov state graph that ranks untried actions by how novel WARC's predicted frame is, with 20% random actions. RHAE over frozen is +0.27 [0.10, 0.48], but the level-1 gain, +12 points [-3, 27], includes zero, and WARC hurts in four games (cn04, ls20, sk48, sp80). The explorer ablations (Table 12) are too underpowered to rule out anything but large effects, and two ablated variants score higher; the authors refused to pick by score.
+
+*What the post-deadline revision changes.* [arXiv v3](https://arxiv.org/abs/2611.12324v3) (21 December, after the awards) keeps the model and the test-time recipe but re-scores MechEval. Accuracy is now averaged over all exposures so far (a learning-curve area, LCA@k), and a mechanic counts as learned once that average stays at or above 70%, within 100 exposures. Under it WARC reaches criterion on half of the mechanics within 36 exposures and 62% within 100, more than twice any baseline. These figures are not comparable with the 80%-and-stay numbers in the table above. It also adds two baselines that the awarded PDF lacks, both tougher tests of the "weights beat context" claim ([v3 Table 8](https://arxiv.org/pdf/2611.12324v3)):
+
+| Method (v3 metric, %) | LCA@10 | LCA@100 | Never reach criterion | False edits |
+|---|---|---|---|---|
+| AdaJEPA (latent world model, updated every move) | 12.5 | 22.2 | 91.3 | 1.41 |
+| DreamerV3 | 22.2 | 27.1 | 98.6 | 3.07 |
+| Qwen3.8-Flash, in context, no updates | 31.1 | 46.7 | 73.9 | 0.31 |
+| WARC | 53.1 | 73.8 | 31.4 | 0.11 |
+
+The LLM is the strongest baseline and keeps improving as its context grows, but stays 27 points short at exposure 100. It was run once, the others average three seeds. v3 also tests reuse: adapted on level 1 of one recording and then frozen, WARC predicts unseen moves and clicks better with more exposures, though new directions and new objects lag known changes at new places, and level 2 is harder still, clicks most of all. The closed-loop table is restricted to the 20 MechEval games (dropping the five used to choose the recipe): RHAE goes from 0.17 for the explorer to 0.21 with frozen WARC, 0.52 with WARC-Agent and 1.44 with an oracle. The reading is stronger than in the paper-track version, since a general LLM and another online-updated world model both fail to match it, but the closed-loop scores are still tiny in absolute terms.
 
 **Code.** [github.com/third-intelligence/WARC](https://github.com/third-intelligence/WARC), CC0-1.0 (vendored VARC and the Rudakov explorer are MIT); weights on [Hugging Face](https://huggingface.co/third-intelligence/WARC), MechEval released as a [CC0 dataset](https://huggingface.co/datasets/third-intelligence/MechEval). The per-transition update, from [final_ttt.py](https://github.com/third-intelligence/WARC/blob/075424f7ce6a38385e8d98c94764193c7b62982b/agent/warc_model/final_ttt.py#L77-L106):
 
@@ -1111,7 +1127,17 @@ The data ablation, 4B, one run each, "differences under about 4 pp of pass@1 are
 
 Interpretation. Breadth pays about +9 pp of pass@1 per doubling of generated tasks from 1.5k to 12k, "with no sign of saturating"; repetition pays first (6k tasks × 2 beats 12k × 1), and breadth sets the ceiling: official data peaks at 4 passes and collapses at 8, while the bank is still climbing. Token for token, official tasks are at least as useful at small scale (51.1 on 0.7B tokens vs 47.8 on 0.8B); the generator's value appears past roughly 1k tasks and on hard tasks (500 held-out hard bank tasks: 49 solved by 12k × 4 against 15 for the best official run, McNemar p = 0.0009, partly familiarity with the generator's style, as he admits). The sober reading: almost all of the lift is distillation from DeepSeek V4.1 Flash 1017, and the 9B ends 2.8 pp below its teacher (80.0 vs 82.8). RL adds 1 to 2 pp on public eval, inside noise; the 76.1 vs 72.9 Kaggle gap is below the paper's own 10 pp single-run threshold, and step 34, better on public eval, scored lower on Kaggle. The 9B Kaggle numbers include an estimated 2 to 4 pp from voting, so the clean-protocol number is the 4B's 69.4. On ambiguity: the judge-with-repair gate lets through about 7 ambiguous tasks per 100 cleared; the comparison figure of about 45 per 100 is not a no-judge baseline but a cheaper rule (accept when two blind solves agree) that ran for 4 days and was withdrawn. The judge machinery itself is not ablated against cheaper generation at equal compute, which the author says.
 
-**Code.** [github.com/hl3372/arc-agi-experience](https://github.com/hl3372/arc-agi-experience), licence MIT-0; the [17,470-task bank](https://huggingface.co/datasets/hl3372/arc-agi-task-bank) and [87,132 released traces](https://huggingface.co/datasets/hl3372/arc-agi-bank-solver-traces) (4.7B tokens, official-task traces excluded) are CC0-1.0. Inference code is marked "coming". The judge step of the gate ([`generator/arcgen/batch/gate.py` L427 to L452](https://github.com/hl3372/arc-agi-experience/blob/a626596830d263fa4e3db2bdee16ed017598ad6b/generator/arcgen/batch/gate.py)):
+Two more results bound the thesis. On generated problems the teacher itself rarely or never solves, the gap between student and teacher is larger than on public eval ([paper Table 10](https://storage.googleapis.com/kaggle-forum-message-attachments/3552571/54492/arc-experience-HazemLashen.pdf), pass@2):
+
+| Model | Never solved by teacher (1,000 problems) | Rarely solved (500) |
+|---|---|---|
+| 9B, fine-tuned | 6.3 | 28.6 |
+| 9B, after RL (step 34) | 7.5 | 34.2 |
+| DeepSeek V4.1 Flash 1017 | 12.1 | 37.6 |
+
+RL gains 5.6 points where the teacher sometimes succeeds and 1.2 where it never did, but every problem was in the pool RL drew from, so this is not a held-out test. Second, the paper applies the generator method to two other domains, discovery worlds (probe a hidden device, predict withheld readouts) and construction problems, built in about three days. Opus 5.5 accepted nine of ten discovery worlds; the construction problems were valid but not hard. The author calls these pilots: no model was trained on them and the reviewers were models. Adding a third and fourth sample with voting was worth 2.4 and 3.3 points of pass@2 offline.
+
+**Code.** [github.com/hl3372/arc-agi-experience](https://github.com/hl3372/arc-agi-experience), licence MIT-0; the [17,470-task bank](https://huggingface.co/datasets/hl3372/arc-agi-task-bank) and [87,132 released traces](https://huggingface.co/datasets/hl3372/arc-agi-bank-solver-traces) (4.7B tokens, official-task traces excluded) are CC0-1.0. The repository also carries the SFT and GRPO training code and the auxiliary grid-skill generators. Its inference module is marked "coming", though the paper says the inference code is public on Kaggle with the submissions. The judge step of the gate ([`generator/arcgen/batch/gate.py` L427 to L452](https://github.com/hl3372/arc-agi-experience/blob/a626596830d263fa4e3db2bdee16ed017598ad6b/generator/arcgen/batch/gate.py)):
 
 ```python
     if not progress.get('adjudication') and right_twice(tid, _record(runtime, tid), _calls(runtime)):
@@ -1303,7 +1329,7 @@ The base-model claim gets two more tables ([harness comparisons](https://tufalab
 
 Controlled ARC-AGI-3 tests agree: the 27B gained 12.7 points held-out (Holm p 3e-6), while Flash-Next under PPO went from 45.5% to 45.9% (p 0.866). A continuation diagnostic shows why. Across 76 replayed states, continuations from successful first responses won 49.8% of the time and those from failed ones 46.9% (+2.91, 95% interval [−2.01, +7.88]), so there is little credit for RL to assign. RL fixes a small model's visible bad habits. Flash-Next "already has a strong, consistent base policy."
 
-The effects that clear zero concern what the model sees and how much reasoning it keeps, plus not forcing it: mandatory checks or world models cost 2.6 and 3.5. ARC-specific tricks sit within ±1. Features the team had adopted earlier bought nothing measurable: the audit turn, the check function, ten passes. Three caveats from the supplement bound the strongest claims. Only 6 runs kept two grids per pass ("Read this row with more caution than its interval suggests"). At the submitted world-model level, removing the image costs 0.8 ± 3.0. And the world-model effect flips with time: runs without one lead by up to 3.9 points at 2 h, and the optional model overtakes only at 5 to 6 h.
+The effects that clear zero concern what the model sees and how much reasoning it keeps, plus not forcing it: mandatory checks or world models cost 2.6 and 3.5. ARC-specific tricks sit within ±1. The harness comparison is weaker evidence than the sweep, and the supplement says so: these are "complete system comparisons" with different checkpoints, budgets and serving settings. At matched generated tokens Qwen Code still trails by 17.8 points on ARC-AGI-2 (72.5% against 90.2%) and 12.5 on ARC-AGI-3 (34.8% against 47.3% at 231K tokens), and most of the adapted ARC Prize loop's 0.17% reflects one action per model call at medium effort. A GPT-6.1 Sol control reached 54.8% in that same bare loop, which is the supplement's hint that stronger models need less scaffolding. On the RL side, the 27B's gain also replicates on static grids, 46.3% to 51.9% on 47 held-out hard ARC-AGI-2 puzzles over 50 passes (p = 0.003), while a selected Flash-Next GSPO adapter moved only 75.8% to 78.3% on 89 held-out puzzles (p about 0.1) and showed no improvement in simulated Kaggle runs ([RL supplement](https://tufalabs.github.io/arc-writeups/supplementary/rl_training/rl_training.html)). Features the team had adopted earlier bought nothing measurable: the audit turn, the check function, ten passes. Three caveats from the supplement bound the strongest claims. Only 6 runs kept two grids per pass ("Read this row with more caution than its interval suggests"). At the submitted world-model level, removing the image costs 0.8 ± 3.0. And the world-model effect flips with time: runs without one lead by up to 3.9 points at 2 h, and the optional model overtakes only at 5 to 6 h.
 
 **Code.** [Tufalabs/arc-prize-2026](https://github.com/Tufalabs/arc-prize-2026) (MIT-0) has both harnesses, the sweep tooling, RL, pruning and drafter training. The regression notebooks are not released. Each sweep run draws its factors in [`sweeper/knobs.py`](https://github.com/Tufalabs/arc-prize-2026/blob/19a186b0b2cb285e653ab7c8167aa7ec2a993644/arc2/packages/sweeper/src/sweeper/knobs.py#L215-L228):
 
@@ -1360,6 +1386,20 @@ The design rule, independence before inspection, rests on Table 5:
 Source: [paper Table 5](https://github.com/ycchen-tw/ARC-Forge-2026/blob/main/paper.pdf), p. 15. A verifier with no hypothesis of its own does worse than a second hypothesis. A third candidate buys nothing at 37% more tokens. In full-schedule replays (Table 6) the second solver adds 5.0 to 8.5 points in every row, while later stages add up to 4.23 in simulation and lost 0.42 in the one Kaggle rehearsal.
 
 Most other changes were nulls (Tables 8 and 14). A mined toolkit scored +0.57 [−2.04, +3.11] and was kept only for its 3.1% token saving. An alternative-reading second answer scored +1.81 [−0.12, +3.78]. Test-time augmentation scored 82.64 against 83.98 ± 1.91. Reasoning in Chinese made 66 tasks worse and 25 better (p = 2.0 × 10⁻⁵), and grid-perception fine-tuning cost 3.2 and 4.6. RL reached Tufa's verdict independently (Tables 12 and 13). The shipped ARC-AGI-2 patch r4@30 gained +4.2 ± 1.7 at its 40k training budget but scored −2.5 ± 2.6 at the deployed 200k. On 513 held-out tasks pass@1 fell 3.8 and pass@2 moved −0.9 ± 1.3, with 9 to 13% fewer tokens. It shipped because shorter episodes let the late stages start: base and RL variants all simulated at 93.3 to 95.0. Single levels "taught the agent to think less and act more", which RHAE penalises.
+
+The ARC-AGI-3 side has its own comparison table ([Table 7](https://github.com/ycchen-tw/ARC-Forge-2026/blob/main/paper.pdf), public 25 games, mostly single runs, intervals are paired per-game bootstraps):
+
+| ARC-AGI-3 comparison | Result |
+|---|---|
+| Harness bake-off, 6 h | Duck 5.46, Tycho 10.24, NOOA 17.73; xhigh effort 30 to 76% worse |
+| Duck vs Codex, by budget per game | 36.1 vs 21 to 23 at 150k tokens; 57.80 vs 64.69 to 69.99 at 800k |
+| Context 262k to 120k | 79.70 to 78.60, with 65% of the actions |
+| Pruned to 256 experts (REAP) | 63.70 (−16.0) |
+| Reasoning effort medium over low | +20.97 [+11.23, +32.43] |
+| Moving-camera toolkit | +4.5 [+0.6, +8.2] at 300k tokens; +2.7 [−0.5, +5.9] at 1M |
+| Stuck-level reviewer and SciPy | 81.23 against 82.85; 26% of verifiable reviewer findings were wrong |
+
+Two readings follow. The harness choice flips with the token budget, so a comparison run at a small budget would have picked the wrong agent for a nine-hour deployment that averages about 1M tokens per game. And effort is not monotone: xhigh lost to lower settings in the six-hour bake-off, while medium beat low by 21 points, which says only that the right setting has to be measured for the harness and clock in use.
 
 What makes this a paper and not a writeup is Table 15: seven retracted conclusions, each traced to a measurement fault.
 
@@ -1467,25 +1507,35 @@ The paper track's sharpest result points at what ARC-AGI-4 says it will test. Ag
 
 ## 11. What the forum taught everyone
 
-The open-source relay: after Tufa released the Duck, "all high-scoring public notebooks" built on it, so they declined to open-source for Milestone 2; Franzen's public notebook then carried most of ARC-AGI-3. Contamination: ARC-AGI-1 evaluation tasks sit inside ARC-AGI-2 training data, so modern ARC-AGI-1 scores prove little. Noise: Turducken's 8 identical runs had an SD of 1.9, and identical ARC-AGI-3 code spread 10.1 public points for 復活の混テキスト. The [shake-ups post](/blog/machine-learning/learn-from-kaggle/kaggle-llm-metric-exploits-and-shake-ups) has the general lesson. ARC Prize called 2026 the year of symbolic modelling: "More and more, AI learning activity is happening outside of the weights."
+**The open-source relay.** After Tufa released the Duck, "all high-scoring public notebooks" built on it, so they declined to open-source for Milestone 2; Franzen's public notebook then carried most of ARC-AGI-3 ranks 3 to 20. The [ARC-AGI-3 deep-dive](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-3-2026-solutions) traces it: Franzen's contribution was a systems decision (trim history in large blocks so cached prefixes survive), and the teams that beat it most clearly added memory outside the conversation. On ARC-AGI-2 his resharded checkpoints and drafter sit under several top-10 entries. The assessment: public code raised the floor fast, so by December the private differences below the top two were mostly serving throughput on a shared agent.
+
+**Contamination.** ARC-AGI-1 evaluation tasks sit inside ARC-AGI-2 training data, so modern ARC-AGI-1 scores prove little. The same trap reaches local evaluation: Vignesh A found the public 2025 NVARC checkpoint had trained on all 120 public-eval test pairs, and nvbanana's repo notes that ARC evaluation tasks seeded some of its synthetic data, so its CV gains on those tasks overstate generalisation (its private score is not affected).
+
+**Noise.** Turducken's 8 identical runs had an SD of 1.9, and identical ARC-AGI-3 code spread 10.1 public points for 復活の混テキスト. Domdolus Tolus's final notebook spread 11.1 public points over five runs, and Fields Model's selected ARC-AGI-3 notebook read 71.16 private where two late reruns read 74.56 and 74.74, so the 1.4-point gap to Tufa is a statistical tie. The practical answer on both tracks was to measure in a local simulation of the full run (Tufa's randomized sweeps) instead of by single submissions. The [shake-ups post](/blog/machine-learning/learn-from-kaggle/kaggle-llm-metric-exploits-and-shake-ups) has the general lesson.
+
+**Symbolic modelling.** ARC Prize called 2026 the year of symbolic modelling: "More and more, AI learning activity is happening outside of the weights."
 
 ## 12. What did not work
 
-- **RL on the solver:** Fields (pass@1 -3.8), Tufa, okiek (ten variants), _hans (63.5 to 71.4 versus a 69.2 base mean), Datatech, NVARC3, Turducken. RL kept teaching agents to think less.
-- **Distilling a different, stronger model:** Tufa (Kimi K3.1 Pro), okiek (-3.9 to -4.5), 復活の混テキスト (37.2% to 28.3%).
-- **Same-session review:** critics, audits and second attempts that see the first (okiek, _hans, Ravi Teja, Datatech, ArcVN).
+- **RL for accuracy:** Fields (pass@1 -3.8), Tufa (both tracks), okiek (ten later variants), _hans (63.5 to 71.4 versus a 69.2 base mean), Datatech, NVARC3, artificialagencylab. *Why:* on a strong base, one action barely changes the win rate (Tufa: replayed first responses from won and lost attempts won 49.8% and 46.9%), and short training episodes teach the agent to think less. The exceptions repaired compression damage (okiek's first round, +7.0 pass@2) or cut length.
+- **Distillation that does not repair:** a different model (Tufa with Kimi K3.1 Pro, 復活の混テキスト 37.2% to 28.3%) and, for okiek, even its own FP8 teacher (-3.9 to -4.5), although the same idea helped Fields, guoqin gu and Datatech. *Why:* lower KL is not more solved tasks unless the training states are the agent's own.
+- **Same-session review:** critics, audits and second attempts that see the first (okiek, _hans, Ravi Teja, Datatech, ArcVN). Fields measured a verifier session 5.97 points below simply solving again. *Why:* a reviewer with no new evidence mostly agrees with a plausible program.
 - **Dropping reasoning to save context:** Tufa (-4.7), ArcVN (-14), rank 3 (31 to 36 points).
 - **Lossy speedups:** Turducken (relaxed drafts 41.97 to 38.45), 3-bit experts without repair (66.2 to 58.7).
 - **The 2025 specialist route:** Majkel1337, Domdolus Tolus and 復活の混テキスト all stalled near 30 to 35.
+- **World models nobody acts on (ARC-AGI-3):** forcing a passing emulator (Tufa -3.5), or keeping one that nothing checks or searches (the last dance, Franzen's switched-off text model).
+
+The per-track lists with every number are in the [ARC-AGI-2](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-2-2026-solutions) and [ARC-AGI-3](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-3-2026-solutions) deep-dives.
 
 ## 13. Lessons that transfer
 
-1. **When a strong general model lands, your specialist pipeline becomes a baseline.** All nine top-10 ARC-AGI-2 writeups run Flash-Next as a coding agent, eight as the main solver.
-2. **Buy tokens, not cleverness.** okiek's curve and Majkel's staircase follow throughput; perfect selection would add 0.8 (okiek) to 3.3 points (復活の混テキスト).
-3. **Compress for accuracy per token.** Calibrate pruning on your agent's traces and protect tool-call tokens (ranks 4, 8, 13, 20).
-4. **Spend the second attempt independently** (ranks 1, 5, 7, 8, 13, 15).
-5. **Trust answers by how early they verified** (_hans, Ravi Teja).
-6. **Measure with paired local runs, not the leaderboard** (Tufa's sweeps, ArcVN's sign flips).
+1. **When a strong general model lands, your specialist pipeline becomes a baseline.** All ten top-10 ARC-AGI-2 solutions with a writeup run Flash-Next as a coding agent, nine as the main solver. On ARC-AGI-3 the same holds for every documented team.
+2. **Buy tokens, then allocate them.** okiek's curve and Majkel's staircase follow throughput, while perfect selection would add only 0.8 (okiek) or 1.5 to 3.3 points (復活の混テキスト). Once throughput saturates, _hans's gain came from moving tokens to doubted tasks.
+3. **Compress for accuracy per token.** Calibrate pruning on your agent's traces and protect tool-call tokens (ranks 4, 8, 13, 20), and gate every speed-up on fidelity to the full model (NVARC3, Zatravkin).
+4. **Spend the second attempt independently** (ranks 1, 5, 7, 8, 9, 13): a fresh session cannot inherit the first reading's mistake.
+5. **Trust answers by how early they verified** (_hans, Ravi Teja); the signal costs nothing to log, though it also tracks task difficulty.
+6. **Measure with paired local runs, not the leaderboard** (Tufa's sweeps, ArcVN's sign flips); single submissions differ by more than most effects.
+7. **Give the agent memory and a verifier it can write (ARC-AGI-3).** Notes that survive trims (Turducken, +8.8) and a tested, optional emulator (Tufa) were the harness changes with measured value.
 
 **If you enter a competition like this:** start from the strongest open model and cut it with your own traces; measure tokens per hour before any harness idea; make answers verifiable; run attempts independently; keep notes that survive trims; budget repeat runs before believing a delta.
 
@@ -2204,77 +2254,233 @@ All 706 published paper-track writeups (705 entries plus the host's sample), in 
 
 ## References
 
-**Competition and official results**
+Ranks and private scores come from the Kaggle leaderboards of the two scored tracks and from ARC Prize's results post; paper awards come from the same post and the winners thread.
 
-- Kaggle: [ARC-AGI-2](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2), [ARC-AGI-3](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3), [paper-track](https://www.kaggle.com/competitions/arc-prize-2026-paper-track)
-- ARC Prize: [results](https://arcprize.org/blog/arc-prize-2026-results-analysis), [competition](https://arcprize.org/competitions/2026), [leaderboard](https://arcprize.org/leaderboard), [milestone-1](https://arcprize.org/blog/arc-prize-2026-milestone-1), [methodology](https://docs.arcprize.org/methodology)
+**Competition**
 
-**ARC-AGI-2 writeups by rank**
+- [ARC-AGI-2 competition](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2)
+- [ARC-AGI-3 competition](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3)
+- [Paper track](https://www.kaggle.com/competitions/arc-prize-2026-paper-track)
+- [Paper track overview](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/overview)
+- [Paper track rules](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/rules)
+- [ARC Prize 2026 results](https://arcprize.org/blog/arc-prize-2026-results-analysis)
+- [Paper awards in the results post](https://arcprize.org/blog/arc-prize-2026-results-analysis#paper-awards)
+- [Winners thread on X](https://x.com/arcprize/status/2128934871607214359)
+- [ARC Prize competition page](https://arcprize.org/competitions/2026)
+- [ARC Prize leaderboard](https://arcprize.org/leaderboard)
+- [Milestone 1 announcement](https://arcprize.org/blog/arc-prize-2026-milestone-1)
+- [Scoring methodology](https://docs.arcprize.org/methodology)
 
-[1-Fields](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-2-public-2nd-place-engineering-reasonin), [2-Tufa](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/general-approaches-now-beat-domain-specific-tricks), [2-supplement](https://tufalabs.github.io/arc-writeups/supplementary/overview.html), [3](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/qwen3-8-flash-next-agent-w-bad-luck), [4-okiek](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/solution-scaling-qwen-3-8-flash-next-and-dots-3), [5-Majkel1337](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/8th-public-place-solution-writeup), [6-nvbanana](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-2-public-3rd-place-solution), [7-_hans](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/spend-the-next-token-where-verification-cannot-rea), [8-Ravi](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/public-7th-make-the-model-fit-multiply-the-attem), [9](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/9th-public-lb-place-writeup), [11](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/Domdolus-Tolus-Solution), [12](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-2-public-6th-place-solution), [13](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/fit-the-whale-in-running-deepseek-v4-1-flash-on-4), [15](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/no-post-training-pure-harness-inference-optimis), [18](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/test-judge-retry-a-self-auditing-python-agent-f), [20](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/deepseek-v4-1-flash), [22](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/twenty-days-no-training), [25](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-is-an-experience-problem-where-do-you-get), [28](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-3-solutions-transfer-to-arc-2), [30](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/80-97-with-a-27b-model-sft-rl-rsft-and-state-p), [40](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/49th-place-writeup-engineering-qwen-fn-for-max-t), [46](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/61-25-without-training-a-model-48-repl-agents-on), [49](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/independent-sessions-arc-agi-2-4xl4), [63](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/60th-place-public-lb-solution), [70](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-mutants-programs-explicit-and-implicit-a-pr), [104](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/looped-mdlarc-autoregressive-transformer-trained), [135](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/missing-or-misranked), [144](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/half-cost-nvarc-ttt-qwen3-8-27b-verified-program), [152](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/152-silver-medal-solution-v13-progsynth-hybrid), [168](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/best-solution-trained-from-scratch), [394](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/the-baseline-you-cannot-measure-locally-contamina), [476](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/275th-place-public-lb-solution), [604](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/the-30-point-plateau-what-3627-arc-agi-2-scores), [892](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/when-more-is-less-in-neuro-symbolic-test-time-reas), [935](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-2-ttt-rslora-solution), [1327](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/what-one-submission-a-day-can-learn-ablating-an-n), [1788](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/the-refinement-engine-for-arc-agi-2), [1799](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/where-test-time-training-stops-time-aware-nvarc-o), [2034](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/alexnot-a-pure-symbolic-arc-agi-2-program-inducto), [2076](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc2-candidate-coverage-two-pool-ttt-and-negativ), [2309](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/cora-learning-what-to-change-through-executable-r), [2351](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/out-of-reach-answer-coverage-in-test-time-trainin), [2536](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/nvarc-plus-a-verified-first-hybrid-solver-for-arc), [3524](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/solving-for-the-rerun)
+**Top-team writeups**
 
-**ARC-AGI-3 writeups by rank**
+| Rank | Team | Writeup | Code | Paper / site |
+| --- | --- | --- | --- | --- |
+| AGI-2 1st | Fields Model | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-2-public-2nd-place-engineering-reasonin) | [code](https://github.com/ycchen-tw/ARC-Forge-2026) · [release repo](https://github.com/fieldsmodelorg/ARC-Forge) · [SGLang fork](https://github.com/ycchen-tw/sglang-arc-2026) | [paper](https://github.com/ycchen-tw/ARC-Forge-2026/blob/main/paper.pdf) · [training data](https://huggingface.co/datasets/fieldsmodelorg/arc-2026-training-data) |
+| AGI-2 2nd | Tufa Labs | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/general-approaches-now-beat-domain-specific-tricks) | [code](https://github.com/Tufalabs/arc-prize-2026) | [supplement](https://tufalabs.github.io/arc-writeups/supplementary/overview.html) · [ARC-AGI-2 ablations](https://tufalabs.github.io/arc-writeups/supplementary/arc2_ablations/arc2_ablations.html) |
+| AGI-2 3rd | I have an overfitting problem | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/qwen3-8-flash-next-agent-w-bad-luck) | [code](https://github.com/itsuitsuki/arc-prize-2026-arc-agi-2) | none |
+| AGI-2 4th | okiek | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/solution-scaling-qwen-3-8-flash-next-and-dots-3) | [code](https://github.com/notnitsuj/arcagi2_flashnext_dots3) | none |
+| AGI-2 5th | Majkel1337 | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/8th-public-place-solution-writeup) | none | none |
+| AGI-2 6th | nvbanana | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-2-public-3rd-place-solution) | [code](https://github.com/darraghdog/nvbanana) | none |
+| AGI-2 7th | _hans | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/spend-the-next-token-where-verification-cannot-rea) | none | [paper](https://github.com/sdmhans/arc-agi-2-flash-next-agent/blob/main/paper/paper.pdf) |
+| AGI-2 8th | Ravi Teja Chilakala | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/public-7th-make-the-model-fit-multiply-the-attem) | [code](https://github.com/raviteja1c/arc-agi-2-2026-solution) | none |
+| AGI-2 9th | S & M & N & S & Y | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/9th-public-lb-place-writeup) | none | none |
+| AGI-2 10th | guoqin gu | [paper-track writeup](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1794191757972) | none | none |
+| AGI-3 1st | Tufa Labs | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/general-approaches-now-beat-domain-specific-tricks) | [Duck harness](https://github.com/Tufalabs/duck-harness) | [ARC-AGI-3 ablations](https://tufalabs.github.io/arc-writeups/supplementary/arc3_ablations/arc3_ablations.html) |
+| AGI-3 2nd | Fields Model | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-2nd-place-solution) | none | [report](https://preprints.friederrrr.org/ARC_Prize_2026_Chen_Frieder.pdf) |
+| AGI-3 3rd | NVARC3 | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-nvidia-team-solution) | none | none |
+| AGI-3 4th | xz | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/public-lb-4th) | [code](https://github.com/xz259/arc-prize-2026-solutions) | none |
+| AGI-3 5th | Grigoriy Zatravkin & co | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/6th-public-54-55-let-the-model-tell-you-where-t) | [code](https://github.com/gzatravkin/pathbreaker-arc-agi-3) | none |
+| AGI-3 6th | the last dance | [writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/public-lb-7-short-overview) | none | none |
+| AGI-3 7th | Van-Phuc Huynh & Tran M Tien | none | none | none |
+| AGI-3 8th | mtg | none | none | none |
+| AGI-3 9th | All your GPU are belong to us | none | [notebook](https://www.kaggle.com/code/dipamc77/arc-agi-3-hsplay4-s55-mg5c-25g2p-10m) | none |
+| AGI-3 10th | artificialagencylab.com | none | [repo and report](https://github.com/ricsinaruto/arc-agi-aal) | none |
 
-[1-Tufa](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/general-approaches-now-beat-domain-specific-tricks), [2-Fields](https://github.com/ycchen-tw/ARC-Forge-2026/blob/main/paper.pdf), [3-NVARC3](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-nvidia-team-solution), [4-xz](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/public-lb-4th), [5-Zatravkin](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/6th-public-54-55-let-the-model-tell-you-where-t), [6-lastdance](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/public-lb-7-short-overview), [11-Turducken](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/public-lb-5th-stuffing-the-turducken), [20](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/15th-public-tokens-are-progress-serving-enginee), [31](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/more-tokens-from-public-nb-to-lb-161th-missed-4), [32](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/19th-public-lb-place-writeup), [38](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/public-lb-41-cache-eviction-and-fp4-kv-cache), [46](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/46th-place-solution-fixing-the-plumbing-beat), [95](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/think-about-agi), [355](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-agent-d-slot-priority-engine-rerun-su), [726](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/avo-style-supervisor-and-memory-for-the-duck-harne), [1342](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-solution), [1623](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/ARCAID-ARC-AGI-Instructive-Datafication), [1768](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/solution-writeup-172rd-place-nov-3-2026), [2087](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/carrying-state-forward-on-arc-agi-3-with-and-with), [2125](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/33-39-and-a-bag-of-scars-maxreq-tests-the-0-00-t), [2362](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/recovery-task-progress-and-execution-evidence-in), [3638](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/lattice-law); milestones: [Duck](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/discussion/717133), [Franzen-M2](https://github.com/da-fr/arc-agi-3-solution/blob/main/WRITEUP.md)
+**Other ARC-AGI-2 writeups**
 
-**Code**
+- [ARC-AGI-2 11th: Domdolus Tolus](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/Domdolus-Tolus-Solution)
+- [ARC-AGI-2 12th: rabbithole](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-2-public-6th-place-solution)
+- [ARC-AGI-2 13th: Datatech Club](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/fit-the-whale-in-running-deepseek-v4-1-flash-on-4)
+- [ARC-AGI-2 14th: tascj](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/14th-place-solution)
+- [ARC-AGI-2 15th: ArcVN](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/no-post-training-pure-harness-inference-optimis)
+- [ARC-AGI-2 18th: 復活の混テキスト](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/test-judge-retry-a-self-auditing-python-agent-f)
+- [ARC-AGI-2 20th: V \| A \| M](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/deepseek-v4-1-flash)
+- [ARC-AGI-2 22nd place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/twenty-days-no-training)
+- [ARC-AGI-2 28th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-3-solutions-transfer-to-arc-2)
+- [ARC-AGI-2 40th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/49th-place-writeup-engineering-qwen-fn-for-max-t)
+- [ARC-AGI-2 46th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/61-25-without-training-a-model-48-repl-agents-on)
+- [ARC-AGI-2 49th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/independent-sessions-arc-agi-2-4xl4)
+- [ARC-AGI-2 63rd place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/60th-place-public-lb-solution)
+- [ARC-AGI-2 70th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-mutants-programs-explicit-and-implicit-a-pr)
+- [ARC-AGI-2 86th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/lb-86th-speed-for-tokens-qwen3-8-flash-next-on)
+- [ARC-AGI-2 25th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-is-an-experience-problem-where-do-you-get)
+- [ARC-AGI-2 30th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/80-97-with-a-27b-model-sft-rl-rsft-and-state-p)
+- [ARC-AGI-2 104th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/looped-mdlarc-autoregressive-transformer-trained)
+- [ARC-AGI-2 168th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/best-solution-trained-from-scratch)
+- [ARC-AGI-2 135th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/missing-or-misranked)
+- [ARC-AGI-2 144th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/half-cost-nvarc-ttt-qwen3-8-27b-verified-program)
+- [ARC-AGI-2 152nd place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/152-silver-medal-solution-v13-progsynth-hybrid)
+- [ARC-AGI-2 476th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/275th-place-public-lb-solution)
+- [ARC-AGI-2 892nd place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/when-more-is-less-in-neuro-symbolic-test-time-reas)
+- [ARC-AGI-2 935th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-2-ttt-rslora-solution)
+- [ARC-AGI-2 1327th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/what-one-submission-a-day-can-learn-ablating-an-n)
+- [ARC-AGI-2 1788th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/the-refinement-engine-for-arc-agi-2)
+- [ARC-AGI-2 2076th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc2-candidate-coverage-two-pool-ttt-and-negativ)
+- [ARC-AGI-2 2034th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/alexnot-a-pure-symbolic-arc-agi-2-program-inducto)
+- [ARC-AGI-2 2309th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/cora-learning-what-to-change-through-executable-r)
+- [ARC-AGI-2 2536th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/nvarc-plus-a-verified-first-hybrid-solver-for-arc)
+- [ARC-AGI-2 394th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/the-baseline-you-cannot-measure-locally-contamina)
+- [ARC-AGI-2 604th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/the-30-point-plateau-what-3627-arc-agi-2-scores)
+- [ARC-AGI-2 2351st place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/out-of-reach-answer-coverage-in-test-time-trainin)
+- [ARC-AGI-2 3524th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/solving-for-the-rerun)
+- [ARC-AGI-2 1799th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/where-test-time-training-stops-time-aware-nvarc-o)
 
-[Fields](https://github.com/ycchen-tw/ARC-Forge-2026), [Fields-SGLang](https://github.com/ycchen-tw/sglang-arc-2026), [Tufa](https://github.com/Tufalabs/arc-prize-2026), [duck-harness](https://github.com/Tufalabs/duck-harness), [rank3](https://github.com/itsuitsuki/arc-prize-2026-arc-agi-2), [okiek](https://github.com/notnitsuj/arcagi2_flashnext_dots3), [nvbanana](https://github.com/darraghdog/nvbanana), [Ravi](https://github.com/raviteja1c/arc-agi-2-2026-solution), [VAM](https://github.com/hav4ik/arcprize2026-arcagi2), [xz](https://github.com/xz259/arc-prize-2026-solutions), [Zatravkin](https://github.com/gzatravkin/pathbreaker-arc-agi-3), [Franzen](https://github.com/da-fr/arc-agi-3-solution), [mdlARC](https://github.com/mvakde/mdlARC)
+**Other ARC-AGI-3 writeups**
+
+- [ARC-AGI-3 11th: Team Turducken](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/public-lb-5th-stuffing-the-turducken)
+- [ARC-AGI-3 20th: 復活の混テキスト](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/15th-public-tokens-are-progress-serving-enginee)
+- [ARC-AGI-3 31st place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/more-tokens-from-public-nb-to-lb-161th-missed-4)
+- [ARC-AGI-3 32nd place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/19th-public-lb-place-writeup)
+- [ARC-AGI-3 38th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/public-lb-41-cache-eviction-and-fp4-kv-cache)
+- [ARC-AGI-3 46th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/46th-place-solution-fixing-the-plumbing-beat)
+- [ARC-AGI-3 95th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/think-about-agi)
+- [ARC-AGI-3 355th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-agent-d-slot-priority-engine-rerun-su)
+- [ARC-AGI-3 726th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/avo-style-supervisor-and-memory-for-the-duck-harne)
+- [ARC-AGI-3 1342nd place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-solution)
+- [ARC-AGI-3 writeup: building an adaptive agent](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/building-an-adaptive-agent-for-interactive-reasoni)
+- [ARC-AGI-3 writeup: safe guards, verified solvers](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/safe-guards-verified-solvers-arc-agi-3)
+- [ARC-AGI-3 1623rd place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/ARCAID-ARC-AGI-Instructive-Datafication)
+- [ARC-AGI-3 1768th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/solution-writeup-172rd-place-nov-3-2026)
+- [ARC-AGI-3 2087th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/carrying-state-forward-on-arc-agi-3-with-and-with)
+- [ARC-AGI-3 2125th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/33-39-and-a-bag-of-scars-maxreq-tests-the-0-00-t)
+- [ARC-AGI-3 2362nd place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/recovery-task-progress-and-execution-evidence-in)
+- [ARC-AGI-3 3638th place writeup](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/lattice-law)
+
+**Code and earlier work**
+
+- [Michael Poluektov harness notebook](https://www.kaggle.com/code/michaelpoluektov/18th-place-harness)
+- [Majkel1337 ARC-AGI-3 notebook](https://www.kaggle.com/code/majkel1337/arcagi3-submission)
+- [Franzen Milestone 2 code](https://github.com/da-fr/arc-agi-3-solution)
+- [V | A | M code](https://github.com/hav4ik/arcprize2026-arcagi2)
+- [AlexNot plus NVARC notebook](https://www.kaggle.com/code/kittyhawkarc/alexnot-plus-nvarc)
+- [Alexis Fox on ARC-AGI-3](https://blog.alexisfox.dev/arcagi3)
+- [PRO-LONG repository](https://github.com/alexisfox7/PRO-LONG)
+- [PRO-LONG runner.py](https://github.com/alexisfox7/PRO-LONG/blob/d87233c9128d7b9dc5d780e83b4aeb8377dd8805/research/arc-agi-3/prolong_agent/environment/runner.py#L503-L520)
+- [mdlARC Kaggle submissions notes](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/kaggle_submissions/README.md)
+- [mdlARC README](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/README.md)
+- [mdlARC specs](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/specs/README.md)
+- [mdlARC repository](https://github.com/mvakde/mdlARC)
+- [mdlARC tinytransformer.py](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/src/tinytransformer.py#L1367-L1376)
+- [opine-world repository](https://github.com/david-courtis/opine-world)
+- [OPINE-World validation notebook](https://www.kaggle.com/code/davidcourtis/opine-full-world-128k-validation)
+- [Franzen Milestone 2 writeup](https://www.kaggle.com/writeups/dfranzen/arc-agi-3-milestone-2)
+- [Franzen Milestone 2 notebook](https://www.kaggle.com/code/dfranzen/arc-agi-3-milestone-2-solution?scriptVersionId=354090904)
+- [arc-agi-3-solution priority_scheduler.py](https://github.com/da-fr/arc-agi-3-solution/blob/10882e332d883af3e61616df8c8a17d03a328a75/ARC3-Inference/inference/agent/priority_scheduler.py#L97-L126)
+- [arc-prize-2026 DECISION_RULES_ARC3.md](https://github.com/maestrosatyam/arc-prize-2026/blob/v1.0/DECISION_RULES_ARC3.md)
+- [arc-prize-2026 repository](https://github.com/maestrosatyam/arc-prize-2026)
+- [arc-prize-2026 arc3_recovery_prepare.py](https://github.com/maestrosatyam/arc-prize-2026/blob/v1.0/scripts/arc3_recovery_prepare.py#L96-L212)
+- [WARC repository](https://github.com/third-intelligence/WARC)
+- [WARC weights](https://huggingface.co/third-intelligence/WARC)
+- [MechEval dataset](https://huggingface.co/datasets/third-intelligence/MechEval)
+- [WARC final_ttt.py](https://github.com/third-intelligence/WARC/blob/075424f7ce6a38385e8d98c94764193c7b62982b/agent/warc_model/final_ttt.py#L77-L106)
+- [arc2026 repository](https://github.com/jcole75/arc2026)
+- [arc2026 make_reap_masks.py](https://github.com/jcole75/arc2026/blob/83ceb03eb7182d6e006b0d68769d2321eb23d988/flashnext_vllm/arc2vllm/make_reap_masks.py#L44-L59)
+- [arc-agi-experience repository](https://github.com/hl3372/arc-agi-experience)
+- [Lashen task bank](https://huggingface.co/datasets/hl3372/arc-agi-task-bank)
+- [Lashen solver traces](https://huggingface.co/datasets/hl3372/arc-agi-bank-solver-traces)
+- [arc-agi-experience gate.py](https://github.com/hl3372/arc-agi-experience/blob/a626596830d263fa4e3db2bdee16ed017598ad6b/generator/arcgen/batch/gate.py)
+- [alexnot repository](https://github.com/ncase/alexnot)
+- [alexnot score_transform.py](https://github.com/ncase/alexnot/blob/1dbeaf46a882b031f54f1c93ab7e24e07d47ba98/arc/alexnot/transform/score_transform.py#L203-L224)
+- [arc-prize-2026 knobs.py](https://github.com/Tufalabs/arc-prize-2026/blob/19a186b0b2cb285e653ab7c8167aa7ec2a993644/arc2/packages/sweeper/src/sweeper/knobs.py#L215-L228)
+- [ARC-Forge-2026 run_arc2_seq.py](https://github.com/ycchen-tw/ARC-Forge-2026/blob/307a50ac9112dbdac0c7ac1e27d3d26df4f4f388/agi2/work/arc_code/arc2/run_arc2_seq.py#L862-L886)
+- [Duck Milestone 1 thread](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/discussion/717133)
+- [Franzen repo writeup](https://github.com/da-fr/arc-agi-3-solution/blob/main/WRITEUP.md)
 
 **Papers**
 
-[PRO-LONG](https://arxiv.org/abs/2607.20064), [Looped-mdlARC](https://mvakde.github.io/blog/looped-mdlarc/), [OPINE-World](https://arxiv.org/abs/2607.01531), [Franzen-long-context](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/efficient-long-context-for-arc-agi-3), [Lashen](https://storage.googleapis.com/kaggle-forum-message-attachments/3552571/54492/arc-experience-HazemLashen.pdf), [Cole](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/programs-explicit-and-implicit-a-pruned-flash-ne), [WARC](https://storage.googleapis.com/kaggle-forum-message-attachments/3539657/54284/WARC_paper_track_2026.pdf), [AlexNot](https://storage.googleapis.com/kaggle-forum-message-attachments/3548458/54461/AlexNot2026.pdf), [Idea-Gap](https://github.com/maestrosatyam/arc-prize-2026/blob/v1.0/papers/the-idea-gap.pdf), [Tufa](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/general-approaches-now-beat-domain-specific-tricks), [Chen-Frieder](https://github.com/ycchen-tw/ARC-Forge-2026/blob/main/paper.pdf), [_hans](https://github.com/sdmhans/arc-agi-2-flash-next-agent/blob/main/paper/paper.pdf)
-
-**Paper-track Kaggle writeups**
-
-Awarded: [PRO-LONG](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/pro-long-programmatic-memory-enables-long-horizon), [Looped-mdlARC](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/looped-mdlarc-autoregressive-transformer-trained), [OPINE-World](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1794216627897), [WARC](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1792140364001), [AlexNot](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/13-on-arc-agi-2-public-eval-at-0-00001-per-task), [Lashen](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/arc-agi-is-an-experience-problem-where-do-you-get), [Chen-Frieder](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793907209013). Cited in section 10: [1](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/the-idea-gap-why-open-llm-agents-fail-new-env), [2](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1789220609481), [3](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/fitting-is-not-solving-where-verified-program-sea), [4](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/teaching-a-7b-coder-to-write-arc-agi-2-programs), [5](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/precision-is-the-proof-a-verifier-first-symbolic), [6](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1794040984471), [7](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793715616321), [8](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/spend-the-next-token-where-verification-cannot-rea), [9](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/let-the-model-tell-you-where-the-compute-goes), [10](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/thinking-is-the-scarce-resource), [11](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/rule-discovery-small-model-arc-agi-3), [12](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/recovering-the-publicprivate-correlation-without), [13](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/verified-is-not-correct), [14](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/what-should-an-agent-carry-from-one-level-to-the-n), [15](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793987217832), [16](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/how-do-we-know-an-arc-solution-is-right), [17](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/rehearse-what-you-ship-where-the-points-go-in-a-t), [18](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/split-the-budget-not-the-votes), [19](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/when-test-time-training-silently-stops-learning), [20](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/variance-before-method), [21](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/probe-before-you-prompt-scripted-mechanic-discove), [22](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/what-does-it-cost-to-learn-an-unknown-game), [23](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1791446759545), [24](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793775317081), [25](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/affordance-is-all-you-need), [26](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/executable-world-models-for-arc-agi-3-in-the-era-o), [27](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/modality-driven-search-with-holistic-trace-judging), [28](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793937077113), [29](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/can-environment-agnostic-agents-solve-arc-agi-3-fr), [30](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/search-is-not-the-bottleneck-what-a-frames-only-a), [31](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/flygi-connectome-attribution-audit), [32](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/the-equipped-scientist), [33](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/bfs-first-genuine-live-search-for-arc-agi-3), [34](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793986007418), [35](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793359216560), [36](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793628867286), [37](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/learning-within-one-game-dqn-and-ppo-on-arc-agi-3), [38](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/online-reinforcement-learning-for-arc-agi-3-a-mat), [39](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/ppo-vs-dqn-for-online-arc-agi-3-learning), [40](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/post-training-a-27b-model-to-80-97-on-arc-agi-2), [41](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/arc2-dsl-to-agents), [42](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1794102342077). Every other paper-track writeup is linked from the appendix table.
-
-**Paper-track rules**
-
-[overview](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/overview), [rules](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/rules)
-
-**Paper track: announcement and award sources (section 10)**
-
-- [ARC Prize winners thread on X](https://x.com/arcprize/status/2128934871607214359)
-- [ARC Prize 2026 results, paper awards](https://arcprize.org/blog/arc-prize-2026-results-analysis#paper-awards)
 - [PRO-LONG PDF (Fox et al., 2026)](https://arxiv.org/pdf/2607.20064)
-- [PRO-LONG code](https://github.com/alexisfox7/PRO-LONG)
-- [PRO-LONG log runner](https://github.com/alexisfox7/PRO-LONG/blob/d87233c9128d7b9dc5d780e83b4aeb8377dd8805/research/arc-agi-3/prolong_agent/environment/runner.py#L503-L520)
-- [Alexis Fox on ARC-AGI-3](https://blog.alexisfox.dev/arcagi3)
-- [mdlARC README](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/README.md)
-- [mdlARC specs](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/specs/README.md)
-- [mdlARC Kaggle submissions](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/kaggle_submissions/README.md)
-- [mdlARC loop code](https://github.com/mvakde/mdlARC/blob/28ab7ed20135e9f095e597457d116531c1177593/src/tinytransformer.py#L1367-L1376)
-- [OPINE-World PDF (Courtis, Li and Sanner, 2026)](https://arxiv.org/pdf/2607.01531)
-- [OPINE-World code](https://github.com/david-courtis/opine-world)
-- [OPINE-World Kaggle validation notebook](https://www.kaggle.com/code/davidcourtis/opine-full-world-128k-validation)
-- [Franzen Milestone 2 writeup](https://www.kaggle.com/writeups/dfranzen/arc-agi-3-milestone-2)
-- [Franzen Milestone 2 notebook](https://www.kaggle.com/code/dfranzen/arc-agi-3-milestone-2-solution?scriptVersionId=354090904)
-- [Franzen priority scheduler](https://github.com/da-fr/arc-agi-3-solution/blob/10882e332d883af3e61616df8c8a17d03a328a75/ARC3-Inference/inference/agent/priority_scheduler.py#L97-L126)
-- [Idea Gap repo](https://github.com/maestrosatyam/arc-prize-2026)
-- [Idea Gap decision rules](https://github.com/maestrosatyam/arc-prize-2026/blob/v1.0/DECISION_RULES_ARC3.md)
-- [Idea Gap replay script](https://github.com/maestrosatyam/arc-prize-2026/blob/v1.0/scripts/arc3_recovery_prepare.py#L96-L212)
-- [WARC code](https://github.com/third-intelligence/WARC)
-- [WARC test-time update](https://github.com/third-intelligence/WARC/blob/075424f7ce6a38385e8d98c94764193c7b62982b/agent/warc_model/final_ttt.py#L77-L106)
-- [WARC weights](https://huggingface.co/third-intelligence/WARC)
-- [MechEval dataset](https://huggingface.co/datasets/third-intelligence/MechEval)
-- [Cole code](https://github.com/jcole75/arc2026)
-- [Cole REAP masks](https://github.com/jcole75/arc2026/blob/83ceb03eb7182d6e006b0d68769d2321eb23d988/flashnext_vllm/arc2vllm/make_reap_masks.py#L44-L59)
-- [Lashen generator code](https://github.com/hl3372/arc-agi-experience)
-- [Lashen judge gate](https://github.com/hl3372/arc-agi-experience/blob/a626596830d263fa4e3db2bdee16ed017598ad6b/generator/arcgen/batch/gate.py)
-- [Lashen task bank](https://huggingface.co/datasets/hl3372/arc-agi-task-bank)
-- [Lashen solver traces](https://huggingface.co/datasets/hl3372/arc-agi-bank-solver-traces)
-- [AlexNot code](https://github.com/ncase/alexnot)
-- [AlexNot scoring](https://github.com/ncase/alexnot/blob/1dbeaf46a882b031f54f1c93ab7e24e07d47ba98/arc/alexnot/transform/score_transform.py#L203-L224)
-- [Tufa ARC-AGI-2 ablations](https://tufalabs.github.io/arc-writeups/supplementary/arc2_ablations/arc2_ablations.html)
-- [Tufa ARC-AGI-3 ablations](https://tufalabs.github.io/arc-writeups/supplementary/arc3_ablations/arc3_ablations.html)
-- [Tufa RL training](https://tufalabs.github.io/arc-writeups/supplementary/rl_training/rl_training.html)
-- [Tufa harness comparisons](https://tufalabs.github.io/arc-writeups/supplementary/harness_comparisons/harness_comparisons.html)
-- [Tufa sweep factors](https://github.com/Tufalabs/arc-prize-2026/blob/19a186b0b2cb285e653ab7c8167aa7ec2a993644/arc2/packages/sweeper/src/sweeper/knobs.py#L215-L228)
-- [Chen and Frieder solver loop](https://github.com/ycchen-tw/ARC-Forge-2026/blob/307a50ac9112dbdac0c7ac1e27d3d26df4f4f388/agi2/work/arc_code/arc2/run_arc2_seq.py#L862-L886)
-- [Fields Model training data](https://huggingface.co/datasets/fieldsmodelorg/arc-2026-training-data)
-- [Chen and Frieder revised preprint](https://preprints.friederrrr.org/ARC_Prize_2026_Chen_Frieder.pdf)
+- [Looped mdlARC (Vakde, 2026)](https://mvakde.github.io/blog/looped-mdlarc/)
+- [OPINE-World PDF (Courtis et al., 2026)](https://arxiv.org/pdf/2607.01531)
+- [PRO-LONG (Fox et al., 2026)](https://arxiv.org/abs/2607.20064)
 - [WorldCoder (Tang et al., 2024)](https://arxiv.org/abs/2402.12275)
-- [REAP expert pruning (2025)](https://arxiv.org/abs/2510.13999)
+- [OPINE-World (Courtis et al., 2026)](https://arxiv.org/abs/2607.01531)
+- [The Idea Gap (2026)](https://github.com/maestrosatyam/arc-prize-2026/blob/v1.0/papers/the-idea-gap.pdf)
+- [WARC paper (Onoda et al., 2026)](https://storage.googleapis.com/kaggle-forum-message-attachments/3539657/54284/WARC_paper_track_2026.pdf)
+- [WARC preprint (Onoda et al., 2026)](https://arxiv.org/abs/2611.12324)
 - [VARC (2025)](https://arxiv.org/abs/2511.14761)
-- [WARC arXiv v2 (Onoda et al., 2026)](https://arxiv.org/abs/2611.12324)
+- [WARC preprint, version 3](https://arxiv.org/abs/2611.12324v3)
+- [WARC preprint PDF, version 3](https://arxiv.org/pdf/2611.12324v3)
+- [REAP expert pruning (2025)](https://arxiv.org/abs/2510.13999)
+- [ARC-AGI Is an Experience Problem (Lashen, 2026)](https://storage.googleapis.com/kaggle-forum-message-attachments/3552571/54492/arc-experience-HazemLashen.pdf)
+- [AlexNot (Case and Danger, 2026)](https://storage.googleapis.com/kaggle-forum-message-attachments/3548458/54461/AlexNot2026.pdf)
+- [Tufa harness comparisons](https://tufalabs.github.io/arc-writeups/supplementary/harness_comparisons/harness_comparisons.html)
+- [Tufa RL training supplement](https://tufalabs.github.io/arc-writeups/supplementary/rl_training/rl_training.html)
+
+**Paper-track writeups cited above**
+
+- [Looped mdlARC](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/looped-mdlarc-autoregressive-transformer-trained)
+- [Efficient Long Context for ARC-AGI-3](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/efficient-long-context-for-arc-agi-3)
+- [The Idea Gap](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/the-idea-gap-why-open-llm-agents-fail-new-env)
+- [Programs, Explicit and Implicit](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/programs-explicit-and-implicit-a-pruned-flash-ne)
+- [ARC-AGI Is an Experience Problem](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/arc-agi-is-an-experience-problem-where-do-you-get)
+- [AlexNot](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/13-on-arc-agi-2-public-eval-at-0-00001-per-task)
+- [General approaches now beat domain-specific tricks](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/general-approaches-now-beat-domain-specific-tricks)
+- [Engineering Reasoning Agents for ARC-AGI-2 and ARC-AGI-3](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793907209013)
+- [The Learner Is Solved; The Language Is Not](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1789220609481)
+- [Fitting Is Not Solving](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/fitting-is-not-solving-where-verified-program-sea)
+- [Teaching a 7B Coder to Write ARC-AGI-2 Programs](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/teaching-a-7b-coder-to-write-arc-agi-2-programs)
+- [Precision Is the Proof](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/precision-is-the-proof-a-verifier-first-symbolic)
+- [Deduce, Don't Induce](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1794040984471)
+- [ARC Prize 2026 ARC-AGI-2](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793715616321)
+- [Spend the Next Token Where Verification Cannot Reach](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/spend-the-next-token-where-verification-cannot-rea)
+- [Let the model tell you where the compute goes](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/let-the-model-tell-you-where-the-compute-goes)
+- [Thinking Is the Scarce Resource](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/thinking-is-the-scarce-resource)
+- [Rule discovery, not search, limits a small model on ARC-AGI-3](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/rule-discovery-small-model-arc-agi-3)
+- [Recovering the public-private correlation without private labels](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/recovering-the-publicprivate-correlation-without)
+- [Verified Is Not Correct](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/verified-is-not-correct)
+- [What should an agent carry from one level to the next?](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/what-should-an-agent-carry-from-one-level-to-the-n)
+- [Keeping the Trainer, Removing the Update](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793987217832)
+- [How Do We Know an ARC Solution Is Right?](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/how-do-we-know-an-arc-solution-is-right)
+- [Rehearse what you ship](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/rehearse-what-you-ship-where-the-points-go-in-a-t)
+- [Split the Budget, Not the Votes](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/split-the-budget-not-the-votes)
+- [When Test-Time Training Silently Stops Learning](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/when-test-time-training-silently-stops-learning)
+- [Variance Before Method](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/variance-before-method)
+- [Probe Before You Prompt](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/probe-before-you-prompt-scripted-mechanic-discove)
+- [What does it cost to learn an unknown game?](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/what-does-it-cost-to-learn-an-unknown-game)
+- [Simplicity Wins](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1791446759545)
+- [Reasoning Mind without Gradients that Continually Learns and Adapts](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793775317081)
+- [Affordance Is All You Need](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/affordance-is-all-you-need)
+- [Executable World Models for ARC-AGI-3 in the Era of Coding Agents](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/executable-world-models-for-arc-agi-3-in-the-era-o)
+- [Modality-Driven Search with Holistic Trace Judging for ARC-AGI-2](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/modality-driven-search-with-holistic-trace-judging)
+- [Tokens Are Progress](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793937077113)
+- [Can Environment-Agnostic Agents Solve ARC-AGI-3 from Warped and Noisy Images?](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/can-environment-agnostic-agents-solve-arc-agi-3-fr)
+- [Search is not the bottleneck](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/search-is-not-the-bottleneck-what-a-frames-only-a)
+- [I Wired a Whole Fly Brain into ARC-AGI-3. It Lost All Season, Then Won One Back.](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/flygi-connectome-attribution-audit)
+- [The Equipped Scientist](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/the-equipped-scientist)
+- [BFS-First](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/bfs-first-genuine-live-search-for-arc-agi-3)
+- [ARC 2](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793986007418)
+- [TDP-Reasoner](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793359216560)
+- [Mitigating Shortcut Learning through Change-Aware Losses for ARC-AGI](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1793628867286)
+- [Learning Within One Game](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/learning-within-one-game-dqn-and-ppo-on-arc-agi-3)
+- [Online Reinforcement Learning for ARC-AGI-3](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/online-reinforcement-learning-for-arc-agi-3-a-mat)
+- [PPO vs DQN for Online ARC-AGI-3 Learning](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/ppo-vs-dqn-for-online-arc-agi-3-learning)
+- [Post-Training a 27B Model to 80.97 on ARC-AGI-2](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/post-training-a-27b-model-to-80-97-on-arc-agi-2)
+- [From DSL Search to Agents](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/arc2-dsl-to-agents)
+- [Fit the Whale In](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1794102342077)
+- [PRO-LONG](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/pro-long-programmatic-memory-enables-long-horizon)
+- [Programmatic World Models with OPINE-World](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1794216627897)
+- [How Many Exposures Does a World Model Need?](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/new-writeup-1792140364001)
+
+Every other paper-track writeup is linked from the appendix table.
+
+**Related posts on this blog**
+
+- [ARC Prize 2024](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2024-solutions)
+- [ARC Prize 2025](/blog/machine-learning/learn-from-kaggle/kaggle-arc-prize-2025-solutions)
+- [Kaggle LLM competitions playbook](/blog/machine-learning/learn-from-kaggle/kaggle-llm-competitions-playbook)
+- [Fitting big models in small GPUs](/blog/machine-learning/learn-from-kaggle/kaggle-llm-fitting-big-models-in-small-gpus)
+- [Test-time compute playbook](/blog/machine-learning/learn-from-kaggle/kaggle-llm-test-time-compute-playbook)
+- [Speculative decoding](/blog/machine-learning/speculative-decoding/speculative-decoding-core-idea-draft-and-verify)
+- [ARC Prize 2026 ARC-AGI-2 deep-dive](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-2-2026-solutions)
+- [ARC Prize 2026 ARC-AGI-3 deep-dive](/blog/machine-learning/learn-from-kaggle/kaggle-arc-agi-3-2026-solutions)
+- [Metric exploits and shake-ups](/blog/machine-learning/learn-from-kaggle/kaggle-llm-metric-exploits-and-shake-ups)

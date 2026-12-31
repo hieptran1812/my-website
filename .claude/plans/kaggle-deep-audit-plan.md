@@ -34,4 +34,4 @@ Status: Wave A DONE 2026-12-10 (12 posts + ARC 2026 paper track; commits 583fe3a
 ## Wave E state (2026-12-31)
 
 - Done (4): bengali, brain-to-text, tensorflow speech commands, text normalization.
-- Remaining (4): santa-2021, santa-2023, santa-2025, arc-prize-2026. Then Wave F (12).
+- Done (4 more): santa-2021, santa-2023, santa-2025, arc-prize-2026 (abstraction-coverage FAIL is a pre-existing false positive on link titles). Wave E COMPLETE 8/8. Next: Wave F.

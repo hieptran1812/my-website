@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 29
+readTime: 45
 ---
 
 > **TL;DR.** Santa 2021 (November 16, 2021 to January 12, 2022, 867 teams, USD 25,000) asked for three strings that together contain all 5,040 orderings of seven Christmas movies, with every ordering that starts 🎅🤶 present in all three strings and two wildcards allowed per string. The score was the length of the longest string. Most teams began with travelling-salesman solvers; the teams that finished first found that the optimum has a rigid algebraic shape. A Concorde relaxation and a MILP relaxation both proved that no schedule without wildcards beats **2440**, several teams built 2440 by hand from repeated 47-character blocks, and the last twelve characters came from one trick: pair two blocks whose last two symbols are swapped, put a wildcard at the end of each, and every wildcard saves **six** characters instead of five. **32 teams tied at 2428**, the first on November 27, ordered by the clock. I found **17 team writeups, all covered here**. The lesson for any shortest-string puzzle: prove the lower bound early, because the bound tells you what the optimal structure must look like.
@@ -114,37 +114,114 @@ The leaderboard: 32 teams at 2428, then 6 at 2429, then 23 at 2430. 126 teams fi
 
 | Rank | Team | Score | Key idea | Writeup |
 |---|---|---|---|---|
-| 1 | Tim Riggins | 2428 | Greedy constructive cycles, wildcard pairs, rebuilt by hand | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/tim-riggins-my-solution) |
-| 2 | Space Coders | 2428 | Analytic patterns per 5-symbol seed, 100 lines of C++ | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/space-coders-generating-a-2428-solution-in-100-lin) |
-| 3 | nagiss & kibuna & zaburo & eijirou | 2428 | 2-cycle assignment, LKH/Concorde, wildcard as three letters | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/nagiss-kibuna-zaburo-eijirou-3rd-place-solution) |
-| 4 | Santa Master | 2428 | Entirely by hand: 2640 to 2440, then 2430, 2429, 2428 | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/santa-master-4th-place-solution-by-hand) |
-| 5 | Kumar Shubham | 2428 | Counting bound, 47/54/61-character base blocks, optimality argument | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/kumar-shubham-santa-5th-place-solution-2428-insigh) |
-| 6 to 14 | colun + Shun_PI + riantkb; daiwakun; c-number; a deleted team; kuch_bhi; Lysiuk Andrei; avijka; Jun Koda; TeamBeginner | 2428 | | no writeup |
-| 15 | JohnM | 2428 | LKH3 to 2440, then the trajectories of the classic superpermutation | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/johnm-2428-by-the-numbers-no-vrp-no-tsp-no-mip) |
+| 1 | Tim Riggins | 2428 | Greedy constructive cycles, wildcard pairs, rebuilt by hand | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/301590) |
+| 2 | Space Coders | 2428 | Analytic patterns per 5-symbol seed, 100 lines of C++ | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300517) |
+| 3 | nagiss & kibuna & zaburo & eijirou | 2428 | 2-cycle assignment, LKH/Concorde, wildcard as three letters | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300509) |
+| 4 | Santa Master | 2428 | Entirely by hand: 2640 to 2440, then 2430, 2429, 2428 | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300543) |
+| 5 | Kumar Shubham | 2428 | Counting bound, 47/54/61-character base blocks, optimality argument | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300572) |
+| 6 | colun + Shun_PI + riantkb | 2428 | Hand search for a shorter wildcard period | [memoir, Japanese](https://zenn.dev/colun/articles/3dac3d51e686ca) |
+| 7 to 14 | daiwakun; c-number; a deleted team; kuch_bhi; Lysiuk Andrei; avijka; Jun Koda; TeamBeginner | 2428 | | no writeup |
+| 15 | JohnM | 2428 | LKH3 to 2440, then the trajectories of the classic superpermutation | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300519) |
 | 16 to 20 | Lower Bound; Insufficient Gold; k.n.; Gabriel; prvi | 2428 | | no writeup |
-| 21 | Daniel, John, xuxu_sky & Rob | 2428 | Public-notebook ladder, then a Gurobi ATSP for wildcards | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/daniel-john-xuxu-sky-rob-21st-place-reflections-on) |
-| 27 | Bogdan Ghenea | 2428 | Concorde lower bound for free wildcards; S5 symmetry | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/bogdan-ghenea-towards-a-2428-pencil-free-lower-bou) |
-| 30 | MILP is all you need (CPMP) | 2428 | Three MILP models: bound, 2440, wildcard arcs | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/milp-is-all-you-need-a-milp-journey-part-2-2440-so) |
+| 21 | Daniel, John, xuxu_sky & Rob | 2428 | Public-notebook ladder, then a Gurobi ATSP for wildcards | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300901) |
+| 27 | Bogdan Ghenea | 2428 | Concorde lower bound for free wildcards; S5 symmetry | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300589) |
+| 30 | MILP is all you need (CPMP) | 2428 | Three MILP models: bound, 2440, wildcard arcs | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300516) |
 | 35 | Sirish Somanchi | 2429 | 840 + 1600 decomposition, colored LKH | [forum post](https://www.kaggle.com/competitions/santa-2021/discussion/298804) |
-| 42 | Traveling Elves | 2430 | Wildcard patterns as TSP nodes | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/traveling-elves-lkh-and-wildcards-gets-to-2430) |
-| 43 | Chris Deotte | 2430 | Public 2500 LKH notebook in a randomized loop | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/chris-deotte-rapids-ai-2430-solution-using-my-2500) |
-| 44 | Massimiliano Viola | 2430 | Negative-cost edges to force wildcard spots | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/massimiliano-viola-get-to-2430-with-the-power-of-r) |
-| 50 | The Three Salesmen | 2430 | Patched LKH3 colored TSP, tour augmentation | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/the-three-salesmen-50th-place-silver-summary-of-ou) |
-| 60 | Taaniel Uleksin | 2430 | LKH-3 ACVRP with a two-wildcard capacity | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/taaniel-uleksin-my-journey-constrained-tsp-to-get-) |
-| 67 | 24*7 Xmas cheer!! | 2432 | Wildcards placed by hand | [writeup](https://www.kaggle.com/competitions/santa-2021/writeups/24-7-xmas-cheer-saving-10-places-using-wildcards-b) |
+| 42 | Traveling Elves | 2430 | Wildcard patterns as TSP nodes | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300547) |
+| 43 | Chris Deotte | 2430 | Public 2500 LKH notebook in a randomized loop | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300671) |
+| 44 | Massimiliano Viola | 2430 | Negative-cost edges to force wildcard spots | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300566) |
+| 50 | The Three Salesmen | 2430 | Patched LKH3 colored TSP, tour augmentation | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300648) |
+| 60 | Taaniel Uleksin | 2430 | LKH-3 ACVRP with a two-wildcard capacity | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300591) |
+| 67 | 24*7 Xmas cheer!! | 2432 | Wildcards placed by hand | [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/300527) |
 | 126 | Robert King | 2440 | DFS chunks and a greedy heap, in Rust | [forum post](https://www.kaggle.com/competitions/santa-2021/discussion/300508) |
 
-**17 writeups found, all covered.** Fifteen are on the competition's writeups tab; two more (Sirish Somanchi and Robert King) are method posts in the forum. Five further posts are companions by teams already counted (CPMP's parts 1 and 3 and his code post, two extra posts by The Three Salesmen, and a TSP note from Traveling Elves). Team Egern (56th, 2430), Keld Helsgaun of LKH and William Cook of Concorde, posted the 2440 bound but no solution writeup. The top-10 writeups by rank (1, 2, 3, 4, 5, 15, 21, 27, 30, 35) each get a full section below.
+**17 writeups found, all covered.** Fifteen are on the competition's writeups tab; two more (Sirish Somanchi and Robert King) are method posts in the forum. Five further posts are companions by teams already counted (CPMP's parts 1 and 3 and his code post, two extra posts by The Three Salesmen, and a TSP note from Traveling Elves). Team Egern (56th, 2430), Keld Helsgaun of LKH and William Cook of Concorde, posted the 2440 bound but no solution writeup. The first ten published writeups by rank (1, 2, 3, 4, 5, 15, 21, 27, 30, 35) each get a full section below. Outside the Kaggle writeups, rank 6 (colun) published a Japanese memoir, which also gets a section, so of the ten best-ranked teams six have public material and ranks 7 to 10 have none that I could find.
 
 ## 1st: Tim Riggins, the first to 2428
 
-Tim Riggins's writeup is the shortest of the winners. He did not use an optimization library ("I do not know how to use libraries for optimization"), so he looked for a constructive answer. Seeing scores at 2440 and below on the board told him the transitions between consecutive permutations had to be nearly free, so he built a solution greedily from a seed sequence and found the cycle structure that the forum later described in detail. When his generator produced 2440, Space Coders already led at 2429.
+Tim Riggins's [writeup](https://www.kaggle.com/competitions/santa-2021/discussion/301590) is one paragraph long. It contains no string, no pattern and no code, so this section separates two things carefully: what he says, and what I reconstructed to make his few sentences concrete.
 
-His key step was a hypothesis about the target, not an algorithm: each wildcard should be worth six characters, so the answer should be $2440 - 6 \times 2 = 2428$ per string. He found a wildcard placement equivalent to the one the 3rd-place team later documented, but his code was, in his words, "terrible", so he rebuilt the three strings by hand for a whole day to reach 2428.
+### What he says
+
+He did not use an optimization library ("I do not know how to use libraries for optimization"), so he looked for a constructive answer while watching first place improve during the first week. When he saw scores of 2440 and below, he concluded that "the distance between the subsequences should be almost zero": the transitions between consecutive permutations had to be nearly free. He then built a solution greedily from a sequence and, in doing so, understood the cycle structure that had been described many times on the forum.
+
+By the time his generator produced 2440, the best score on the board was 2429, and he names Space Coders' notebook as its source. He reasoned that each star should add 6 to the score, "pretty quickly" reached an idea he identifies as the one in the [3rd-place post](https://www.kaggle.com/competitions/santa-2021/discussion/300509), and then spent a whole day rebuilding the strings by hand because his code had become terrible even to him. He was nervous the whole day that someone else would get to 2428 first.
+
+The pipeline is therefore: greedy construction, a 2440 schedule with no wildcard, a target derived by arithmetic, one placement idea, and a manual edit.
 
 ![Race timeline from the 2429 thread to 32 teams at 2428](/imgs/blogs/kaggle-santa-2021-merry-movie-montage-solutions-4.webp)
 
-Why it worked: once you know the no-wildcard optimum is 2440 and suspect a wildcard saves six, the rest is a placement puzzle small enough to do by hand. What it bought: first place with **four submissions**, all of them made by November 27, when the API records his last submission. The forum noticed about an hour later: a thread titled "New high: 2428" congratulated him that afternoon.
+### Step one, reconstructed: a greedy rule writes the block by itself
+
+The striking part of his account is that a person with no solver can arrive at the right structure. You can check that in about twenty lines. The rule: keep a string, and append the unused permutation that costs the fewest new characters. The one piece of competition knowledge added here is that the six rotations of the mandatory `1234567` are banned, because they will be served by the other strings. The walk stops when the next step would cost more than 2.
+
+```python
+from itertools import permutations
+
+PERMS = ["".join(p) for p in permutations("1234567")]
+
+def greedy(start, todo, max_step):
+    s, last, used, steps = start, start, {start}, []
+    while True:
+        best = None
+        for k in range(1, max_step + 1):              # cheapest step first
+            for tail in permutations(last[:k]):       # the k chars dropped, re-appended
+                b = last[k:] + "".join(tail)
+                if b in todo and b not in used:
+                    best = (k, b); break
+            if best: break
+        if not best:
+            return s, used, steps
+        k, last = best
+        s += last[7 - k:]
+        used.add(last)
+        steps.append(k)
+
+full, used, _ = greedy("1234567", set(PERMS), 7)
+print("greedy over all 5040:", len(full), "chars,", len(used), "permutations")
+
+m = "1234567"
+rotations = {m[i:] + m[:i] for i in range(1, 7)}
+block, used, steps = greedy(m, set(PERMS) - rotations, 2)
+print("greedy, rotations banned, steps <= 2:", len(block), "chars,", len(used), "permutations")
+print(block)
+print("cost-1 steps:", steps.count(1), " cost-2 steps:", steps.count(2))
+print("ledger without wildcards:", 40 * len(block) + 80 * 7)
+print("ledger with two wildcards at -6:", 40 * len(block) + 80 * 7 - 2 * 6)
+```
+
+```console
+greedy over all 5040: 6247 chars, 5040 permutations
+greedy, rotations banned, steps <= 2: 47 chars, 36 permutations
+12345672134567231456723415672345167234561723456
+cost-1 steps: 30  cost-2 steps: 5
+ledger without wildcards: 2440
+ledger with two wildcards at -6: 2428
+```
+
+Line by line: `greedy` tries step sizes in increasing order, and for each size it drops the first `k` characters of the last permutation and tries every order in which they can be re-appended. The first unused candidate wins, so ties are broken lexicographically. The first call runs the rule on all 5,040 permutations and needs 6,247 characters, well above the textbook 5,913: pure greed with this tie-break wastes a lot at the end, when only awkward permutations are left. The second call is the interesting one. With the rotations banned and the step capped at 2, the output is, character for character, the 47-character block that Space Coders, the 5th-place solver and CPMP all publish.
+
+![Greedy walk: six groups of cost-1 rotations joined by five cost-2 jumps make 47 characters](/imgs/blogs/kaggle-santa-2021-merry-movie-montage-solutions-15.webp)
+
+The last two lines are a ledger, not a construction: 40 blocks plus 80 mandatories left standalone at seven characters each, per string, is the 2440 that half the leaderboard reached. This toy does not prove that 40 such blocks can be assigned so that everything is covered. The writeups that publish full 2440 constructions show that they can.
+
+### Step two: why the number to aim at was 2428
+
+A string has two wildcards. If each saves 6, a 2440 string becomes $2440 - 2 \times 6 = 2428$. If each saves only 5, the answer is 2430, and 23 teams finished exactly there. The obvious placement does save 5: replacing the leading `1` of one mandatory with `*` lets it merge into the previous block, but the cheap cost-2 entry it had elsewhere is lost.
+
+The sixth character comes from making two blocks repair each other. Take a block and its twin with the last two symbols of the seed swapped. Put a wildcard near the end of each and exchange their last two characters. Each block shrinks from 54 characters (block plus the twin mandatory) to 48, and the permutation each one drops is produced by the other, provided both mandatories remain visible in both. The check for one such pair is in the toy near the top of this post.
+
+![Twin wildcard blocks in two different strings repair each other, 54 to 48 characters](/imgs/blogs/kaggle-santa-2021-merry-movie-montage-solutions-16.webp)
+
+Tim does not describe his own placement beyond the pointer to the 3rd-place method, so the figure shows the published twin strings (the 5th-place form), not his.
+
+### What it bought, and why it beat rank 2
+
+The leaderboard shows **four submissions** for Tim Riggins, the last at 12:48 UTC on November 27. About 70 minutes later a thread titled ["New high: 2428"](https://www.kaggle.com/competitions/santa-2021/discussion/291043) congratulated him. Space Coders, who held 2429, write that they had convinced themselves 2428 was impossible and found the trick about fifteen minutes after seeing it on the board. So the margin over rank 2 is not a better algorithm and not a lower score: all of ranks 1 to 32 tie at 2428. He won on time, because he trusted the arithmetic ("each star should give plus 6") while a stronger programmatic team had stopped believing it.
+
+His writeup reports no ablation, no failed variants, no runtime and no hardware, and I found no code or follow-up from him. The only failure he mentions is his own code, which he abandoned in favour of a day of manual editing.
+
+**Assessment.** Almost all of the gain is structural. The greedy rule gets you the block, the block gets you 2440, and only 12 characters per string remain, which is 0.5% of the length and the entire competition. What made the difference for those 12 was a belief about the target, which is cheap to copy once you have it and very hard to have first. The method is competition specific in its details and general in one habit: derive what the next improvement would have to be worth per unit of the scarce resource, then search only for placements that achieve it. It is also fragile, as hand construction always is. With one more symbol the same day of editing would not be feasible, and Space Coders' generator, which extends to size 8, would be the only one of the two approaches that survives.
 
 ## 2nd: Space Coders, a 2428 solution in 100 lines
 
@@ -159,6 +236,41 @@ The program loops over all 120 seeds with `next_permutation`. For each seed it b
 Their first wildcard variants, X' and X'', reached 2430 and 2429. The final pattern, X''', ends `...1ABCD0*1ABCED`: the wildcard sits before the last six symbols, and the last two symbols are swapped. Alone it would lose a permutation, but paired with X'''(ABCED), the twin seed with the last two symbols swapped, the lost permutation reappears in the twin. In their words, "we did not dig enough another way of combining twin patterns (ABCDE/ABCED)". Apply X''' to the first six seeds, which conveniently come in compatible pairs in `next_permutation` order, and each line gets two wildcards worth six each.
 
 What it bought: 2428 from a closed-form program. And a confession worth remembering: after Tim Riggins posted 2428, "in about 15 minutes after realizing that 2428 could be attained" they found the trick, having previously "convinced ourselves that it was impossible". Knowing a target exists changes how you search.
+
+Their notebook also records the whole route, which is the closest thing to an ablation table any top team published. Each row is one change of pattern, scored on the longest string.
+
+| Pattern | What changed | Score |
+|---|---|---|
+| Y | 48-character block, no wildcard | 2480 |
+| Y' | wildcard at the end of Y | 2468 |
+| X | rotation direction reversed, 47 characters, no wildcard | 2440 |
+| X' | wildcard inside X | 2430 |
+| X'' | five X' plus one variant | 2429 |
+| X''' | twin seeds ABCDE and ABCED paired | 2428 |
+
+![Space Coders pattern ladder from 2480 to 2428](/imgs/blogs/kaggle-santa-2021-merry-movie-montage-solutions-17.webp)
+
+The table says where the gain is. Reversing the rotation direction is worth 40 characters, more than every wildcard idea combined, and it involves no wildcard at all. The three wildcard rows after it recover 12 more.
+
+The core of the [program](https://www.kaggle.com/code/skril31/generating-a-2428-solution-in-100-lines-of-code) (C++, Apache 2.0, by Skril and Vincent Debout) is a lookup of hand-written chunks. This excerpt is the even-numbered wildcard case and the balancing step, trimmed:
+
+```cpp
+if (N % 2 == 0) // work simultaneously with pairs 01ABCDE/01ABCED
+    patterns = { "01BCEDA"
+                 "01BCDEA10BCDEA1B0CDEA1BC0DEA1BCD0EA1BCDE0A1BCDE"
+                 "01ABCDE10ABCDE1A0BCDE1AB0CDE1ABC0DE1ABCD0*1ABCED"
+                 "01EABCD10EABCD1E0ABCD1EA0BCD1EAB0CD1EABC0D1EABC"
+                 "01DEABC"
+                 // ... more bare mandatories, then the chunks for the other two lines
+// ...
+for (auto line_index: {0, 1, 2})
+    lines[(line_index + N) % 3] += translate(patterns[line_index]);
+++N;
+```
+
+`translate` substitutes the current seed for the letters ABCDE. Each `patterns` entry is one line's share of a whole five-seed rotation cycle: a few 47-character blocks with bare `01xxxxx` mandatories between them, placed so that neighbouring mandatories produce the merge permutations. The third string literal is the X''' block with `*1ABCED` at its end. The modulus on the last lines rotates which output line gets which share, so 24 iterations (one per rotation cycle) balance to equal lengths without any optimisation step. The program runs in seconds.
+
+**Assessment.** This is the most reusable artifact of the competition: a generator, not a solution. Its authors report that a generalised version reaches 18,706 for size 8 with three strings and two wildcards, where the plain X' pattern already suffices. What it cannot do is tell you the patterns are optimal; it encodes what two people saw. Compared with the winner's hand edit it arrived later and generalises far better.
 
 ## 3rd: nagiss & kibuna & zaburo & eijirou, from solver to structure
 
@@ -176,6 +288,42 @@ The 2430 solutions replaced two S blocks with wildcard versions, cutting one A-t
 
 eijirou's solver-free route, which held first place early, used 56-character blocks ending in `12` (54 after overlap) with two mandatories each: $54 \times 40 + 7 \times 40 = 2440$ and, with wildcards, 2435. Their tools: Python, LKH, Concorde. They are frank that they did not prove 2428 optimal.
 
+The team published the minimum cost of moving from one block type to another, which is the whole optimization problem reduced to a 4 by 4 table ("via S" means the cheapest path goes through a mandatory):
+
+| from / to | S | A | B | C |
+|---|---|---|---|---|
+| S | 7 | 2 | 1 | 5 |
+| A | 7 | 3 | 2 | 5 |
+| B | 3 | 5 | 4 | 1 |
+| C | 1 | via S | via S | via S |
+
+![Transition costs between S, A, B and C blocks and the 61-character unit](/imgs/blogs/kaggle-santa-2021-merry-movie-montage-solutions-18.webp)
+
+The same post gives a score ladder that isolates each idea:
+
+| Construction | No wildcard | With wildcard |
+|---|---|---|
+| Random 2-cycle assignment, then LKH or Concorde | 2480 | not reported |
+| 2-cycles split, then TSP | 2440 | 2430 |
+| eijirou's hand construction, no solver | 2440 | 2435 |
+| S, A, B, C blocks with a three-letter wildcard | 2440 | 2428 |
+
+Their 2-cycle splitting step is short enough to state as code. The post carries no licence, so this is my paraphrase of their pseudo-Python, not a copy:
+
+```console
+for each of the 120 two-cycles (one mandatory m, 41 other permutations):
+    home = its randomly assigned string
+    near = the last 6 permutations (they reach m by cost-1 moves only)
+    string[home]     gets m and the other 35
+    string[home + 1] gets m and near[0:3]
+    string[home + 2] gets m and near[3:6]
+solve one asymmetric TSP per string (about 1,760 nodes)
+```
+
+Line one of the loop picks a home for each cycle; the next lines strip off the six permutations that are only useful as a runway into the mandatory and hand three each to the two strings that must visit that mandatory anyway. The solver then does the ordering. They say this particular size solves optimally in realistic time, while the superpermutation TSP for even six symbols is hard for Concorde, so the easiness belongs to this split, not to the problem family. No solve times or hardware are given.
+
+**Assessment.** This is the post to learn from. The split carries 40 characters and the three-letter wildcard carries the last 2 per wildcard over the naive placement. A commenter, Zishun Yu, stated the same pairing independently in the thread. The method transfers to any routing problem where a solver is fast on a fixed assignment and the assignment is the real decision: diagnose which edges of the solver's tour are expensive, and change the assignment to delete them.
+
 ## 4th: Santa Master, every character by hand
 
 Kei Harada (cashfeg) built the entire solution by hand, using a computer only "to simply enumerate". His starting observation: the 120 mandatories are not waste. `1273456 1237456 1234756 1234576 1234567` is five mandatories, and also part of the 2-cycle `7 2345612 7 3456123 ...`. So he looked for a 2-cycle piece that does not overlap the mandatories and found `345672 1 3456723 1 4567234 1 5672345 1 6723456 1 723456`, 45 characters.
@@ -191,6 +339,17 @@ The arithmetic of the ladder, each step his:
 - **2428.** Put the two twin blocks in **different** strings, and each saves six.
 
 Why it worked: once the structure of 2440 is understood, "it's just a puzzle". His method for the last two steps was competitive rather than mathematical: when the board improved, "it's time to start a new race. Think without sleeping." He did this twice. What it bought: 4th place with four submissions; his last one is stamped 17:41 UTC on November 27, under five hours after the first 2428.
+
+He later published [the Python that reproduces each rung](https://www.kaggle.com/code/cashfeg/4th-place-solution-code) (Apache 2.0); its saved outputs print 2440, 2430, 2429 and 2428 with three equal lengths each. The final step is two lines that exchange tails between two units `s` and `t` from different strings that share their first five characters (`8` is the wildcard):
+
+```python
+s_ = s[:-6] + "8" + t[-5:] + t[-6]
+t_ = t[:-6] + "8" + s[-5:] + s[-6]
+```
+
+Each new string keeps its own head, puts `8` where the sixth character from the end was, borrows the other unit's last five characters, and appends the other unit's sixth-from-end. The matching standalone mandatories are then deleted, which is where the net saving appears.
+
+**Assessment.** His rungs are the cleanest ablation of the wildcard there is: the same 2440 base gives 2430, 2429 or 2428 depending only on where two blocks live. The approach needs no compute and does not scale: he reports starting a new hand race each time the board moved, which a harder instance would not allow. The DeNA [announcement](https://dena.ai/news/202201-kaggle-santa/) notes he entered solo and took 4th of 867.
 
 ## 5th: Kumar Shubham, the counting argument and the paper solution
 
@@ -209,7 +368,21 @@ His construction adds pieces to a base block until every class is covered:
 
 The last three lines of my toy run near the top confirm the core of this: the wildcard block and its twin are 48 characters each instead of 54, both still hold both mandatories, and together they still cover everything the two plain blocks covered.
 
-His optimality argument, which he labels "may not be proper mathematical proof": a 47-character base is saturated (six cost-1 edges, then a cost-2), so a wildcard inside it can save at most one. Only at a block boundary does a cost-7 edge exist, and a wildcard converts one 7-edge into a 1-edge, a saving of six. Saving more needs a 7-edge and a cost-2-or-more edge within reach of one wildcard, but they sit seven positions apart. Hence six per wildcard, hence 2428. Code: [his 2440 notebook](https://www.kaggle.com/code/ks2019/getting-2440-in-simpler-way). His earlier public notebook, [Santa Baseline 2481](https://www.kaggle.com/code/ks2019/santa-baseline-2481), was the split of the 5,913-character classic superpermutation that unlocked the 2480 to 2440 jump for many teams below him.
+His optimality argument, which he labels "may not be proper mathematical proof": a 47-character base is saturated (six cost-1 edges, then a cost-2), so a wildcard inside it can save at most one. Only at a block boundary does a cost-7 edge exist, and a wildcard converts one 7-edge into a 1-edge, a saving of six. Saving more needs a 7-edge and a cost-2-or-more edge within reach of one wildcard, but they sit seven positions apart. Hence six per wildcard, hence 2428. Code: [his notebook](https://www.kaggle.com/code/ks2019/getting-2440-in-simpler-way), which is titled for 2440 but in the version I checked outputs three strings of 2428 with no missing permutation, in about 11 seconds and without any TSP solver. His earlier public notebook, [Santa Baseline 2481](https://www.kaggle.com/code/ks2019/santa-baseline-2481), was the split of the 5,913-character classic superpermutation that unlocked the 2480 to 2440 jump for many teams below him (its title and score say 2481; the saved output of the version I checked shows 2479).
+
+That notebook builds the recursive 5,913-character superpermutation, relabels symbols, cuts it into 120 pieces of 47 and assembles them. His earlier baseline is instructive for the opposite reason. It turns 5,913 into 120 blocks of 58 characters, splits them 40, 40, 40 so that a block and its reverse land in different strings, and runs LKH on only 40 nodes per string (runs of 30 seconds by default). Each tour is 2,203 characters because 252 non-mandatory permutations are duplicated, and appending the missing mandatories gives 2481. In the comments he says many teams showed up around 2440, mostly 2446, within a day or two of that release.
+
+**Assessment.** Kumar is the source of two of the competition's turning points: the public split that moved the field from the 2480s, and a clear written argument for six per wildcard. The argument is a case analysis that he himself does not call a proof, and it assumes the 47-character base, so it does not exclude a construction with a different skeleton. Treat it as a strong reason to stop searching, not as an optimality certificate.
+
+## 6th: colun + Shun_PI + riantkb, the period that would not break
+
+This team has no Kaggle writeup, but colun describes the run in a [Japanese career memoir](https://zenn.dev/colun/articles/3dac3d51e686ca) published ten days after the close. The team formed on November 22 and 23. rian's approach reached 2440 without wildcards, after which, as colun puts it, the rest was solving a puzzle. By the night of Friday, November 26 they had 2429, and he notes he had written no code for it.
+
+They then believed 2429 was final. Their way of getting one more character from each wildcard had a repeating structure of period five that they could not break, so five wildcards saved six and the sixth could only be used the 2430 way, giving strings of 2428, 2428 and 2429. When other teams showed 2428 (four of them by the time he looked), colun reorganised what they knew and searched exhaustively by hand. He found a period-2 solution, simpler than their 2429 one, hidden only because they had not believed such a periodic form existed. rian turned the 2429 code into 2428 code almost at once.
+
+![Six wildcards in a period-5 pattern give 2428, 2428, 2429; a period-2 pattern gives three strings of 2428](/imgs/blogs/kaggle-santa-2021-merry-movie-montage-solutions-19.webp)
+
+**Assessment.** This is the best account of why the 2429 plateau was real. The obstacle was arithmetic about periods: a symmetric construction that uses one orbit of size five leaves a sixth wildcard orphaned, and six wildcards want a structure whose period divides into pairs. The lesson transfers to any symmetric construction: when the resource count does not divide the symmetry you chose, change the symmetry before concluding the bound. The memoir gives no strings, solver settings or runtimes, and colun says the optimality of 2428 was still unknown when he wrote.
 
 ## 15th: JohnM, the trajectory view
 
@@ -220,6 +393,8 @@ His lens is the classic palindromic superpermutation for $n = 7$. Its first 42 p
 ![JohnM's trajectory: six 1-cycles of seven, reworked to 47 characters](/imgs/blogs/kaggle-santa-2021-merry-movie-montage-solutions-9.webp)
 
 He leaves the wildcards to others. Why it matters: it shows the 47-character block is not an artifact of the `12` constraint. It is literally a piece of the textbook superpermutation, re-cut.
+
+**Assessment.** JohnM's account is the best evidence that the block is inherited from the classic recursion, which also explains why splitting the 5,913 string was so much better a starting point for solvers than splitting the 5,906 one. It carries the schedule to 2440 and no further: he does not describe his wildcard step, and he reports neither runtimes nor failed variants. The habit worth copying is to look for the structure you need inside a known construction of the unconstrained problem before building it from nothing.
 
 ## 21st: Daniel, John, xuxu_sky & Rob, the public-notebook ladder
 
@@ -234,17 +409,38 @@ John Mitchell's writeup maps the public notebooks onto score levels.
 
 The lesson is in the plateaus. Each level is a different **assignment** of permutations to strings; the solver was never the bottleneck. A better split beat more solver hours every time.
 
+The same ladder as a table, with the team's own numbers:
+
+| Stage | Longest string |
+|---|---|
+| First MinMax CTSP run on the 5,913 split | 2457 |
+| About seven nine-hour runs, twice a day for a week | 2441, 2440, 2440 |
+| Plus dynamic-programming wildcard post-processing | 2439 |
+| Daniel's per-string Gurobi ATSP on the 2441 base | 2432 |
+| The same model on Rob's 2440, 2440, 2440 base | 2430 |
+| Permutations moved between strings, wildcards placed | 2428 |
+
+**Assessment.** The two Gurobi rows are a controlled comparison: the same wildcard model gives 2432 or 2430 depending only on the base it starts from. A week of solver time bought less than a better starting split did in one run. In the comments Bogdan Ghenea reports reaching 2440 in all three strings by switching MinMax off, minimising the total and picking a balanced tour among many of equal cost, which is worth trying before writing a custom objective.
+
 ## 27th: Bogdan Ghenea, chasing a proof of 2428
 
 Bogdan Ghenea's writeup is about the lower bound, not the solution. He built a symmetric TSP model with about 8,000 nodes that allows unrestricted wildcards, and Concorde (with the free QSopt LP solver, no CPLEX license) had pushed its bound to 2425.21, so 2426, after about 800,000 CPU-seconds on 26 cores, still improving. A simpler 2,000-node model showed "only 12" savings for a pair of wildcards, but it could not preserve the 2440 structure, so it proved nothing. His next model would have had about 30,000 nodes and needed three to four days just to start the root node.
 
 He suggests a Concorde upgrade: compute the automorphism group of the weighted graph (with nauty, bliss or Traces) and add each cutting plane together with its whole orbit, because this problem is massively symmetric. His 2428 construction used the subgroups of the symmetric group $S_5$ acting on "road segments" of 61, 122, 244 and 305 characters, the same 61-character unit as the 3rd-place team, found from the group-theory side. The bound figure above shows where his 2425.21 sits.
 
+| Experiment | Size | Result |
+|---|---|---|
+| Unrestricted wildcards, symmetric TSP | about 8,000 nodes | 2425.21 after about 8 hours on 26 cores, later about 2425.44, then QSopt failed |
+| Smaller pairwise model | 2,025 nodes | discarded: it could not keep the 2440 structure |
+| Planned block model | about 30,000 nodes | estimated 3 to 4 days for the root node, not run |
+
+**Assessment.** An unfinished bound of 2426 leaves a gap of 2 characters to the best solution, which is remarkably tight for a relaxation that lets wildcards go anywhere. It settles nothing about 2427, and the post says so. The transferable idea is the alphabet reduction and orbit cuts: exploit symmetry inside the solver, not only in the construction.
+
 ## 30th: CPMP, a MILP journey in three models
 
 Jean-Francois Puget (CPMP) reached 2428 with mixed-integer linear programming, the technique he knows best, and wrote it up in three parts with code on GitHub. His sequence uses relaxations to learn the structure, then hard-codes what they taught to make the next model tractable.
 
-**Model 1, the bound.** Integer variables $\text{visit}(p) \ge 3$ for mandatories and $\ge 1$ otherwise, and $\text{next}(p_1, p_2)$ counting how often $p_1$ is followed by $p_2$. Arcs implied by two cheaper arcs are removed. Constraints: flow conservation, plus a subtour cut for every 1-cycle and 2-cycle (at least one arc must enter and leave each). The objective is total cost, with 7-arcs discounted to 6.99 so the solver prefers cut points. The model had 24,217,200 integer variables, 13,200 constraints and 433,802,880 nonzeros, and CPLEX solved it in under an hour on 20 cores. Objective 7317.6 with 240 seven-arcs, so $L \ge 2439.2$, so $L \ge 2440$.
+**Model 1, the bound.** Integer variables $\text{visit}(p) \ge 3$ for mandatories and $\ge 1$ otherwise, and $\text{next}(p_1, p_2)$ counting how often $p_1$ is followed by $p_2$. Arcs implied by two cheaper arcs are removed. Constraints: flow conservation, plus a subtour cut for every 1-cycle and 2-cycle (at least one arc must enter and leave each). The objective is total cost, with 7-arcs discounted to 6.99 so the solver prefers cut points. The model had 24,217,200 integer variables, 13,200 constraints and 433,802,880 nonzeros, and CPLEX solved it in under an hour; the [README](https://github.com/jfpuget/kaggle_santa_21) says 20 cores, while the committed notebook log shows 3,407 seconds on 5 threads, 3,286 of them at the root node. Objective 7317.6 with 240 seven-arcs, so $L \ge 2439.2$, so $L \ge 2440$.
 
 **Model 2, a 2440 solution.** Duplicate the mandatories explicitly, replace 7-arcs by start/end binaries, drop 4, 5 and 6-arcs (none appeared in model 1), and add Miller-Tucker-Zemlin ordering constraints for three paths. Short cycles kept appearing, some duplicating a mandatory within one string, so he added three colour binaries per node, which made it unsolvable in a day. He then read the structure off the relaxed solutions and fixed it as constraints: only mandatories start a segment, only mandatories or `1x2xxxx` end one, and the truncated 2-cycle arcs are fixed to 1. Now it solved in about five minutes, giving three strings of 2,160 characters with 80 mandatories each; appending the missing 40 mandatories gives 2440.
 
@@ -253,6 +449,38 @@ Jean-Francois Puget (CPMP) reached 2428 with mixed-integer linear programming, t
 ![CPMP's three MILP models: bound, 2440, wildcard arcs](/imgs/blogs/kaggle-santa-2021-merry-movie-montage-solutions-11.webp)
 
 Why it worked: the LP relaxation is tight here (Cook's LP value of 7320 is exactly three times 2440), so relaxed solutions already look like the optimum, and every structural fact he enforced came from reading them. What it bought: a proof of 2440, a reproducible 2428, and evidence that a general-purpose solver finds the hand-solvers' structure if you let the relaxation teach you.
+
+**Assessment.** The bound is the lasting contribution. The 2428 model is a verification more than a discovery: the truncated 2-cycle arcs are fixed to 1 and the twin pairing is hard-coded, both learned by reading earlier solutions, so the 432 seconds measure how small the problem is once you know the answer's shape. CPMP writes that he believes 2428 is optimal but has no proof. The workflow (relax, read, constrain, repeat) transfers directly to scheduling and routing work, where it is usually more valuable than a bigger machine.
+
+His [repository](https://github.com/jfpuget/kaggle_santa_21) (Apache 2.0) holds the three notebooks with solver logs, which gives the only fully documented compute budget among the top teams:
+
+| Model | Size | Objective | Time, threads |
+|---|---|---|---|
+| Lower bound | 24,217,200 integer variables, 433,802,880 nonzeros | 7317.6 | 3,407 s, 5 |
+| 2440 schedule | 79,200 variables, 371,528 rows; reduced to 11,160 columns | 6479.91 | 299 s, 20 |
+| 2428 schedule | 79,680 variables, 373,872 rows | 6479.985 | 432 s, 20 |
+
+The solver was CPLEX 20.1 through docplex, and CPMP says in the forum that he once managed CPLEX development. His own ladder on the way to 2428 shows what each hand idea was worth: hand wildcard placement on the 2440 solution gave 2438, prepending an unused mandatory gave 2430, and switching sibling strings (three pairs found by luck in the solver's output) gave 2428, which he then turned into constraints. Coloring every node with three binaries, the direct way to stop duplicates, produced no solution in a day.
+
+The wildcard model is compact. Excerpt from [solution_2428.ipynb](https://github.com/jfpuget/kaggle_santa_21/blob/main/solution_2428.ipynb) (Apache 2.0):
+
+```python
+mdl.add_constraint(
+    mdl.sum(next_perm[(p1, p2)] for (p1, p2, p5, p7) in wild2_idx) == 6
+)
+
+mdl.add_constraints(
+    next_perm[(p1, p2)] == next_perm[(p3, p4)]
+    for (p1, p2, p5, p7, p3, p4, p6, p8) in wild_idx
+)
+
+mdl.add_constraints(
+    next_perm[(p1, p2)] <= end_perm[p5]
+    for (p1, p2, p5, p7) in wild2_idx
+)
+```
+
+`next_perm` is the binary arc variable. The first constraint spends exactly six wildcard arcs. The second ties each arc to its twin, so a wildcard can never be bought without its partner, which is the 2428 trick written as an equality. The third forces a path to end at the permutation the wildcard makes redundant. Further constraints, not shown, give each string exactly two and require the freed mandatory to live in another string. The wildcard arcs cost $1 - 0.001$ and path starts 6.9999, small discounts that break ties in the desired direction.
 
 ## 35th: Sirish Somanchi, the 840 + 1600 decomposition
 
@@ -267,6 +495,8 @@ His classes (with `54` as his mandatory prefix): 120 M, 720 "M-adjacent" (the ot
 ![Sirish Somanchi's 840 + 1600 = 2440 decomposition](/imgs/blogs/kaggle-santa-2021-merry-movie-montage-solutions-12.webp)
 
 Chaining cost-1 and cost-2 moves from any permutation yields 35 permutations before a cost-3 move is needed, so the problem reduces to allocating 40 such groups per string. For wildcards he removed two M at a time, re-ran colored LKH on that one string, and put the wildcard where the removed M had its `5`: ten per string, 2430. For 2429 the second M must be chosen depending on the first, so their groups merge with a smaller offset. His final Python composed the 2429 strings directly in seconds. He missed the cross-string twin trick, which is exactly the one character per string between 2429 and 2428.
+
+**Assessment.** The decomposition is the clearest one-paragraph explanation of 2440 in the forum, and it is useful for that reason even though the post was badly received. His own ladder shows the cost of missing one idea: 2445 from colored TSP, 2440 from group allocation, 2430 by removing a mandatory per wildcard, 2429 by choosing the second removal to depend on the first. He also reports that an OR-Tools CBC model ran past 32 GB of memory while still being built. The method is cheap (LKH takes under a second on about 70 nodes) and stops one character short.
 
 ## Ranks 42 to 126: the solver track
 
@@ -286,14 +516,20 @@ The remaining seven writeups reached 2430 to 2440, mostly with general-purpose s
 
 **Patching the solver.**
 
-- **The Three Salesmen (50th, 2430)** made LKH3's colored TSP accept asymmetric distances (by node doubling, about 10,500 nodes) and a MINMAX objective (by editing LKH3's C source). Stuck at 2443, they used "tour augmentation": convert a tour to strings and back with a different scanning order, which gives an equivalent but differently balanced tour, and that escape reached 2440. A six-criterion wildcard heuristic saved up to 14 on weaker solutions (2446 to 2432); their Gurobi MILP ran out of RAM.
+- **The Three Salesmen (50th, 2430)** made LKH3's colored TSP accept asymmetric distances (by node doubling, about 10,500 nodes) and a MINMAX objective (by editing LKH3's C source). Stuck at 2443, they used "tour augmentation": convert a tour to strings and back with a different scanning order, which gives an equivalent but differently balanced tour, and that escape reached 2440 after about two days, with the three node sets exactly balanced. A six-criterion wildcard heuristic saved up to 14 on weaker solutions (2446 to 2432); their Gurobi MILP ran out of RAM.
+
+The Three Salesmen's wildcard note adds a small ablation on position: a wildcard on the symbol `1` of a mandatory saved 5 or 6 characters, any other position 2 or 3.
 
 **By hand and from scratch.**
 
 - **24*7 Xmas cheer!! (67th, 2432)**, Kamal Das, was stuck at 2442 with code and wildcards saving only 2. He split each string at its expensive (cost 6 or 7) transitions and matched four-symbol patterns between the end of one part and the middle of another, saving five per wildcard: 2442 to 2432.
 - **Robert King (126th, 2440)**, in his first Kaggle competition, built 24 chunks of 195 permutations by depth-first search over edges of the form `1e2abcd` to `12eabcd`, giving three rows of 1,880, then a greedy priority queue added the remaining 80 mandatories per row. Total runtime in Rust: 0.1 ms. He ran out of time before trying wildcards.
 
-Ranks 6 to 14 and 16 to 20, all at 2428, published no writeup; the Lower Bound team (16th) shared the "mathematic laws" notebook many lower teams used.
+Ranks 7 to 14 and 16 to 20, all at 2428, published no writeup. Two left traces in the forum: a member of the Lower Bound team (16th) posted ["Another way to 2428!!!"](https://www.kaggle.com/competitions/santa-2021/discussion/297009) on December 25, saying he had reached 2429 entirely by hand in seven to eight hours, and katsuomi (18th) [commented](https://www.kaggle.com/competitions/santa-2021/discussion/300567) after the close that he got 2428 by hand calculation from the same insight. The Lower Bound team also shared the "mathematic laws" notebook that many lower teams used.
+
+![Solver score ladders plateau near 2440 until wildcards are placed by structure](/imgs/blogs/kaggle-santa-2021-merry-movie-montage-solutions-20.webp)
+
+**Assessment.** Across these teams the pattern is the same: a metaheuristic converges to within a few characters of the best its assignment allows and then stops. Tour augmentation and random reshuffling are ways of changing the assignment without saying so. None of them can see a pair of wildcards in two different strings as one move, because their objective evaluates one string's order at a time.
 
 ## The technique matrix
 
@@ -317,54 +553,75 @@ Read down the columns. Every team at 2428 with a writeup that describes its wild
 
 ## References
 
+Ranks, scores, submission counts and times come from the Kaggle leaderboard API; method details come from the sources below.
+
 **Competition**
 
-- [Santa 2021 - The Merry Movie Montage, overview and evaluation](https://www.kaggle.com/competitions/santa-2021)
+- [Overview and evaluation](https://www.kaggle.com/competitions/santa-2021)
 - [Leaderboard](https://www.kaggle.com/competitions/santa-2021/leaderboard)
 - [Discussion forum](https://www.kaggle.com/competitions/santa-2021/discussion)
-- [Getting Started with Santa 2021 notebook (Ryan Holbrook)](https://www.kaggle.com/code/ryanholbrook/getting-started-with-santa-2021)
+- [Getting Started notebook (Ryan Holbrook)](https://www.kaggle.com/code/ryanholbrook/getting-started-with-santa-2021)
+- [TSP gives a 2440 lower bound (William Cook)](https://www.kaggle.com/competitions/santa-2021/discussion/294139)
+- [At least 2440 without wildcard (CPMP)](https://www.kaggle.com/competitions/santa-2021/discussion/292841)
+- [New high: 2428](https://www.kaggle.com/competitions/santa-2021/discussion/291043)
+- [The 2429 is dead, long live the 2428](https://www.kaggle.com/competitions/santa-2021/discussion/290367)
 
-**Writeups by rank**
+**Top-team writeups**
 
-- 1st, Tim Riggins: [My solution](https://www.kaggle.com/competitions/santa-2021/writeups/tim-riggins-my-solution)
-- 2nd, Space Coders: [Generating a 2428 solution in 100 lines of code](https://www.kaggle.com/competitions/santa-2021/writeups/space-coders-generating-a-2428-solution-in-100-lin)
-- 3rd, nagiss & kibuna & zaburo & eijirou: [3rd place solution](https://www.kaggle.com/competitions/santa-2021/writeups/nagiss-kibuna-zaburo-eijirou-3rd-place-solution)
-- 4th, Santa Master: [4th place solution by hand](https://www.kaggle.com/competitions/santa-2021/writeups/santa-master-4th-place-solution-by-hand)
-- 5th, Kumar Shubham: [Santa 5th Place Solution (2428) and Insights](https://www.kaggle.com/competitions/santa-2021/writeups/kumar-shubham-santa-5th-place-solution-2428-insigh)
-- 15th, JohnM: [2428 by the numbers](https://www.kaggle.com/competitions/santa-2021/writeups/johnm-2428-by-the-numbers-no-vrp-no-tsp-no-mip)
-- 21st, Daniel, John, xuxu_sky & Rob: [Reflections on Santa 2021](https://www.kaggle.com/competitions/santa-2021/writeups/daniel-john-xuxu-sky-rob-21st-place-reflections-on)
-- 27th, Bogdan Ghenea: [Towards a 2428 (pencil free) lower bound](https://www.kaggle.com/competitions/santa-2021/writeups/bogdan-ghenea-towards-a-2428-pencil-free-lower-bou)
-- 30th, MILP is all you need (CPMP): [part 1, proof of 2440 lower bound](https://www.kaggle.com/competitions/santa-2021/discussion/300507), [part 2, 2440 solution](https://www.kaggle.com/competitions/santa-2021/writeups/milp-is-all-you-need-a-milp-journey-part-2-2440-so), [part 3, wildcards](https://www.kaggle.com/competitions/santa-2021/discussion/300522), [code post](https://www.kaggle.com/competitions/santa-2021/discussion/300832)
-- 35th, Sirish Somanchi: [2429 no MILP no LKH](https://www.kaggle.com/competitions/santa-2021/discussion/298804)
-- 42nd, Traveling Elves: [LKH and Wildcards gets to 2430](https://www.kaggle.com/competitions/santa-2021/writeups/traveling-elves-lkh-and-wildcards-gets-to-2430), [Shortest Tour vs. Shortest Path](https://www.kaggle.com/competitions/santa-2021/discussion/300874)
-- 43rd, Chris Deotte: [2430 Solution, Using My 2500 Public Notebook](https://www.kaggle.com/competitions/santa-2021/writeups/chris-deotte-rapids-ai-2430-solution-using-my-2500)
-- 44th, Massimiliano Viola: [Get to 2430 with the Power of Randomization](https://www.kaggle.com/competitions/santa-2021/writeups/massimiliano-viola-get-to-2430-with-the-power-of-r)
-- 50th, The Three Salesmen: [Summary of our journey](https://www.kaggle.com/competitions/santa-2021/writeups/the-three-salesmen-50th-place-silver-summary-of-ou), [Tour Augmentation](https://www.kaggle.com/competitions/santa-2021/discussion/300618), [Our experience with wildcards](https://www.kaggle.com/competitions/santa-2021/discussion/300506)
-- 60th, Taaniel Uleksin: [My journey + Constrained TSP to get from 2440 to 2430](https://www.kaggle.com/competitions/santa-2021/writeups/taaniel-uleksin-my-journey-constrained-tsp-to-get-)
-- 67th, 24*7 Xmas cheer!!: [Saving 10 places using Wildcards by Hand](https://www.kaggle.com/competitions/santa-2021/writeups/24-7-xmas-cheer-saving-10-places-using-wildcards-b)
-- 126th, Robert King: [2440 DFS+greedy heapq](https://www.kaggle.com/competitions/santa-2021/discussion/300508)
+| Rank | Team | Writeup | Code | Paper / site |
+| --- | --- | --- | --- | --- |
+| 1st | Tim Riggins | [discussion](https://www.kaggle.com/competitions/santa-2021/discussion/301590) | none found | none found |
+| 2nd | Space Coders | [discussion](https://www.kaggle.com/competitions/santa-2021/discussion/300517) | [notebook](https://www.kaggle.com/code/skril31/generating-a-2428-solution-in-100-lines-of-code) | none found |
+| 3rd | nagiss & kibuna & zaburo & eijirou | [discussion](https://www.kaggle.com/competitions/santa-2021/discussion/300509) | pseudocode in post | none found |
+| 4th | Santa Master | [discussion](https://www.kaggle.com/competitions/santa-2021/discussion/300543) | [notebook](https://www.kaggle.com/code/cashfeg/4th-place-solution-code) | [DeNA note](https://dena.ai/news/202201-kaggle-santa/) |
+| 5th | Kumar Shubham | [discussion](https://www.kaggle.com/competitions/santa-2021/discussion/300572) | [2440 notebook](https://www.kaggle.com/code/ks2019/getting-2440-in-simpler-way), [2481 baseline](https://www.kaggle.com/code/ks2019/santa-baseline-2481) | none found |
+| 6th | colun + Shun_PI + riantkb | no writeup | none found | [memoir](https://zenn.dev/colun/articles/3dac3d51e686ca) |
+| 15th | JohnM | [discussion](https://www.kaggle.com/competitions/santa-2021/discussion/300519) | none found | none found |
+| 21st | Daniel, John, xuxu_sky & Rob | [discussion](https://www.kaggle.com/competitions/santa-2021/discussion/300901) | public notebooks below | none found |
+| 27th | Bogdan Ghenea | [discussion](https://www.kaggle.com/competitions/santa-2021/discussion/300589) | none found | none found |
+| 30th | MILP is all you need (CPMP) | [part 1](https://www.kaggle.com/competitions/santa-2021/discussion/300507), [part 2](https://www.kaggle.com/competitions/santa-2021/discussion/300516), [part 3](https://www.kaggle.com/competitions/santa-2021/discussion/300522), [code post](https://www.kaggle.com/competitions/santa-2021/discussion/300832) | [GitHub](https://github.com/jfpuget/kaggle_santa_21), [2428 notebook](https://github.com/jfpuget/kaggle_santa_21/blob/main/solution_2428.ipynb) | none found |
+| 35th | Sirish Somanchi | [forum post](https://www.kaggle.com/competitions/santa-2021/discussion/298804) | none found | none found |
 
-**Code**
+**Other writeups**
 
-- 2nd, Space Coders: [2428 generator notebook](https://www.kaggle.com/code/skril31/generating-a-2428-solution-in-100-lines-of-code)
-- 5th, Kumar Shubham: [Getting 2440 in a simpler way](https://www.kaggle.com/code/ks2019/getting-2440-in-simpler-way), [Santa Baseline 2481](https://www.kaggle.com/code/ks2019/santa-baseline-2481)
-- 30th, CPMP: [kaggle_santa_21 on GitHub](https://github.com/jfpuget/kaggle_santa_21)
-- 43rd, Chris Deotte: [Santa 2021 TSP Baseline 2500](https://www.kaggle.com/code/cdeotte/santa-2021-tsp-baseline-2500)
-- 44th, Massimiliano Viola: [Randomized Wildcard Postprocessing](https://www.kaggle.com/code/mviola/santa-2021-randomized-wildcard-postprocessing)
-- 50th, The Three Salesmen: [Best place for wildcards](https://www.kaggle.com/code/atmguille/santa-2021-best-place-for-wildcards)
-- 60th, Taaniel Uleksin: [Wildcard optimization with ACVRP](https://www.kaggle.com/code/taanieluleksin/wilcard-optimization-with-acvrp-up-to-2430)
-- Kostya Atarik: [MinMax CTSP](https://www.kaggle.com/code/kostyaatarik/minmax-ctsp), [Colored TSP](https://www.kaggle.com/code/kostyaatarik/colored-traveling-salesman-problem), [Permutations rebalancing](https://www.kaggle.com/code/kostyaatarik/permutations-rebalancing)
-- Yosshi999: [Wildcard Postprocessing Using Dynamic Programming](https://www.kaggle.com/code/yosshi999/wildcard-postprocessing-using-dynamic-programming)
-- Lower Bound team: [Mathematic laws about super permutation](https://www.kaggle.com/code/w3579628328/mathematic-laws-about-super-permutation)
+- [LKH and Wildcards gets to 2430 (Traveling Elves)](https://www.kaggle.com/competitions/santa-2021/discussion/300547)
+- [Shortest Tour vs. Shortest Path (Traveling Elves)](https://www.kaggle.com/competitions/santa-2021/discussion/300874)
+- [2430 using my 2500 notebook (Chris Deotte)](https://www.kaggle.com/competitions/santa-2021/discussion/300671)
+- [Get to 2430 with randomization (Massimiliano Viola)](https://www.kaggle.com/competitions/santa-2021/discussion/300566)
+- [Summary of our journey (The Three Salesmen)](https://www.kaggle.com/competitions/santa-2021/discussion/300648)
+- [Tour Augmentation (The Three Salesmen)](https://www.kaggle.com/competitions/santa-2021/discussion/300618)
+- [Our experience with wildcards (The Three Salesmen)](https://www.kaggle.com/competitions/santa-2021/discussion/300506)
+- [Constrained TSP from 2440 to 2430 (Taaniel Uleksin)](https://www.kaggle.com/competitions/santa-2021/discussion/300591)
+- [Saving 10 places by hand (24*7 Xmas cheer)](https://www.kaggle.com/competitions/santa-2021/discussion/300527)
+- [2440 with DFS and a greedy heap (Robert King)](https://www.kaggle.com/competitions/santa-2021/discussion/300508)
+- [Another way to 2428 (Lower Bound team)](https://www.kaggle.com/competitions/santa-2021/discussion/297009)
+- [Visualisation thread with katsuomi's comment](https://www.kaggle.com/competitions/santa-2021/discussion/300567)
 
-**Papers and other sources**
+**Code and earlier work**
 
-- William Cook (with Keld Helsgaun): [TSP gives a 2440 lower bound for non-wildcard solutions](https://www.kaggle.com/competitions/santa-2021/discussion/294139)
-- CPMP: [At least 2440 without wildcard](https://www.kaggle.com/competitions/santa-2021/discussion/292841) (first statement of the bound, December 3, 2021)
-- Forum: [New high: 2428](https://www.kaggle.com/competitions/santa-2021/discussion/291043), [The 2429 is dead, long live the 2428](https://www.kaggle.com/competitions/santa-2021/discussion/290367)
-- Greg Egan, [Superpermutations](http://www.gregegan.net/SCIENCE/Superpermutations/Superpermutations.html) (2-cycles, the 5,906 and 5,913 strings)
-- R. Houston, [Tackling the Minimal Superpermutation Problem](https://arxiv.org/abs/1408.5108), arXiv 1408.5108, 2014
-- [OEIS A180632](https://oeis.org/A180632), minimal superpermutation lengths and the $n! + (n-1)! + (n-2)! + n - 3$ lower bound
-- K. Helsgaun, [LKH-3](http://webhotel4.ruc.dk/~keld/research/LKH-3/)
+- [Santa 2021 TSP Baseline 2500 (Chris Deotte)](https://www.kaggle.com/code/cdeotte/santa-2021-tsp-baseline-2500)
+- [Randomized wildcard postprocessing (Massimiliano Viola)](https://www.kaggle.com/code/mviola/santa-2021-randomized-wildcard-postprocessing)
+- [Best place for wildcards (Three Salesmen)](https://www.kaggle.com/code/atmguille/santa-2021-best-place-for-wildcards)
+- [Wildcard optimization with ACVRP (Taaniel Uleksin)](https://www.kaggle.com/code/taanieluleksin/wilcard-optimization-with-acvrp-up-to-2430)
+- [MinMax CTSP (Kostya Atarik)](https://www.kaggle.com/code/kostyaatarik/minmax-ctsp)
+- [Colored TSP (Kostya Atarik)](https://www.kaggle.com/code/kostyaatarik/colored-traveling-salesman-problem)
+- [Permutations rebalancing (Kostya Atarik)](https://www.kaggle.com/code/kostyaatarik/permutations-rebalancing)
+- [DP wildcard postprocessing (Yosshi999)](https://www.kaggle.com/code/yosshi999/wildcard-postprocessing-using-dynamic-programming)
+- [Mathematic laws about super permutation](https://www.kaggle.com/code/w3579628328/mathematic-laws-about-super-permutation)
+
+**Papers**
+
+- [Tackling the minimal superpermutation problem (Houston, 2014)](https://arxiv.org/abs/1408.5108)
+- [Superpermutations (Greg Egan)](http://www.gregegan.net/SCIENCE/Superpermutations/Superpermutations.html)
+- [OEIS A180632](https://oeis.org/A180632)
+- [LKH-3 (Helsgaun)](http://webhotel4.ruc.dk/~keld/research/LKH-3/)
 - [Concorde TSP solver](https://www.math.uwaterloo.ca/tsp/concorde.html)
-- R. Kumar and H. Li, [On asymmetric TSP: transformation to symmetric TSP](http://home.eng.iastate.edu/~rkumar/PUBS/atsp.pdf) (the node-doubling trick used by The Three Salesmen)
+- [Transforming asymmetric TSP to symmetric (Kumar and Li)](http://home.eng.iastate.edu/~rkumar/PUBS/atsp.pdf)
+
+**Related posts on this blog**
+
+- [Santa 2024, the perplexity puzzle](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2024-perplexity-puzzle-solutions)
+- [Santa 2023, the polytope permutation puzzle](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2023-polytope-permutation-puzzle-solutions)
+- [Santa 2025, Christmas tree packing](/blog/machine-learning/learn-from-kaggle/kaggle-santa-2025-christmas-tree-packing-solutions)
+- [Google Code Golf 2025](/blog/machine-learning/learn-from-kaggle/kaggle-google-code-golf-2025-solutions)
+- [NeuroGolf 2026](/blog/machine-learning/learn-from-kaggle/kaggle-neurogolf-2026-solutions)
