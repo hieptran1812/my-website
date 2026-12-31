@@ -92091,8 +92091,8 @@
     "height": 914
   },
   "/imgs/blogs/the-open-kernel-challenge-decoded-1.png": {
-    "width": 2160,
-    "height": 1028
+    "width": 2340,
+    "height": 1318
   },
   "/imgs/blogs/the-open-kernel-challenge-decoded-2.png": {
     "width": 2220,
@@ -126364,5 +126364,125 @@
   "/imgs/blogs/tp8-ep8-communication-on-one-h200-node-7.png": {
     "width": 1907,
     "height": 900
+  },
+  "/imgs/blogs/a-top-1-playbook-for-kernel-and-serving-challenges-1.png": {
+    "width": 1816,
+    "height": 1101
+  },
+  "/imgs/blogs/a-top-1-playbook-for-kernel-and-serving-challenges-2.png": {
+    "width": 1830,
+    "height": 984
+  },
+  "/imgs/blogs/a-top-1-playbook-for-kernel-and-serving-challenges-3.png": {
+    "width": 1760,
+    "height": 1178
+  },
+  "/imgs/blogs/a-top-1-playbook-for-kernel-and-serving-challenges-4.png": {
+    "width": 2400,
+    "height": 1488
+  },
+  "/imgs/blogs/a-top-1-playbook-for-kernel-and-serving-challenges-5.png": {
+    "width": 2400,
+    "height": 1632
+  },
+  "/imgs/blogs/a-top-1-playbook-for-kernel-and-serving-challenges-6.png": {
+    "width": 1773,
+    "height": 1071
+  },
+  "/imgs/blogs/iterating-with-one-scored-run-per-day-1.png": {
+    "width": 3300,
+    "height": 1934
+  },
+  "/imgs/blogs/iterating-with-one-scored-run-per-day-2.png": {
+    "width": 3300,
+    "height": 1547
+  },
+  "/imgs/blogs/iterating-with-one-scored-run-per-day-3.png": {
+    "width": 3300,
+    "height": 1901
+  },
+  "/imgs/blogs/iterating-with-one-scored-run-per-day-4.png": {
+    "width": 3300,
+    "height": 1913
+  },
+  "/imgs/blogs/iterating-with-one-scored-run-per-day-5.png": {
+    "width": 3300,
+    "height": 1359
+  },
+  "/imgs/blogs/iterating-with-one-scored-run-per-day-6.png": {
+    "width": 3300,
+    "height": 1933
+  },
+  "/imgs/blogs/open-kernel-challenge-post-mortem-1.png": {
+    "width": 1920,
+    "height": 1378
+  },
+  "/imgs/blogs/open-kernel-challenge-post-mortem-2.png": {
+    "width": 1920,
+    "height": 1285
+  },
+  "/imgs/blogs/open-kernel-challenge-post-mortem-3.png": {
+    "width": 1920,
+    "height": 1356
+  },
+  "/imgs/blogs/open-kernel-challenge-post-mortem-4.png": {
+    "width": 1920,
+    "height": 1299
+  },
+  "/imgs/blogs/open-kernel-challenge-post-mortem-5.png": {
+    "width": 1921,
+    "height": 1405
+  },
+  "/imgs/blogs/open-kernel-challenge-post-mortem-6.png": {
+    "width": 1920,
+    "height": 1912
+  },
+  "/imgs/blogs/real-speedups-vs-gaming-the-judge-1.png": {
+    "width": 1811,
+    "height": 1156
+  },
+  "/imgs/blogs/real-speedups-vs-gaming-the-judge-2.png": {
+    "width": 1700,
+    "height": 996
+  },
+  "/imgs/blogs/real-speedups-vs-gaming-the-judge-3.png": {
+    "width": 1729,
+    "height": 910
+  },
+  "/imgs/blogs/real-speedups-vs-gaming-the-judge-4.png": {
+    "width": 1754,
+    "height": 1099
+  },
+  "/imgs/blogs/real-speedups-vs-gaming-the-judge-5.png": {
+    "width": 1760,
+    "height": 1156
+  },
+  "/imgs/blogs/real-speedups-vs-gaming-the-judge-6.png": {
+    "width": 1762,
+    "height": 900
+  },
+  "/imgs/blogs/shipping-jit-kernels-into-sglang-without-rebuilding-sgl-kernel-1.png": {
+    "width": 2600,
+    "height": 1527
+  },
+  "/imgs/blogs/shipping-jit-kernels-into-sglang-without-rebuilding-sgl-kernel-2.png": {
+    "width": 2600,
+    "height": 1702
+  },
+  "/imgs/blogs/shipping-jit-kernels-into-sglang-without-rebuilding-sgl-kernel-3.png": {
+    "width": 2600,
+    "height": 1322
+  },
+  "/imgs/blogs/shipping-jit-kernels-into-sglang-without-rebuilding-sgl-kernel-4.png": {
+    "width": 2600,
+    "height": 1829
+  },
+  "/imgs/blogs/shipping-jit-kernels-into-sglang-without-rebuilding-sgl-kernel-5.png": {
+    "width": 2600,
+    "height": 1294
+  },
+  "/imgs/blogs/shipping-jit-kernels-into-sglang-without-rebuilding-sgl-kernel-6.png": {
+    "width": 2600,
+    "height": 1155
   }
 }

@@ -1,55 +1,92 @@
 ---
-title: "Inside the Winning Muse Spark H200 Serving Build: Every Technique, Grouped and Explained with Code"
+title: "Inside the Muse Spark H200 Build from the Open Kernel Challenge Winner: Techniques Grouped and Explained with Code"
 date: "2026-12-10"
 publishDate: "2026-12-10"
-description: "A technique-by-technique teardown of the first-place Open Kernel Challenge serving build: XOR-encoded FP4 decode, lossless BF12 weights, fused all-reduce norms, cluster verify attention, exact sampled speculative decoding and a memory mode that buys KV cache, each with its code and the intuition behind it."
+description: "A technique-by-technique teardown of the build the Open Kernel Challenge serving winner published after the contest. It covers XOR-encoded FP4 decode, cluster verify attention, BF12 weights, fused all-reduce norms and exact sampled speculative decoding, and marks which parts were in the winning entry and which came later."
 tags: ["gpu-kernel-engineering", "open-kernel-challenge", "muse-spark-open", "sglang", "h200", "mixture-of-experts", "nvfp4", "speculative-decoding", "llm-inference", "cuda", "kv-cache"]
 category: "machine-learning"
 subcategory: "GPU Kernel Engineering"
 author: "Hiep Tran"
 featured: true
-readTime: 41
+readTime: 45
 ---
 
-The serving track of the [Open Kernel Challenge](/blog/machine-learning/gpu-kernel-engineering/the-open-kernel-challenge-decoded) was won by a single patch. DongyunZou's [muse-spark-h200-serving](https://github.com/DongyunZou/muse-spark-h200-serving) is one diff on SGLang v0.5.23 (commit `297e54fd10`) that serves Muse Spark Open, an 816B-parameter mixture-of-experts model with 42B active parameters and NVFP4 experts, on one 8×H200 node. On the organizers' held-out reruns it scored a median of **4.4164×** over stock SGLang while using **1.91 GB less** peak GPU memory than stock. It took first place, $50,000 and an H200. Two pieces of it have since been merged into SGLang `main` ([#52182](https://github.com/sgl-project/sglang/pull/52182) and [#52465](https://github.com/sgl-project/sglang/pull/52465)), and the MoE kernels are proposed to FlashInfer as a generic SM90 op.
+DongyunZou won the serving track of the [Open Kernel Challenge](/blog/machine-learning/gpu-kernel-engineering/the-open-kernel-challenge-decoded) with one patch on SGLang v0.5.23 (commit `297e54fd10`). It serves Muse Spark Open, an 816B-parameter mixture-of-experts model with 42B active parameters and NVFP4 experts, on one 8×H200 node. On the organizers' held-out reruns the entry scored a median of **4.4164×** over stock SGLang while using **1.91 GB less** peak GPU memory. That was the second-highest rerun score; final places also reflected review with SGLang maintainers. The entry took first place, $50,000 and an H200. Two pieces of it have since been merged into SGLang `main` ([#52182](https://github.com/sgl-project/sglang/pull/52182) and [#52465](https://github.com/sgl-project/sglang/pull/52465)), and the MoE kernels are proposed to FlashInfer as a generic SM90 op.
 
-A 970 KB patch is hard to learn from in one sitting. The good news is that it decomposes cleanly. Almost every change attaches to one specific step of a Muse Spark decoder layer, or to the speculative decoding loop wrapped around the layers, or to the memory budget underneath both. This post walks the patch in five groups: **MoE kernels, communication, attention, speculative decoding, and memory plus runtime**. For each technique we cover the bottleneck it attacks, the mechanism, the code that implements it, and the one-sentence intuition you should walk away with.
+**Which build this post analyses.** There are two, and they are not the same code:
 
-![Muse Spark decoder layer with every technique of the winning build pinned to the step it rewrites](/imgs/blogs/inside-winning-muse-spark-h200-serving-build-1.webp)
+- **The contest entry** is [pull request #2](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge/pull/2), a 407,471-byte patch under the challenge's 400 KB (409,600-byte) limit. The 4.4164× belongs to this one.
+- **The published build** is [muse-spark-h200-serving](https://github.com/DongyunZou/muse-spark-h200-serving), a 972,632-byte patch released on 7 December, after the contest. It has no size limit and is extended for sampled agentic traffic. **The code below comes from this one**, and it has no contest score.
 
-The diagram above is the mental model: read the strip left to right as one decoder layer executing on one GPU, the arc above it as the draft-and-verify cycle, and the bar beneath it as the memory every trick competes for. Everything that follows is a tour of that picture.
+I compared the two diffs to see which techniques the winning entry already had:
 
-A note on sources. The code excerpts below marked with a file path are verbatim from the patch (paths relative to `python/sglang/`). The Python blocks marked "minimal re-implementation" are mine: small, runnable models of the same idea that I wrote and executed to check the claims. Numbers come from the repository's README, `ARCHITECTURE.md`, code comments and the `receipts/` folder. Where the code does not state something and I infer it, I say so.
+| Group | Already in the contest entry | Only in the published build |
+| --- | --- | --- |
+| MoE | Fused W4A16 kernel, XDEC, replica slots, dynamic guests, small-M GEMV, split router | BF12 storage for layers 0 and 61 |
+| Communication | Pull reduce-scatter, early PDL, per-pair barrier, sequence-parallel prefill with pushes | All-reduce fused with the norms, all-gather fused with RMSNorm, copy-engine o_proj |
+| Attention | Fused verify and prefill attention | One-kernel metadata build |
+| Speculative decoding | Greedy token tree, mixed verify (greedy batches only) | Sparse sampled verify, block verification, copy drafts, temperature calibration, dedicated draft kernels |
+| Memory and runtime | HiCache run merging, prefill delayer changes, segment-cache tokenizing, warmup, finer prefill graph buckets | Long-context memory mode, `CacheGuard`, KV capacity check, graph padding above 32 |
+
+Each section that covers a later addition says so at its start. Neither author nor organizers published a test that removes one technique at a time, so I can't say how much of the 4.4164× any row is worth.
+
+A patch this large is hard to learn from in one sitting. The good news is that it decomposes cleanly. Almost every change attaches to one step of a Muse Spark decoder layer, to the speculative decoding loop around the layers, or to the memory budget underneath both. So this post walks it in five groups: **MoE kernels, communication, attention, speculative decoding, and memory plus runtime**. For each technique we cover the bottleneck, the mechanism, the code, and the one-sentence intuition you should walk away with.
+
+![Muse Spark decoder layer with the techniques of the published build pinned to the step it rewrites](/imgs/blogs/inside-winning-muse-spark-h200-serving-build-1.webp)
+
+The diagram above is the mental model: read the strip left to right as one decoder layer executing on one GPU, the arc above it as the draft-and-verify cycle, and the bar beneath it as the memory every trick competes for. Everything that follows is a tour of that picture. It shows the published build, so it includes the later additions from the table above.
+
+A note on sources. The code excerpts below marked with a file path are from the published patch, some shortened (paths relative to `python/sglang/`). The Python blocks marked "minimal re-implementation" are mine: small, runnable models of the same idea that I wrote and executed to check the claims. Numbers come from the repository's README, `ARCHITECTURE.md`, code comments and the `receipts/` folder, plus the organizers' [rerun and AgentX files](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge/tree/serving). I did not run either build. Where the code does not state something and I infer it, I say so.
 
 ## Why this build is different
 
-Most "we made inference faster" write-ups are one trick deep: a new kernel, or a better scheduler, or speculative decoding. This build is forty tricks deep, and the interesting part is how they compose. Before diving in, here are the assumptions it overturns.
+Most "we made inference faster" write-ups are one trick deep: a new kernel, or a better scheduler, or speculative decoding. This build is dozens of tricks deep, and the interesting part is how they compose. Before diving in, here are the assumptions it overturns.
 
-| Assumption | Naive view | What the build shows |
+| Assumption | Naive view | What the published build shows |
 | --- | --- | --- |
 | No FP4 tensor cores means FP4 is slow on Hopper | H200 must dequantize, so W4A16 loses to BF16 | Decode is bandwidth-bound; if dequant costs one shift and one mask per pair of values, 4-bit bytes win outright |
 | BF16 weights are incompressible without loss | You need a quantizer to shrink them | Exponents inside a 64-weight block are nearly equal, so 12.5 bits store BF16 **bit-exactly** |
 | Communication and compute are separate kernels | All-reduce, then normalize | The rank that receives a reduced row can normalize it on the spot, bit-identical to the unfused pair |
 | Sampled speculative decoding needs the full vocabulary | Rejection sampling reads p over every token | With `top_k = 64`, only 64 tokens can ever be sampled, so each rank ships 80 candidates |
 | Faster always means more memory | Replicate experts, keep weight copies resident | At a 1M-token context the build turns those off automatically, because KV cache beats speed tricks there |
-| The benchmark rewards average throughput | Push tokens per second | The AgentX score is read along a latency curve, so **ITL p90 at 48 users** decided the ranking |
+| The benchmark rewards average throughput | Push tokens per second | The contest score reads your throughput at *stock's* per-user speed, so per-user speed at high load pays at several loads at once |
 
 That last row is where we start, because it explains why several of the techniques exist at all.
 
-## How the score is computed, and why one number decided it
+## How the contest score is computed, and what AgentX is
 
 **Rule of thumb: optimize the metric's geometry, not the metric's name.**
 
-The AgentX sweep (run by the organizers on the top 30 entries, outside the challenge rules: no context limit, up to 128 running requests, every request sampled at temperature 1.0 and `top_k` 64) scores a build against stock SGLang on a curve, not at a point. Each concurrency level gives one point with two coordinates:
+The official rule is one sentence: "at each load, your throughput (tokens/s per GPU) at stock SGLang's per-user speed on the same node, divided by stock's throughput; the geometric mean of those ratios, so stock scores 1.00." The loads were 1, 4, 16 and 32 users. A valid run also had to stay within 2 GB of stock's memory per GPU and twice stock's time to first token at each load.
+
+The [public run](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge/pull/2) of the winning entry looks like this:
+
+| Users | 1 | 4 | 16 | 32 |
+| --- | ---: | ---: | ---: | ---: |
+| Stock, tok/s per user | 140.2 | 56.2 | 17.4 | 8.9 |
+| Stock, tok/s per GPU | 6,440 | 10,020 | 12,302 | 12,627 |
+| Entry at that load, tok/s per user | 338.6 | 163.9 | 59.5 | 34.1 |
+| Entry at stock's per-user speed, tok/s per GPU | 30,400 | 42,364 | 47,432 | 47,432 |
+| Ratio | 4.72 | 4.23 | 3.86 | 3.76 |
+
+The geometric mean is 4.12, the entry's public score. The three held-out reruns gave 4.44, 4.41 and 4.42.
+
+Look at the repeated 47,432. With 32 users the entry still gave each one 34.1 tokens per second, faster than stock managed with 16. So its 32-user throughput was read for both the 16-user and 32-user loads. Its 4-user reading, 42,364, also falls between its 16-user and 32-user points. High-load speed fed three of the four ratios. [Throughput at fixed interactivity](/blog/machine-learning/gpu-kernel-engineering/throughput-at-fixed-interactivity-reading-the-serving-score) works through the rule in full.
+
+### AgentX: a separate test, outside the contest
+
+The published build was tuned for something else. After the contest the organizers also ran the top 30 entries on **AgentX**, a set of recorded agent sessions, outside the challenge rules: no context limit and up to 128 running requests. It played no stated part in the final places. The winning entry has no score there. According to the [organizers' file](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge/blob/serving/agentx.csv), it "did not finish": it ran out of memory at boot, and with a shorter context it had too little KV cache for the longest trace.
+
+DongyunZou then extended the build and measured it on his own node, against pjmullin3's follow-up build. **Every AgentX number below is the author's measurement, not an official result.** They matter here because they explain why the later techniques exist. The scoring idea is the same as the contest's, but every request is sampled (temperature 1.0, `top_k` 64), the loads differ, and each one gives a point with two coordinates:
 
 - **Interactivity** $I = 1000 / \text{ITL}_{p90}$ in tokens per second per user, where ITL is inter-token latency.
 - **Throughput** $X$ in input plus output tokens per second per GPU.
 
 For each stock rung (1, 8, 16, 32 and 48 users), the scorer takes the stock point's interactivity, reads the build's throughput at that interactivity off the build's own curve (piecewise linear in log-log space, clamped flat beyond the build's range), and divides by stock throughput. The score is the geometric mean of the five ratios. A TTFT rule caps any point whose TTFT p90 exceeds twice stock's.
 
-![Log-log interactivity versus throughput curves for stock, this build and the follow-up build, with the stock 8-user rung marked](/imgs/blogs/inside-winning-muse-spark-h200-serving-build-2.webp)
+![Log-log interactivity versus throughput curves on AgentX for stock, the published build and the follow-up build, with the stock 8-user rung marked](/imgs/blogs/inside-winning-muse-spark-h200-serving-build-2.webp)
 
-Look at where the dashed stock 8-user line crosses each curve. This build's 48-user point sits at ITL p90 14.14 ms, which is *faster per user* than stock's 8-user rung (17.85 ms). So the scorer reads this build flat at its 48-user throughput, 29,314 tok/s/GPU, for the 8-user rung and for the 16, 32 and 48 rungs as well. The strongest rival build (pjmullin3's follow-up) reaches almost the same throughput at 48 users, but at 20.08 ms, so its 8-user rung is interpolated down to 26,474. Here is a minimal re-implementation that reproduces the published scores:
+Look at where the dashed stock 8-user line crosses each curve. This build's 48-user point sits at ITL p90 14.14 ms, which is *faster per user* than stock's 8-user rung (17.85 ms). So the scorer reads this build flat at its 48-user throughput, 29,314 tok/s/GPU, for the 8-user rung and for the 16, 32 and 48 rungs as well. pjmullin3's follow-up build, the strongest published AgentX build the author knew of, reaches almost the same throughput at 48 users, but at 20.08 ms, so its 8-user rung is interpolated down to 26,474. Here is a minimal re-implementation that reproduces the author's published scores:
 
 ```python
 # Minimal re-implementation of tools/agentx_score.py (stock machine A, no TTFT rule).
@@ -81,7 +118,7 @@ print(score(this_build))   # (4.20, [4.27, 5.88, 4.35, 3.75, 3.20])
 print(score(follow_up))    # (4.11, [4.25, 5.31, 4.33, 3.74, 3.19])
 ```
 
-Four of the five rungs are within 2% of each other. The whole gap is the 8-user rung: 5.88 versus 5.31. That is why so much of this build attacks the **tail of inter-token latency at high concurrency**: fused communication, fused verify attention, sparse verification, and higher speculative acceptance (3.48 tokens per step at 48 users against 3.42 to 3.44 for the follow-up). The receipts make the tail visible: at 48 users, 6.1% of this build's tokens took longer than 16.9 ms, against 17.1% for the follow-up and 78.6% for stock.
+Four of the five rungs are within 2% of each other. Nearly the whole gap is the 8-user rung: 5.88 versus 5.31. That fits what the post-contest work goes after, the **tail of inter-token latency at high concurrency**: fused norms, sparse verification, and higher speculative acceptance (3.48 tokens per step at 48 users against 3.42 to 3.44 for the follow-up). The author's receipts make the tail visible: at 48 users, 6.1% of this build's tokens took longer than 16.9 ms, against 17.1% for the follow-up and 78.6% for stock.
 
 > When a benchmark reads you along a curve, find the one point whose position moves the most rungs, and spend everything on it.
 
@@ -223,6 +260,8 @@ DEVI void dq4(u32 q, u32 qp, int j, u32 R, u32* a) {
 **Intuition:** pre-shuffle the bits on disk so that at run time each value falls into place with one shift and one mask. The unshuffling was solved once, offline, as a linear system.
 
 ### 1.3 BF12: lossless 12.5-bit storage of BF16 weights
+
+*Added after the contest: the winning entry kept these two layers in BF16.*
 
 **Rule of thumb: "lossless compression of floats" is usually a lie, except when neighbouring values share an exponent.**
 
@@ -392,6 +431,8 @@ Every layer under TP8 has an all-reduce after o_proj and an all-gather around th
 
 ### 2.1 The all-reduce fused with the attention-boundary norms
 
+*Added after the contest: in the winning entry o_proj wrote into the all-reduce's workspace, but the reduce and the norms were still separate kernels.*
+
 **Rule of thumb: whoever receives the data should finish the work on it.**
 
 After attention, Muse Spark does o_proj, a TP8 all-reduce, then a "post-norm + gated residual + pre-norm" at the attention boundary. Stock runs this as three kernels with the reduced row round-tripping through HBM twice.
@@ -459,6 +500,8 @@ Three smaller communication changes ride along.
 
 ### 2.3 Data as its own doorbell: all-gather fused with RMSNorm
 
+*Added after the contest: the winning entry enabled SGLang's fused projection + all-gather and all-gather + norm-residual kernels on H200, but not this one.*
+
 Before the MoE, Muse Spark computes a `pre_expert_proj` split across TP ranks, all-gathers it, and applies an RMSNorm. The fused `gemm_ag_rmsnorm` has each rank compute its column slice and **multicast** it (`st_multimem_16B`) into every rank's buffer. How does a receiver know a slot has arrived without a flag and a barrier? It reserves one bit pattern as "empty": +0.0. Real zeros are rewritten as −0.0, which is numerically identical:
 
 ```cpp
@@ -500,7 +543,9 @@ The same idea runs through the rest of SP. The prefill attention kernel can writ
 
 ### 2.5 Gathering o_proj on a copy engine
 
-SP needs the **full** o_proj weight on every rank, which for every layer is 8× the TP shard, about 7.75 GiB per GPU. The contest build kept those copies resident. The AgentX build, above a 262,144-token context, keeps only layer 0's full copy plus two ping-pong slots, and gathers the next layer's weight while the current layer runs.
+*Added after the contest: the winning entry kept every full copy resident.*
+
+SP needs the **full** o_proj weight on every rank, which for every layer is 8× the TP shard, about 7.75 GiB per GPU. That is the layout the contest entry used. The published build, above a 262,144-token context, keeps only layer 0's full copy plus two ping-pong slots, and gathers the next layer's weight while the current layer runs.
 
 <figure class="blog-anim">
 <svg viewBox="0 0 800 500" role="img" aria-label="Ping-pong o_proj prefetch: while layer i runs attention, o_proj and FFN on the compute stream, a copy engine gathers the next layer's o_proj shards from eight peers into the other slot, in rotated order; the two slots swap roles every layer" style="width:100%;height:auto;max-width:820px">
@@ -706,9 +751,11 @@ One eligibility detail shows how literal these kernels are: they require `window
     m.launch("pa_cmb", (G - 2) * _CW, 128, args)            # merge cut units in a fixed tree
 ```
 
-Stream-K splits work evenly across SMs by cutting some units mid-way. The catch is that the merge order of the cut pieces normally depends on timing, which breaks determinism. `pa_cmb` merges them in a **fixed merge tree**, so results are reproducible run to run. With the SP push option, output rows go straight to the o_proj owners on other ranks.
+Stream-K splits work evenly across SMs by cutting some units mid-way. The catch is that the merge order of the cut pieces normally depends on timing, which breaks determinism. `pa_cmb` merges them in a **fixed merge tree**, so results are reproducible run to run. With the SP push option, output rows go straight to the o_proj owners on other ranks. The contest entry has the same four-stage design, with one `pa_fwd` kernel for both layer types.
 
 ### 3.3 Attention metadata in one kernel per step
+
+*Added after the contest: this kernel is not in the winning entry.*
 
 A small one, but it runs every step. Stock builds the per-step metadata (sequence lengths, the prefix sum `cu_seqlens_k`, full and sliding-window page tables) partly with a serial one-thread prefix sum, and launches a column tile per page even when the tile is dead. The build uses a vector `tl.cumsum`, lets each row's blocks stride over their columns so "dead tiles cost no launch", writes only the last few sliding-window pages when the full table is not needed, and shares one build between the draft model and the target:
 
@@ -726,7 +773,9 @@ A small one, but it runs every step. Stock builds the per-step metadata (sequenc
 
 ## Part 4. Speculative decoding: more tokens per step, same distribution
 
-This is the most mathematically interesting part of the build. AgentX samples every request (temperature 1.0, `top_k` 64), and the build's speculative decoder commits up to 8 tokens per step: up to 7 accepted drafts plus one bonus token. Everything in this part rests on one invariant from [speculative sampling](/blog/machine-learning/inference-engineering/experiment-speculative-decoding-acceptance-rates-in-the-wild):
+This is the most mathematically interesting part of the published build, and most of it came after the contest. Sections 4.1 to 4.4 are absent from the winning entry. The token tree (4.5) and mixed verify (4.6) are in it, but there they ran only when every request in the batch was greedy.
+
+AgentX samples every request (temperature 1.0, `top_k` 64), and the build's speculative decoder commits up to 8 tokens per step: up to 7 accepted drafts plus one bonus token. Everything in this part rests on one invariant from [speculative sampling](/blog/machine-learning/inference-engineering/experiment-speculative-decoding-acceptance-rates-in-the-wild):
 
 > Rejection sampling returns the target distribution $p$ for **any** proposal $q$, as long as the verifier uses the $q$ that was actually sampled from, fixed before the coins are flipped.
 
@@ -1012,7 +1061,7 @@ Read the masks along the highlighted path: each node's mask is its parent's plus
 
 Each node gets an 8-bit ancestor mask (its own bit OR its parent's). The fused verify attention from Part 3.1 uses that mask so each tree row attends to the past KV plus only its ancestors' new keys, with RoPE at `seq + depth`. Acceptance walks from the root: take the target's argmax at the current node, look for a child with that token, descend, stop at the first miss. The same launch moves the accepted path's K/V rows into contiguous positions.
 
-The tree is gated to batches that are entirely greedy, with no grammar and no logprobs. Since AgentX samples every request, the tree should not fire in the scored benchmark (my inference); it serves greedy traffic, where the build's teacher-forced check is byte-identical to the contest build.
+The tree is gated to batches that are entirely greedy, with no grammar and no logprobs. Since AgentX samples every request, the tree should not fire there (my inference). It was part of the contest entry, though the rules I read don't say whether the contest's requests were greedy. It serves greedy traffic, where the build's teacher-forced check is byte-identical to the contest build.
 
 ### 4.6 Mixed verify: one forward for two jobs
 
@@ -1047,9 +1096,11 @@ The second and third rows of the figure show the whole trick: each region goes t
             forward_batch.mixed_verify_tree = (self._tree.anc, self._tree.depth)
 ```
 
-The attention glue sends the prefill rows to the prefill kernel and the 8-row tails to the verify kernel. Logits are taken at the last row of each prefill request and all 8 rows of each tail. From one set of logits, prefill rows get their next token and tails go through the same acceptance code as a normal verify. The scheduler counts `running_bs × 8` tokens against the mixed-chunk budget so the combined step stays inside its graph shapes.
+The attention glue sends the prefill rows to the prefill kernel and the 8-row tails to the verify kernel. Logits are taken at the last row of each prefill request and all 8 rows of each tail. In the contest entry this path needs an all-greedy batch; otherwise SGLang's stock mixed step runs. From one set of logits, prefill rows get their next token and tails go through the same acceptance code as a normal verify. The scheduler counts `running_bs × 8` tokens against the mixed-chunk budget so the combined step stays inside its graph shapes.
 
 ### 4.7 The draft fast path
+
+*Mostly added after the contest: only the sliding-window placement of the draft's KV cache, described last, is in the winning entry.*
 
 The drafter itself got the same treatment as the target, in smaller pieces. Candidate top-k under TP gathers only `W × K` packed rows ("O(tp*K) instead of O(vocab) gather bandwidth") and re-selects the global top K with one warp per row, reproducing `torch.topk`'s tie order bit for bit so greedy outputs stay byte-identical. The draft's grouped two-tap convolution is fused with the residual add and RMSNorm, and its projection's all-gather is fused with the first convolution. An `kExact` mode keeps the stock reduction order "bitwise, 0.2-0.5 us slower". And when every draft layer only reads inside the target's sliding window, the draft's KV is stored in the target's smaller sliding-window pool instead of the full pool.
 
@@ -1059,11 +1110,13 @@ The contest build was tuned for the judged settings (128K context, 32 running re
 
 ### 5.1 The long-context memory mode
 
+*Added after the contest: this is the direct answer to the entry's failed AgentX run.*
+
 **Rule of thumb: at long context, a byte of KV cache beats a byte of speed trick.**
 
 ![Per-GPU memory spent on speed in each mode, and the resulting full KV pool size for stock, the follow-up build and this build](/imgs/blogs/inside-winning-muse-spark-h200-serving-build-14.webp)
 
-Compare the right-hand bars: the same 141 GB GPU holds a third more KV tokens than the strongest rival once the speed bytes on the left are released. The contest layout "spends ~17 GiB per GPU on speed": 9.2 GiB of static replica slots and 7.75 GiB of resident full o_proj weights. Above a 262,144-token context, the build flips both automatically:
+Compare the right-hand bars: the same 141 GB GPU holds a third more KV tokens than the follow-up build once the speed bytes on the left are released. The contest layout "spends ~17 GiB per GPU on speed": 9.2 GiB of static replica slots and 7.75 GiB of resident full o_proj weights. Above a 262,144-token context, the build flips both automatically:
 
 ```python
 # srt/layers/muse_spark/muse_spark_memory_mode.py
@@ -1079,6 +1132,8 @@ def ep_replicas(default: int, max_position_embeddings: int) -> int:
 Together with BF12's 1.41 GB, the full KV pool at 48 users holds **6.10M tokens against the follow-up's 4.61M** (stock: 1.92M). The receipts show where that goes: 290M device-cached tokens served against 148M, and a cache-hit gauge of 0.822 against 0.700 (stock 0.529). At boot, every switch logs the GiB and KV tokens it freed, and a KV capacity check refuses to start if the pool is below `min(context, 4096)` tokens, listing what took the memory and which flag would free the most.
 
 ### 5.2 Runtime headroom: the 19 GiB creep
+
+*Added after the contest: it guards long agentic runs.*
 
 The build's own comment records the incident: "A 48-user agentic run grew the cache by ~19 GiB over 50 minutes, leaving ~1 GiB free." PyTorch's caching allocator keeps freed blocks for reuse; with constantly varying shapes, reserved memory creeps up until an allocation fails mid-serving. The fix is a guard that checks free memory every 64 steps, calls `empty_cache()` below a 5 GiB floor, and adds hysteresis so it does not thrash:
 
@@ -1101,6 +1156,8 @@ At long context it also allocates `[max_bs, context]` page tables only for the f
 
 ### 5.3 CUDA graphs: exact up to 32, padded above
 
+*Added after the contest: with at most 32 requests, the contest never needed a graph above 32. The finer prefill buckets at the end of this section were in the entry.*
+
 `--disable-cuda-graph-padding` used to capture every batch size from 1 to the maximum. With a decode maximum of 128 at 1M context, each exact graph keeps its own page table. The build captures 1 to 32 exactly (where padding waste is proportionally largest) and pads above:
 
 ```python
@@ -1116,7 +1173,7 @@ A related switch adds finer prefill graph buckets (`range(528, 1280, 16)` and `r
 
 ### 5.4 HiCache: one copy per contiguous run
 
-The fused attention kernels require `page_size = 1`, so the hierarchical cache's staged device-to-host write-back was issuing **one copy per token**. The upstreamed fix (#52465) merges runs of pages whose host destinations are contiguous into a single copy:
+The fused attention kernels require `page_size = 1`, so the hierarchical cache's staged device-to-host write-back was issuing **one copy per token**. The fix, already in the contest entry and since upstreamed (#52465), merges runs of pages whose host destinations are contiguous into a single copy:
 
 ```cpp
 // kernels/jit/csrc/kvcacheio/staged_write_back.cuh
@@ -1132,7 +1189,7 @@ With destinations `[100, 101, 102, 103, 250, 251, 7, 8, 9]`, that is three copie
 
 ### 5.5 The prefill delayer, minus its idle costs
 
-SGLang's prefill delayer holds back small prefills briefly so they can batch. The build removes two hidden costs. Without attention data parallelism every TP rank already has rank 0's view, so the negotiation skips its all-gather entirely (`if local_only: return local_info[None]`). And the delayer is consulted only when the pass would not prefill anything anyway: "once this pass prefills, holding the rest back saves no forward". A third change is a correctness fix: chunked prefill now never cuts a continuing chunk shorter than the sliding window, because "a continuing chunk shorter than the sliding window corrupts later chunks' sliding-window layers".
+This section and the next describe code that was already in the contest entry. SGLang's prefill delayer holds back small prefills briefly so they can batch. The build removes two hidden costs. Without attention data parallelism every TP rank already has rank 0's view, so the negotiation skips its all-gather entirely (`if local_only: return local_info[None]`). And the delayer is consulted only when the pass would not prefill anything anyway: "once this pass prefills, holding the rest back saves no forward". A third change is a correctness fix: chunked prefill now never cuts a continuing chunk shorter than the sliding window, because "a continuing chunk shorter than the sliding window corrupts later chunks' sliding-window layers".
 
 ### 5.6 Tokenizing agentic prompts through a segment cache
 
@@ -1154,7 +1211,7 @@ Finally, a warmup pass sends multi-request prefill rounds (1 request, an eighth 
 
 ## How exactness was proven
 
-A build this aggressive is only credible if it shows it did not change the model. The repository's `ARCHITECTURE.md` records two checks:
+A build this aggressive is only credible if it shows it did not change the model. The published repository's `ARCHITECTURE.md` records these checks, all on the published build:
 
 | Path | Check | Result |
 | --- | --- | --- |
@@ -1167,9 +1224,9 @@ The kernels themselves are written to make these checks pass by construction: th
 
 ## Case studies from the build
 
-### 1. The contest winner that could not run the sweep
+### 1. The contest winner that could not run AgentX
 
-The contest entry was tuned for the judged settings: 128K context, 32 requests, an exact CUDA graph for every batch size, resident expert replicas and o_proj copies, a small sliding-window pool. The organizers then ran the AgentX sweep with no context limit and up to 128 requests. The first hypothesis would be "the kernels do not scale". The real cause was memory: at 1M context, the speed tricks left no room for the KV cache. The fix was not to remove the tricks but to make them **depend on the context length**: the long-context memory mode above 262,144 tokens, exact graphs only up to 32, page tables only for captured modes. Lesson: a trade-off tuned for one operating point should be a function of the operating point, logged at boot.
+The contest entry was tuned for the judged settings: 128K context, 32 requests, an exact CUDA graph for every batch size, resident expert replicas and o_proj copies, a small sliding-window pool. The organizers then ran the AgentX sweep with no context limit and up to 128 requests. This entry did not finish: with the context set to 655,360 tokens it ran out of memory at boot, and with a shorter one it had too little KV cache for the longest trace. The author's explanation is that the speed tricks left no room for the KV cache. The fix, in the published build, was not to remove the tricks but to make them **depend on the context length**: the long-context memory mode above 262,144 tokens, exact graphs only up to 32, page tables only for captured modes. Lesson: a trade-off tuned for one operating point should be a function of the operating point, logged at boot.
 
 ### 2. Nineteen gigabytes in fifty minutes
 
@@ -1203,7 +1260,8 @@ Encoding chat prompts segment by segment is a big TTFT win on 100K-token agentic
 
 ## Further reading
 
-- The repository: [DongyunZou/muse-spark-h200-serving](https://github.com/DongyunZou/muse-spark-h200-serving), especially `ARCHITECTURE.md` for the per-component upstream status.
+- The contest entry: [pull request #2](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge/pull/2), with the author's long technical notes.
+- The published build: [DongyunZou/muse-spark-h200-serving](https://github.com/DongyunZou/muse-spark-h200-serving), especially `ARCHITECTURE.md` for the per-component upstream status.
 - Upstream: [sgl-project/sglang#52182](https://github.com/sgl-project/sglang/pull/52182) (Hopper path), [#52465](https://github.com/sgl-project/sglang/pull/52465) (HiCache), [flashinfer-ai/flashinfer#9837](https://github.com/flashinfer-ai/flashinfer/pull/9837) (W4A16 MoE op).
 - Block verification: Sun et al., "Block Verification Accelerates Speculative Decoding", arXiv 2403.10444.
-- On this blog: [Muse Spark Open for kernel engineers](/blog/machine-learning/gpu-kernel-engineering/muse-spark-open-for-kernel-engineers), [one layer on one H200](/blog/machine-learning/gpu-kernel-engineering/one-layer-on-one-h200-where-the-microseconds-go), [inside the judge](/blog/machine-learning/gpu-kernel-engineering/inside-the-judge-cuda-graph-timing-tolerances-and-reward-hacking), and [FP8 and FP4 inference on real hardware](/blog/machine-learning/inference-engineering/fp8-and-fp4-inference-what-the-hardware-actually-gives-you).
+- On this blog: [the challenge post-mortem](/blog/machine-learning/gpu-kernel-engineering/open-kernel-challenge-post-mortem), [Muse Spark Open for kernel engineers](/blog/machine-learning/gpu-kernel-engineering/muse-spark-open-for-kernel-engineers), [one layer on one H200](/blog/machine-learning/gpu-kernel-engineering/one-layer-on-one-h200-where-the-microseconds-go), [inside the judge](/blog/machine-learning/gpu-kernel-engineering/inside-the-judge-cuda-graph-timing-tolerances-and-reward-hacking), and [FP8 and FP4 inference on real hardware](/blog/machine-learning/inference-engineering/fp8-and-fp4-inference-what-the-hardware-actually-gives-you).
