@@ -47433,9 +47433,49 @@
     "width": 2330,
     "height": 1278
   },
+  "/imgs/blogs/kaggle-birdclef-2021-solutions-16.png": {
+    "width": 2400,
+    "height": 1500
+  },
+  "/imgs/blogs/kaggle-birdclef-2021-solutions-17.png": {
+    "width": 2400,
+    "height": 1350
+  },
+  "/imgs/blogs/kaggle-birdclef-2021-solutions-18.png": {
+    "width": 2400,
+    "height": 1500
+  },
+  "/imgs/blogs/kaggle-birdclef-2021-solutions-19.png": {
+    "width": 2400,
+    "height": 1620
+  },
   "/imgs/blogs/kaggle-birdclef-2021-solutions-2.png": {
     "width": 2340,
     "height": 968
+  },
+  "/imgs/blogs/kaggle-birdclef-2021-solutions-20.png": {
+    "width": 2400,
+    "height": 1500
+  },
+  "/imgs/blogs/kaggle-birdclef-2021-solutions-21.png": {
+    "width": 2400,
+    "height": 1500
+  },
+  "/imgs/blogs/kaggle-birdclef-2021-solutions-22.png": {
+    "width": 2400,
+    "height": 1560
+  },
+  "/imgs/blogs/kaggle-birdclef-2021-solutions-23.png": {
+    "width": 2400,
+    "height": 1770
+  },
+  "/imgs/blogs/kaggle-birdclef-2021-solutions-24.png": {
+    "width": 2400,
+    "height": 1440
+  },
+  "/imgs/blogs/kaggle-birdclef-2021-solutions-25.png": {
+    "width": 2400,
+    "height": 1620
   },
   "/imgs/blogs/kaggle-birdclef-2021-solutions-3.png": {
     "width": 2180,
@@ -47489,9 +47529,37 @@
     "width": 2237,
     "height": 1376
   },
+  "/imgs/blogs/kaggle-birdclef-2022-solutions-15.png": {
+    "width": 2242,
+    "height": 1024
+  },
+  "/imgs/blogs/kaggle-birdclef-2022-solutions-16.png": {
+    "width": 2051,
+    "height": 1082
+  },
+  "/imgs/blogs/kaggle-birdclef-2022-solutions-17.png": {
+    "width": 2100,
+    "height": 1027
+  },
+  "/imgs/blogs/kaggle-birdclef-2022-solutions-18.png": {
+    "width": 2079,
+    "height": 1039
+  },
+  "/imgs/blogs/kaggle-birdclef-2022-solutions-19.png": {
+    "width": 2110,
+    "height": 1074
+  },
   "/imgs/blogs/kaggle-birdclef-2022-solutions-2.png": {
     "width": 2387,
     "height": 933
+  },
+  "/imgs/blogs/kaggle-birdclef-2022-solutions-20.png": {
+    "width": 2067,
+    "height": 1076
+  },
+  "/imgs/blogs/kaggle-birdclef-2022-solutions-21.png": {
+    "width": 2148,
+    "height": 1013
   },
   "/imgs/blogs/kaggle-birdclef-2022-solutions-3.png": {
     "width": 2025,
@@ -47549,9 +47617,41 @@
     "width": 2400,
     "height": 1575
   },
+  "/imgs/blogs/kaggle-birdclef-2023-solutions-16.png": {
+    "width": 1920,
+    "height": 1080
+  },
+  "/imgs/blogs/kaggle-birdclef-2023-solutions-17.png": {
+    "width": 1920,
+    "height": 1080
+  },
+  "/imgs/blogs/kaggle-birdclef-2023-solutions-18.png": {
+    "width": 1920,
+    "height": 1120
+  },
+  "/imgs/blogs/kaggle-birdclef-2023-solutions-19.png": {
+    "width": 1920,
+    "height": 1080
+  },
   "/imgs/blogs/kaggle-birdclef-2023-solutions-2.png": {
     "width": 2400,
     "height": 1140
+  },
+  "/imgs/blogs/kaggle-birdclef-2023-solutions-20.png": {
+    "width": 1920,
+    "height": 1120
+  },
+  "/imgs/blogs/kaggle-birdclef-2023-solutions-21.png": {
+    "width": 1920,
+    "height": 1120
+  },
+  "/imgs/blogs/kaggle-birdclef-2023-solutions-22.png": {
+    "width": 1920,
+    "height": 1080
+  },
+  "/imgs/blogs/kaggle-birdclef-2023-solutions-23.png": {
+    "width": 1920,
+    "height": 1120
   },
   "/imgs/blogs/kaggle-birdclef-2023-solutions-3.png": {
     "width": 2400,
@@ -47609,9 +47709,37 @@
     "width": 2200,
     "height": 1240
   },
+  "/imgs/blogs/kaggle-birdclef-2024-solutions-16.png": {
+    "width": 2340,
+    "height": 915
+  },
+  "/imgs/blogs/kaggle-birdclef-2024-solutions-17.png": {
+    "width": 2280,
+    "height": 1083
+  },
+  "/imgs/blogs/kaggle-birdclef-2024-solutions-18.png": {
+    "width": 2480,
+    "height": 1130
+  },
+  "/imgs/blogs/kaggle-birdclef-2024-solutions-19.png": {
+    "width": 2240,
+    "height": 1092
+  },
   "/imgs/blogs/kaggle-birdclef-2024-solutions-2.png": {
     "width": 2000,
     "height": 960
+  },
+  "/imgs/blogs/kaggle-birdclef-2024-solutions-20.png": {
+    "width": 2340,
+    "height": 1182
+  },
+  "/imgs/blogs/kaggle-birdclef-2024-solutions-21.png": {
+    "width": 2360,
+    "height": 1113
+  },
+  "/imgs/blogs/kaggle-birdclef-2024-solutions-22.png": {
+    "width": 2360,
+    "height": 1156
   },
   "/imgs/blogs/kaggle-birdclef-2024-solutions-3.png": {
     "width": 2200,
@@ -109750,6 +109878,34 @@
   "/imgs/blogs/whales-smart-money-and-on-chain-wallet-watching-9.png": {
     "width": 2132,
     "height": 1024
+  },
+  "/imgs/blogs/what-120-crypto-pumps-have-in-common-10.png": {
+    "width": 2220,
+    "height": 1300
+  },
+  "/imgs/blogs/what-120-crypto-pumps-have-in-common-11.png": {
+    "width": 2100,
+    "height": 1520
+  },
+  "/imgs/blogs/what-120-crypto-pumps-have-in-common-12.png": {
+    "width": 2040,
+    "height": 1460
+  },
+  "/imgs/blogs/what-120-crypto-pumps-have-in-common-6.png": {
+    "width": 2240,
+    "height": 2028
+  },
+  "/imgs/blogs/what-120-crypto-pumps-have-in-common-7.png": {
+    "width": 2000,
+    "height": 1300
+  },
+  "/imgs/blogs/what-120-crypto-pumps-have-in-common-8.png": {
+    "width": 2160,
+    "height": 1420
+  },
+  "/imgs/blogs/what-120-crypto-pumps-have-in-common-9.png": {
+    "width": 2200,
+    "height": 1400
   },
   "/imgs/blogs/what-a-bank-actually-does-maturity-transformation-and-the-spread-1.png": {
     "width": 1792,
