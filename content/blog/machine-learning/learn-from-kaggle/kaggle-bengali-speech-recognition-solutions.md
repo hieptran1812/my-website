@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 38
+readTime: 57
 ---
 
 > **TL;DR.** Bengali.AI Speech Recognition (July 17 to October 17, 2023, 744 teams, USD 53,000) gave competitors about 1,200 hours of Bengali sentences read aloud by about 24,000 volunteers into their phones, and tested them on about 20 hours from 18 domains (TV drama, audiobooks, talk shows, sermons, online classes), 17 of which never appear in training. The score was word error rate, averaged per domain. **chimege won (private WER 0.372, 0.040 ahead of 2nd)** with a single Whisper-medium, a new Bengali tokenizer, three rounds of throwing away training clips the model could not transcribe, pseudo-labelled YouTube audio, and four punctuation models. All ten teams we cover in depth cleaned the labels; they disagreed only on where to cut. **The lesson:** when the training transcripts are noisy and the test audio is foreign, the decisive work happens in the data and in the text around the model, not in the model.
@@ -53,6 +53,12 @@ The ruler above lines up every team's cut on one axis. Read it as "how much of a
 **The test audio came from somewhere else.** A model that has only heard read speech has never heard music under a voice, laughter, a crowd, or a speaker who mumbles. Teams attacked this from both ends: bring the training audio closer to the test (augmentation, external corpora, YouTube), or bring the test audio closer to training (denoising). The first worked. The second mostly did not (section 7).
 
 **Clip length did not match.** Several winners noticed that training clips were short single sentences while test clips ran longer. qdv206 (2nd) concatenated short clips "to make length distribution of training set closer to OOD test set"; chimege merged short clips into about 70,000 long ones; DarioAr's handling of clips over 30 seconds was worth 0.05 WER on its own. Long audio also has to be cut into windows at inference, which the animation in section 5 shows.
+
+How foreign is "foreign"? The dataset paper publishes baseline word error rates per test domain, which is the closest thing to a map of where the competition was hard. Its Wav2Vec2 baseline (trained on OpenSLR, fine-tuned on part of the reviewed MaCro split) scored 0.38 on in-distribution MaCro test audio, 0.80 on stage drama and on adverts, and 0.74 on cartoons. A Whisper-small baseline in the same table is better on 16 of the 18 rows (all except news and Puthi literature), although the paper's prose does not discuss it.
+
+![Dot plot of word error rate per test domain for the dataset paper's Wav2Vec2 and Whisper-small baselines; Whisper-small is better everywhere except news presentation and Puthi literature](/imgs/blogs/kaggle-bengali-speech-recognition-solutions-21.webp)
+
+The plot is a hint the winners could have read on day one: the gap between the two model families is largest where the audio is least like reading (poem recital 0.71 against 0.38, stage drama 0.80 against 0.58). The same paper reports that the out-of-domain test clips average 17.82 seconds and 34.42 words, against 4.35 seconds for MaCro training clips, and that 28.03% of their words are out of vocabulary. Those three numbers are the reason for clip merging, long-form decoding and large language models later in this post. The paper's split is not necessarily the same files as Kaggle's public and private test, so read it as a guide, not as a leaderboard.
 
 The constraints that did *not* bite are worth listing too, because they shaped what was possible:
 
@@ -410,6 +416,79 @@ Training ran on 8 RTX A6000 GPUs (48 GB each) with the Hugging Face trainer, bat
 
 The staircase is the whole story in five steps. Look at the tallest drop: the four punctuation models took the public score from about 0.360 to about 0.325, a 0.035 gain from a model that never hears audio.
 
+### What the released artefacts add
+
+The writeup is short. The team also published a [training-data dataset](https://www.kaggle.com/datasets/tugstugi/bengali-asr-data), a [long-audio dataset](https://www.kaggle.com/datasets/tugstugi/bengali-asr-long-data), the [weights](https://www.kaggle.com/datasets/tugstugi/bengali-ai-asr-submission) (with a trainer log) and the [inference notebook](https://www.kaggle.com/code/tugstugi/bengali-ai-asr-competition). No training code turned up. Adding up the duration column of the released CSVs gives sizes the writeup never states:
+
+| Released file group | Clips | Hours |
+|---|---|---|
+| MaCro + MadASR, model agreement under 15% WER | 1,257,126 | 1,733.5 |
+| Pseudo-labelled YouTube (the nine "wer10" files) | 286,125 | about 566 |
+| Google TTS sentences | 427,821 | 441.8 |
+| OpenSLR speech | 207,380 | 202.6 |
+| Shrutilipi (the larger of two versions) | 133,568 | 200.0 |
+| Kathbath train | 57,895 | 102.5 |
+| OpenSLR TTS | 2,866 | 4.3 |
+| Merged long clips (16.7 to 21.9 s, built from other material) | 69,074 | 362.4 |
+
+![Bar chart of hours in the winner's released training files, led by filtered MaCro and MadASR, then YouTube pseudo-labels and Google TTS](/imgs/blogs/kaggle-bengali-speech-recognition-solutions-16.webp)
+
+The chart reframes the win. The competition's own read speech is about 1,178 hours (the dataset paper's figure); the filtered MaCro plus MadASR file alone is 1,733.5 hours, and the pseudo-labelled YouTube audio adds roughly another 566. The file names say "wer5", "wer10" and "wer15", but the writeup only explains the 15% filter, so treat the YouTube thresholds as undocumented. YouTube channel prefixes show where the audio came from: talk shows dominate (one prefix alone, ATN talk shows, is 286.8 hours), followed by regional speech, storytelling, film, poetry and children's channels. In a comment the team described the recipe plainly: pick Bengali channels such as news, cartoons and poetry, download everything, pseudo-label, split long audio with voice activity detection (webrtcvad) and keep segments of moderate length. The long-audio set was also mixed with background noise taken from MadASR, MaCro and Kathbath, at levels the team does not state.
+
+**A contradiction worth knowing.** The writeup says 50,000 training steps. The `trainer_state.json` shipped with the weights shows a 25,000-step schedule with about 500 warmup steps, saved at step 20,000. A 50,000 total could include an earlier run used as the starting point, but nothing confirms that. The log also gives the only published training curve:
+
+| Step | Eval WER (%) | Eval loss |
+|---|---|---|
+| 5,000 | 23.79 | 0.02067 |
+| 10,000 | 20.88 | 0.01405 |
+| 15,000 | 18.47 (best) | 0.00966 |
+| 20,000 | 19.39 | 0.01206 |
+
+The evaluation set behind it looks tiny (on the order of 128 clips, inferred from the logged runtime) and is not identified, so it cannot be compared with the 8% on MaCro valid. It does show that the curve was still noisy at the end: the last checkpoint is nearly a point worse than the best.
+
+The tokenizer reply in the writeup thread is concrete. The stock Whisper tokenizer is character-level for low-resource languages, so the team trained a 12,000-token byte pair encoding (BPE) vocabulary for Bengali and overwrote tokens after position 10,000 in Whisper's table, keeping the model's embedding shape. The released vocabulary has about 11,700 Bengali-script entries starting near id 10,259, consistent with that description.
+
+### The inference code, line by line
+
+The notebook is short. Its transcription step is the standard Hugging Face pipeline (the notebook states no licence on its source; Kaggle's default for public notebooks is Apache 2.0, not verified here):
+
+```python
+pipe = pipeline(task="automatic-speech-recognition", model=MODEL, tokenizer=MODEL,
+                chunk_length_s=CHUNK_LENGTH_S, device=0, batch_size=BATCH_SIZE)
+pipe.model.config.forced_decoder_ids = pipe.tokenizer.get_decoder_prompt_ids(
+    language="bn", task="transcribe")
+texts = pipe(files, generate_kwargs={"max_length": 260, "num_beams": 4})
+```
+
+`chunk_length_s` is 20.1 and `BATCH_SIZE` is 4. No stride is passed, so the library default overlap applies; the writeup does not discuss it. The forced decoder ids pin the language to Bengali and the task to transcription, which removes Whisper's habit of guessing a language on noisy audio. There is no n-gram model and no denoiser.
+
+Two things in the code are not in the writeup. First, a repetition filter for the classic Whisper loop, where the decoder repeats a word until it runs out of tokens:
+
+```python
+for word, count in uniq_word_counter.items():
+    if count > max_count:          # max_count is 8
+        words = [w for w in words if w != word]
+```
+
+It removes **every** occurrence of a word that appears more than 8 times, not just the excess. That is cheap insurance against a hallucinated loop, and a risk on a long clip where a common function word legitimately appears nine times.
+
+Second, the punctuation ensemble averages the softmax outputs of the four MuRIL depths and then multiplies by hand-set class weights:
+
+```python
+PUNCT_WEIGHTS = [[1.0, 1.4, 1.0, 0.8]]      # none, danda, comma, question
+logits = logits / len(models)               # logits are summed softmax outputs
+logits *= torch.FloatTensor(PUNCT_WEIGHTS)
+label_ids = torch.argmax(logits, dim=-1)
+```
+
+![Worked example of the punctuation class weights flipping a token from no mark to a danda, beside the repetition filter deleting all nine copies of a repeated word](/imgs/blogs/kaggle-bengali-speech-recognition-solutions-17.webp)
+
+The 1.4 on the danda (the Bengali full stop) pushes the model to end sentences more readily, and the 0.8 makes it shy about question marks. After decoding, a danda is appended if the output ends in no sentence mark at all. Both are pure metric engineering: each missed mark costs a whole word under WER.
+
+The notebook's own Kaggle score is 0.313 public and 0.373 private, against 0.312 and 0.372 on the leaderboard, so the selected submission was presumably a slightly different run.
+
+**Assessment.** The gain comes mostly from the data loop and the punctuation, in that order of durability. The writeup's ladder (about 0.380 after three filtering rounds, 0.370 with long clips, 0.360 with first YouTube labels, 0.325 with punctuation, 0.312 with more YouTube) is cumulative and public-only, with no ablation of any augmentation, the tokenizer or the ensemble depth, so no single component can be isolated. The filtering loop and the channel-scale pseudo-labelling transfer directly to any low-resource ASR project. The class weights and the more-than-8 rule are competition-specific and fragile. The expensive part is compute: eight RTX A6000 cards, with GPU hours unpublished. A [2025 paper on regional Bengali dialects](https://aclanthology.org/2025.ijcnlp-short.17/) later fine-tuned this model as a base, which is some evidence that the weights are useful outside the leaderboard. The bet differs from 2nd place in one sentence: chimege bought domain coverage with real audio from the wild, qdv206 tried to synthesise it with augmentation.
+
 ### Decision log
 
 | # | Observation | Hypothesis | Experiment | Evidence | Decision |
@@ -442,7 +521,25 @@ The figure shows the central insight. Read speech (the competition data, MADASR)
 | 4 | not stated | not stated | Unfrozen feature encoder, cosine restarts, SpecAugment | not stated | Kept |
 | 5 | Metric counts punctuation | Separate punctuation model | IndicBERTv2 + LSTM, 3 folds, beam search | not stated | Kept |
 
-The writeup gives no per-step numbers, so every Evidence cell is honestly empty. Where 2nd disagreed with 1st: it bet on CTC plus a big n-gram instead of Whisper, cleaned by fraction rather than threshold, and got its out-of-domain sound from augmentation instead of YouTube. Code: [training](https://github.com/quangdao206/Kaggle_Bengali_Speech_Recognition_2nd_Place_Solution), [inference](https://www.kaggle.com/code/qdv206/2nd-place-bengali-speech-infer/).
+The writeup gives no per-step numbers, so every Evidence cell is honestly empty. Where 2nd disagreed with 1st: it bet on CTC plus a big n-gram instead of Whisper, cleaned by fraction rather than threshold, and got its out-of-domain sound from augmentation instead of YouTube. The writeup links a [training repository](https://github.com/quangdao206/Kaggle_Bengali_Speech_Recognition_2nd_Place_Solution) that now returns "not found", so every training claim above rests on the writeup alone. The [inference notebook](https://www.kaggle.com/code/qdv206/2nd-place-bengali-speech-infer/) is still public and shows more than the writeup does. In the comment thread the author adds that training used V100 cards, that experiments ran on 30% of the data, and that the final full ASR run took about 5 days. On augmentation they say they cannot give exact numbers: the settings were reasoned from what the test sounds like (faster and slower speech, background noise), not searched.
+
+The author kept `.` and `-` in the ASR vocabulary and explains why: without them a hyphenated word splits into two words and WER suffers. The notebook strips both before the punctuation model and puts them back only where that model predicts no mark:
+
+```python
+for word_idx, (word, punctuation) in enumerate(zip(full_text_tokens, new_labels)):
+    if punctuation == "O":
+        if word_idx in hyphen_cache:
+            punctuation = "B-HYPHEN"
+        elif word_idx in dot_cache:
+            punctuation = "B-DOT"
+    full_text = full_text + word + punctuation_dict[punctuation]
+```
+
+Read it as a priority rule. The punctuation model wins whenever it wants a mark; otherwise the acoustic model's hyphen or dot survives. The decoding side is a 6-gram `.binary` of 6.46 GB with a unigram list of about 4.5 million words, `alpha=0.5`, `beta=1.0` (language-model weight and word bonus) and beam width 1,024, over 14-second chunks with 6 and 3 seconds of stride. The notebook also trims leading and trailing zeros from each waveform and sets `ensemble = False`.
+
+The punctuation stage is heavier than it sounds: three checkpoints of about 1.13 GB each, probabilities averaged, a two-layer LSTM residual head on IndicBERTv2, and a beam search of width 4 constrained to valid begin/inside tag sequences. The author credits the decoder and the head to solutions from a 2021 English essay-segmentation competition. The writeup calls these "3 folds on 3 IndicCorp subsets" while the file names suggest three seeds; the files cannot settle which.
+
+**Assessment.** A solo second place from a conventional stack executed carefully. Nothing here has a published delta, so the split of the gain between augmentation, the 6-gram and punctuation is unknown. The transferable ideas are augmenting by speech type (strength chosen per source, not globally) and the hyphen/dot priority rule. The augmentation recipe is the most fragile part: it was chosen by reasoning about one test set and never ablated. Compared with 3rd place, the ASR keeps some punctuation itself instead of delegating all of it.
 
 ### 3rd: Camphora (IndicWav2Vec CTC + 5-gram, private 0.418)
 
@@ -452,7 +549,7 @@ The language model was a 5-gram on competition text, IndicCorp v2, Common Voice,
 
 ![3rd place Demucs gate: denoise the clip, decode both versions, and fall back to the raw audio when the denoised transcript has fewer tokens](/imgs/blogs/kaggle-bengali-speech-recognition-solutions-9.webp)
 
-They were the only top team to make denoising work, and the figure shows how. **Demucs**, a music source separation model, strips the music bed out of a clip. Sometimes it also strips speech. So they decode both the raw and the Demucs version (beam width 10), and if the Demucs transcript has fewer tokens, words were probably eaten and they use the raw one. Demucs gave +0.003; the fallback switch another +0.001. Punctuation came from XLM-RoBERTa large and base token classifiers trained on `train.csv` and IndicCorp v2 with the loss weight of the padding class set to 0.0, worth "more than 0.030".
+They were the only top team to make denoising work, and the figure shows how. **Demucs**, a music source separation model, strips the music bed out of a clip. Sometimes it also strips speech. So they decode both the raw and the Demucs version at a cheap beam width of 10, and if the Demucs transcript has fewer words, speech was probably eaten and they use the raw one. The chosen audio is then decoded once more at beam width 768. Demucs gave +0.003; the fallback switch another +0.001. Punctuation came from XLM-RoBERTa large and base token classifiers trained on `train.csv` and IndicCorp v2 with the loss weight of the padding class set to 0.0, worth "more than 0.030".
 
 | # | Observation | Hypothesis | Experiment | Evidence | Decision |
 |---|---|---|---|---|---|
@@ -463,7 +560,45 @@ They were the only top team to make denoising work, and the figure shows how. **
 | 5 | Demucs sometimes made audio worse | Fewer tokens signal damage | Decode both, fall back to raw | +0.001 | Kept |
 | 6 | Metric counts punctuation | Token classifier between words | XLM-R, PAD loss weight 0 | > 0.030 | Kept |
 
-Where 3rd disagreed with 1st: no external audio at all, a much looser threshold (0.75 vs 0.15), and denoising instead of augmentation. Code: [CTC + LM](https://github.com/sagawatatsuya/BengaliAI_Speech_Recognition_3rd_solution/tree/main), [punctuation](https://github.com/espritmirai/bengali-punctuation-model), [inference](https://www.kaggle.com/code/takuji/3rd-place-solution?scriptVersionId=147177786).
+Camphora is also the one top team that published something close to an ablation table. All rows are leaderboard improvements from the writeup, with no public/private split given:
+
+| Change | Reported gain in WER |
+|---|---|
+| Own 5-gram instead of the public `arijitx` LM | about 0.01 |
+| Demucs denoising | about 0.003 |
+| Keep-or-skip gate on Demucs | about 0.001 |
+| Punctuation model | more than 0.030 |
+
+The punctuation model is worth ten times the denoiser. That ratio is the single most useful number in this team's writeup.
+
+The code is public under the MIT licence: [CTC and LM](https://github.com/sagawatatsuya/BengaliAI_Speech_Recognition_3rd_solution), [punctuation](https://github.com/espritmirai/bengali-punctuation-model) and an [inference notebook](https://www.kaggle.com/code/takuji/3rd-place-solution?scriptVersionId=147177786). The gate is three lines:
+
+```python
+for id, before, after in zip(df_after["id"].values, df_before["sentence"].values,
+                             df_after["sentence"].values):
+    if len(after.split()) < len(before.split()):
+        subprocess.run(f'cp /kaggle/input/bengaliai-speech/test_mp3s/{id}.mp3 '
+                       f'./generated_audio/{id}.mp3', shell=True)
+```
+
+`before` is the raw-audio transcript and `after` the Demucs one. When Demucs yields fewer whitespace words, the raw MP3 overwrites the separated file, so the final pass reads it. Ties keep Demucs.
+
+![Camphora's gate as the notebook runs it: raw audio decoded by one checkpoint, Demucs vocals by another, word counts compared, then a final wide-beam pass on the chosen audio](/imgs/blogs/kaggle-bengali-speech-recognition-solutions-19.webp)
+
+The figure shows a detail the writeup omits: in the current notebook the two gate passes load **different checkpoints** (`model_stage2.pth` for raw audio, `model_ver5_3_WER0.32805.pth` for Demucs and the final pass). The gate therefore compares two models as well as two audios, and raw-audio fallbacks are decoded by the second model. The attached checkpoint dataset was updated after the deadline, so the public notebook may differ from the scored version.
+
+The training code has its own gaps. `stage2.py` slices both data frames to the first 1/20 of rows and sets 3 epochs, while the writeup and a comment say 10 epochs on 671,231 clips (28,855 reviewed plus 642,376 filtered). As published, the WER mask would not even match the sliced frame, so this looks like a debugging leftover and the script cannot reproduce the reported run. It does document the rest: learning rate 2e-4, batch 6, clips under 15 seconds, cosine schedule, frozen feature encoder (the opposite of 2nd place). The 5-gram is built with `lmplz -o 5 --prune 2` and shipped as a 13.8 GB unbinarised ARPA file with `</s>` patched in.
+
+The punctuation side is where the effort went. The [repository](https://github.com/espritmirai/bengali-punctuation-model) reports 46 hours per epoch on one RTX 4090 over about 17 million sentences, with classes blank, danda, comma, question mark and hyphen. Padding gets zero loss weight:
+
+```python
+weights = torch.tensor([1.0, 1.0, 1.0, 1.0, 1.0, 0.0]).cuda()
+criterion = nn.CrossEntropyLoss(weight=weights)
+```
+
+Without that zero, the easy padding positions dominate the average loss and the rare marks learn slowly. At inference the notebook blends 0.95 of XLM-R large with 0.05 of XLM-R base, a weighting the writeup does not mention and that probably adds almost nothing. A T5 sequence-to-sequence punctuator, per the team's replies, "did not work at all".
+
+**Assessment.** The durable ideas are the valid-split teacher for filtering and a text model trained on far more text than the competition offers. The Demucs gate is clever and cheap to try, but its published gain of 0.004 in total is small, and the two-checkpoint quirk means the gate itself was never measured cleanly. Against 1st place: no external audio, a much looser threshold (0.75 against 0.15), and denoising where chimege augmented.
 
 ## 8. Ranks 4 to 17: the other seven full sections
 
@@ -473,7 +608,24 @@ hanx used the biggest CTC backbone in the top 5, `facebook/wav2vec2-xls-r-1b` (a
 
 ![4th place composite augmentation: one clip split into thirds with a different augmentation on each, two augmented clips concatenated, and both combined](/imgs/blogs/kaggle-bengali-speech-recognition-solutions-10.webp)
 
-The distinctive idea is in the figure: augment *pieces* of a clip, not whole clips. The base set is time stretch 0.9 to 1.1, gain plus or minus 6 dB, pitch shift up to 4 semitones, and MUSAN noise at 3 to 30 dB or Gaussian noise. The composite version splits an utterance into thirds and augments each differently, or concatenates two separately augmented utterances, or both. A real recording changes conditions mid-sentence (a door shuts, the speaker turns away), and this teaches the model that it can. Decoding used a 6-gram KenLM on deduplicated IndicCorp v1 and v2; an update says the final submission used a 7-gram, "even though their scores are the same", followed by normalization and dari post-processing. The writeup lists no per-step numbers. Code: [training](https://github.com/HanxSmile/lavis-kaggle), [inference](https://www.kaggle.com/code/hanx2smile/4th-place-solution-inference-code).
+The distinctive idea is in the figure: augment *pieces* of a clip, not whole clips. The base set is time stretch 0.9 to 1.1, gain plus or minus 6 dB, pitch shift up to 4 semitones, and MUSAN noise at 3 to 30 dB or Gaussian noise. The composite version splits an utterance into thirds and augments each differently, or concatenates two separately augmented utterances, or both. A real recording changes conditions mid-sentence (a door shuts, the speaker turns away), and this teaches the model that it can. Decoding used a 6-gram KenLM on deduplicated IndicCorp v1 and v2; an update says the final submission used a 7-gram, "even though their scores are the same", followed by normalization and dari post-processing. The writeup lists no per-step numbers. Its schedule is unusual: 1,000 warmup steps to 1e-5, cosine to 5e-6 over the first quarter, a plateau to halfway, then cosine to zero, over 120,000 iterations per stage.
+
+The repository the writeup names, `HanxSmile/lavis-kaggle`, now returns a 404. A later repository by the same author, [lavis-whisper](https://github.com/HanxSmile/lavis-whisper) (Apache-2.0 and BSD-3), has been repurposed for Whisper and dropped the Bengali model and configs, but the composite augmentation classes survive. Abridged, the split variant is:
+
+```python
+array = np.trim_zeros(audio["array"], "fb")
+array_lst = np.array_split(array, self.split_nums)
+if self.transform is not None:
+    for i, array_ in enumerate(array_lst):
+        array_lst[i] = self.transform(array_, sample_rate=audio["sampling_rate"])
+audio["array"] = np.concatenate(array_lst, axis=0)
+```
+
+It trims silence, cuts the waveform into equal pieces, sends each through the random augmentation chain independently, and glues them back. The transcript does not change, which is why the trick is free: the label stays valid while the acoustic condition changes mid-utterance. The concatenation variant does the reverse and also joins the two transcripts with a space. The surviving config uses a different noise range and probability from the writeup, so take the class logic and not the parameters.
+
+The [inference notebook](https://www.kaggle.com/code/hanx2smile/4th-place-solution-inference-code) shows the decoder the writeup leaves unstated: an 11.38 GB 7-gram with unigrams, `alpha=0.375`, `beta=0.0625`, beam width 1,024, one clip per batch. It loads a checkpoint folder named `stage4`, although the writeup lists a fourth training stage under things that did not work; the folder is private, so this cannot be resolved. In the thread, hanx agreed with 3rd place that source separation suits this noise better than DeepFilterNet.
+
+**Assessment.** The bet was capacity plus augmentation on a hard-filtered 70%, with no external audio. Composite augmentation is the idea to take home: it costs a few lines and imitates a condition that real recordings have. Its value here is unmeasured, and xls-r-2b giving no gain suggests capacity had already saturated. Compared with 5th place, hanx trained one large model several times where benedikt.d fused two.
 
 ### 5th: benedikt.d (CTC ensemble, private 0.429)
 
@@ -481,7 +633,40 @@ The title says "ensembling works", but the writeup's first lesson is about clean
 
 ![5th place: averaging two CTC models' logits smears misaligned spikes, while concatenating their hidden states and training a new encoder and CTC head on top works](/imgs/blogs/kaggle-bengali-speech-recognition-solutions-11.webp)
 
-The figure shows why the obvious ensemble fails. Two CTC models fire the spike for a letter on different frames, so averaging their per-frame probabilities produces two half-height spikes and a garbled collapse. Instead, benedikt.d froze both fine-tuned models, concatenated their last hidden states frame by frame, and trained a new Transformer encoder and CTC head on top for 7,000 steps at batch 8 (an idea credited to [arXiv 2206.05518](https://arxiv.org/abs/2206.05518)). The full pipeline went from 0.355 to 0.344. Punctuation from an XLM-RoBERTa large model (via the public xashru repo) gave about 0.02, and forcing a `।` or `?` after the last word another 0.002. A practical trap: `pyctcdecode` does not release RAM, so they saved logits first and called `decoder.cleanup()`. Code: [GitHub](https://github.com/bd317/BengaliAI_Speech_Recognition_5th_solution), [notebook](https://www.kaggle.com/code/benbla/5th-place-solution/notebook).
+The figure shows why the obvious ensemble fails. Two CTC models fire the spike for a letter on different frames, so averaging their per-frame probabilities produces two half-height spikes and a garbled collapse. Instead, benedikt.d froze both fine-tuned models, concatenated their last hidden states frame by frame, and trained a new Transformer encoder and CTC head on top for 7,000 steps at batch 8 (an idea credited to [arXiv 2206.05518](https://arxiv.org/abs/2206.05518)). The full pipeline went from 0.355 to 0.344. Punctuation from an XLM-RoBERTa large model (via the public xashru repo) gave about 0.02, and forcing a `।` or `?` after the last word another 0.002. A practical trap: `pyctcdecode` does not release RAM, so they saved logits first and called `decoder.cleanup()`.
+
+The [repository](https://github.com/bd317/BengaliAI_Speech_Recognition_5th_solution) (Apache-2.0) and [notebook](https://www.kaggle.com/code/benbla/5th-place-solution/notebook) are unusually complete, with training logs. The cleaning is two-stage: a MOS filter leaving 318,790 clips, then pseudo-transcription of 963,636 clips with two models, keeping 417,964 (43%) where both disagreed with the label by under 0.5 WER. The notebooks also show how weak MOS is as a label signal: mean best-model WER only falls from 0.239 in the lowest quality bin to 0.196 in the highest. The ensemble log gives a real validation curve (on a 3,836-clip sample filtered by model agreement, so optimistic):
+
+| Ensemble step | 1,000 | 2,000 | 3,000 | 4,000 | 5,000 | 6,000 | 7,000 | 8,000 | 9,000 |
+|---|---|---|---|---|---|---|---|---|---|
+| Val WER | 0.1005 | 0.0965 | 0.0999 | 0.0960 | 0.0948 | 0.0928 | 0.0931 | 0.0951 | 0.0949 |
+
+After about 2,000 steps the curve moves only within a few tenths of a point, so the choice between the 6,000 and 7,000 step checkpoints is immaterial. The whole run took about 1.14 hours. The fusion itself:
+
+```python
+self.model1 = self.freeze_model(model1)   # IndicWav2Vec, 1024-d
+self.model2 = self.freeze_model(model2)   # xls-r-1b, 1280-d
+self.encoder_layers = nn.TransformerEncoderLayer(d_model=1024+1280, nhead=6)
+self.transformer_encoder = nn.TransformerEncoder(self.encoder_layers, num_layers=2)
+self.lm_head = nn.Linear(1024+1280, len(processor.tokenizer))
+# forward
+with torch.no_grad():
+    feature1 = self.model1(input_values=input_values, output_hidden_states=True).last_hidden_state
+    feature2 = self.model2(input_values=input_values, output_hidden_states=True).last_hidden_state
+concatenated_features = torch.cat((feature1, feature2), dim=-1)
+encoded_features = self.transformer_encoder(concatenated_features)
+logits = self.lm_head(encoded_features)
+```
+
+Both backbones share the same convolutional stride, so their frames line up and can be concatenated. The encoder layer, however, keeps PyTorch's default `batch_first=False` while the features are shaped batch, time, channels. This is our reading of the code, which we did not run: the "temporal" attention actually runs across the clips in a batch at the same frame index, and at inference with batch size 1 each frame attends only to itself. The training log even prints PyTorch's warning about `batch_first`.
+
+![Grid of clips by time frames: intended attention runs along time, the coded layer attends across the batch during training, and at batch size one each frame sees only itself](/imgs/blogs/kaggle-bengali-speech-recognition-solutions-20.webp)
+
+If that reading is right, the public 0.355 to 0.344 gain came from a per-frame learned fusion of two feature vectors, not from any new temporal context. That is good news for reuse, since a small per-frame head would be cheaper. The notebook also never puts the new encoder into evaluation mode, so its dropout stays active at inference and outputs are slightly random.
+
+The code disagrees with the writeup in places: learning rates of 1e-4 and 3e-5 against the stated 8e-5 and 1e-5, a 6,000-step ensemble checkpoint against 7,000, and LM pruning `0 0 0 1 1` against `0 0 0 2 2`. The decoder runs at library defaults (a tuned-parameter dictionary is defined but unused), a neural rescoring path is disabled for memory, and the forced final mark is applied to the end of every 256-token punctuation window, not only the end of the sentence. An augmentation not mentioned in the writeup also appears: speed 0.9 to 1.1, reverb and volume, with a noise step that does nothing because no noise files are passed.
+
+**Assessment.** Cleaning is what rescued validation, and it is the lesson to keep. The fusion head is a real and reusable way to ensemble CTC models, but the published evidence is one public delta of 0.011 for the full pipeline. Against 7th place, which ensembles whole sentences, fusion needs training and both models in memory but can recombine within a sentence.
 
 ### 7th: ktr (CTC with punctuation inside, private 0.436, titled "8th")
 
@@ -491,13 +676,49 @@ ktr took IndicWav2Vec from the *pretrained* (not Bengali fine-tuned) fairseq che
 
 Cleaning removed clips with more than 20 characters per second of audio (physically too fast to be the right transcript) and clips where YellowKing's character error rate exceeded 0.6, then added samples back by WER over several rounds, with Kathbath, OpenSLR 37 and 53 and ULCA filtered the same way. The ensemble, in the right half of the figure, sidesteps CTC misalignment differently from 5th place: three models (varying data and decoding) each produce a full sentence, and the one with the highest `kenlm` score wins. That gave +0.006 to 0.008 on both leaderboards. Tuning alpha, beta and beam width on the example audios gave 0.01 early and about 0.003 late.
 
+No code surfaced for this team. The thread adds that a single A6000 or RTX 4090 was enough, that the LM corpus keeps only symbols present in the tokenizer, and that ktr was surprised how well text-only punctuation models worked in other solutions.
+
+| Step | Effect reported |
+|---|---|
+| Punctuation in the CTC vocabulary and LM | 0.44 to 0.428 |
+| Three-model pick by KenLM score | 0.006 to 0.008 better, public and private |
+| Decoder tuning, late stage | about 0.003 |
+
+**Assessment.** The cheapest ensemble in the top 10 and the only gain here reported on both leaderboards. One caution of ours: a raw KenLM log probability falls with every extra word, so picking the highest score leans towards shorter candidates, and the writeup describes no length normalisation. Divide by word count before reusing it. Training punctuation into the acoustic model gained 0.012 here, well under the 0.02 to 0.035 the separate text models reported, although those numbers come from different baselines.
+
 ### 10th: DarioAr (single Whisper, private 0.449, titled "11th")
 
 The second Whisper solution, and a useful control for the winner: one Whisper-medium, beam 4, no n-gram. Cleaning was a rule on host metadata: keep a clip if (`ykg_wer` < 0.6 or `ggl_wer` < 0.6), and the speaker's overall WER under 0.7 for either model, and `mos_pred` > 1.5. Augmentation was SpecAugment, SpecAugment++ and CutOut, and about 80% of the data was shown as **pairs of two clips joined**, with single clips kept "to prevent hallucinations".
 
 ![10th place long-form decoding: naive Whisper reads only the first 30 seconds and caps output at 448 tokens; the fix restarts each window from the last timestamp](/imgs/blogs/kaggle-bengali-speech-recognition-solutions-13.webp)
 
-The figure shows the bug that cost every naive Whisper submission. Whisper reads 30 seconds at a time and stops generating at 448 tokens, so on a long test clip everything after the first window (or after the token cap) is silently missing, and every missing word is a deletion. DarioAr's fix, described in a comment reply, decodes a window, reads the last timestamp Whisper emitted, starts the next window there, and repeats. Reported for this fix: **LB 0.43 to 0.38**, the biggest single-change gain any writeup reports. [Inference notebook](https://www.kaggle.com/code/themadrambito/11th-place-whisper-inference).
+The figure shows the bug that cost every naive Whisper submission. Whisper reads 30 seconds at a time and stops generating at 448 tokens, so on a long test clip everything after the first window (or after the token cap) is silently missing, and every missing word is a deletion. DarioAr's fix, described in a comment reply, decodes a window, reads the last timestamp Whisper emitted, starts the next window there, and repeats. Reported for this fix: **LB 0.43 to 0.38**, the biggest single-change gain any writeup reports.
+
+The [notebook](https://www.kaggle.com/code/themadrambito/11th-place-whisper-inference) uses the `openai-whisper` package with the **original** vocabulary (51,865 tokens), no custom tokenizer, a hand-written beam decoder with a key-value cache, two T4 GPUs fed by two threads, and clips sorted longest first. There is no punctuation model: the marks come from Whisper itself. The heart of the long-form loop decides how far to move the window (condensed):
+
+```python
+if timestamp_tokens.sum() == 0:          # no timestamp at all
+    if len(res) == 445:                  # token budget exhausted
+        advance = n_frames // 2
+        next_tokens = res[-context_length:]
+    else:
+        advance = n_frames
+elif timestamp_tokens[-1]:               # output ends on a timestamp
+    end_timestamp = (res[-1] - tokenizer.timestamp_begin) * 2
+    advance = end_timestamp
+else:                                    # sentence unfinished after a timestamp
+    last = torch.where(timestamp_tokens)[0][-1]
+    advance = (res[last] - tokenizer.timestamp_begin) * 2
+    next_tokens = res[last + 2:]
+```
+
+Whisper timestamps step in 0.02 s and mel frames in 0.01 s, hence the factor of 2. The count 445 is the 448-token limit minus the initial prompt tokens. When a sentence is cut off, the unfinished words are fed back as the start of the next window's output, and earlier text goes in as previous-context tokens (at most 224).
+
+![Three cases of long-form Whisper decoding on a 35 second clip: token budget exhausted so advance 15 seconds, ending on a timestamp so restart there, or a mid-window timestamp so carry the partial sentence](/imgs/blogs/kaggle-bengali-speech-recognition-solutions-18.webp)
+
+The figure follows the author's own worked example of a 35 second clip from the comment thread. Note one version trap: the submission that scored 0.449 is version 15 of the notebook, with beam size 4 as the writeup says, while the latest public version uses beam size 2.
+
+**Assessment.** The long-form fix is a bug fix more than a technique, and its 0.05 is what every Whisper user was losing on long audio. It transfers completely; current libraries implement similar timestamp-driven sequential decoding, so check before writing your own. The metadata rule is cheap but depends on reference scores the host happened to release. Compared with chimege, the same model size without iterative filtering, extra audio or a punctuation ensemble lands 0.077 behind on the private board, which is the best available measure of what the winner's data work was worth, though the two differ in much more than data.
 
 ### 11th: DT_shakeup, 14th: neilus, 17th: nyleve
 
@@ -511,6 +732,19 @@ These three replace the missing ranks 6, 8 and 9, and each publishes a clean lad
 
 **nyleve (17th, private 0.470, team "yukiya", forum topic)** asked whether **curriculum learning** helps: train IndicWav2Vec in six stages, ordered from easiest to hardest by WER and `mos_pred`, on about half the competition data plus Common Voice 13 (497,574 samples). The model scored 0.405; a large 5-gram (ai4bharat text, hate speech, Quran text, poetry, Shrutilipi, Samanantar, IndicTTS, BanglaLM) took it to 0.385; neilus's punctuation model, added after the deadline, to 0.359 public. DeepFilterNet denoising cost 0.002 to 0.003.
 
+neilus also published [code](https://github.com/Neilsaw/kaggle_Bengali.AI_ASR_16th_solution) (MIT). The only augmentation that survived is a few lines of white noise on the normalised waveform:
+
+```python
+if random.random() > 0.5:
+    noise_size = random.uniform(0.025, 0.1)
+    wn = np.random.randn(len(np_audio))
+    np_audio = np_audio + noise_size * wn
+```
+
+Half of all clips get Gaussian noise at a random amplitude between 0.025 and 0.1. The hard-stage script resumes from a white-noise model, keeps one clip per sentence and freezes the feature encoder. It also disagrees with the writeup: the repository calls itself 16th place (probably from before the leaderboard cleanup) and gives the hard subset's WER floor as 0.5 where the writeup says 0.3. The thread adds that fine-tuning the punctuation model on MaCro sentences made things worse, 0.400 to 0.405.
+
+**Assessment, ranks 11 to 17.** These are the best-controlled experiments in the field: one change per submission, public and private both moving the same way for neilus. The Easy-then-Hard order is the transferable part, since the hard subset (moderate word error but low character error and good audio) is a neat way to find correct labels that a strict WER cut throws away. nyleve's curriculum has no control run without ordering, so it shows that a curriculum works, not that it helps. DT_shakeup's out-of-domain validation set is the cheapest insurance in the whole competition.
+
 ### Per-writeup technique table (the ten full sections)
 
 | Rank | Front end / input | Backbone | Decoder / LM | Labels / cleaning | Augmentation | Punctuation | Inference / ensemble |
@@ -521,7 +755,7 @@ These three replace the missing ranks 6, 8 and 9, and each publishes a clean lad
 | 4 | not stated | xls-r-1b, 3 seed stages | 6/7-gram IndicCorp | best 70% | composite thirds + concat | not stated | not stated |
 | 5 | logits stored, then decoded | IndicWav2Vec + xls-r-1b | pruned 5-gram | MOS, then WER < 0.5 | not stated | XLM-R large, forced end mark | hidden-state concat + new CTC |
 | 7 | DeepFilterNet tried, dropped | IndicWav2Vec (pretrained) | 5-gram, 45 GB text | chars/s, CER < 0.6, rounds | not stated | inside the CTC vocab | best KenLM score of 3 |
-| 10 | Whisper, long-form fix | whisper-medium | beam 4, no n-gram | metadata rule | SpecAugment(++), CutOut, pairs | not stated | single model |
+| 10 | Whisper, long-form fix | whisper-medium | beam 4, no n-gram | metadata rule | SpecAugment(++), CutOut, pairs | from Whisper itself | single model |
 | 11 | denoisers tried, dropped | wav2vec2 | ARPA 4-gram, OSCAR | filtered Common Voice | background music | xlm-roberta-large | Optuna decode params |
 | 14 | denoiser hurt | IndicWav2Vec | arijitx LM + unigrams, beam 1500 | Easy then Hard subsets | white noise only | xashru XLM-R large | single model |
 | 17 | DeepFilterNet hurt | IndicWav2Vec | big 5-gram, 8 corpora | 6-stage WER/MOS curriculum | default SpecAugment | neilus's model, post-deadline | single model |
@@ -541,6 +775,8 @@ Twenty more teams published. Grouped by what they bet on, each with its own numb
 **BengalX (40th, "without external dataset")** filtered with the host metadata (YellowKing and Google predictions agreeing, then `mos_pred` over 2), keeping about 100,000 samples, dropped clips under 1 second, augmented with noise, background mixing, speed changes, SpecAugment and sample-rate changes, decoded with arijitx's pretrained KenLM, and added an xlm-roberta-base punctuator (O, COMMA, PERIOD, QUESTION) plus a Bengali spell checker. No scores reported. ([writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/bengalx-40th-place-solution-without-external-datas))
 
 **Team "-" (66th)** trained IndicWav2Vec for 3 epochs on SLR 53, SLR 37, Common Voice 13, a random 30% of the train split and 85% of the valid split, with arijitx's LM. Volume and noise augmentation did not help, other checkpoints did not help, and local CV did not track the leaderboard. No punctuation "for lack of time". ([writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/66th-place-solution-for-the-bengali-ai-speech-reco))
+
+**Assessment.** All five repeat the same finding from different starting points: unfiltered competition data hurts, filtered data plus clean external corpora helps. The only paired numbers (24th: 0.475 to 0.421; 31st: 0.445 to 0.430) change data volume and quality at once, so they bound the effect of data work without isolating filtering.
 
 ### Checkpoint screening and public-notebook fine-tunes
 
@@ -562,6 +798,8 @@ Twenty more teams published. Grouped by what they bet on, each with its own numb
 
 **Abheeshth Mishra (119th)** combined a public notebook with decoding parameters from another public "LB 0.443" notebook; training from scratch to 40,000 steps reached only about 0.440, and an own 5-gram did not help. ([writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/abheeshth-mishra-119-rank-solution))
 
+**Assessment.** Most of the value in this group is in decoding and file hygiene: a missing `</s>` entry was worth 0.023, more than any fine-tune these teams ran. Public checkpoints plus a repaired LM plus a punctuator reached the low 0.39s on the public board with almost no training. The tuned alpha and beta values do not transfer; the habit of checking that your ARPA file is complete does.
+
 ### Different starting points and pipeline details
 
 **arunodhayan (41st, forum topic)** started from an *English* checkpoint, `wav2vec2-large-960h-lv60-self`, trained first on Common Voice, FLEURS and other Bengali data, then on 10% and 20% of the competition data (warm restarts every 4,000 steps, lr 5e-5 then 3e-5), with speed, volume (0.125 to 2.0), reverb and noise augmentation, a 6-gram, and 15 post-processing rules that rejoin split conjunct letters. ([topic](https://www.kaggle.com/competitions/bengaliai-speech/discussion/448020))
@@ -572,17 +810,40 @@ Twenty more teams published. Grouped by what they bet on, each with its own numb
 
 **Tushar Talukder (250th)** trained IndicWav2Vec on 30,000 train and 2,000 valid samples on Kaggle's free GPU by chaining checkpoints across three 12-hour sessions, with a 5-gram and a rule-based punctuator: append `।`, or `?` when the sentence starts with a question word. ([writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/tushar-talukder-a-low-ranked-solution))
 
+**Assessment.** Treat these as existence proofs, not comparisons: each changes several things, on small data, often one run. arunodhayan's English starting checkpoint shows that pretraining language matters less than expected once enough Bengali data flows through, at the cost of extra training stages.
+
 ### Whisper-small and negative results
 
 **Saeideh Mousavi (699th)** trained Whisper-small for up to 200,000 steps (lr 1e-5, batch 12, one 12 GB RTX 3080 Ti) with pitch shift, time stretch, MUSAN noise and music. The augmentation "did not help a lot", and the main regret was not cleaning the data, the exact lever that put Whisper-medium in first place. ([writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/saeideh-mousavi-699th-rank-for-bengali-ai-speech-r))
 
 **Jainam213 (273rd, "My Fails")** documented three dead ends: treating spectrograms as images for image models ("nothing worked"), noise reduction at inference (worse), and a linear probe on a frozen model instead of fine-tuning. ([writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/jainam213-my-fails-solution))
 
+**Assessment.** The three negative results agree with the top of the table from the other side. Small models on uncleaned data and no fine-tuning are dead ends here; a single failed attempt with image models says little about spectrogram-based methods in general.
+
 ## 10. The technique matrix
 
 ![Technique matrix: ten teams by nine techniques; label cleaning 10 of 10, CTC with KenLM 8 of 10, separate punctuation model 7 of 10, denoiser in the final pipeline 1 of 10](/imgs/blogs/kaggle-bengali-speech-recognition-solutions-15.webp)
 
 Counted from the cells across the ten full sections: **label cleaning 10 of 10**; CTC with an n-gram LM 8 of 10; a separate punctuation model 7 of 10 (nyleve's was added after the deadline; ktr put punctuation in the vocabulary instead); external audio 5 of 10; longer clips by merging or concatenation 4 of 10; Whisper 2 of 10; an ASR ensemble 2 of 10; a denoiser in the final pipeline 1 of 10; pseudo-labels on unlabelled audio 1 of 10, and that one is the winner. Read the bottom rows as the interesting ones: the two rarest techniques that worked, YouTube pseudo-labelling and Whisper long-form handling, both belong to the two Whisper teams.
+
+The matrix counts usage, not value. The next table puts the published deltas side by side. Each was measured on a different baseline, mostly on the public board only, so compare orders of magnitude, not third decimals.
+
+| Change | Team | Reported WER change |
+|---|---|---|
+| Long-form Whisper decoding | 10th | 0.43 to 0.38 |
+| Punctuation models | 1st | about 0.360 to 0.325 |
+| Punctuation model | 3rd | more than 0.030 better |
+| Repairing a public ARPA file | 22nd | 0.445 to 0.422 |
+| xashru punctuation | 14th | 0.423 to 0.400 |
+| Punctuation inside CTC | 7th | 0.44 to 0.428 |
+| Hidden-state fusion (full pipeline) | 5th | 0.355 to 0.344 |
+| Long merged clips | 1st | about 0.380 to 0.370 |
+| Own large 5-gram | 3rd | about 0.01 better |
+| KenLM-score ensemble | 7th | 0.006 to 0.008 better |
+| Demucs plus gate | 3rd | about 0.004 better |
+| White noise | 14th | 0.001 better |
+
+The pattern is blunt. Text-side and decoding fixes are worth 0.01 to 0.05; acoustic cleverness is worth thousandths. **Assessment:** spend the first days on the metric and the decoder, then spend the rest on data, which has the largest total effect but is the hardest to measure in one step.
 
 ## 11. What did not work
 
@@ -601,6 +862,8 @@ Counted from the cells across the ten full sections: **label cleaning 10 of 10**
 | Restoring hyphens | 11th ("hard"), 14th (NER attempt) | no gain |
 
 Two patterns stand out. **Denoisers mostly hurt.** Our reading, not any team's: an off-the-shelf enhancer removes some speech along with the noise (31st said it "distorted the speech a little bit"), which is why 3rd's version only works with a fallback. And **augmentation results disagree**: 2nd and 4th made heavy augmentation central, while 22nd and 66th found it hurt. The difference is plausibly what it was applied to (2nd tuned strength by speech type), though no writeup tested that directly; that reading is ours.
+
+**Assessment of the failures.** The denoiser and logit-averaging rows are the most reliable, because several teams or a clear mechanism support them. "Bigger backbone" and "external audio" are conditional: chimege won with much external audio, so the failures are about which audio and how it was filtered. The LLM-correction result comes from one team with a small chat model and should not be read as a verdict on text correction today.
 
 ## 12. Lessons that transfer
 
@@ -625,64 +888,71 @@ For the training side of all this, see [training ASR models](/blog/machine-learn
 
 ## References
 
-### Competition
+Ranks and scores come from the competition leaderboard; every technique number comes from the team's writeup, comment thread or published files.
 
-- [Bengali.AI Speech Recognition, competition page](https://www.kaggle.com/competitions/bengaliai-speech)
+**Competition**
+
+- [Competition page](https://www.kaggle.com/competitions/bengaliai-speech)
 - [Evaluation page](https://www.kaggle.com/competitions/bengaliai-speech/overview/evaluation)
-- [Host recap, topic 448502](https://www.kaggle.com/competitions/bengaliai-speech/discussion/448502)
-- [Training set metadata and data quality scores, topic 433469](https://www.kaggle.com/competitions/bengaliai-speech/discussion/433469)
-- [Winners' solutions index, topic 450884](https://www.kaggle.com/competitions/bengaliai-speech/discussion/450884)
-- [OOD-Speech dataset paper, Rakib et al., arXiv 2305.09688](https://arxiv.org/abs/2305.09688)
+- [Host recap](https://www.kaggle.com/competitions/bengaliai-speech/discussion/448502)
+- [Data quality scores](https://www.kaggle.com/competitions/bengaliai-speech/discussion/433469)
+- [Winners' solutions index](https://www.kaggle.com/competitions/bengaliai-speech/discussion/450884)
 
-### Writeups by rank
+**Top-team writeups**
 
-- 1 chimege: [1st place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/chimege-1st-place-solution); [model and inference topic 447970](https://www.kaggle.com/competitions/bengaliai-speech/discussion/447970); [cleaned and pseudo data topic 448110](https://www.kaggle.com/competitions/bengaliai-speech/discussion/448110)
-- 2 qdv206: [2nd place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/qdv206-2nd-place-solution)
-- 3 Camphora: [3rd place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/camphora-3rd-place-solution)
-- 4 hanx: [4th place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/hanx-4th-place-solution)
-- 5 benedikt.d: [5th place solution, ensembling works](https://www.kaggle.com/competitions/bengaliai-speech/writeups/benedikt-d-5th-place-solution-ensembling-works)
-- 7 ktr: [8th place solution (private rank 7)](https://www.kaggle.com/competitions/bengaliai-speech/writeups/ktr-8th-place-solution)
-- 10 DarioAr: [11th place solution (private rank 10)](https://www.kaggle.com/competitions/bengaliai-speech/writeups/darioar-11th-place-solution)
-- 11 DT_shakeup: [11th place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/dt-shakeup-11th-place-solution)
-- 14 neilus: [14th place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/neilus-14th-place-solution-for-the-bengali-ai-spee)
-- 17 nyleve: [17th place: Curriculum learning](https://www.kaggle.com/competitions/bengaliai-speech/discussion/448579)
-- 20 Bengal Tigers: [20th rank solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/bengal-tigers-20th-rank-solution)
-- 22 This team started loafing: [22nd place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/this-team-started-loafing-22nd-place-solution)
-- 23 HuBERT: [23rd solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/hubert-23nd-solution-my-first-competition-medal)
-- 24 Bayartsogt Yadamsuren: [24th in two weeks](https://www.kaggle.com/competitions/bengaliai-speech/writeups/bayartsogt-yadamsuren-24th-in-two-weeks-and-no-spa)
-- 31 AudioAlchemists: [31st place silver medal solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/audioalchemists-31st-place-silver-medal-solution-m)
-- 40 BengalX: [40th place solution without external dataset](https://www.kaggle.com/competitions/bengaliai-speech/writeups/bengalx-40th-place-solution-without-external-datas)
-- 41 arunodhayan: [41st place solution](https://www.kaggle.com/competitions/bengaliai-speech/discussion/448020)
-- 44 yulik-norman-owen: [44th place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/yulik-norman-owen-44th-place-solution)
-- 57 Overfitting Butter Chicken: [57th place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/overfitting-butter-chicken-57th-place-solution-for)
-- 66 team "-": [66th place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/66th-place-solution-for-the-bengali-ai-speech-reco)
-- 67 Shobdo: [67th place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/shobdo-67th-place-solution-bronze-lb-0-515)
-- 75 vaishsnavii: [75th place solution](https://www.kaggle.com/competitions/bengaliai-speech/discussion/451204)
-- 78 pritamsinha23: [My 78th position solution](https://www.kaggle.com/competitions/bengaliai-speech/discussion/450682)
-- 81 Yash Goel: [81st place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/yash-goel-81st-place-solution-for-bengali-ai-speec)
-- 90 samson: [90th place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/samson-90th-place-solution-for-the-bengali-ai-spee)
-- 92 KhanhVD: [92nd place solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/khanhvd-92th-place-solution)
-- 119 Abheeshth Mishra: [119 rank solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/abheeshth-mishra-119-rank-solution)
-- 250 Tushar Talukder: [A low ranked solution](https://www.kaggle.com/competitions/bengaliai-speech/writeups/tushar-talukder-a-low-ranked-solution)
-- 273 Jainam213: [My fails (solution)](https://www.kaggle.com/competitions/bengaliai-speech/writeups/jainam213-my-fails-solution)
-- 699 Saeideh Mousavi: [699th rank](https://www.kaggle.com/competitions/bengaliai-speech/writeups/saeideh-mousavi-699th-rank-for-bengali-ai-speech-r)
+| Rank | Team | Writeup | Code | Paper / site |
+|---|---|---|---|---|
+| 1 | chimege | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/chimege-1st-place-solution) | [inference](https://www.kaggle.com/tugstugi/bengali-ai-asr-competition), [weights](https://www.kaggle.com/datasets/tugstugi/bengali-ai-asr-submission), [data](https://www.kaggle.com/datasets/tugstugi/bengali-asr-data), [long audio](https://www.kaggle.com/datasets/tugstugi/bengali-asr-long-data) | [model topic](https://www.kaggle.com/competitions/bengaliai-speech/discussion/447970), [data topic](https://www.kaggle.com/competitions/bengaliai-speech/discussion/448110) |
+| 2 | qdv206 | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/qdv206-2nd-place-solution) | [inference](https://www.kaggle.com/code/qdv206/2nd-place-bengali-speech-infer/), [training (now 404)](https://github.com/quangdao206/Kaggle_Bengali_Speech_Recognition_2nd_Place_Solution) | none found |
+| 3 | Camphora | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/camphora-3rd-place-solution) | [CTC and LM](https://github.com/sagawatatsuya/BengaliAI_Speech_Recognition_3rd_solution), [punctuation](https://github.com/espritmirai/bengali-punctuation-model), [inference](https://www.kaggle.com/code/takuji/3rd-place-solution?scriptVersionId=147177786) | none found |
+| 4 | hanx | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/hanx-4th-place-solution) | [later repo](https://github.com/HanxSmile/lavis-whisper), [inference](https://www.kaggle.com/code/hanx2smile/4th-place-solution-inference-code) | none found |
+| 5 | benedikt.d | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/benedikt-d-5th-place-solution-ensembling-works) | [code](https://github.com/bd317/BengaliAI_Speech_Recognition_5th_solution), [notebook](https://www.kaggle.com/code/benbla/5th-place-solution/notebook) | none found |
+| 7 | ktr | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/ktr-8th-place-solution) | none found | none found |
+| 10 | DarioAr | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/darioar-11th-place-solution) | [inference](https://www.kaggle.com/code/themadrambito/11th-place-whisper-inference), [weights](https://www.kaggle.com/datasets/themadrambito/bengali-weights) | none found |
+| 11 | DT_shakeup | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/dt-shakeup-11th-place-solution) | none found | none found |
+| 14 | neilus | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/neilus-14th-place-solution-for-the-bengali-ai-spee) | [code](https://github.com/Neilsaw/kaggle_Bengali.AI_ASR_16th_solution) | none found |
+| 17 | nyleve | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/discussion/448579) | none found | none found |
+| 20 | Bengal Tigers | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/bengal-tigers-20th-rank-solution) | none found | none found |
+| 22 | This team started loafing | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/this-team-started-loafing-22nd-place-solution) | none found | none found |
+| 23 | HuBERT | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/hubert-23nd-solution-my-first-competition-medal) | none found | none found |
+| 24 | Bayartsogt Yadamsuren | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/bayartsogt-yadamsuren-24th-in-two-weeks-and-no-spa) | [code](https://github.com/bayartsogt-ya/bengali-speech-2023) | none found |
+| 31 | AudioAlchemists | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/audioalchemists-31st-place-silver-medal-solution-m) | none found | none found |
+| 40 | BengalX | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/bengalx-40th-place-solution-without-external-datas) | none found | none found |
+| 41 | arunodhayan | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/discussion/448020) | none found | none found |
+| 44 | yulik-norman-owen | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/yulik-norman-owen-44th-place-solution) | none found | none found |
+| 57 | Overfitting Butter Chicken | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/overfitting-butter-chicken-57th-place-solution-for) | [code](https://github.com/malaysia-ai/bengali.ai-stt-competition) | none found |
+| 66 | team "-" | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/66th-place-solution-for-the-bengali-ai-speech-reco) | none found | none found |
+| 67 | Shobdo | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/shobdo-67th-place-solution-bronze-lb-0-515) | none found | none found |
+| 75 | vaishsnavii | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/discussion/451204) | none found | none found |
+| 78 | pritamsinha23 | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/discussion/450682) | none found | none found |
+| 81 | Yash Goel | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/yash-goel-81st-place-solution-for-bengali-ai-speec) | none found | none found |
+| 90 | samson | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/samson-90th-place-solution-for-the-bengali-ai-spee) | none found | none found |
+| 92 | KhanhVD | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/khanhvd-92th-place-solution) | none found | none found |
+| 119 | Abheeshth Mishra | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/abheeshth-mishra-119-rank-solution) | none found | none found |
+| 250 | Tushar Talukder | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/tushar-talukder-a-low-ranked-solution) | none found | none found |
+| 273 | Jainam213 | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/jainam213-my-fails-solution) | none found | none found |
+| 699 | Saeideh Mousavi | [writeup](https://www.kaggle.com/competitions/bengaliai-speech/writeups/saeideh-mousavi-699th-rank-for-bengali-ai-speech-r) | none found | none found |
 
-### Code
+**Code and earlier work**
 
-- 1st: [inference notebook](https://www.kaggle.com/tugstugi/bengali-ai-asr-competition), [weights](https://www.kaggle.com/datasets/tugstugi/bengali-ai-asr-submission), [cleaned data](https://www.kaggle.com/datasets/tugstugi/bengali-asr-data), [long-audio data](https://www.kaggle.com/datasets/tugstugi/bengali-asr-long-data)
-- 2nd: [training code](https://github.com/quangdao206/Kaggle_Bengali_Speech_Recognition_2nd_Place_Solution), [inference notebook](https://www.kaggle.com/code/qdv206/2nd-place-bengali-speech-infer/)
-- 3rd: [CTC + LM code](https://github.com/sagawatatsuya/BengaliAI_Speech_Recognition_3rd_solution/tree/main), [punctuation code](https://github.com/espritmirai/bengali-punctuation-model), [inference notebook](https://www.kaggle.com/code/takuji/3rd-place-solution?scriptVersionId=147177786)
-- 4th: [training code](https://github.com/HanxSmile/lavis-kaggle), [inference notebook](https://www.kaggle.com/code/hanx2smile/4th-place-solution-inference-code)
-- 5th: [code](https://github.com/bd317/BengaliAI_Speech_Recognition_5th_solution), [notebook](https://www.kaggle.com/code/benbla/5th-place-solution/notebook)
-- 10th: [Whisper inference notebook](https://www.kaggle.com/code/themadrambito/11th-place-whisper-inference)
-- 14th: [code](https://github.com/Neilsaw/kaggle_Bengali.AI_ASR_16th_solution)
-- 24th: [code](https://github.com/bayartsogt-ya/bengali-speech-2023)
-- 57th: [code](https://github.com/malaysia-ai/bengali.ai-stt-competition)
+- [KenLM](https://github.com/kpu/kenlm)
+- [pyctcdecode](https://github.com/kensho-technologies/pyctcdecode)
+- [jiwer](https://github.com/jitsi/jiwer)
+- [Demucs](https://github.com/facebookresearch/demucs)
+- [Punctuation restoration (xashru)](https://github.com/xashru/punctuation-restoration)
+- [Re-hosted winner model](https://huggingface.co/bengaliAI/tugstugi_bengaliai-asr_whisper-medium)
 
-### Papers and other sources
+**Papers**
 
-- [Robust Speech Recognition via Large-Scale Weak Supervision (Whisper), arXiv 2212.04356](https://arxiv.org/abs/2212.04356)
-- [wav2vec 2.0, arXiv 2006.11477](https://arxiv.org/abs/2006.11477)
-- [SpecAugment, arXiv 1904.08779](https://arxiv.org/abs/1904.08779)
-- [Hidden-state ensemble idea cited by 5th place, arXiv 2206.05518](https://arxiv.org/abs/2206.05518)
-- [KenLM](https://github.com/kpu/kenlm), [pyctcdecode](https://github.com/kensho-technologies/pyctcdecode), [jiwer](https://github.com/jitsi/jiwer), [Demucs](https://github.com/facebookresearch/demucs)
+- [OOD-Speech dataset (Rakib et al., 2023)](https://arxiv.org/abs/2305.09688)
+- [Whisper (Radford et al., 2022)](https://arxiv.org/abs/2212.04356)
+- [wav2vec 2.0 (Baevski et al., 2020)](https://arxiv.org/abs/2006.11477)
+- [SpecAugment (Park et al., 2019)](https://arxiv.org/abs/1904.08779)
+- [Hidden-state ensemble cited by 5th place](https://arxiv.org/abs/2206.05518)
+- [Regional Bengali ASR (2025)](https://aclanthology.org/2025.ijcnlp-short.17/)
+
+**Related posts on this blog**
+
+- [How Kaggle audio competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work)
+- [Training ASR models](/blog/machine-learning/speech-to-text/training-asr-models)
+- [Whisper architecture](/blog/machine-learning/speech-to-text/whisper-under-the-hood)

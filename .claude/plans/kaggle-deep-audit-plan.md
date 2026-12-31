@@ -30,3 +30,8 @@ Status: Wave A DONE 2026-12-10 (12 posts + ARC 2026 paper track; commits 583fe3a
 - Done (4): birdclef-2021, 2022, 2023, 2024 (manifest backfilled with scripts/reconcileBlogImageManifest.ts; optimize-blog-images ignores direct .webp).
 - Done (4 more): birdclef-2025, 2026, cornell, rainforest.
 - Done (4 more): freesound-2018, freesound-2019, 2013-whale-and-bird, g2net. Wave D COMPLETE 12/12. Next: Wave E.
+
+## Wave E state (2026-12-31)
+
+- Done (4): bengali, brain-to-text, tensorflow speech commands, text normalization.
+- Remaining (4): santa-2021, santa-2023, santa-2025, arc-prize-2026. Then Wave F (12).

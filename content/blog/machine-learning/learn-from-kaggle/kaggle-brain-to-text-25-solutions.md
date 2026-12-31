@@ -2,22 +2,22 @@
 title: "Kaggle Brain-to-text '25: decoding attempted speech from neurons, and a leaderboard that kept its secrets"
 date: "2026-12-08"
 publishDate: "2026-12-08"
-description: "A synthesis of all 4 published writeups from Brain-to-text '25: 256 electrodes in the speech motor cortex of one man with ALS, 10,948 sentences over 20 months, and how phoneme decoders, CTC, n-gram language models, seed ensembles and LLM rescoring took word error rate from 6.70% to 1.537%, even though the two prize winners never published their methods."
+description: "A dissection of Brain-to-text '25: 256 electrodes in the speech motor cortex of one man with ALS, and what the public record says about how teams took word error rate from 7% to 1.537%: the BIT paper and code, Tether's BrainWhisperer ablations, DataMogger's gated ensemble, and silence from the two top teams."
 tags: ["kaggle", "audio", "learn-from-kaggle", "competition", "speech", "brain-computer-interface", "neural-decoding", "ctc", "phonemes", "kenlm", "llm-rescoring", "mamba"]
 category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 30
+readTime: 46
 ---
 
-> **TL;DR.** Brain-to-text '25 (July 7 to December 31, 2025, 463 teams, USD 9,000) gave competitors the electrical activity of one man with ALS as he tried to speak 10,948 sentences, recorded by 256 electrodes in his speech motor cortex over 20 months. The task was to write down the 1,450 test sentences he attempted, scored by aggregate word error rate. The host's baseline scored 6.70% on the public board; **Infera-Neuro won at 1.537% private WER, about 4.4 times fewer word errors.** Then the leaderboard went quiet: ranks 1 and 2 described their methods only in private prize summaries, and only one top-10 team posted a writeup. What we can read says the field converged on one cascade: a neural encoder that outputs **phonemes** (speech sounds) with CTC, an **n-gram language model** that turns them into word candidates, and an **LLM** that picks or merges the best sentence, wrapped in **seed ensembles**. **The lesson:** when the signal is a brain instead of a microphone, the speech-recognition stack transplants almost whole, and most of the gains live on the language side, not in the encoder.
+> **TL;DR.** Brain-to-text '25 (July 7 to December 31, 2025, 463 teams, USD 9,000) gave competitors the electrical activity of one man with ALS as he tried to speak 10,948 sentences, recorded by 256 electrodes in his speech motor cortex over 20 months. The task was to write down the 1,450 test sentences he attempted, scored by aggregate word error rate. The host's baseline scored 6.70% on the public board; **Infera-Neuro won at 1.537% private WER, about 4.4 times fewer word errors.** Then the leaderboard went quiet: ranks 1 and 2 described their methods only in private prize summaries, and only one top-10 team posted a Kaggle writeup, though the teams ranked 3rd to 5th published papers about their decoders. What we can read says the field converged on one cascade: a neural encoder that outputs **phonemes** (speech sounds) with CTC, an **n-gram language model** that turns them into word candidates, and an **LLM** that picks or merges the best sentence, wrapped in **seed ensembles**. **The lesson:** when the signal is a brain instead of a microphone, the speech-recognition stack transplants almost whole, and most of the gains live on the language side, not in the encoder.
 
 ![Recipe strip: six slots filled with 3rd place BIT's choices, from 512 features per 20 ms bin through a pretrained transformer and phoneme CTC to 29 seed models merged by a fine-tuned GPT-4](/imgs/blogs/kaggle-brain-to-text-25-solutions-2.webp)
 
 The strip above is the recipe of the **best documented** solution, 3rd place BIT, because the two teams above it never published theirs. It uses the same six slots as the [Bengali speech recognition post](/blog/machine-learning/learn-from-kaggle/kaggle-bengali-speech-recognition-solutions), and the slots line up: features in, a sequence model, a CTC head, a language model at the end. The series starts with [how Kaggle audio competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work); here the "audio" is not sound at all, which makes it a good final exam for the speech posts.
 
-**4 writeups found, all covered.** Of the top 10, one team (7th) posted a Kaggle writeup, one (3rd) published its method as an ICLR 2026 paper, and two (4th and 5th) published a press release with no method. One more writeup comes from rank 356. Everything below about a team's method comes from those four sources; everything about how decoding works in general is labelled as our explanation.
+**What the public record holds.** Of the top 10, one team (7th) posted a Kaggle writeup, with code. One (3rd) published a [research paper](https://arxiv.org/abs/2511.21740) with a repository. The two Tether teams (4th and 5th) posted a [press release](https://tether.io/news/tether-evo-scores-top-5-in-global-ai-benchmark-for-brain-to-text-ai-challenge/) and also released a decoder paper, ablations, weights and code, although none of it fully describes their submission. The other six published nothing we could find, including both teams above 3rd. One more writeup comes from rank 356. Everything below about a team's method comes from these sources; general explanations of decoding are ours.
 
 ## 1. The task by ear (the signal card)
 
@@ -287,11 +287,11 @@ The host's pipeline scored **6.70% public and 7.00% private** (leaderboard row "
 
 | Rank | Team | Private WER | Public rank (WER) | Family | Key idea | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Infera-Neuro | 1.537% | 1 (1.363%) | not public | not public | no public writeup |
+| 1 | Infera-Neuro | 1.537% | 1 (1.363%) | not public | not public | [team site](https://infera-neuro.com/), no method |
 | 2 | EPFL-INL | 1.663% | 2 (1.393%) | not public | not public | no public writeup |
 | 3 | BIT | 1.773% | 6 (1.757%) | pretrained transformer + cascade | 367 h cross-species pretraining, 29 seeds merged by fine-tuned GPT-4 | [paper, arXiv 2511.21740](https://arxiv.org/abs/2511.21740) |
-| 4 | Tether Evo Engineers | 1.867% | 4 (1.666%) | not public | not public | press release, no method |
-| 5 | Tether Evo | 1.930% | 5 (1.727%) | not public | not public | press release, no method |
+| 4 | Tether Evo Engineers | 1.867% | 4 (1.666%) | Whisper-based, WFST cascade | "an extension" of the BrainWhisperer cascade | [paper](https://arxiv.org/abs/2603.13321), partial |
+| 5 | Tether Evo | 1.930% | 5 (1.727%) | not stated | not stated | same lab, entry not described |
 | 6 | meandhow | 2.244% | 7 (2.181%) | not public | not public | no public writeup |
 | 7 | DataMogger | 2.997% | 3 (1.636%) | SSM + RNN ensemble + cascade | Bi-Mamba + GRU, 4-gram in 19 GB, confidence-gated Mistral-7B | [Kaggle writeup](https://www.kaggle.com/competitions/brain-to-text-25/writeups/7th-place-solution-mamba-gru-kenlm-with-cod) |
 | 8 | first-token-45 | 3.091% | 13 (3.393%) | not public | not public | no public writeup |
@@ -300,7 +300,7 @@ The host's pipeline scored **6.70% public and 7.00% private** (leaderboard row "
 | (benchmark) | Stanford-NPTL causal RNN Ensemble + 5gram | 3.892% | (3.090%) | host benchmark | unranked | leaderboard row |
 | (baseline) | UCD-NPL causal RNN + 5gram | 6.999% | (6.696%) | host baseline | unranked | [baseline repo](https://github.com/Neuroprosthetics-Lab/nejm-brain-to-text) |
 
-The public board scored one third of the test sentences (about 483), the private board the other two thirds (about 967); 576 entrants made 3,248 submissions. **Only ten teams beat the host's own causal RNN ensemble** (3.892% private), and the top-10 table is mostly "not public". The host floated a "lessons learned from Brain-to-text '25" whitepaper, as for the previous edition; none had appeared by December 8, 2026.
+The public board scored one third of the test sentences (about 483), the private board the other two thirds (about 967); 576 entrants made 3,248 submissions. **Only ten teams beat the host's own causal RNN ensemble** (3.892% private), and the top-10 table is mostly "not public". The host floated a "lessons learned from Brain-to-text '25" whitepaper, as for the previous edition; the winners announcement of March 10, 2026 promised one "later in 2026", and we found none by December 31, 2026.
 
 ![Leaderboard shake-up: each top-10 team's public WER as a hollow dot and private WER as a filled dot; BIT barely moves, DataMogger jumps from 1.636% to 2.997%, and the host benchmark sits at 3.090% to 3.892%](/imgs/blogs/kaggle-brain-to-text-25-solutions-9.webp)
 
@@ -308,7 +308,9 @@ Most teams got worse on the private set, by 0.06 to 0.27 points for ranks 1, 2, 
 
 ## 6. The winners nobody can read: 1st Infera-Neuro and 2nd EPFL-INL
 
-The prize rules required a one-page summary plus code, sent privately to the organizers by January 31, 2026. Neither top team posted a writeup, forum topic, paper or repository we could find. The winners were announced on March 10, 2026 on X and LinkedIn; a search-result summary of that post lists Zahra Jahanshiri, Masoud Farivar and Siavash Rezazadeh 1st, Jinhan Liu and Mahsa Shoaran 2nd, Yizi Zhang (BIT's first author) 3rd, and members of the two Tether teams as honorable mention. We could not open the post, so treat the names as unverified; they match the leaderboard usernames. Both teams held 1st and 2nd on both boards, so their lead was not a public-board artifact. Beyond that, any claim about their methods would be invented.
+The prize rules required a one-page summary plus code, sent privately to the organizers by January 31, 2026. Neither top team posted a writeup, forum topic, paper or repository we could find. The organizer Nick Card [announced the official winners](https://www.linkedin.com/posts/nicholas-card_im-excited-to-announce-the-official-winners-share-7437261193381277696-0_-D) on March 10, 2026: Zahra Jahanshiri, Masoud Farivar and Siavash Rezazadeh first; Jinhan Liu and Mahsa Shoaran second; Yizi Zhang (BIT's first author) third; and Tommaso Boccato, Moein Khajehnejad, Michal Olak and Matteo Ferrante as honorable mention. The announcement calls the USD 1,000 prize third place, while the competition's Prizes page had listed it as "Most Innovative Approach". It contains no method details.
+
+One public fact connects the top two. The [Infera-Neuro site](https://infera-neuro.com/) lists Professor Mahsa Shoaran of EPFL among its founding team, and Shoaran was also a member of the second-place EPFL-INL team. The site reports the win (1.537% WER, 1st of 463) without describing the method. The lab's earlier chip and neural-decoding papers are about other tasks, so we do not read a competition method into them. Both teams held 1st and 2nd on both boards, so their lead was not a public-board artifact. Beyond that, any claim about their methods would be invented.
 
 ### Decision log, 1st place (Infera-Neuro)
 
@@ -359,6 +361,139 @@ For '25, BIT trained **29 encoders that differ only in random seed**. In the pap
 
 This was the lesson of the previous edition. The '24 winner, DConD-LIFT (University of Washington), merged a 10-RNN ensemble with a fine-tuned GPT-3.5, and the organizers' [Brain-to-Text Benchmark '24 lessons paper](https://arxiv.org/abs/2412.17227) concluded that "the largest improvements in accuracy were achieved using an ensembling approach". BIT's '24 entry (10 models, GPT-3.5) scored 5.10% against the previous best ensemble's 5.68%; for '25 they scaled to 29 models and GPT-4.
 
+### What each ingredient bought: the ablations
+
+The paper's ablations let us split BIT's final number into its parts. The first table is holdout WER for attempted speech (Figure 2A of [the paper](https://arxiv.org/abs/2511.21740)); T12 is the '24 participant, T15 the '25 one, "casc" the 5-gram cascade and "E2E" the audio-LLM decoder.
+
+| Encoder | T12 casc | T12 E2E | T15 casc | T15 E2E |
+| --- | --- | --- | --- | --- |
+| RNN | 9.8% | 19.9% | 6.7% | 16.0% |
+| BIT from scratch | 8.0% | 16.5% | 5.2% | 12.2% |
+| BIT, human data only | 7.5% | 15.8% | 4.4% | 11.4% |
+| BIT, all data | 6.4% | 15.7% | 4.1% | 11.1% |
+
+The second is '25 WER by entry (Table 2).
+
+| Entry | '25 WER |
+| --- | --- |
+| RNN baseline + 5-gram | 6.67% |
+| RNN + ensemble | 3.09% |
+| RNN with test-time adaptation + pseudo-ensemble | 4.42% |
+| BIT cascaded, one model | 4.06% |
+| BIT cascaded + ensemble | 1.76% |
+| BIT E2E, one model | 11.06% |
+| BIT E2E + ensemble | 7.76% |
+
+Read the chart below from the top. Swapping the RNN for a transformer trained from scratch takes 6.7% to 5.2%, a gain of 1.5 points with no extra data. Pretraining on all 367 hours takes 5.2% to 4.1%, another 1.1 points. The 29-seed merger then takes 4.06% to 1.76%, 2.3 points. So in this entry **the ensemble and merger are worth about twice the pretraining**, although pretraining is the paper's subject.
+
+Two caveats. The ensemble row bundles two things, 29 seeds and a fine-tuned GPT-4, and the paper has no ensemble-size ablation and publishes neither the merger prompt nor its training data. And the number moved between paper versions: the '25 cascaded ensemble reads 2.21% in versions 1 and 2 and 1.76% from version 3 on, while the single-model numbers stayed put. The paper does not explain the change; our guess is that the ensemble or merger improved during the competition.
+
+![Chart of BIT's '25 cascaded error rate: RNN 6.7%, transformer from scratch 5.2%, plus human pretraining 4.4%, plus monkey data 4.1%, then 29 seeds merged by GPT-4 1.76%](/imgs/blogs/kaggle-brain-to-text-25-solutions-16.webp)
+
+The data itself is lopsided. Pretraining totals 366.8 hours: 97.8 human and 269.0 monkey, the monkey majority coming largely from one reaching dataset (Perich 2018, 147.0 hours). The last step in the chart, from human-only to all data, is worth 0.3 points on T15 cascaded. Dropping T15's own speech data from pretraining costs little (cascaded 4.06% to 4.36%, Table 8), so the gain does not rest on the model having seen this participant unlabelled.
+
+On covert speech, only rehearsed in the head (a 50-word vocabulary, Figure 2B), the picture is stronger: the RNN scores 20.6% on T15, from scratch 16.6%, all data 10.2%. But a control in Table 9 shows that supervised and self-supervised pretraining on the same amount of data tie (12.53% against 12.67% for T12), so much of the covert-speech gain is data volume, not the masking objective.
+
+The paper's other measured choices:
+
+| Choice | Result (validation) | Source |
+| --- | --- | --- |
+| Input features, T12 phoneme error | threshold crossings 21.35%, spike-band power 18.64%, both 17.26% | Table 3 |
+| End-to-end LLM, T15 WER | Aero1-Audio 1.5B 9.46%, Qwen2.5-7B 12.06%, Qwen2-Audio-7B 13.13% | Figure 3 |
+| Projector into the LLM, T15 WER | linear 18.09%, cross-attention 17.67%, MLP 13.61% | Table 6 |
+
+One wrinkle: the paper says the contrastive loss helps and that the neural prompt beats the audio prompt. That holds on T12; on T15 the best bar is the audio prompt **without** contrastive loss (8.79% against 9.46%). Table 6 is also captioned as covert speech with values that do not match Figure 2B, so treat it as directional.
+
+### Configs and budget
+
+The transformer is small: depth 7, 6 heads, embedding width 384, feed-forward width 512, about 7 million parameters, or 13 million with the per-subject read-in and read-out layers. Patches are 5 bins (100 ms), dropout 0.2 with 0.4 attention dropout, and the fine-tune augmentations are white noise 0.2, constant offset 0.05 and Gaussian smoothing 2.0. Pretraining is 400 epochs of AdamW at 5e-4 on one A100, under 2 days. Fine-tuning takes under 1 day per T15 model on one A40 or A100, after a 30-trial hyperparameter search on 4 A40s for under 2 days. The cascade decodes at about 0.24 seconds per sentence against 0.95 for end-to-end. The paper gives no total GPU-hour figure.
+
+### How the key mechanisms look in code
+
+The [repository](https://github.com/yzhang511/bit) is MIT licensed (copyright 2026 Yizi Zhang). The pretraining mask hides **spans** of patches, not single patches ([models/ndt.py](https://github.com/yzhang511/bit/blob/f107ae9/models/ndt.py#L258-L277)):
+
+```python
+# Compute patch span length
+if torch.bernoulli(torch.tensor(self.expand_prob).float()):
+    span = torch.randint(1, self.max_timespan + 1, (1,)).item()
+else:
+    span = 1
+
+# Adjust mask ratio based on span length
+mask_ratio_per_span = self.mask_ratio / span
+num_masked_spans = int(mask_ratio_per_span * num_patches)
+
+mask = torch.zeros((batch_size, num_patches), dtype=torch.bool, device=device)
+
+# Generate mask for each trial in the batch
+for b in range(batch_size):
+    # Random starting indices for each span
+    starts = torch.randperm(num_patches - span + 1, device=device)[:num_masked_spans]
+    for s in starts:
+        mask[b, s:s + span] = True
+```
+
+Line by line: with some probability a span length between 1 and the maximum is drawn (once per batch), otherwise it is 1. Dividing the mask ratio by the span keeps the number of hidden patches roughly constant whatever the length. Each trial then gets its own random start positions, and each start hides `span` consecutive patches. Spans can overlap, so the true hidden share is at most the nominal ratio. Why spans: neighbouring 100 ms patches are correlated, so a single hidden patch can be guessed by interpolation, while a run of them forces the model to learn how activity evolves.
+
+The end-to-end alignment loss is a symmetric InfoNCE between pooled neural tokens and pooled text tokens ([models/bci.py](https://github.com/yzhang511/bit/blob/f107ae9/models/bci.py#L68-L78)):
+
+```python
+# Cosine similarity
+logits = spike_token @ text_token.T
+logit_scale = self.logit_scale.exp().clamp(max=self.max_scale)
+logits = logits * logit_scale
+
+labels = torch.arange(logits.size(0), device=logits.device)
+
+# Symmetric InfoNCE
+loss_s2t = F.cross_entropy(logits, labels, reduction="none")
+loss_t2s = F.cross_entropy(logits.T, labels, reduction="none")
+loss = (loss_s2t + loss_t2s) / 2
+```
+
+`logits` compares every neural summary in the batch with every text summary; the learnable scale acts as an inverse temperature; `labels` says the i-th neural trial belongs to the i-th sentence; and the two cross-entropies ask the question in both directions.
+
+What is **not** in the repository matters as much: no pretraining config, no monkey data preparation, no 5-gram plus OPT decoder, no merger, prompt, ensemble script or weights. So the 1.76% cannot be rebuilt from the public code. Reading it (we ran nothing) also shows that the greedy CTC collapse helper updates its "last symbol" only when it emits, which merges two identical phonemes separated by a blank, the case the collapse toy above keeps apart. It affects greedy phoneme error and checkpoint choice by that metric; the size of the effect is unmeasured.
+
+### Why an ensemble of seeds works, as a toy
+
+The merger's gain comes from models that are wrong in different places. The toy below gives each model a 90% chance per word and takes a plain majority vote; it is not BIT's merger, only the statistics underneath it.
+
+```python
+# Illustrative toy: why more seeds help when their mistakes differ.
+# Each model reads every word right with probability p. A wrong read is one of
+# k confusable words. A position-wise majority vote picks the final word.
+import random
+from collections import Counter
+
+def wer(n_models, p=0.9, k=3, shared=0.0, words=200_000, seed=0):
+    rng = random.Random(seed)
+    errors = 0
+    for _ in range(words):
+        if rng.random() < shared:          # a word every model gets wrong alike
+            errors += 1
+            continue
+        votes = Counter(0 if rng.random() < p else rng.randint(1, k)
+                        for _ in range(n_models))
+        errors += votes.most_common(1)[0][0] != 0   # 0 is the correct word
+    return errors / words
+
+print("models  independent errors  1% of words shared")
+for n in (1, 3, 5, 9, 29):
+    print(f"{n:6d}  {wer(n):18.2%}  {wer(n, shared=0.01):18.2%}")
+```
+
+```console
+models  independent errors  1% of words shared
+     1               9.97%              10.87%
+     3               2.22%               3.19%
+     5               0.40%               1.36%
+     9               0.01%               1.03%
+    29               0.00%               1.03%
+```
+
+With independent errors the vote drives the error to zero. Give 1% of words a shared failure and it stops at about 1% however many seeds you add. Real seeds share far more than a toy does, which is why a merger that can use phoneme strings and language knowledge is worth more than a vote, and why the returns past about ten models are probably small (our inference; no team published the curve).
+
 ### Cascaded versus end-to-end
 
 ![Cascaded versus end-to-end: on the '25 public board BIT's cascade plus ensemble scored 1.76% and its end-to-end audio-LLM plus ensemble 7.76%; on '24, BIT single 6.35% against the previous best 7.98%, BIT ensemble 5.10% against 5.68%](/imgs/blogs/kaggle-brain-to-text-25-solutions-12.webp)
@@ -379,17 +514,62 @@ The rows are the paper's stated reasoning mapped onto the competition entry.
 | 4 | Cascaded decoders give the lowest WER but are not differentiable end to end | An end-to-end audio-LLM decoder narrows the gap | Aero1-Audio 1.5B (plus Qwen text LLMs and Qwen2-Audio-7B) with contrastive alignment | '25 public: end-to-end ensemble 7.76% vs cascade 1.76% | Cascade stays the leaderboard entry |
 | 5 | Which LLM suits neural input | Audio-pretrained LLMs suit "audio-like" neural features | Compare text and audio LLMs of similar size | Aero1-Audio 1.5B "consistently achieving the best results" | Use Aero1-Audio 1.5B for end-to-end |
 
-Rows 1 and 3 bought the leaderboard position: pretraining made each model better, the ensemble made the set better than any member. Hyperparameters were chosen by sampling optimizer settings for 30 models and keeping the best on validation. A pipeline whose choices were made on validation data is consistent with a private score that barely moved, though the paper does not claim that link.
+Rows 1 and 3 bought the leaderboard position: pretraining made each model better, the ensemble made the set better than any member. Hyperparameters were chosen by sampling optimizer settings for 30 models and keeping the best on validation. A pipeline whose choices were made on validation data is consistent with a private score that barely moved, though the paper does not claim that link. Note also that the paper never mentions Kaggle or a 3rd place; we match it to the team by the first author named in the winners announcement and by its 1.76% public score.
+
+**Assessment.** The most transferable piece is the ordering of the gains: a better backbone, then more data, then an ensemble with a language-model merger. The pretraining is the hardest to copy (367 hours of curated Utah-array data, config unreleased) and the smallest of the three on attempted speech. The merger is cheap to copy in spirit but depends on a proprietary fine-tuned model and costs 29 training runs. None of it is real-time: the transformer is bidirectional. Against DataMogger, which also averaged many models, BIT's difference is a single architecture with stronger members (4.06% alone) and no hand-set thresholds.
 
 ## 8. Ranks 4 to 10, grouped by what we know
 
-### 4th and 5th: Tether Evo Engineers and Tether Evo (press release, no method)
+### 4th and 5th: Tether Evo Engineers and Tether Evo (BrainWhisperer)
 
-Two teams from Tether finished 4th (1.867%) and 5th (1.930%). Their [press release of February 12, 2026](https://tether.io/news/tether-evo-scores-top-5-in-global-ai-benchmark-for-brain-to-text-ai-challenge/) is the only public statement either made, which is why we count it as a writeup. It claims "a fourth-place finish" and "twice in the top five", describes the task as turning "256 channels of raw neural activity into clear, fluent text without precise time-alignment data", and lists goals of "local execution, robustness to noisy inputs, and efficient representation". No architecture, language model or WER breakdown. Tether Evo made 175 submissions, the most of any top-6 team.
+Two teams from Tether finished 4th (1.867%, public 1.666%, 35 submissions) and 5th (1.930%, public 1.727%, 175 submissions). Their [press release](https://tether.io/news/tether-evo-scores-top-5-in-global-ai-benchmark-for-brain-to-text-ai-challenge/) of February 12, 2026 gives goals ("local execution, robustness to noisy inputs, and efficient representation") and no method. The substance is elsewhere. [BrainWhisperer](https://arxiv.org/abs/2603.13321), by Boccato, Olak and Ferrante of Tether Evo, is their decoder paper. On the competition it says one sentence: "An extension of our high-compute pipeline secured 4th place out of 466 teams". The extension is not described: no ensemble size, rescoring model or submission WER, and nothing about the 5th-place entry. So everything below describes the **base model**, not the submitted one.
+
+**What it is.** Instead of pretraining an encoder on neural data as BIT did, BrainWhisperer starts from OpenAI's Whisper, pretrained on about 680,000 hours of speech, and teaches it to read electrodes. Spike counts and spike-band power pass through a day adaptation layer and two convolutions into a 6-layer Whisper-style encoder; a phoneme CTC head taps an intermediate layer; the pretrained Whisper decoder, tuned with LoRA (small trainable low-rank add-ons on frozen weights), writes text. That gives two outputs from one model: a cascade (phonemes into a weighted finite-state transducer and a 5-gram) or direct text.
+
+**The two neural tricks.**
+
+![BrainWhisperer mechanisms: a shared monthly day matrix plus a small per-day low-rank correction, drawn to area against a full per-day matrix, and a band-shaped attention matrix where each step sees only nearby steps](/imgs/blogs/kaggle-brain-to-text-25-solutions-19.webp)
+
+First, the day layer is split: one full 512 by 512 matrix per **30-day month**, plus a low-rank product per **day**, a 512 by 16 matrix times a 16 by 512 one. That is 16,384 numbers per day against 262,144 for a full per-day matrix, which the team's [blog](https://qvac.tether.io/blog/brainwhisperer-brain-to-text) credits with about 1.5 points on the '25 data. Second, the early encoder layers use **windowed attention**: each 40 ms step sees only 28 steps either side (a window of 57, about 2.3 seconds); the same source says WER is over 10 points worse without it. Both encode a prior about this data: drift is mostly slow with a small daily wobble, and a phoneme's evidence is local.
+
+The public repository has no licence file, so here is the windowing as pseudocode, after [encoder.py](https://github.com/tetherto/evo-brainwhisperer/blob/main/brainwhisperer/models/encoder.py):
+
+```console
+radius = attn_window_size // 2                 # 57 -> 28 steps
+mask[i, j] = 0 if |i - j| <= radius else -inf
+for i, layer in enumerate(layers):             # 6 Whisper encoder layers
+    x = layer(x, mask if i <= last_phoneme_layer else None)   # windowed up to layer index 3
+phone_logits = head(hidden_states[last_phoneme_layer + 1])     # phonemes read from the last windowed layer
+```
+
+The mask adds minus infinity to attention scores outside the band, so those weights become zero after the softmax. Only the layers up to the phoneme tap are windowed; later layers see the whole sentence, which is what a language decoder needs. The paper says three windowed layers and a head at layer 5, while the code windows four and reads the fourth.
+
+**Configs.** The [released model](https://huggingface.co/qvac/BrainWhisperer) (Apache 2.0 weights) uses a Whisper tiny.en decoder, encoder width 384, 6 layers, 6 heads, day rank 16, LoRA rank 8, batch 64, 200 epochs, learning rate 1e-3 decayed to 1e-5. It has 59.95 million parameters, 30.39 million trained.
+
+**Ablations.** The best ones are not in the arXiv version but in the authors' replies on [OpenReview](https://openreview.net/forum?id=93U7FTmrsL) (the work was accepted as a NeurIPS 2026 poster). On the '25 participant's data:
+
+| Decoder variant | Phoneme error | Word error |
+| --- | --- | --- |
+| Pretrained Whisper decoder, LoRA-tuned (theirs) | 8.2% | 10.4% |
+| Pretrained, frozen | 10.2% | 16.7% |
+| Pretrained, fully fine-tuned | 8.4% | 23.3% |
+| Same size, from scratch | 8.6% | 31.6% |
+| T5-small | 9.0% | 34.2% |
+| GPT-2 (frozen, LoRA or full) | 8.6 to 8.8% | 57.8 to 59.2% |
+
+![Paired bars for four Whisper decoder variants: phoneme error stays between 8 and 10 percent while word error ranges from 10.4 to 31.6 percent](/imgs/blogs/kaggle-brain-to-text-25-solutions-20.webp)
+
+The striking part is that phoneme error hardly moves while word error triples. The encoder hears about equally well in every row; what differs is the model that turns hidden states into words. A **speech** decoder with pretrained weights, lightly adapted, wins; full fine-tuning on roughly ten thousand sentences destroys what it knew, and a text-only GPT-2 cannot use speech-like states at all. BIT found the same direction with audio LLMs. The authors also report that initialising the encoder from pretrained Whisper did **not** help (14.1% and 10.5% WER for tiny and base against 10.4% from scratch), so the transfer lives in the decoder.
+
+Pooling datasets helps the direct output: in the paper's table the single-dataset model scores 9.8% on its test split and the three-dataset one 8.9%, while the 5-gram path stays at 5.4%. The [model card](https://huggingface.co/qvac/BrainWhisperer) for the six-dataset version reports 8 seeds at 9.1 ± 0.4% private and 8.9 ± 0.4% public, and the published checkpoint (seed 6) at 8.6% and 8.4%, so quoting one seed flatters by about half a point. A test on later sessions is sobering: on '25 data, WER goes from 10.8% on seen sessions to 44.3% on sessions 2 to 3 months ahead.
+
+**What the numbers do not say.** The paper's competition columns list its single 5-gram model at 5.2% to 5.9% WER, against a submission at 1.867%. The difference is the undescribed "extension". A sponsored article by Tether mentions an ensemble of five models per dataset type and a 1.78% WER; that figure matches no leaderboard entry, so we do not rely on it.
+
+**Assessment.** For real use this is the most interesting work near the top: the direct path needs under 2 GB of GPU memory and about 50 ms, against about 300 GB of RAM and 750 ms for the 5-gram path (paper), and the authors report a laptop run at about 365 ms per trial. For the leaderboard, the cascade still wins by a wide margin. The Whisper prior is transferable to anyone with a small signal dataset and a pretrained decoder in a neighbouring modality; the exact day-layer ranks are tuned to this data. The rank itself came from parts nobody outside can inspect.
 
 ### 6th meandhow, 8th first-token-45, 9th sean sfn, 10th Kord (no writeup)
 
-Only the campaign shapes are public. meandhow stopped submitting on December 22, nine days early, with 35 submissions and a small drop (2.181% to 2.244%). first-token-45 and sean sfn made three submissions each, both last on November 14, and rose on the private board. Kord made 211 submissions, the most in the top 10, and fell from public 8th to private 10th (2.575% to 3.609%); a Kord member asked whether winning methods would be shared, and the host answered "Maybe!". Many submissions plus a large public-to-private drop is the classic signature of tuning to the public board, but no team said so.
+Only the campaign shapes are public. One public fact about Kord: Sergey Stavisky, co-director of the host lab, [posted on August 23, 2025](https://x.com/SergeyStavisky/status/1959114313714868345) that a submission from "team Kord" had just outperformed the NEJM benchmark decoder, six weeks into the competition. meandhow stopped submitting on December 22, nine days early, with 35 submissions and a small drop (2.181% to 2.244%). first-token-45 and sean sfn made three submissions each, both last on November 14, and rose on the private board. Kord made 211 submissions, the most in the top 10, and fell from public 8th to private 10th (2.575% to 3.609%); a Kord member asked whether winning methods would be shared, and the host answered "Maybe!". Many submissions plus a large public-to-private drop is the classic signature of tuning to the public board, but no team said so.
 
 ### 7th: DataMogger (SoftWindow Bi-Mamba + GRU + KenLM, private 2.997%)
 
@@ -397,17 +577,48 @@ DataMogger's [writeup](https://www.kaggle.com/competitions/brain-to-text-25/writ
 
 ![7th place DataMogger: two models make mistakes at different word positions and averaging their logits fixes both; the custom 4-gram KenLM fits in 19 GB while the baseline 3-gram needs about 60 GB and 5-gram about 300 GB](/imgs/blogs/kaggle-brain-to-text-25-solutions-13.webp)
 
+**The real size of it.** The writeup names two encoders; the [notebook](https://github.com/greentree327/brain-to-text-mamba-decoder) shows **14 models**: 10 Bi-Mamba checkpoints that differ only in random seeds, and 4 GRUs of the baseline family with patch size and stride 14/4 (two seeds), 34/4 and 22/4. Each Mamba model takes 513 inputs (the 512 features plus a normalised days-since-implant number), a per-day 512 by 512 matrix, patches of 14 bins at stride 4, two linear layers to width 768, and 5 Bi-Mamba2 blocks: 82 million parameters, of which 11.8 million are day-specific. The "soft window" is one line at construction, adding 1.0 to the bias of Mamba's step-size parameter in both directions, not an attention window. Training used 120,000 batches of 64, cosine learning rate 5e-3 to 1e-4, weight decay 0.005, drift-loss weight 0.01, about 7.3 hours per Mamba run.
+
+The published training logs give the closest thing to an ablation. Validation **phoneme** error (1,426 sentences; no validation WER is logged):
+
+| Model | Best validation PER |
+| --- | --- |
+| Bi-Mamba, 10 seeds | 8.28% to 8.62% (mean 8.43%) |
+| GRU baseline, 2 seeds | 8.98%, 9.07% |
+| GRU, patch 34 stride 4 | 9.35% |
+| GRU, patch 22, dropout 0.25 | 9.15% |
+
+Mamba beats the GRU by about half a point of phoneme error, and the seed spread (0.34 points) is more than half that gap. Code comments also record test WERs without naming the split: one GRU 4.45%, and three-model or single-model Mamba groups from 2.61% to 2.82%. If so, averaging several models and adding the language side took the error from about 4.5% to 3% or lower, but these are not controlled ablations.
+
 **Two encoders that fail differently** (left panel, error positions illustrative). A **SoftWindow Bi-Mamba** paired with a **GRU**. Mamba is a state-space model (SSM): like an RNN it carries a compressed memory along the sequence, but it scans long sequences fast and decides, input by input, how much to remember. "Bi" means a forward and a backward copy, legal because decoding is offline. Theirs has "3-layer input compression with heavy dropout" and a "Soft Sliding Window" that biases the SSM "to prioritize short-term memory"; our gloss is that a phoneme is a short event, so a fast-fading memory fits. The GRU uses orthogonal initialisation (README). The team found Mamba "captured long-range semantic context while GRU stabilized short-range acoustic modeling" and that "their error patterns were highly uncorrelated". When two models err in different places, averaging their logits lets each correct the other; they averaged **within** each family, then combined families downstream.
 
 **Handling drift.** Day-specific linear transforms plus the **Temporal Consistency Loss**, "minimizing the difference between adjacent day matrices". With 45 sessions, 45 separate 512 by 512 matrices are many parameters for little data; the loss says neighbouring days need similar corrections.
 
 **A language model that fits** (right panel). The 5-gram's 300 GB was impossible on Colab, so they "compiled a custom flashlight decoder with `kTrieMaxLabel=14`" and fit "a robust 4-gram model into just 19GB RAM" (the README says 14 GB, trained on "Wiki + Switchboard + News"; which figure describes the final submission is not stated). `kTrieMaxLabel` is a compile-time constant of flashlight's lexicon trie (a tree of phoneme prefixes) that caps how many words can share one node, and phoneme spellings have many homophones; that is our reading, since the writeup does not explain it. The saving itself comes from the smaller 4-gram.
 
+**Inference, end to end.** First, all models are fine-tuned for 5 epochs on the **labelled validation set** (learning rate 1.5e-5). Then each test sentence goes through the flow below.
+
+![DataMogger inference flow: ten Mamba checkpoints in four averaged groups, a language-model gate, Mistral rescoring and GRU models for coherent sentences, a vote for random ones, and periodic test-time adaptation](/imgs/blogs/kaggle-brain-to-text-25-solutions-17.webp)
+
+Each Mamba group's averaged logits go through a beam search (beam 1,500, 50 candidates, LM weight 4). If any candidate clears the gate, Mistral-7B rescores (decoder score minus 7.5 times the mean negative log-likelihood) and the 4 GRUs, at temperature 1.2, join. Disagreements are settled by Mistral-7B-Instruct choosing from a numbered list, or by vote count for random-word sentences. Confident transcripts (score at least -2.5) become phoneme pseudo-labels, and every 32 of them all 14 models train 3 more epochs, carrying the adaptation from session to session. The whole test set took about 8 hours 17 minutes, 20 to 27 seconds per sentence.
+
 **The LISA gate.** Their inference router, "LLM-Integrated Scoring Aggregation", is the most transferable idea in the writeup.
 
 ![The LISA gate: a histogram of normalised n-gram scores with a big hump of coherent sentences on the right and a small hump of random-word sentences on the left; sentences at or above -3.76 go to Mistral-7B rescoring, those below keep the n-gram output](/imgs/blogs/kaggle-brain-to-text-25-solutions-14.webp)
 
-Each sentence gets a normalised n-gram score: how plausible the decode looks to the LM. At or above **-3.76** it goes to Mistral-7B for rescoring; below, it "bypassed the LLM to avoid hallucinations on random sequences" (distribution in the histogram illustrative; threshold theirs). It answers the random-word corpus directly, and it is the "automatic corpus detection" the rules allowed.
+Each sentence gets a normalised n-gram score: how plausible the decode looks to the LM. At or above **-3.76** it goes to Mistral-7B for rescoring; below, it "bypassed the LLM to avoid hallucinations on random sequences" (distribution in the histogram illustrative; threshold theirs). It answers the random-word corpus directly, and it is the "automatic corpus detection" the rules allowed. The notebook also checks the gate against the corpus labels of the copy-task sheet (used for analysis, not for routing):
+
+![Dot grid of gate outcomes on the test sentences: almost all coherent sentences sent to the LLM, one wrongly held back, 36 of 40 random-word sentences held back and 4 leaked through](/imgs/blogs/kaggle-brain-to-text-25-solutions-18.webp)
+
+Coherent sentences: 1,409 of 1,410 routed correctly (the miss was "they're excellent", at -3.94, a short sentence the n-gram finds odd). Random-word sentences: 36 of 40 caught; four passed, such as "mexican began cutting weight at china" at -3.29. Random word lists with common bigrams look like language. The threshold was picked by looking at test behaviour, so these figures are not held out.
+
+In pseudocode, after the unlicensed notebook:
+
+```console
+s = max over beam candidates of ( kenlm_logprob(sentence) / n_words )
+if s >= -3.76:  champion = argmax( decoder_score - 7.5 * mistral_mean_nll )
+else:           champion = argmax( decoder_score )
+```
 
 ```python
 # Illustrative toy of a confidence gate in front of an LLM rescorer.
@@ -439,15 +650,19 @@ for s in ["i would like some tea", "lamp purple seven quickly window"]:
  -6.00  keep n-gram output  lamp purple seven quickly window
 ```
 
-Dividing by the word count is what "normalised" buys: otherwise every long sentence looks implausible because it multiplies more probabilities. The writeup does not say how -3.76 was chosen.
+Dividing by the word count is what "normalised" buys: otherwise every long sentence looks implausible because it multiplies more probabilities. The writeup does not say how -3.76 was chosen; the notebook's settings grid holds that single point.
 
-**Test-time adaptation.** The third LISA step is "Batched Test-Time Adaptation on high-confidence predictions": briefly updating the model on confidently decoded test sentences so it follows the test sessions' drift. No details are given.
+**Test-time adaptation.** The third LISA step is "Batched Test-Time Adaptation on high-confidence predictions": briefly updating the models on confidently decoded test sentences so they follow the test sessions' drift, with the numbers given above. It is an offline trick: a live decoder could adapt only on the past.
 
-**What it bought, and what it lost.** No ablations, validation WER or ensemble size are reported; the writeup says the pipeline decoded "both coherent speech and random patterns with high fidelity". The private 2.997% is about 2.3 times better than the 7.00% baseline, so it works. But it is the largest fall in the top 10, and the likely suspects are the parts with free parameters tuned on limited data (a hand-set threshold, test-time adaptation, submission choice by public score). The team does not explain the drop. With no 2nd-place method to contrast, **BIT versus DataMogger** is the instructive pair: one bought robustness with pretraining and 29 seeds and moved 0.02 points between boards; the other bought efficiency with model diversity and a gate and moved 1.36.
+**Code against writeup.** The public repository (no licence file) holds inference, fine-tuning and adaptation, not training. The writeup's "19GB RAM" matches the 19.1 GB language-model file; the README says 14 GB. In the notebook the drift loss appears only in the Mamba validation fine-tune, and an indentation slip appears to let only the last of the four GRUs nominate a candidate, although all four still vote.
+
+**What it bought, and what it lost.** No ablations or validation WER are reported; the writeup says the pipeline decoded "both coherent speech and random patterns with high fidelity". The private 2.997% is about 2.3 times better than the 7.00% baseline, so it works. But it is the largest fall in the top 10, and the likely suspects are the parts with free parameters tuned on limited data (a hand-set threshold, test-time adaptation, submission choice by public score). The team does not explain the drop. The fine-tune on validation labels also means no clean validation score remained to choose submissions with. With no 2nd-place method to contrast, **BIT versus DataMogger** is the instructive pair: one bought robustness with pretraining and 29 seeds and moved 0.02 points between boards; the other bought efficiency with model diversity and a gate and moved 1.36.
+
+**Assessment.** The gate is worth copying wherever some inputs are not natural language, and it costs almost nothing; learn its threshold on held-out labelled data. The soft window and the trie fix are competition engineering with no measured effect. Test-time adaptation on pseudo-labels can amplify early mistakes and has no ablation here. Compared with BIT's one architecture times 29, this is two architectures, more routing and weaker single members.
 
 ## 9. Every other writeup: rank 356, Skala Hamasaed Fatah
 
-The fourth writeup is [the only public solution outside the top 20](https://www.kaggle.com/competitions/brain-to-text-25/writeups/transformer-based-decoding-with-1d-upsampling), and it shows what happens when one stage of the cascade is missing.
+The last writeup is [the only public solution outside the top 20](https://www.kaggle.com/competitions/brain-to-text-25/writeups/transformer-based-decoding-with-1d-upsampling), and it shows what happens when one stage of the cascade is missing.
 
 **What it did.** Z-score normalisation (each feature minus its mean, over its standard deviation), a **4-layer Transformer encoder with 8-head attention**, a **ConvTranspose1d** layer that upsamples the sequence in time, **CTC on characters**, and AdamW. The [notebook is public](https://www.kaggle.com/code/skalahamasaedfatah/brain-to-text-skala).
 
@@ -455,13 +670,17 @@ The fourth writeup is [the only public solution outside the top 20](https://www.
 
 **What it scored.** Private 0.99984, public 1.00000: effectively every word wrong. The writeup's "score of 0.9" does not match the leaderboard. No language model is mentioned, and character CTC trained on one person's neural data with no lexicon or LM has nothing to stop it inventing non-words. It is the cleanest negative result in the competition: **the language side is not optional**.
 
-Two non-entries used the benchmark: Zamora Vera and Gonzalez-Lopez (arXiv 2607.26751, read via a summary) found a phoneme GRU at 21.19% WER and Mamba hybrids "unable to surpass the recurrent baseline"; BrainWhisperer (arXiv 2603.13321) reports results on the '25 splits. Neither counts as a writeup.
+**Assessment.** As a diagnostic it is useful: it isolates what a character CTC head with no lexicon or language model achieves here, although one failed run cannot separate that from a training bug.
+
+**A public ablation study after the deadline.** [Clement-Wright/BTT-25-CW](https://github.com/Clement-Wright/BTT-25-CW) is not a leaderboard entry that we know of, and its numbers come from its own validation splits, so do not compare them with the table above. It is still informative: it reports that the flashlight decoder's default limit of 6 labels per trie node made 208 dictionary words unreachable (the same limit DataMogger raised to 14), and that removing spike-band power raises its WER from 12.80% to 43.01%, far larger than the gap between BIT's feature sets would suggest.
+
+One more non-entry used the benchmark: Zamora Vera and Gonzalez-Lopez (arXiv 2607.26751, read via a summary) found a phoneme GRU at 21.19% WER and Mamba hybrids "unable to surpass the recurrent baseline". It does not count as a writeup.
 
 ## 10. The technique matrix
 
 ![Technique matrix: rows of techniques, columns for the host baseline, BIT, DataMogger, Skala and the eight top-10 teams with no public method; n-gram LM, LLM rescoring, day or session layers and ensembles are each 2 of 3 among entrants with a public method](/imgs/blogs/kaggle-brain-to-text-25-solutions-15.webp)
 
-The denominator is the three entrants with a public method (BIT, DataMogger, Skala), with the host baseline as reference and the eight undocumented top-10 teams as unknown. Recounted from the cells: n-gram LM, LLM rescoring or merging, day or session layers, ensembles and transformer encoders are 2 of 3 each; pretraining, GRU, Mamba, character CTC, confidence gate and test-time adaptation 1 of 3 each. Phoneme CTC is 1 of 3 stated plus one unknown, because DataMogger never names its output units. The one entrant missing every language-side cell is the one at 99.98%.
+The denominator is the three entrants with a public method (BIT, DataMogger, Skala), with the host baseline as reference and the eight undocumented top-10 teams as unknown. Recounted from the cells: n-gram LM, LLM rescoring or merging, day or session layers, ensembles and transformer encoders are 2 of 3 each; pretraining, GRU, Mamba, character CTC, confidence gate and test-time adaptation 1 of 3 each. The figure counts phoneme CTC as 1 of 3 stated plus one unknown, because DataMogger's writeup never names its output units; its notebook settles it (a 41-class head, the baseline's phoneme set), so the count is really 2 of 3, with augmentation and ensemble size now known too. The one entrant missing every language-side cell is the one at 99.98%. The figure was drawn around complete method descriptions, so it leaves Tether's partly documented entry blank; the table below adds what the base model tells us.
 
 ### Per-writeup technique table
 
@@ -469,15 +688,18 @@ The denominator is the three entrants with a public method (BIT, DataMogger, Ska
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Baseline (host) | 512 features, Gaussian smoothing, day-specific 512x512 layers, 14-bin patches, stride 4 | 5-layer GRU, 768 units, dropout 0.4 | linear, CTC over 41 classes (phonemes) | white noise 1.0, offset 0.2, random cut 3 | n-gram (1/3/5-gram) + OPT-6.7B, n-best 100 | not used in baseline (benchmark ensemble row exists) | none | 6.70% public, 7.00% private |
 | 3rd BIT | 20 ms bins in multi-bin time patches, subject-specific read-in | transformer, masked pretraining on 367 h | linear, CTC over phonemes | masking in pretraining; time masking removed at fine-tune | 5-gram + OPT; fine-tuned GPT-4 merger | 29 seeds | none stated | 1.757% public, 1.773% private |
-| 7th DataMogger | day-specific linear transforms + Temporal Consistency Loss | SoftWindow Bi-Mamba (Mamba2) + GRU | not stated | not stated | custom 4-gram KenLM (19 GB), Mistral-7B rescoring | logit averaging within families; size not stated | LISA gate at -3.76, batched TTA | 1.636% public, 2.997% private |
+| 7th DataMogger | day-specific linear transforms + Temporal Consistency Loss | SoftWindow Bi-Mamba (Mamba2) + GRU | linear, CTC over 41 classes | white noise 1.0, offset 0.2, random cut 3 | custom 4-gram KenLM (19 GB), Mistral-7B rescoring | 10 Mamba + 4 GRU, logits averaged within groups | LISA gate at -3.76, batched TTA | 1.636% public, 2.997% private |
 | 356th Skala | Z-score normalisation | 4-layer, 8-head transformer + ConvTranspose1d upsampling | CTC over characters | not stated | none stated | none stated | none stated | 100.000% public, 99.984% private |
-| 4th, 5th Tether | not stated | not stated | not stated | not stated | not stated | not stated | not stated | 1.867% / 1.930% private |
+| 4th, 5th Tether (base model only) | monthly plus low-rank daily layers, sinusoidal session and time codes | 6-layer windowed Whisper encoder | phoneme CTC and Whisper decoder | noise, offset, cut, time masks | WFST 5-gram or direct decoder text | submission's not stated | not stated | 1.867% / 1.930% private |
 
 ## 11. What did not work
 
 Few writeups report failures, so every item has an owner.
 
 - **End-to-end decoding through an LLM** (BIT): 7.76% versus 1.76% for the cascade on the '25 public board.
+- **Fully fine-tuning a pretrained decoder** (BrainWhisperer): 23.3% WER against 10.4% with LoRA; a from-scratch decoder 31.6%, GPT-2 about 58%.
+- **Pretrained Whisper weights in the encoder** (BrainWhisperer): no better than from scratch.
+- **Supervised pretraining across subjects** (BIT): significantly worse than single-subject, no numbers given.
 - **Training to zero loss** (DataMogger): fixed with heavy dropout, the consistency loss and an ensemble.
 - **The full-size 5-gram** (DataMogger): about 300 GB of RAM; replaced by a 4-gram in 19 GB.
 - **Running the LLM on every sentence** (DataMogger): hallucinations on random-word sequences, gated off below -3.76.
@@ -489,10 +711,11 @@ Few writeups report failures, so every item has an owner.
 
 1. **The ASR stack transplants almost whole.** Phoneme targets, CTC, a lexicon, an n-gram LM and LLM rescoring all came from speech recognition, and every documented top entry kept that shape. If you know the [ASR training playbook](/blog/machine-learning/speech-to-text/training-asr-models), you know most of a brain decoder.
 2. **Put the bottleneck where the data is.** 10,948 sentences can teach 39 phonemes but not English; the language side does the rest. BIT's cascade beat its end-to-end model 4.4 times over.
-3. **Ensembles plus an LLM merger are the dominant documented move:** '24's winner (10 RNNs plus GPT-3.5) and BIT's '25 entry (29 seeds plus GPT-4).
-4. **Gate your priors.** When some inputs are not what people say, measure how plausible the decode looks and keep the LLM away from what it cannot judge (DataMogger).
-5. **Model drift explicitly**, and regularise the per-day layers: a consistency penalty (DataMogger) or a read-in on a pretrained model (BIT).
-6. **With 483 public sentences, the public board is a noisy ruler.** BIT moved 0.02 points, DataMogger 1.36.
+3. **Borrow a prior from the nearest rich modality.** Audio-pretrained models beat text-only ones in both BIT's and Tether's tests.
+4. **Ensembles plus an LLM merger are the dominant documented move:** '24's winner (10 RNNs plus GPT-3.5) and BIT's '25 entry (29 seeds plus GPT-4).
+5. **Gate your priors.** When some inputs are not what people say, measure how plausible the decode looks and keep the LLM away from what it cannot judge (DataMogger).
+6. **Model drift explicitly**, and regularise the per-day layers: a consistency penalty (DataMogger) or a read-in on a pretrained model (BIT).
+7. **With 483 public sentences, the public board is a noisy ruler.** BIT moved 0.02 points, DataMogger 1.36.
 
 ### If you enter a competition like this
 
@@ -505,46 +728,59 @@ Few writeups report failures, so every item has an owner.
 - Choose final submissions on validation WER you trust, not public WER.
 - Write the method up. Here, the teams who did are the only ones anyone can learn from.
 
-Also in this series: [BirdCLEF 2023](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2023-solutions), [BirdCLEF 2024](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2024-solutions), [BirdCLEF+ 2025](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2025-solutions), [BirdCLEF+ 2026](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2026-solutions) and [BirdCLEF: five years of winning recipes](/blog/machine-learning/learn-from-kaggle/birdclef-five-years-of-winning-recipes). The other speech competitions covered so far are the [TensorFlow Speech Commands solutions](/blog/machine-learning/learn-from-kaggle/kaggle-tensorflow-speech-commands-solutions) and the [Text Normalization Challenge solutions](/blog/machine-learning/learn-from-kaggle/kaggle-text-normalization-challenge-solutions).
 
 ## References
 
-### Competition
+Ranks and scores come from the Kaggle leaderboard; method claims come from the teams' own publications, linked below.
 
-- [Brain-to-text '25 on Kaggle (overview, evaluation, data, rules)](https://www.kaggle.com/competitions/brain-to-text-25)
-- [Brain-to-text '25 leaderboard](https://www.kaggle.com/competitions/brain-to-text-25/leaderboard)
-- [Card et al., "An Accurate and Rapidly Calibrating Speech Neuroprosthesis", NEJM 2024](https://www.nejm.org/doi/full/10.1056/NEJMoa2314132)
-- [Dataset on Dryad](https://doi.org/10.5061/dryad.dncjsxm85)
-- [IEEE Spectrum, Elissa Welle, 2025-08-16](https://spectrum.ieee.org/speech-bci-machine-learning-competition)
-- [Brain-to-Text '24 on EvalAI](https://eval.ai/web/challenges/challenge-page/2099)
+**Competition**
 
-### Writeups by rank
+- [Brain-to-text '25 overview](https://www.kaggle.com/competitions/brain-to-text-25)
+- [Leaderboard](https://www.kaggle.com/competitions/brain-to-text-25/leaderboard)
+- [Official winners announcement](https://www.linkedin.com/posts/nicholas-card_im-excited-to-announce-the-official-winners-share-7437261193381277696-0_-D)
 
-- 3rd, BIT: [Zhang et al., "A cross-species neural foundation model for end-to-end speech decoding", arXiv 2511.21740, ICLR 2026](https://arxiv.org/abs/2511.21740)
-- 4th and 5th, Tether Evo Engineers and Tether Evo: [Tether press release, 2026-02-12 (no method)](https://tether.io/news/tether-evo-scores-top-5-in-global-ai-benchmark-for-brain-to-text-ai-challenge/)
-- 7th, DataMogger: [7th place solution: Mamba + GRU + KenLM (with code)](https://www.kaggle.com/competitions/brain-to-text-25/writeups/7th-place-solution-mamba-gru-kenlm-with-cod) and [Medium version](https://medium.com/@jackson3b04/7th-place-solution-mamba-gru-kenlm-with-code-brain-to-text-25-00f1c69dcd0d)
-- 356th, Skala Hamasaed Fatah: [Transformer-based Decoding with 1D-Upsampling](https://www.kaggle.com/competitions/brain-to-text-25/writeups/transformer-based-decoding-with-1d-upsampling)
-- 1st Infera-Neuro, 2nd EPFL-INL, 6th meandhow, 8th first-token-45, 9th sean sfn, 10th Kord: no public writeup found
+**Top-team writeups**
 
-### Code
+| Rank | Team | Writeup | Code | Paper / site |
+| --- | --- | --- | --- | --- |
+| 1st | Infera-Neuro | none | none | [team site](https://infera-neuro.com/) |
+| 2nd | EPFL-INL | none | none | none |
+| 3rd | BIT | none | [repo](https://github.com/yzhang511/bit) | [paper](https://arxiv.org/abs/2511.21740) |
+| 4th | Tether Evo Engineers | [press release](https://tether.io/news/tether-evo-scores-top-5-in-global-ai-benchmark-for-brain-to-text-ai-challenge/) | [repo](https://github.com/tetherto/evo-brainwhisperer) | [paper](https://arxiv.org/abs/2603.13321) |
+| 5th | Tether Evo | same press release | same repo | same paper |
+| 7th | DataMogger | [discussion](https://www.kaggle.com/competitions/brain-to-text-25/writeups/7th-place-solution-mamba-gru-kenlm-with-cod) | [repo](https://github.com/greentree327/brain-to-text-mamba-decoder) | none |
+| 356th | Skala Hamasaed Fatah | [discussion](https://www.kaggle.com/competitions/brain-to-text-25/writeups/transformer-based-decoding-with-1d-upsampling) | [notebook](https://www.kaggle.com/code/skalahamasaedfatah/brain-to-text-skala) | none |
+
+**Code and earlier work**
 
 - [Host baseline: Neuroprosthetics-Lab/nejm-brain-to-text](https://github.com/Neuroprosthetics-Lab/nejm-brain-to-text)
-- [BIT: yzhang511/bit](https://github.com/yzhang511/bit)
-- [DataMogger: greentree327/brain-to-text-mamba-decoder](https://github.com/greentree327/brain-to-text-mamba-decoder)
-- [Skala notebook: brain-to-text-skala](https://www.kaggle.com/code/skalahamasaedfatah/brain-to-text-skala)
+- [IEEE Spectrum, Elissa Welle, 2025-08-16](https://spectrum.ieee.org/speech-bci-machine-learning-competition)
 - [OPT 6.7B on Hugging Face](https://huggingface.co/facebook/opt-6.7b)
+- [BIT masking code](https://github.com/yzhang511/bit/blob/f107ae9/models/ndt.py#L258-L277)
+- [BIT contrastive loss code](https://github.com/yzhang511/bit/blob/f107ae9/models/bci.py#L68-L78)
+- [QVAC article on BrainWhisperer](https://qvac.tether.io/blog/brainwhisperer-brain-to-text)
+- [BrainWhisperer encoder code](https://github.com/tetherto/evo-brainwhisperer/blob/main/brainwhisperer/models/encoder.py)
+- [BrainWhisperer model card](https://huggingface.co/qvac/BrainWhisperer)
+- [BrainWhisperer OpenReview discussion](https://openreview.net/forum?id=93U7FTmrsL)
+- [Sergey Stavisky on team Kord](https://x.com/SergeyStavisky/status/1959114313714868345)
+- [BTT-25-CW ablation repository](https://github.com/Clement-Wright/BTT-25-CW)
+- [Dataset on Dryad](https://doi.org/10.5061/dryad.dncjsxm85)
+- [Brain-to-Text '24 on EvalAI](https://eval.ai/web/challenges/challenge-page/2099)
 
-### Papers and other sources
+**Papers**
 
-- [Willett et al., "Brain-to-Text Benchmark '24: Lessons Learned", arXiv 2412.17227](https://arxiv.org/abs/2412.17227)
-- [Zamora Vera and Gonzalez-Lopez, "Phoneme- vs. Character-Level Targets and Selective State-Space Models for Intracortical Brain-to-Text", arXiv 2607.26751](https://arxiv.org/abs/2607.26751)
-- [BrainWhisperer, arXiv 2603.13321](https://arxiv.org/abs/2603.13321)
+- [Card et al., An Accurate and Rapidly Calibrating Speech Neuroprosthesis, NEJM 2024](https://www.nejm.org/doi/full/10.1056/NEJMoa2314132)
+- [Willett et al., Brain-to-Text Benchmark '24: Lessons Learned, arXiv 2412.17227](https://arxiv.org/abs/2412.17227)
+- [Zamora Vera and Gonzalez-Lopez, Phoneme- vs. Character-Level Targets and Selective State-Space Models for Intracortical Brain-to-Text, arXiv 2607.26751](https://arxiv.org/abs/2607.26751)
+
+**Related posts on this blog**
+
+- [Kaggle Bengali.AI Speech Recognition: why cleaning the labels beat every model choice](/blog/machine-learning/learn-from-kaggle/kaggle-bengali-speech-recognition-solutions)
 - [How Kaggle audio competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work)
 - [Representing sound: waveforms, spectrograms and perception](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception)
 - [CTC vs RNN-T vs attention: ASR alignment](/blog/machine-learning/speech-to-text/ctc-vs-rnnt-vs-attention-asr-alignment)
 - [Training ASR models](/blog/machine-learning/speech-to-text/training-asr-models)
 - [BirdCLEF: five years of winning recipes](/blog/machine-learning/learn-from-kaggle/birdclef-five-years-of-winning-recipes)
-- [Kaggle Bengali.AI Speech Recognition: why cleaning the labels beat every model choice](/blog/machine-learning/learn-from-kaggle/kaggle-bengali-speech-recognition-solutions)
 - [BirdCLEF 2023](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2023-solutions)
 - [BirdCLEF 2024](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2024-solutions)
 - [BirdCLEF+ 2025](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2025-solutions)
