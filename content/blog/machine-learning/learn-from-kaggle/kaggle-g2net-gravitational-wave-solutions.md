@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 31
+readTime: 54
 ---
 
 > **TL;DR.** G2Net Gravitational Wave Detection (June 30 to September 29, 2021, 1,219 teams, USD 15,000) handed out two-second recordings from three gravitational-wave detectors and asked one question per recording: is there a black-hole merger "chirp" hidden in this noise? The data was simulated, the chirps were almost never visible by eye, and the metric was ROC AUC. Most of the field did what audio had taught it: turn the signal into a spectrogram (the CQT) and fine-tune an ImageNet CNN. **KDL won (private AUC 0.88538, 0.0024 clear of second) by doing the opposite**: 1D CNNs reading the filtered raw signal, one encoder per detector, fused by a ResNet34, pretrained for 200 epochs on millions of samples they generated after realising "everything in the data was generated." **The lesson:** a picture of a signal is a choice, and when the evidence lives in phase and timing between sensors, a fixed picture throws some of it away.
@@ -16,6 +16,8 @@ readTime: 31
 The recipe strip is the series' running summary, filled with the winner's choices. Compare it with the Freesound posts: the **Front end** slot, "log-mel spectrogram" for four years, holds no spectrogram at all.
 
 ![Rank 1 recipe strip: six slots from front end to inference, with KDL's choices for G2Net 2021](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-2.webp)
+
+Beyond the writeups, this post also reads what the teams published elsewhere: repositories from ranks 1, 2, 3, 4 and 10, the winner's workshop talk, and the organisers' slides and paper.
 
 **24 writeups found, all covered**: ten get full sections (ranks 1 to 8, 10 and 11, because rank 9 published nothing), the other fourteen a technique paragraph each. The 2023 sequel gets a short footnote with its top 3. New to spectrograms? Read [*representing sound: waveforms, spectrograms and perception*](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception) first; the series opener [*How Kaggle audio competitions work*](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work) covers CSV-upload competitions and the metric zoo.
 
@@ -161,7 +163,7 @@ Every writeup answers one question: **what does the network see?**
 
 **A fixed picture.** The **constant-Q transform (CQT)** is a spectrogram whose pitch rows are spaced like piano keys (each octave gets the same number of rows), so a chirp sweeping up through octaves becomes a clean rising curve, and any ImageNet CNN can be fine-tuned on it. A popular public notebook did exactly that with `nnAudio`'s GPU CQT. The **continuous wavelet transform (CWT)** is a cousin with different filter shapes. The cost: a spectrogram keeps loudness per pitch and drops **phase**, the exact position of the wave's peaks, which is part of the evidence across three detectors.
 
-**A learned picture.** Put a small 1D network, or a CQT with trainable kernels, in front of a 2D CNN and let training decide what the picture should be: ranks 2, 6, 7 and 10.
+**A learned picture.** Put a small 1D network, or a CQT with trainable kernels, in front of a 2D CNN and let training decide what the picture should be: ranks 2, 6, 7 and 10 (rank 2's CWT branch turns out to be fixed; its WaveNet and CNN branches are learned).
 
 KDL tried the fixed picture first: "CQT - could not make it past 0.87". They never came back, and that line is why this post is in an audio series.
 
@@ -189,11 +191,11 @@ A simple 1D CNN (conv, batch norm, SiLU, max pool; kernels 64, 32, 16, 8) scored
 
 ![KDL's synthetic data factory: noise drawn from the data's own spectrum, chirps from PyCBC SEOBNRv4_opt, added to make positives; 2 million noise samples and 1 million signals; pretrain 200 epochs, fine-tune 1 epoch](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-8.webp)
 
-Noise came from the data's **power spectral density (PSD)**, the average noise loudness per pitch, estimated with a modified Welch method (average the spectra of many overlapping windows). Chirps came from the open-source PyCBC and LALSuite physics libraries: "We used SEOBNRv4_opt approximant for speed and functionality", a formula family for binary black-hole chirps. The organisers' parameter distributions were unknown, so KDL estimated them in a loop: train a network to regress one parameter, predict it on real positives, adjust the synthetic distribution, regenerate. They landed on chirp mass roughly 5 to 50, distance initially (500, 3000), mergers "(Almost) All" in the second half of the window. Volume: 2 million noise samples and 1 million signals, positive = random noise + random signal.
+Noise came from the data's **power spectral density (PSD)**, the average noise loudness per pitch, estimated with a modified Welch method (average the spectra of many overlapping windows). Chirps came from the open-source PyCBC and LALSuite physics libraries: "We used SEOBNRv4_opt approximant for speed and functionality", a formula family for binary black-hole chirps. The organisers' parameter distributions were unknown, so KDL estimated them in a loop: train a network to regress one parameter, predict it on real positives, adjust the synthetic distribution, regenerate. They landed on chirp mass roughly 5 to 50 (the published script later histograms 9 to 33.25), distance initially (500, 3000), mergers "(Almost) All" in the second half of the window. Volume: 2 million noise samples and 1 million signals, positive = random noise + random signal.
 
 The subtle part is how they used it. Mixing synthetic samples into the training set failed; augmenting them hurt. "Pretraining on synthetic data and fine tuning on the train set works great": **200 epochs** of pretraining, then a 5-fold fine-tune of "just 1 epoch". The pretrained network already knows chirps; the fine-tune corrects the gap between their generator and the organisers'.
 
-**Augmentation: none.** Early models used Hanford/Livingston shuffle, 5 ms shifts and masking; finally "the best models are without any augmentations and trained with AdamW optimizer". With a generator you need not fake variety. **Inference**: not stated.
+**Augmentation: none.** Early models used Hanford/Livingston shuffle, 5 ms shifts and masking; finally "the best models are without any augmentations and trained with AdamW optimizer". With a generator you need not fake variety. **Inference**: no test-time augmentation or blend recipe is stated.
 
 ### The reverse-labels mystery
 
@@ -238,27 +240,227 @@ encoders = nn.ModuleList(MultiKernel(1, 32) for _ in range(3))  # one per detect
 
 Row 1 matters most: they **measured** the community default instead of assuming it. Row 2's second half is an argument, not a habit: whitening is just a filter, and they had a better way to choose filters. Row 5 changes the problem from a fixed labelled set to unlimited labelled data, and rows 6 and 7 (bigger models, more capacity) pay off only on top of it.
 
+### Outside the writeup: what else KDL published
+
+The two writeups are only part of the record. [Dzianis Kanonik's talk](https://indico.ego-gw.it/event/464/contributions/4135/attachments/2277/4019/G2Net%20Kaggle%20Competition%20Winner%20Talk.pdf) at a G2Net workshop in September 2022 summarises the method, the [organisers' slides from the same meeting](https://indico.ego-gw.it/event/464/contributions/4149/attachments/2275/4017/G2net_2022.pdf) add the compute figures, and Kanonik and Seferbekov are co-authors of the [2025 paper on the Kaggle challenges](https://arxiv.org/abs/2509.06445), whose appendix analyses this competition. The repository holds the **data generator only**. The model and training code were never released (selimsef said so in the writeup comments in February 2022), and the repository has no licence file, so the excerpts below are short quotations for commentary.
+
+The ablation ladder, as KDL reported it on the public leaderboard in the [deep learning writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/kdl-top-1-solution-deep-learning-part):
+
+| Step | Public AUC | Gain |
+|---|---|---|
+| Plain 1D CNN, kernels 64-32-16-8, channels stacked, 5 folds | 0.877 | base |
+| AdamW replaced by SGD with Nesterov momentum | 0.880 | about +0.003 |
+| Inception-like block, 3 kernel sizes | 0.881 | +0.001 |
+| Inception-like block, 5 kernel sizes (16 to 256) | 0.8823 | +0.0013 |
+| Small ensemble | 0.883 | +0.0007 |
+| Synthetic pretraining (about 100 epochs) then fine-tune | 0.8836 | +0.0013 over the single 0.8823 model |
+| One encoder per detector, linear head | 0.8842 | +0.0006 |
+| ResNet34 fusion, auxiliary targets, 200-epoch pretraining | 0.8858 | +0.0016 |
+
+The gains are spread across four ingredients, and no single one is the whole story. The first 0.003 is an optimiser change on a data-poor problem, so read it as regularisation, not as something special about SGD: once the synthetic data arrived, KDL went back to AdamW. The last step bundles three changes (fusion network, auxiliary regression, longer pretraining), so it cannot be split. selimsef's own reading in the comments is that the key "was not resnet34 but the features from Conv1d". The order of the 1D filters in the stacked map did not matter either: a random ordering "is working just fine". Twenty folds of the final model reached 0.8862, after which "basically anything above is exponentially hard".
+
+**Budget.** The hosts' slides give about two days of pretraining, about two hours of fine-tuning, and 20 minutes to score the 220,000 test samples. The early 1D model took under an hour on one GPU. The talk also says "heavy use of augmentations" and SGD, while the writeup says the final models used no augmentation and AdamW; the talk most likely describes the earlier 1D stage.
+
+### The model code that was published
+
+The writeup prints one block, the building unit of the 1D encoders:
+
+```python
+# Quoted from KDL's writeup (conv_bn_silu_block is not defined there)
+class ConcatBlockConv5(nn.Module):
+    def __init__(self, in_ch, out_ch, k, act=nn.SiLU):
+        super().__init__()
+        self.c1 = conv_bn_silu_block(in_ch, out_ch, k, act)
+        self.c2 = conv_bn_silu_block(in_ch, out_ch, k * 2, act)
+        self.c3 = conv_bn_silu_block(in_ch, out_ch, k // 2, act)
+        self.c4 = conv_bn_silu_block(in_ch, out_ch, k // 4, act)
+        self.c5 = conv_bn_silu_block(in_ch, out_ch, k * 4, act)
+        self.c6 = conv_bn_silu_block(in_ch * 5 + in_ch, out_ch, 1, act)
+    def forward(self, x):
+        x = torch.cat([self.c1(x), self.c2(x), self.c3(x), self.c4(x), self.c5(x), x], dim=1)
+        x = self.c6(x)
+        return x
+```
+
+Line by line: `c1` to `c5` are the same convolution at five template lengths ($k/4$, $k/2$, $k$, $2k$, $4k$), so one layer can respond to both a slow early cycle and a fast late one. The `torch.cat` keeps the input `x` alongside the five outputs, a dense skip connection. `c6` is a kernel-1 convolution that mixes the channels back down to `out_ch`. One caveat for anyone copying it: the channel count `in_ch * 5 + in_ch` matches the concatenation only when `in_ch == out_ch`, so treat the printed block as a simplification of the real one. The idea transfers to any 1D signal whose features live on several time scales (EEG, vibration, raw audio).
+
+### The generator code
+
+[`signals.py`](https://github.com/denisbsu/g2net-generation/blob/main/signals.py) (lines 116 to 211, condensed here) is the part that made the win possible:
+
+```python
+# Condensed from denisbsu/g2net-generation, signals.py
+minq = 1/4
+mc_distribution = distributions.External(["x"], logpdf, cdfinv=cdfinv)   # learned from data
+q_distribution = distributions.QfromUniformMass1Mass2(q=(minq, maxq))
+params_distribution = distributions.Uniform(inclination=(0, np.pi), coa_phase=(0, 2*np.pi),
+    distance=(200, 3000), polarization=(0, 2*np.pi), end_time=(1.5, 1.9), s1=(-1, 1), s2=(-1, 1))
+hp, hc = get_td_waveform(approximant='SEOBNRv4_opt', ..., delta_t=1.0/4096, f_lower=10, ...)
+for ch in [0, 1, 2]:                      # Hanford, Livingston, Virgo
+    s = det[ch].project_wave(hp, hc, right_ascension, declination, polarization)
+    if s.start_time > 0: return False     # chirp starts inside the window: reject
+    s = s.crop(-s.start_time, 0); s.start_time = 0; s.resize(4096 * 2)
+    s = resample_to_delta_t(s, 1/2048)
+```
+
+What each part does: the chirp mass is drawn from an empirical inverse CDF (`cdfinv`) built from the network's own predictions, while the mass ratio, sky angles, distance, spins and merger time are drawn from simple priors. `get_td_waveform` synthesises the two polarisations of the wave at 4,096 Hz, `project_wave` applies each detector's antenna pattern and arrival delay, and the result is resampled to 2,048 Hz. [`noise.py`](https://github.com/denisbsu/g2net-generation/blob/main/noise.py) draws coloured noise from an adjusted per-detector spectrum with `colored_noise`, in chunks of 1,024 samples. The committed script makes 512,000 noise samples and 300,000 signals, fewer than the writeup's 2 million and 1 million, so the repository is a snapshot, not the exact final run. The host-generated data used a different waveform family (IMRPhenomPv2 according to the paper) than KDL's SEOBNRv4_opt, which the one-epoch fine-tune apparently absorbed.
+
+### Recovering the hidden distributions
+
+The talk describes the loop. Start with uniform ranges. Pick one physical parameter, generate data, train the network to regress that parameter and classify at once, predict on the competition data, update the range, and repeat, "using classification target as 'distribution closiness' score". The result: chirp time, Q and distance stayed uniform with tighter bounds, spins did not matter, and the chirp mass was **not** uniform, and "correct distribution boosted our score greatly". Chirp time was the most useful auxiliary target.
+
+The repository ships the evidence: [`pred_mchirp.csv`](https://github.com/denisbsu/g2net-generation/blob/main/pred_mchirp.csv), 560,000 rows of predicted chirp mass for the training set. We plotted it.
+
+![Predicted chirp mass from KDL's published file: noise-only samples and positives the model is unsure about pile up in the same narrow spike near 15, while confident positives spread from about 15 to 23 and beyond](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-16.webp)
+
+Noise-only rows have no chirp mass, and the network answers about 15 for them (median 15.0, 84% between 13 and 16). Positives it is confident about (score above 0.9) spread widely (median 18.5, quartiles 15.3 to 22.5). Positives it scores below 0.5, 93,429 of 279,930 or 33%, look like noise (median 15.0). That third curve is the SNR wall, visible in one file. It also warns that a histogram of predictions over all positives mixes the true distribution with a spike of "no idea" answers, so `signals.py` histograms predictions between 9 and 33.25, narrower than the 5 to 50 quoted in the signal-processing writeup. The file does not say whether these are out-of-fold predictions.
+
+**Assessment.** Distribution recovery is the most specific trick here: it needs a generator, hidden parameters that can be regressed, and a dataset made by one program. The transferable habit is to regress the nuisance parameters as auxiliary targets and use the classifier's own score to judge whether your synthetic data matches.
+
+### The SNR wall, measured
+
+The talk puts numbers on the wall. About 30% of positive training signals could not be identified even with the exact signal as a matched filter, and about 5% of noise samples looked like strong signals to the network, in the competition's noise as well as in KDL's. Training on such cases alone gave a validation AUC of 0.13879, that is 0.86121 once every prediction is flipped to ${1 - p}$ (112,000 validation samples). Flipping sounds like a bug, but a toy reproduces it.
+
+```python
+# Illustrative toy, not KDL's code: why training only on hard examples can flip a model
+import numpy as np
+rng = np.random.default_rng(0)
+
+def make(n):
+    y = rng.integers(0, 2, n)                      # 1 = chirp present
+    s = rng.normal(0, 1, n) + 1.6 * y              # one "evidence" number per sample
+    return s, y
+
+def fit_logistic(s, y, steps=2000, lr=0.5):
+    w = b = 0.0
+    for _ in range(steps):
+        p = 1 / (1 + np.exp(-(w * s + b)))
+        w -= lr * np.mean((p - y) * s)
+        b -= lr * np.mean(p - y)
+    return w, b
+
+def auc(score, y):
+    ranks = np.empty(len(score)); ranks[np.argsort(score)] = np.arange(1, len(score) + 1)
+    n1 = y.sum(); n0 = len(y) - n1
+    return (ranks[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0)
+
+s_tr, y_tr = make(200_000)
+s_va, y_va = make(100_000)
+w, b = fit_logistic(s_tr, y_tr)
+wrong = ((w * s_tr + b) > 0) != (y_tr == 1)        # samples the good model gets wrong
+w_h, b_h = fit_logistic(s_tr[wrong], y_tr[wrong])  # train on those alone
+print(f"hard subset: {wrong.mean():.1%} of the training set")
+print(f"trained on everything : w={w:+.2f}  validation AUC={auc(w * s_va + b, y_va):.3f}")
+print(f"trained on hard only  : w={w_h:+.2f}  validation AUC={auc(w_h * s_va + b_h, y_va):.3f}")
+```
+
+```console
+hard subset: 21.2% of the training set
+trained on everything : w=+1.59  validation AUC=0.870
+trained on hard only  : w=-11.54  validation AUC=0.130
+```
+
+![Why the labels look reversed: after keeping only the samples a good model gets wrong, the noise samples sit on the high-evidence side and the chirps on the low side, so a model trained on them learns the sign backwards](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-17.webp)
+
+The selection does it. A sample is "hard" when noise happens to look like a chirp or a chirp happens to look like noise, so inside that subset the evidence points the wrong way by construction. A model trained there learns the negative slope, and on normal data it ranks everything backwards. Any hard-example mining on a problem with irreducible error risks a milder version of this.
+
+### How much did KDL really win by?
+
+The organisers' [analysis](https://arxiv.org/abs/2509.06445) compares the top three on ROC (AUC 0.8855 for KDL, 0.8832 for EventHorizon, 0.8831 for GOGOGO) and on detection efficiency against signal strength at a false-alarm rate of one per day. The AUC margin looks small, but the paper's point is that KDL was "substantially better" at the lowest false-positive rates and reached full efficiency at much lower SNR. That region is the one astronomers care about, since a search that fires on noise is useless. The hosts' slides note that they chose AUC as the closest Kaggle metric to that low-false-alarm regime.
+
+**Assessment.** The winner's edge is mostly **data** (a rebuilt generator) multiplied by a **representation** (raw strain, one learned encoder per detector). The architecture itself is small and ordinary. Remove the generator and KDL is a strong 1D team at about 0.883, level with the rest of the podium. That makes the margin fragile as a method (real detector data has no generator to recover) and durable as a lesson (when you can simulate, simulate and then fine-tune).
+
 ## 7. Second place: [Aillis.jp] EventHorizon
 
-[analokamus's writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/aillis-jp-eventhorizon-2nd-place-solution-trainabl) is short; the experiment table lives in the [public repo](https://github.com/analokmaus/kaggle-g2net-public).
+[analokamus's writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/aillis-jp-eventhorizon-2nd-place-solution-trainabl) is short. The substance is in the [public repository](https://github.com/analokmaus/kaggle-g2net-public) (Hiroshi Yoshihara; no licence file, so the excerpts below are short quotations), which holds the configs, the front-end code and an experiment table.
 
-**The idea: let the network draw its own spectrogram.** "Neural network architecture played the most important role for improving the performance," and "Trainable frontend in general outperformed fixed frontend." EventHorizon kept ImageNet 2D backbones and replaced the fixed CQT with a trainable CWT, a **WaveNet** (dilated 1D convolutions, each layer looking at samples spaced further apart) or a CNN front end.
+**The idea: let the network draw its own picture.** "Neural network architecture played the most important role for improving the performance," and "Trainable frontend in general outperformed fixed frontend." EventHorizon kept ImageNet 2D backbones and changed what feeds them: a CWT, a **WaveNet** (dilated 1D convolutions, each layer looking at samples spaced further apart) or a small CNN.
 
-**The mechanism.** Band-pass [16, 512] Hz for 2D models, [30, 300] Hz for 1D; "Whitening did not work." 2D backbones from EfficientNet-B2 to B7, EfficientNetV2-M/L, DenseNet201, XCiT-tiny, ResNet200D at 128x1024 to 384x768; 1D ResNet1d-18, WaveNet, DenseNet1d-121. Best single: WaveNet front end + EfficientNetV2-M, CV 0.87861, public 0.8831, private 0.8815. Training: 8 epochs, Adam, CosineAnnealingWarmRestarts(8), BCE, target-stratified 5 folds. Only "a few of wave augmentations worked": Gaussian noise for 2D, **amplitude flip** (times -1) for 1D, also as TTA; an inverted gravitational wave is still physical. **Pseudo-labelling** (training on the model's own predictions for the unlabelled test set) used **soft** probabilities with label smoothing: "improved AUC by ~0.001". **Stacking**: a Ridge regression over every model's out-of-fold predictions, with greedy model selection.
+**The recipe.** Band-pass 16 to 512 Hz for the learned front ends (12 to 512 in the CWT configs), 30 to 300 or 24 to 300 Hz for pure 1D models, no whitening. Signals divided by a fixed per-detector constant. Augmentation: Gaussian noise at 15 to 30 dB SNR and **amplitude flip** (multiply by -1), both at p = 0.5, with the flip reused as test-time augmentation. BCE loss, Adam, CosineAnnealingWarmRestarts, 8 epochs (10 in the pseudo-label runs), target-stratified 5 folds, pretrained timm backbones with GeM pooling and a 512-unit head, on RTX 3090 or A100 machines.
+
+### The published experiment table
+
+All twenty runs are 5-fold and already use pseudo-labels:
+
+| Front end | Backbone | Input | CV | Public | Private |
+|---|---|---|---|---|---|
+| CWT | EfficientNet-B2 | 256x512 | 0.8779 | 0.8797 | 0.8782 |
+| CWT | EfficientNet-B2 | 128x1024 | 0.87841 | 0.8801 | 0.8787 |
+| CWT | DenseNet201 | 256x512 | 0.87762 | 0.8796 | 0.8782 |
+| CWT | XCiT-tiny | 384x768 | 0.87794 | 0.8800 | 0.8782 |
+| CWT | EfficientNet-B7 | 128x1024 | 0.87957 | 0.8811 | 0.8800 |
+| CWT | EfficientNet-B4 | 256x1024 | 0.87942 | 0.8812 | 0.8797 |
+| CWT (other params) | EfficientNet-B2 | 128x1024 | 0.87875 | 0.8802 | 0.8789 |
+| WaveNet | EfficientNet-B2 | 128x1024 | 0.87846 | 0.8809 | 0.8794 |
+| WaveNet | EfficientNet-B6 | 128x1024 | 0.87982 | 0.8823 | 0.8807 |
+| WaveNet | DenseNet201 | 128x1024 | 0.87831 | 0.8818 | 0.8804 |
+| CNN | EfficientNet-B6 | 128x1024 | 0.87982 | 0.8823 | 0.8808 |
+| WaveNet | EfficientNetV2-M | 128x1024 | 0.87861 | 0.8831 | 0.8815 |
+| CNN | EfficientNetV2-M | 128x1024 | 0.87847 | 0.8817 | 0.8799 |
+| WaveNet | EfficientNetV2-L | 128x1024 | 0.87901 | 0.8829 | 0.8811 |
+| WaveNet, channel-wise | EfficientNet-B6 | 128x1024 | 0.8797 | 0.8817 | 0.8805 |
+| WaveNet | EfficientNet-B3 | 256x1024 | 0.87948 | 0.8820 | 0.8803 |
+| WaveNet | ResNet200D | 128x1024 | 0.87791 | 0.881 | 0.8797 |
+| 1D ResNet1d-18 | none | wave | 0.87663 | 0.8804 | 0.8785 |
+| 1D WaveNet | none | wave | 0.87698 | 0.8796 | 0.8784 |
+| 1D DenseNet1d-121 | none | wave | 0.86826 | 0.8723 | 0.8703 |
+
+![Private AUC of EventHorizon's twenty experiments grouped by front end: learned WaveNet and CNN front ends sit above the CWT runs, the pure 1D models sit lower, and the 20-model stack at 0.8829 is above every single model](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-18.webp)
+
+Reading it: at the same backbone (B2, 128x1024) the WaveNet front end scores 0.8794 private against 0.8787 for the CWT, and on EfficientNet-B6 the WaveNet and CNN front ends tie. So the learned-over-fixed advantage is about 0.001, visible but small, and there is no run without pseudo-labels to isolate anything else. Backbone size moved the score more (B2 to B7 on CWT: 0.8787 to 0.8800) than some front-end swaps did. The spread of all 2D runs, 0.8782 to 0.8815, is what gives a stack something to work with.
+
+### What "trainable front end" looks like in code
+
+From [`wavegram.py`](https://github.com/analokmaus/kaggle-g2net-public/blob/main/models1d_pytorch/wavegram.py) (lines 148 to 162, condensed):
+
+```python
+def forward(self, x):                          # x: (batch, 3 detectors, samples)
+    out = []
+    for i in range(self.out_chans):            # three filter banks
+        out.append(self.spec_conv[i](x))       # each: (batch, 128, time)
+    out = torch.stack(out, dim=1)              # (batch, 3, 128, time): a 3-channel "image"
+    if self.out_size is not None:
+        out = self.pool(out)                   # to 128 x 1024
+    if self.sigmoid:
+        out = out.sigmoid()
+    return out
+```
+
+The surprise is in line 3: the image's three channels are **not** the three detectors. They are three filter banks with different kernel sizes, and the detectors are mixed together in each bank's first convolution (except the one "channel-wise" run). In the CNN configs each bank is a single strided convolution with 128 filters, with kernel sizes 32, 16 and 4 or 64, 16 and 4.
+
+Two things in the code differ from the description. First, the CWT configs set `trainable_width=True`, but [`cwt.py`](https://github.com/analokmaus/kaggle-g2net-public/blob/main/cwt_pytorch/cwt.py) builds the wavelet bank once and convolves only that stored bank, so as we read it the "CWT" runs are a **fixed** front end; a commenter raised the same point and got no reply. Second, the author says he used a simplified WaveNet block, yet most 2D WaveNet configs fall through to the full gated (tanh times sigmoid) block; the simplified one fits the 1D models.
+
+### Soft pseudo-labels and the stack
+
+**Pseudo-labelling** (training on the model's own predictions for the test set) used soft probabilities, each fold's model labelling only for its own fold, with label smoothing: "improved AUC by ~0.001". The smoothing function in `loss_functions.py` calls `.add(0.5*smooth_eps)` out of place, so as far as we can tell the added half never applies and targets are only scaled by $(1-\epsilon)$. It hardly matters for a rank metric, but it is a reminder to unit-test losses.
+
+The stack, from the submission notebook:
+
+```python
+for fold, (train_idx, valid_idx) in enumerate(splitter.split(X=train, y=train['target'])):
+    X_train, X_valid = X[train_idx], X[valid_idx]
+    y_train, y_valid = y[train_idx], y[valid_idx]
+    X_test = preds_full[:, :, fold].transpose()
+    stack_model = Ridge(fit_intercept=False)
+    stack_model.fit(X_valid, y_valid)          # weights for the 20 models
+    y_stack = stack_model.predict(X_valid)     # scored on the same rows
+    pred_final[fold] = scaler.fit_transform(
+        stack_model.predict(X_test).reshape(-1, 1)).reshape(-1)
+```
+
+Ridge regression without an intercept is just a regularised weighted sum, and some fold weights come out negative. Note that it is fitted and scored on the same held-out fold (`X_train` is unused), so the reported stacking CV is in-sample for the 20 weights. With that many rows per fold the optimism is probably tiny, and the public and private scores moved with it anyway.
 
 ![EventHorizon's stacking curve: 5, 10 and 20 greedily selected models raise CV, public and private AUC together; soft pseudo-labels add about 0.001](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-11.webp)
 
-"A constant improvement in both CV and LB was observed as I add more model into the stacking model": 5 models CV 0.88242 / public 0.8839 / private 0.8825; 10 models 0.88270 / 0.8842 / 0.8827; 20 models 0.88283 / 0.8845 / 0.8829. CV, public and private moving together is what a trustworthy validation set looks like.
+| Models in stack | CV | Public | Private |
+|---|---|---|---|
+| 5 | 0.88242 | 0.8839 | 0.8825 |
+| 10 | 0.88270 | 0.8842 | 0.8827 |
+| 20 | 0.88283 | 0.8845 | 0.8829 |
 
-| # | Observation | Hypothesis | Experiment | Evidence | Decision |
-|---|---|---|---|---|---|
-| 1 | not stated | architecture is the main lever | many front end x backbone pairs | not stated | focus on front ends |
-| 2 | fixed CWT/CQT underperform | trainable front end adapts | CWT, WaveNet, CNN front ends | "outperformed fixed frontend" | trainable front ends |
-| 3 | not stated | not stated | many wave augmentations | "only a few ... worked" | noise (2D), flip (1D) |
-| 4 | not stated | not stated | soft pseudo-labels | ~+0.001 AUC | all final models |
-| 5 | more models keep helping | not stated | Ridge stack of 5, 10, 20 | private 0.8825 to 0.8829 | greedy 20 |
+**What failed.** The writeup and the hosts' summary of it list whitening, channel swap, wavelet denoising, time shift, frequency masking, mel and STFT spectrograms, complex convolutions, focal loss, OHEM (online hard example mining) and mean teacher. The organisers' paper adds one failure the author did not report: the efficiency of this solution drops for extremely loud signals, which the authors suggest may be extrapolation outside the training distribution (they call it potential, not established).
 
-**Versus KDL**: both rejected whitening and fixed spectrograms. KDL bet on one architecture plus unlimited synthetic data; EventHorizon on many trainable front ends and a stack. EventHorizon's best single model (0.8815 private) is far below KDL's; the stack carried it to second.
+**Assessment.** The best single model is 0.8815 private and the 20-model stack 0.8829, so about 0.0014 of the result is ensembling, which is still less than KDL's lead. The transferable part is the pattern of a learnable 1D layer in front of a pretrained 2D network. The fragile part is relying on many large backbones for the last 0.001. **Versus KDL**: both rejected whitening. KDL bet on one architecture plus unlimited data; EventHorizon on many front ends plus a stack.
 
 ## 8. Third place: GOGOGO [JarvisLabs.ai]
 
@@ -315,41 +517,223 @@ V0 stacks them as channels from the first layer: CV 0.8768. V1 gives each detect
 | 5 | does CV transfer? | not stated | adversarial validation | AUC 0.5 | trust CV |
 | 6 | not stated | not stated | CMA-ES vs scipy vs NN | CMA-ES logits best, 0.8829 | final blend |
 
-**Versus KDL**: on whitening, directly opposed, both for good reasons. Both converged on per-detector encoders and simulation pretraining, but KDL pretrained for 200 epochs and fine-tuned for one, while GOGOGO pretrained for 2 to 4 and spent its effort on a 23-model blend. One habit worth stealing: their second submission held 16% of out-of-fold predictions out of weight fitting to simulate the private board, and that estimate matched one submission's private 0.8828.
+### The code behind it
+
+GOGOGO's [repository](https://github.com/ZiyueWang25/Kaggle_G2Net) (MIT licence, Vincent Wang) is the richest public record of this competition: configs, notebooks with saved outputs and the stacking notebooks. The per-detector branches are a few lines of [`models_1d.py`](https://github.com/ZiyueWang25/Kaggle_G2Net/blob/main/1D_Model/src/models_1d.py#L188-L193):
+
+```python
+x0 = [self.ex[0](x[:, 0].unsqueeze(1)), self.ex[0](x[:, 1].unsqueeze(1)),
+      self.ex[1](x[:, 2].unsqueeze(1))]
+x1 = [self.conv1[0](x0[0]), self.conv1[0](x0[1]), self.conv1[1](x0[2]),
+      self.conv1[2](torch.cat([x0[0], x0[1], x0[2]], 1))]
+x2 = torch.cat(x1, 1)
+x2 = self.conv2(x2)
+```
+
+Line 1 and 2: Hanford and Livingston (channels 0 and 1) go through the **same** extractor `ex[0]`, Virgo (channel 2) through its own `ex[1]`. Lines 3 and 4 repeat that sharing one block deeper and add a fourth path that sees all three extractor outputs concatenated. Line 5 merges everything. This is V2 in the figure above: the network can learn a detector-specific filter and a cross-detector comparison at the same depth. It is weight sharing used as a physics prior, and it transfers directly to any multi-sensor problem with two identical sensors and one odd one.
+
+Whitening runs on the GPU inside the same forward pass:
+
+```python
+c = torch.cat([-c.flip(-1)[:, 4096 - 2049:-1] + 2 * c[:, 0].unsqueeze(-1), c,
+               -c.flip(-1)[:, 1:2049] + 2 * c[:, -1].unsqueeze(-1)], 1)
+x = torch.fft.ifft(torch.fft.fft(c * self.window) * self.sdrop(1.0 / avr_spec)).real
+x = x[:, :, 2048:-2048]
+```
+
+The first two lines extend the clip on both sides by **odd reflection** (mirror and flip around the end value), which keeps value and slope continuous. Then comes a Tukey taper, an FFT, multiplication by one over the average spectrum (with "spectral dropout" `sdrop` on that filter as regularisation), an inverse FFT, and a crop back to the original 4,096 samples, so the tapered region never reaches the network.
+
+![How GOGOGO whitened a two-second clip: extend it by odd reflection to 8,192 samples, taper the ends with a Tukey window, divide the spectrum by the mean spectrum of the negative clips, and crop the middle back](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-20.webp)
+
+A detail worth knowing: the writeup says "average PSD", but the code averages the **amplitude** spectrum $|FFT|$ over all negative training clips. A second member, datasaurus, describes a variant in his [whitening thread](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275417): the square root of the mean periodogram, after which no band-pass or notch was needed.
+
+The rank loss used in the last two epochs ([`loss.py`](https://github.com/ZiyueWang25/Kaggle_G2Net/blob/main/1D_Model/src/loss.py#L5-L13), guards omitted):
+
+```python
+def rank_loss(input, target):
+    p = input[target == 1]; n = input[target == 0]
+    x = p[:, None] - n[None, :]                 # every positive minus every negative
+    return -F.logsigmoid(x).mean() + 1e-4 * (input ** 2).mean()
+```
+
+It is a smooth version of the AUC definition from section 3: each positive-negative pair is penalised unless the positive is clearly higher. It gained about 1 bp, which is what you expect when BCE has already ordered most pairs.
+
+### Twenty-six models, one table
+
+The stacking notebook saves the out-of-fold AUC of 26 models (the writeup's final blend has 23, 15 1D plus 8 2D):
+
+| Group | Models | Mean fold OOF AUC |
+|---|---|---|
+| 2D spectrogram (Anjum, Isamu) | 12 | 0.87606 to 0.87870 |
+| Plain 1D CNN (Anjum) | 1 | 0.87393 |
+| 1D branch models (Richard, Vincent) | 7 | 0.87758 to 0.88126 |
+| Joint 1D + 2D (Vincent) | 1 | 0.88153 |
+| 1D with simulation pretraining (Maxim) | 5 | 0.88149 to 0.88185 |
+
+![Out-of-fold AUC of 26 GOGOGO models: the spectrogram models cluster near 0.877, the detector-branch 1D models reach 0.881 to 0.882, and the blends sit above every single model at 0.8826 for a plain sum and 0.8831 for CMA-ES weights](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-19.webp)
+
+This is the clearest ablation the competition produced. The best 1D model beats the best 2D model by 0.003, more than the 0.0025 separating first from third. Simulation pretraining and branches put the 1D models at the top. A plain sum of all 26 scores 0.882617 and CMA-ES weights 0.883067, so optimised weighting is worth 0.0005 over averaging, and backward pruning held 0.882931 with 19 or 20 models and only 0.882866 with seven. Weights for the two weakest "diversity" models came out negative.
+
+One correction to how the validation habit is usually retold. The notebook draws random 16% slices of the out-of-fold set 5,000 times, **keeps the draws whose AUC lands within 0.00005 of 0.8840**, removes those rows, fits CMA-ES on the remaining 470,400 and averages the weights over 40 such runs. The team's section is titled as a trick to target the private board. It is less a neutral hold-out than a choice of which rows to exclude, tuned to a target number, and we would not copy it; the 0.8828 it predicted matched one submission's private score.
+
+**Compute and schedules.** About a week to retrain everything on one A100 or two RTX 2080 Ti; the best 1D model took about 8 hours; inference about 6 hours. The synthetic pretraining injects PyCBC signals (component masses uniform in 10 to 50 in the saved notebook, although the writeup describes tuned total-mass and mass-ratio distributions) at SNR `max(N(3.6, 1), 1)` into random negative clips. Iafoss wrote during the competition that about 12 hours of 1D architecture tuning beat a month of 2D work.
+
+**Versus KDL**: on whitening, directly opposed, both for good reasons. Both converged on per-detector encoders and simulation pretraining, but KDL pretrained for 200 epochs and fine-tuned for one, while GOGOGO pretrained for 2 to 4 and spent its effort on a 23-model blend. **Assessment:** the best-documented solution here. Its single models were already within 0.001 of its blend, so the lesson is the branch design and the multi-negative whitening, not the 23-model ensemble.
 
 ## 9. Ranks 4 to 8, 10 and 11
 
-Rank 9 published no writeup, so rank 11 takes the tenth slot. Grouped by what the network sees.
+Rank 9, Young for you, published no solution writeup (its members' pre-deadline threads on whitening and CQT are not the final method), so rank 11 takes the tenth slot.
 
-### Raw-wave 1D CNNs: ranks 4 and 11
+### 4th: OGOGOG [JarvisLabs.ai], raw 1D plus CQT
 
-**4th, OGOGOG [JarvisLabs.ai]** ([writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/ogogog-jarvislabs-ai-4th-place-solution-brief-summ)) laid the three band-passed detectors **end to end** as one signal of ${3 \times 4096 = 12288}$ samples, read by a deep residual 1D CNN with an **LSTM** head (a recurrent layer with memory), which beat linear, GRU, transformer and BERT-style heads. A simple 8-layer conv1d scored CV 0.8766 / public 0.8788; the final single 1D model 0.8838 public / 0.8823 private, gold-zone alone. Their 2D side (Tukey, band-pass, fixed per-detector scaling, nnAudio CQT with fmin 30, fmax 400, hop 4, 12 bins per octave; CWT; coloured-noise and shift augmentations) reached "top 15x". Whitening, denoising autoencoders and sequence models in place of convolution all lost.
+[The writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/ogogog-jarvislabs-ai-4th-place-solution-brief-summ) lays the three band-passed detectors **end to end** as one signal of ${3 \times 4096 = 12288}$ samples, read by a deep residual 1D CNN with an **LSTM** head (a recurrent layer with memory), which beat linear, GRU, transformer and BERT-style heads. An 8-layer conv1d scored CV 0.8766 and public 0.8788; the final single 1D model scored 0.8838 public and 0.8823 private, enough for the gold zone alone. The 2D side (Tukey window, band-pass, per-detector scaling by the channel maxima, nnAudio CQT with fmin 30, fmax 400, hop 4, 12 bins per octave, CWT, coloured-noise and shift augmentation) reached about the top 15, with ensemble weights tuned by Optuna.
 
-**11th, Hoyeol Sohn** ([writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/hoyeol-sohn-11th-place-brief-solution)): two 1D CNNs of about 24 layers and 2 million parameters, mixing **dilated convolutions** (templates with gaps, seeing further at the same cost) with standard ones, trained with mixup on two band-passes, 30 to 500 Hz and 25 to 1,020 Hz. v1 alone 0.8800; v1 + v2 about 0.882x; both preprocessings public 0.8830; whole-dataset training 0.8833; stacking a weaker public CQT model (CV 0.875x) 0.8836, because it made different mistakes.
+The team later released [one 1D training script](https://github.com/Rajneesh-Tiwari/G2Net-4th-Place-Solution_Team-OGOGOG-) (MIT licence), and it differs from the description. Its input is (3, 4096), not a single 12,288-sample signal, and the LSTM is not a head on the convolutional features but a **parallel branch** on the raw waveform:
 
-### Fixed spectrogram 2D CNNs: ranks 5 and 8
+```python
+# condensed from 1D_Train.py
+out = torch.cat([conv(x) for conv in self.parallel_conv], dim=2)   # kernels 14,16,18,20
+out = self.conv1(self.relu(self.bn1(out)))
+out = torch.cat((self.block(out), self.block(out)), -1)           # same stack twice
+out = gem_1d(self.relu(self.bn2(out))).reshape(out.shape[0], -1)
+rnn_out, (rnn_h, rnn_c) = self.rnn(x.permute(2, 0, 1))             # BiLSTM on RAW x
+new_out = torch.cat([out, rnn_h[-1], rnn_c[-1]], dim=1)           # 48 + 40 + 40
+result = self.fc(new_out)
+```
 
-**5th, Gleb** ([writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/gleb-5th-place-solution-instead-of)), the strongest pure-CQT result: whitening with a precomputed **mean PSD per detector**, a "mirrored sigmoid" window, CQT from 16 to 1,024 Hz with hop 12, and 1D augmentations before it (shift, noise, mixup, cutmix, channel shuffle). RegNet and ResNet beat EfficientNet "on the first try" and are "4x times faster"; transformers were "barely able to go into 88.+ on LB". Best EfficientNet ensemble 0.8830 public; final five 2D CNNs with TTA and EMA weights.
+The four stems' outputs are concatenated along **time**, the 11 residual blocks are applied twice to the same input (only dropout differs), and the final linear layer sees pooled convolution features plus the LSTM's last hidden and cell states. The script also uses a soft second target from stored out-of-fold predictions (half BCE on the label, half on the soft label), a distillation step the writeup does not mention. It may be a later variant, since the script is a single file.
 
-**8th, [NVIDIA] KAGRA** (titericz, cpmpml, onodera). [cpmpml's part](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275433): data scaled by 1e19 so FP16 does not underflow; nnAudio CQT as the first layer (hop 5, fmin 22, fmax ${22 \times 16 = 352}$, 8 bins per octave, Kaiser window); the three CQTs stacked along frequency into one 96 x 820 image; then the key step, division by **the mean image of all negatives**, "quite better than whitening": whitening done in picture space. EfficientNetV2-S and -M, BCE, Adam with OneCycle, the best model "went through 4 training cycles". Pseudo-labels: CV +0.0008, LB +0.0002; best single 0.8826 public / 0.8805 private; logistic regression, scipy and XGBoost blends lifted public to 0.8832. Failed: extra generated positives, ResNet34, a backbone per detector, detectors as RGB channels, and 1D models, which cpmpml admits they missed.
+![The released OGOGOG 1D script: four parallel convolutions and a residual stack on one side, a bidirectional LSTM reading the raw three-channel waveform on the other, joined just before the output](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-21.webp)
+
+The team also announced a preprint, GWNet (DOI 10.13140/RG.2.2.32565.76002), whose full text we could not retrieve.
+
+**Assessment.** The 1D model is the story: 0.8823 private alone, within 0.0007 of third. The LSTM-over-linear gain was about 0.0003 on one fold by the team's own account, so "LSTM head" should not be copied as a lesson. Compared with GOGOGO's detector branches, stacking everything and letting depth sort it out was nearly as good.
+
+### 5th: Gleb, pure CQT
+
+[Gleb's writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/gleb-5th-place-solution-instead-of) is the strongest pure-spectrogram result. He whitens with a precomputed **mean PSD per detector** under a "mirrored sigmoid" window (no formula given), augments in 1D before the transform (shift, noise, mixup, cutmix, channel shuffle), and computes a CQT from 16 to 1,024 Hz with hop 12. Five 2D CNNs with test-time augmentation and EMA (exponential moving average) weights made the final blend. RegNet and ResNet beat his best EfficientNet (public 0.8830 ensemble) "on the first try", by not much, and ran "4x times faster"; transformers "barely" got over 0.88. He believes EfficientNet's compound scaling overfits ImageNet, which is an opinion with no ablation behind it.
+
+His [comment on another team's notes thread](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275337) is the better record. It marks what he also tried: channel shuffle and shifting, shallow 1D nets, mixup, trainable CQT, very wide kernels, time compression and stretching, whitening by autoregression residuals, and Swin. It marks what he did **not** try (real LIGO pretraining, PyCBC injection, parameter-regression pretraining, sign flips), which tells you his 0.88233 private came without any synthetic data.
+
+![Frequency windows the teams fed their models, on a log axis behind a rising chirp: CQT ranges from 16 to 1,024 Hz down to 30 to 400 Hz, and 1D band-passes from 30 to 300 Hz](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-24.webp)
+
+The windows disagree widely, from 22 to 352 Hz (KAGRA) to 16 to 1,024 Hz (Gleb), and nobody published an ablation of this choice, so treat it as a free knob that did not decide the ranking.
+
+**Assessment.** A CQT-only solution reaching fifth shows the ceiling of the fixed picture sat only about 0.003 below the winner; the cheap architectural finding (RegNet or ResNet instead of EfficientNet) is the reusable part. Against rank 8, who also lives in CQT space, Gleb whitens in the waveform while KAGRA divides in the picture.
+
+### 6th: [YUAN.AI] outrunner, a learned filter
+
+[The writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/yuan-ai-outrunner-6th-place-solution) is one line, "wave -> dct -> trainable bp filter -> idct -> 1dcnn/cwt", followed by a mix of 1D CNN, 2D CNN, ResNet, EfficientNetV2 and LSTM heads. The author posted the filter code in reply to a question:
+
+```python
+inputs = Input((3,4096))
+x = tf.signal.dct(inputs)
+w = x[:1,:1,:1]*0+1
+w1 = Conv1D(4096, 1, activation='sigmoid', kernel_initializer=custom_int1, use_bias=False)(w)
+w2 = Conv1D(4096, 1, activation='sigmoid', kernel_initializer=custom_int2, use_bias=False)(w)
+w3 = Conv1D(4096, 1, activation='sigmoid', kernel_initializer=custom_int2, use_bias=False)(w)
+w = Concatenate(axis=1)([w1,w2,w3])
+x = Multiply()([x,w])
+x = tf.signal.idct(x)/8192.
+x = Permute((2,1))(x)
+```
+
+Line 3 builds a constant 1 that does not depend on the input. Each `Conv1D` with 4,096 filters turns it into 4,096 sigmoid numbers, so what the network really learns is one **gain per DCT bin per detector**: a filter shape, the same for every sample. The DCT (discrete cosine transform, the "how much of each pitch" view) is multiplied by that gain and inverted. The division by 8192 is the inverse-transform scaling. The initialisers were not shown; they presumably start the gains as a band-pass.
+
+The best single model maps the 4096 by 3 output into a 512 by 256 by 3 image with a 1D CNN and reads it with ResNet34: private 0.8810 on one fold with test-time augmentation. Augmentations: an independent random shift of up to 1/32 s per detector and a random phase change; cropped-wave fine-tuning added blend diversity. The author agreed the filter may also act as whitening.
+
+![Three learned front ends: rank 6 learns a band-pass mask in the DCT domain, rank 7 runs a shared WaveNet over each detector, rank 10 trains with a CWT and then swaps it for a same-size 1D conv stack](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-12.webp)
+
+**Assessment.** This is KDL's remark that whitening "is equivalent to applying an arbitrary frequency-domain filter" turned into a layer. It costs 12,288 parameters and removes a hand-tuned preprocessing choice. No ablation shows what it gained, so the claim is that it is elegant and compatible with sixth place, not that it caused it.
+
+### 7th: Yan Zhang, a shared WaveNet on TPU
+
+[Yan Zhang's writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/yan-zhang-7th-place-solution) (TensorFlow on TPU) high-passes at 30 Hz, normalises each observation by its absolute mean, augments at p = 0.5 with rolls of up to 500 samples, scaling of 0.85 to 1.15 and sign flips, and shares one front end across all models. The writeup gives it in code:
+
+```python
+input = L.Input(shape=(3, 4096))                       # 3 observations
+x = tf.reshape(input, (-1, 4096, 1))                   # detectors folded into the batch
+x = wavenet(x, dim, dilations=12, kernel_size=5)       # sic: the helper names this arg n
+x = L.Dense(dim//4)(x)
+x = wavenet(x, dim, dilations=12, kernel_size=5)
+x = L.Dense(dim//4)(x)
+x = L.Dense(dim)(x)
+x = tf.reshape(x, (-1, 3, 4096, dim))
+x = tf.transpose(x, (0, 2, 3, 1))                      # (batch, time, dim, detector)
+```
+
+Folding the detectors into the batch means one set of weights reads all three, the strongest form of sharing on the board (GOGOGO shared only the two LIGO detectors). Each WaveNet block is 12 gated, non-causal dilated convolutions with dilations 1 to 2,048, so the receptive field spans the clip. The posted code is not runnable as written (the call passes `dilations=` but the helper takes `n`), which is a small transcription slip. Three heads read the result: EfficientNet-B3 at 128x128 (CV 87.79 to 88.04), WaveNet plus GRU (87.80 to 88.05) and WaveNet alone (87.83 to 88.07), dim 128.
+
+**Assessment.** Three heads of similar CV on one front end suggests the front end is where the information gets extracted and the head hardly matters, which echoes KDL's "features from Conv1d" remark. No ensemble recipe, loss or schedule was published, and no code beyond the two snippets.
+
+### 8th: [NVIDIA] KAGRA, label-safe augmentation
+
+[cpmpml's part](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275433): data multiplied by 1e19 so 16-bit training does not underflow, an nnAudio CQT as the first layer (hop 5, fmin 22, fmax ${22 \times 16 = 352}$, 8 bins per octave, Kaiser window), the three CQTs stacked along frequency into a 96 by 820 image, then **division by the mean image of all negatives**, "quite better than whitening": whitening done in picture space. The mean barely changed when estimated from only 10,000 samples, and making it (and the mask channel) trainable in the last days "improved models significantly", with no number given.
+
+```python
+cqt = CQT1992v2(sr=sr, hop_length=hop_length, fmin=fmin, fmax=fmax,
+                n_bins=n_bins, bins_per_octave=bins_per_octave * fscale,
+                window=('kaiser', 14), filter_scale=1/fscale)
+```
+
+`fscale=2` doubles the bins per octave while halving the filter length, and helped a little in a few models. Backbones were EfficientNetV2-S and -M with BCE, Adam and OneCycle, and the best model (0.8826 public, 0.8805 private) ran four training cycles. Ensembling with logistic regression, scipy and XGBoost lifted public from 0.8826 to 0.8832.
 
 [onodera's augmentation part](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/nvidia-kagra-8th-place-solution-augmentation-part) is the best augmentation catalogue, built on **label safety**: anything that could break a chirp is applied only where there is no chirp.
 
 ![Augmentations that keep the label true: zebra mixup interleaves samples of two waves, negative flip reverses time only on noise, negative swap trades one detector between two noise samples, LIGO swap exchanges Hanford and Livingston, sign flip inverts the wave](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-13.webp)
 
-**Zebra mixup** takes even-indexed samples from one wave and odd from another (`wave_new[:, 0:4096:2] = wave1[:, 0:4096:2]`): "+0.001". **Negative flip** reverses time, which makes a chirp fall in pitch, so it "Worked for only negative sample". **Swap with other negative** replaces each channel (p = 0.5) with another noise sample's; a chirp would lose its cross-detector consistency, so negatives only. **LIGO swap** exchanges the near-identical LIGO channels, safe for positives too.
+**Zebra mixup** takes even-indexed samples from one wave and odd from another, with label `max`. **Negative flip** reverses time, which would make a chirp fall in pitch. **Swap with other negative** replaces channels with another noise clip's, destroying cross-detector consistency. **LIGO swap** exchanges the near-identical LIGO channels. The gains onodera reported:
 
-### Trainable front ends: ranks 6, 7 and 10
+| Change | Gain |
+|---|---|
+| Zebra mixup | about +0.001 |
+| LIGO swap | about +0.0005 |
+| Negative flip | about +0.0003 |
+| All augmentations together | about +0.0013 |
+| Pseudo-labels (cpmpml) | CV +0.0008, LB +0.0002 |
 
-![Three learned front ends: rank 6 learns a band-pass mask in the DCT domain, rank 7 runs a shared WaveNet over each detector, rank 10 trains with a CWT and then swaps it for a same-size 1D conv stack](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-12.webp)
+![KAGRA's augmentation gains as bars: zebra mixup about 0.001, LIGO swap about 0.0005, negative flip about 0.0003, all together about 0.0013, less than the sum of the parts](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-22.webp)
 
-**6th, [YUAN.AI] outrunner** ([writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/yuan-ai-outrunner-6th-place-solution)): "wave -> dct -> trainable bp filter -> idct -> 1dcnn/cwt". The **DCT** turns the wave into "how much of each pitch", a learned mask weights each pitch (a band-pass the network tunes), and the inverse DCT turns it back: KDL's "arbitrary frequency-domain filter", made literally trainable. Best single: a 1D CNN mapping 4096x3 to a 512x256x3 image for ResNet34, private 0.8810 on one fold with TTA. Augmentations: shift each detector separately by up to 1/32 second, random phase change; fine-tuning on cropped waves added blend diversity.
+The parts sum to 0.0018 against 0.0013 together, so they overlap; onodera says that with zebra on, the other augmentations add little. A striking side result: training on only the even samples of one wave still gave CV 0.80, so half the sampling rate keeps most of the evidence. Failed: generating extra positives (their calibration to the training distribution was not solved in time), ResNet34, one backbone per detector, detectors as RGB, and short-lived 1D attempts; cpmpml says they "clearly missed" the 1D model. Giba's [signal simulator notebook](https://www.kaggle.com/code/titericz/simulated-gw) is a demonstration, not their training generator.
 
-**7th, Yan Zhang** ([writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/yan-zhang-7th-place-solution), TensorFlow on TPU): 30 Hz high-pass, normalisation by absolute mean, then two WaveNet stacks (dim 128, 12 dilations, kernel 5) with the detectors folded into the batch, so **one shared front end** reads each detector separately. Heads: EfficientNet-B3 at 128x128, WaveNet + GRU, WaveNet alone. Augmentations at p = 0.5: roll up to 500 samples, scale 0.85 to 1.15, times -1. CVs 87.79 to 88.07 across the three.
+**Assessment.** Zebra is a label-safe mixup for waveforms and the idea most worth stealing from this team. In the third-party check inside cpmpml's thread (hengck23, not KAGRA), a learnable CQT added 0.006 over a fixed one with ResNet34 (0.872 to 0.878), larger than any augmentation here.
 
-**10th, Alex&Myles&Coolz&Jonny** ([writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/alex-myles-coolz-jonny-10th-place-solution-cwt-1d-)): a trainable CWT did not work, so they trained CWT + CNN first (valid AUC 0.87x), then **replaced the CWT with "a multiple layers 1D Conv, the same size as CWT"** and kept training: 0.880x. The CNN already reads CWT-shaped pictures; the new front end fills that slot and learns a better one. Augmentations: trim to (3, 3904), shifts of up to 65 samples overall and 5 per channel, random channel off, channel swap between negatives. Single 0.8790 private; 10 models varying band-pass, shift and channel-off 0.8803; with other models 0.8816, not selected.
+### 10th: Alex&Myles&Coolz&Jonny, swap the transform
 
-**The best contrasting idea here** is rank 8's division by the mean negative image: GOGOGO's insight (divide by average noise) reached from the other end of the pipeline.
+[The writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/alex-myles-coolz-jonny-10th-place-solution-cwt-1d-) (Johnny Lee's part) starts from a failure: making the CWT trainable directly did not work, because one layer with a very large kernel would not train. The staged version did:
+
+| Step | Result |
+|---|---|
+| CWT + ResNet34 or EfficientNet, 488x512, one fold, 5 epochs | valid AUC 0.87x |
+| Replace the CWT with a multi-layer 1D conv of the same output size, 20 epochs | 0.880x |
+| Fine-tune on full data, 5 epochs | 0.8790 private, 0.8808 public |
+| 10 models (band-pass, time shift, channel-off varied) | 0.8803 private, 0.8818 public |
+| Plus his other models (not selected) | 0.8816 private, 0.8828 public |
+
+Augmentations: trim to (3, 3904), shifts of up to 65 samples plus 5 per channel, each channel zeroed with probability 0.1 ("doesn't work" on 1D CNNs), and channel swaps between negatives. The replacement code was not published.
+
+The team's only public code is from Myles Dunlap: a [1D CNN](https://github.com/mddunlap924/G2Net_1D-CNN) and a [spectrogram classifier](https://github.com/mddunlap924/G2Net_Spectrogram-Classification), both without licence files or saved scores. The 1D one whitens with a stored amplitude spectrum, band-passes 15 to 1,000 Hz, stacks six convolutions with large kernels (64, 32, 32, 16, 16, 16), and keeps only polarity inversion as augmentation, which the README calls beneficial. The spectrogram one uses a CQT (18 to 1,000 Hz) with ResNet34 or EfficientNet-B5 and random erasing.
+
+**Assessment.** "Initialise the learned front end as the good fixed one" is a general technique: the downstream CNN already reads CWT-shaped input, so the new layer only has to imitate then improve. It gained up to about 0.01 over the CWT stage, though that stage was one fold and five epochs, so part of the gap is just training time. Compare hengck23's version, which initialises a learnable CQT and freezes it for one epoch.
+
+### 11th: Hoyeol Sohn, a first competition
+
+[His writeup](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/hoyeol-sohn-11th-place-brief-solution) describes two 1D CNNs of about 24 layers and 2 million parameters, mixing **dilated convolutions** (templates with gaps, seeing further at the same cost) with standard ones, with residual connections and mixup, on two band-passes (30 to 500 Hz and 25 to 1,020 Hz). He was a student new to Kaggle and credits public starters. The ladder:
+
+| Step | CV | Public |
+|---|---|---|
+| 1D CNN v1 | 0.8800 | 0.8800 |
+| 1D CNN v2 | 0.877x | not stated |
+| v1 + v2 average | 0.882x | 0.882x |
+| Both band-passes | 0.883x | 0.8830 |
+| Trained on all data | | 0.8833 |
+| Stacked with a public CQT model (CV 0.875x) | | 0.8836 |
+
+![Hoyeol Sohn's public leaderboard ladder for two small 1D CNNs: 0.8800, about 0.882, 0.8830, 0.8833 and 0.8836](/imgs/blogs/kaggle-g2net-gravitational-wave-solutions-23.webp)
+
+Averaging a weaker second architecture gained about 0.002, the second band-pass about 0.001, and a public CQT model, much weaker alone, still added 0.0003 because it errs differently. Final private 0.88148, tied to five decimals with 10th. No code was released.
+
+**Assessment.** About the cheapest route to the top 11 on record: small models, ordinary augmentation, and diversity from preprocessing and family. It shows the raw-wave advantage did not depend on KDL's generator, only the last 0.002 to 0.003 did. It is also the most transferable recipe here for work without a simulator: two cheap architectures, two filter settings and one outside model of a different family, each added only after its gain was measured. The fragile part is the dataset-wide training step, which buys 0.0003 and removes the validation signal you would need to notice a mistake.
 
 ## 10. Every other writeup
 
@@ -369,13 +753,21 @@ Fourteen more, grouped by approach.
 
 Counts are filled cells out of 10; "?" cells count as not filled.
 
-- **Time-shift augmentation, 8 of 10**: a chirp can arrive anywhere, and per-detector shifts mimic sky positions.
-- **1D CNN on the wave, 7 of 10; CQT or CWT 2D CNN, 7 of 10.** Most teams ran both and blended. KDL measured fixed spectrograms and dropped them; Gleb and KAGRA reported only 2D models, which KAGRA names as its miss.
-- **Band-pass or high-pass, 7 of 10.** No one who mentioned it skipped it.
-- **Learned 1D front end into a 2D CNN, 5 of 10** (ranks 1, 2, 6, 7, 10): the architecture idea of the competition.
-- **Detector swap or shuffle, 5 of 10; mixup variants, 4 of 10**, each with a changed label rule or mixing, because averaging a chirp with noise lowers its SNR.
-- **Divide by average noise, per-detector branches, pseudo-labels, learned stacking, sign flip: 3 of 10 each.**
-- **Synthetic chirp pretraining, 2 of 10**: the rarest, and shared by first and third.
+Each technique, with what it does, why it paid and how much to trust it:
+
+- **Time-shift augmentation, 8 of 10.** Shift each wave or each detector by some samples. A merger can sit anywhere in the window and per-detector offsets mimic sky positions, so the label is preserved. *Assessment:* cheap and safe, but EventHorizon listed it as a failure in the hosts' summary and KDL dropped it once synthetic data existed, so it is a substitute for data, not a gain in itself.
+- **1D CNN on the raw wave, 7 of 10.** Keeps phase and timing. GOGOGO's table shows the best 1D model 0.003 above the best spectrogram model. *Assessment:* the largest representational choice in the competition.
+- **CQT or CWT 2D CNN, 7 of 10.** Reuses ImageNet weights on a fixed or nearly fixed picture. *Assessment:* a strong baseline (Gleb reached fifth with it) and a useful blend partner, but capped about 0.003 below the winner.
+- **Band-pass or high-pass, 7 of 10.** Removes the rumble that dwarfs everything. KDL could not start learning without it. *Assessment:* not optional; the exact edges barely mattered (20.43 Hz, or 15 Hz, with no LB change for KDL).
+- **Learned 1D front end into a 2D CNN, 5 of 10** (ranks 1, 2, 6, 7, 10). The network decides what picture to draw. EventHorizon's data put the advantage over a fixed CWT near 0.001. *Assessment:* transferable to any audio task, best started from a good fixed transform.
+- **Detector swap or shuffle, 5 of 10.** Exchange Hanford and Livingston, whose noise spectra match (KDL found them identical); KAGRA measured about 0.0005. *Assessment:* free where the sensors are equivalent, wrong for Virgo.
+- **Mixup variants, 4 of 10.** Add or interleave two waves and label with the maximum, because a sum of two waves still contains any chirp. Averaging lowers a chirp's SNR, so plain soft mixup is the wrong form. *Assessment:* zebra (about +0.001) is the best-documented one.
+- **Divide by the average noise, 3 of 10** (more counting ranks 13 and 15). Estimating from many negatives gives a smooth spectrum where one clip cannot. *Assessment:* the biggest "everyone says it fails" reversal; it failed for those who whitened per sample.
+- **Per-detector branches, 3 of 10.** +0.0036 CV for GOGOGO, +0.0006 public for KDL. *Assessment:* real, and the size depends on how well the baseline already mixes channels.
+- **Soft pseudo-labels, 3 of 10.** About +0.001 (EventHorizon), CV +0.0008 and LB +0.0002 (KAGRA). *Assessment:* small and leak-prone; EventHorizon and GOGOGO kept folds separate.
+- **Learned stacking, 3 of 10.** Ridge or CMA-ES over out-of-fold predictions, worth about 0.0005 over a plain average in GOGOGO's notebook. *Assessment:* real but the smallest lever here, and easy to overfit.
+- **Sign flip, 3 of 10.** An inverted strain is still physical. About 2 bps with the LIGO swap for GOGOGO. *Assessment:* free.
+- **Synthetic chirp pretraining, 2 of 10** (1st and 3rd). +2 to 8 bps for GOGOGO at low-SNR injections; KDL's 0.8823 to 0.8836 and more. *Assessment:* the highest payoff per idea, available only because the data was simulated with a recoverable prior.
 
 Rank 1's augmentation cells reflect early models only. Brief writeups leave many "?" cells: "not reported", never "not used".
 
@@ -391,7 +783,17 @@ Rank 1's augmentation cells reflect early models only. Brief writeups leave many
 - **Image augmentations**: mixup and cutout on 2D (3rd), flips and plain mixup (23rd), mixup (54th). A spectrogram's axes are pitch and time; flipping them destroys the chirp.
 - **Bigger or deeper**: deeper nets (3rd), more kernel sizes (1st), EfficientNet versus RegNet/ResNet (5th).
 
-## 13. Footnote: the 2023 sequel, won without machine learning
+**Assessment.** Most of these failures share one cause: they assume more capacity or harder training can extract signal that is not there, or that image habits carry over to a time-frequency axis. The exceptions worth retrying elsewhere are trainable transforms (they failed from scratch and worked from a good initialisation) and synthetic data (it failed mixed in and worked as pretraining).
+
+## 13. What the organisers saw
+
+The hosts came from gravitational-wave astronomy, and their view adds what Kaggle threads cannot. Their [2022 slides](https://indico.ego-gw.it/event/464/contributions/4149/attachments/2275/4017/G2net_2022.pdf) describe the data (500,000 training and 220,000 test samples, noise from the expected spectra of the advanced detectors, signal loudness tuned by limiting redshift) and give the top three AUCs as 0.885388, 0.882995 and 0.882913, against 0.877268 for 100th place. The whole first hundred therefore spans 0.008. The slides also report KDL's claim that about 30% of positives cannot be identified by any model.
+
+The [2025 paper](https://arxiv.org/abs/2509.06445) (mainly about the 2023 sequel, with an appendix on this competition) says deep learning was shown competitive on realistic simulated multi-detector data, that all three podium teams used 1D front ends, channel-specific processing, synthetic pretraining and ensembles, and that signals were generated with IMRPhenomPv2. Two cautions. It lists whitening as a shared strategy, while KDL explicitly skipped it. And it is not an external benchmark against the astronomers' matched-filter search on this dataset; a [2024 review](https://arxiv.org/abs/2412.15046) said the first challenge's results had not yet been published. So the honest statement is that the best model is very good at this simulation, not that it beats a production pipeline.
+
+**Assessment.** AUC averages over all false-alarm rates, while a detection pipeline lives at very low ones. The paper's observation that KDL's advantage was largest there is the strongest evidence that the winner's lead was real and not a metric artefact.
+
+## 14. Footnote: the 2023 sequel, won without machine learning
 
 [G2Net Detecting Continuous Gravitational Waves](https://www.kaggle.com/competitions/g2net-detecting-continuous-gravitational-waves) (October 2022 to January 3, 2023, 936 teams, USD 25,000; 14 writeups) hunted a **continuous wave**: a steady hum from a spinning neutron star, present for months in both LIGO detectors, "one or two orders of magnitude lower than the amplitude of the detector noise". The Earth's motion **Doppler-shifts** it (the pitch change of a passing ambulance) into a faint wobbling line in the time-pitch picture. The host gave "a small example set" and expected teams to generate training data.
 
@@ -403,7 +805,7 @@ Rank 1's augmentation cells reflect early models only. Brief writeups leave many
 
 In 2021 the winners learned their own front end instead of trusting a picture. In 2023, with a signal whose shape physics fixes exactly, the winner skipped learning and searched the physics. Same lesson twice: use what you know about how the signal was made.
 
-## 14. Lessons that transfer
+## 15. Lessons that transfer
 
 1. **Measure the default front end; do not inherit it.** "CQT - could not make it past 0.87" cost KDL one experiment and won them the competition.
 2. **If the data was generated, find the generator.** Pretrain on the rebuild, fine-tune briefly on real data, and do not simply mix them (1st).
@@ -418,56 +820,78 @@ In 2021 the winners learned their own front end instead of trusting a picture. I
 - Look at the noise spectrum; if it is too regular to be real, try to reproduce the simulator.
 - Run adversarial validation early (3rd); if train and test match, trust CV.
 - Filter before anything learns; keep sensors separate in the first layers.
-- For AUC, blend ranks or logits, and hold out part of the OOF from weight fitting to simulate the private board (3rd).
+- For AUC, blend ranks or logits, and keep a part of the out-of-fold set out of weight fitting as an honest check, chosen at random rather than by the score you hope for.
 
 Published alongside this post in the same wave: Cornell Birdcall, RFCx, BirdCLEF 2021, BirdCLEF 2022 and Bengali Speech Recognition, which return to the clean-train, messy-test gap that G2Net did not have.
 
 ## References
 
-### Competition
+Ranks and scores come from the competition leaderboard and the writeups below; the technique analysis of repositories is our own reading of the code.
 
-- [G2Net Gravitational Wave Detection, overview and data](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection)
-- [G2Net Detecting Continuous Gravitational Waves (2022 to 2023)](https://www.kaggle.com/competitions/g2net-detecting-continuous-gravitational-waves)
+**Competition**
 
-### Writeups by rank
+- [G2Net Gravitational Wave Detection](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection)
+- [G2Net Continuous Gravitational Waves](https://www.kaggle.com/competitions/g2net-detecting-continuous-gravitational-waves)
+- [Whitening, from papers to practice](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275417)
+- [Notes on G2 comp, Gleb's ledger](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275337)
 
-- 1st, KDL, [deep learning part](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/kdl-top-1-solution-deep-learning-part) and [DSP part](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275507)
-- 2nd, [[Aillis.jp] EventHorizon](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/aillis-jp-eventhorizon-2nd-place-solution-trainabl)
-- 3rd, [GOGOGO [JarvisLabs.ai]](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/gogogo-jarvislabs-ai-3rd-place-solution)
-- 4th, [OGOGOG [JarvisLabs.ai]](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/ogogog-jarvislabs-ai-4th-place-solution-brief-summ)
-- 5th, [Gleb](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/gleb-5th-place-solution-instead-of)
-- 6th, [[YUAN.AI] outrunner](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/yuan-ai-outrunner-6th-place-solution)
-- 7th, [Yan Zhang](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/yan-zhang-7th-place-solution)
-- 8th, [NVIDIA] KAGRA, [augmentation part](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/nvidia-kagra-8th-place-solution-augmentation-part) and [cpmpml part](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275433)
-- 9th, Young for you: no writeup
-- 10th, [Alex&Myles&Coolz&Jonny](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/alex-myles-coolz-jonny-10th-place-solution-cwt-1d-)
-- 11th, [Hoyeol Sohn](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/hoyeol-sohn-11th-place-brief-solution)
-- 12th, [SiN Nakaism924](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/sin-nakaism924-12th-place-solution-sin-nakaism924)
-- 13th, [solvers club, 4Curry&1Lasagna](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/solvers-club-4curry-1lasagna-13th-place-solution)
-- 15th, [Fumihiro Kaneko](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/fumihiro-kaneko-15th-place-solution)
-- 18th, [hengck23](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275318)
-- 19th, [We did it?](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/we-did-it-19th-place-solution)
-- 21st, [Neutron Net](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/neutron-net-notes-on-g2-comp)
-- 23rd, [AfterParty](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/afterparty-23rd-place-solution)
-- 54th, [Yuki & schulta & Chizuchizu](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/yuki-schulta-chizuchizu-public-69th-private-54th-s)
-- 72nd, [Omastar](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/omastar-lb61th-pb72th-solution-please-tell-me-your)
-- 73rd, [brachester](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/brachester-a-technique-that-worked-for-me-0-001-0-)
-- Rank not stated, [meaninglesslives, self-supervised](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275390)
-- Rank not stated, [yassinealouini, lessons](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/276146)
-- 2023 sequel: [1st Jun Koda](https://www.kaggle.com/competitions/g2net-detecting-continuous-gravitational-waves/writeups/jun-koda-1st-place-solution-summing-the-power-with), [2nd PreferredWave](https://www.kaggle.com/competitions/g2net-detecting-continuous-gravitational-waves/writeups/preferredwave-2nd-place-solution-gpu-accelerated-r), [3rd BearWaves](https://www.kaggle.com/competitions/g2net-detecting-continuous-gravitational-waves/writeups/bearwaves-not-prize-eligible-3rd-place-solution-ho)
+**Top-team writeups**
 
-### Code
+| Rank | Team | Writeup | Code | Paper / site |
+| --- | --- | --- | --- | --- |
+| 1st | KDL | [deep learning](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/kdl-top-1-solution-deep-learning-part) · [signal processing](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275507) | [generator](https://github.com/denisbsu/g2net-generation) | [talk](https://indico.ego-gw.it/event/464/contributions/4135/attachments/2277/4019/G2Net%20Kaggle%20Competition%20Winner%20Talk.pdf) |
+| 2nd | [Aillis.jp] EventHorizon | [discussion](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/aillis-jp-eventhorizon-2nd-place-solution-trainabl) | [repo](https://github.com/analokmaus/kaggle-g2net-public) | none |
+| 3rd | GOGOGO | [discussion](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/gogogo-jarvislabs-ai-3rd-place-solution) | [repo](https://github.com/ZiyueWang25/Kaggle_G2Net) | none |
+| 4th | OGOGOG | [discussion](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/ogogog-jarvislabs-ai-4th-place-solution-brief-summ) | [1D script](https://github.com/Rajneesh-Tiwari/G2Net-4th-Place-Solution_Team-OGOGOG-) | preprint not retrieved |
+| 5th | Gleb | [discussion](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/gleb-5th-place-solution-instead-of) | none | none |
+| 6th | [YUAN.AI] outrunner | [discussion](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/yuan-ai-outrunner-6th-place-solution) | in comments | none |
+| 7th | Yan Zhang | [discussion](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/yan-zhang-7th-place-solution) | in writeup | none |
+| 8th | [NVIDIA] KAGRA | [augmentation](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/nvidia-kagra-8th-place-solution-augmentation-part) · [models](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275433) | [simulator demo](https://www.kaggle.com/code/titericz/simulated-gw) | none |
+| 9th | Young for you | none | none | none |
+| 10th | Alex&Myles&Coolz&Jonny | [discussion](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/alex-myles-coolz-jonny-10th-place-solution-cwt-1d-) | [1D](https://github.com/mddunlap924/G2Net_1D-CNN) · [2D](https://github.com/mddunlap924/G2Net_Spectrogram-Classification) | none |
+| 11th | Hoyeol Sohn | [discussion](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/hoyeol-sohn-11th-place-brief-solution) | none | none |
 
-- [KDL synthetic data generation](https://github.com/denisbsu/g2net-generation)
-- [EventHorizon public repo](https://github.com/analokmaus/kaggle-g2net-public)
-- [Fumihiro Kaneko's solution code](https://github.com/Fkaneko/kaggle_g2net_gravitational_wave_detection)
-- [hengck23's learnable CQT gist](https://gist.github.com/hengck23/0dd338bed8aad0e98b7477a6f17f9de7)
-- [Public 1D CNN GeM kernel](https://www.kaggle.com/scaomath/g2net-1d-cnn-gem-pool-pytorch-train-inference)
-- [Jun Koda's 2023 solution](https://github.com/junkoda/kaggle_g2net2_solution)
+**Other writeups**
 
-### Papers and other sources
+- [SiN Nakaism924, 12th](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/sin-nakaism924-12th-place-solution-sin-nakaism924)
+- [solvers club, 13th](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/solvers-club-4curry-1lasagna-13th-place-solution)
+- [Fumihiro Kaneko, 15th](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/fumihiro-kaneko-15th-place-solution)
+- [hengck23, 18th](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275318)
+- [We did it?, 19th](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/we-did-it-19th-place-solution)
+- [Neutron Net, 21st](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/neutron-net-notes-on-g2-comp)
+- [AfterParty, 23rd](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/afterparty-23rd-place-solution)
+- [Yuki, schulta and Chizuchizu, 54th](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/yuki-schulta-chizuchizu-public-69th-private-54th-s)
+- [Omastar, 72nd](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/omastar-lb61th-pb72th-solution-please-tell-me-your)
+- [brachester, 73rd](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/writeups/brachester-a-technique-that-worked-for-me-0-001-0-)
+- [meaninglesslives, self-supervision](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/275390)
+- [yassinealouini, lessons](https://www.kaggle.com/competitions/g2net-gravitational-wave-detection/discussion/276146)
+- [Jun Koda, 2023 1st](https://www.kaggle.com/competitions/g2net-detecting-continuous-gravitational-waves/writeups/jun-koda-1st-place-solution-summing-the-power-with)
+- [PreferredWave, 2023 2nd](https://www.kaggle.com/competitions/g2net-detecting-continuous-gravitational-waves/writeups/preferredwave-2nd-place-solution-gpu-accelerated-r)
+- [BearWaves, 2023 3rd](https://www.kaggle.com/competitions/g2net-detecting-continuous-gravitational-waves/writeups/bearwaves-not-prize-eligible-3rd-place-solution-ho)
 
-- [Triplet Attention](https://arxiv.org/abs/2010.03045)
-- [Barlow Twins](https://arxiv.org/pdf/2103.03230.pdf)
-- [Representing sound: waveforms, spectrograms and perception](https://halleywiki.com/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception)
-- [How Kaggle audio competitions work](https://halleywiki.com/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work)
+**Code and earlier work**
+
+- [signals.py](https://github.com/denisbsu/g2net-generation/blob/main/signals.py)
+- [noise.py](https://github.com/denisbsu/g2net-generation/blob/main/noise.py)
+- [pred_mchirp.csv](https://github.com/denisbsu/g2net-generation/blob/main/pred_mchirp.csv)
+- [wavegram.py](https://github.com/analokmaus/kaggle-g2net-public/blob/main/models1d_pytorch/wavegram.py)
+- [cwt.py](https://github.com/analokmaus/kaggle-g2net-public/blob/main/cwt_pytorch/cwt.py)
+- [models_1d.py](https://github.com/ZiyueWang25/Kaggle_G2Net/blob/main/1D_Model/src/models_1d.py#L188-L193)
+- [loss.py](https://github.com/ZiyueWang25/Kaggle_G2Net/blob/main/1D_Model/src/loss.py#L5-L13)
+- [Fumihiro Kaneko's code](https://github.com/Fkaneko/kaggle_g2net_gravitational_wave_detection)
+- [hengck23's learnable CQT](https://gist.github.com/hengck23/0dd338bed8aad0e98b7477a6f17f9de7)
+- [Public 1D GeM kernel](https://www.kaggle.com/scaomath/g2net-1d-cnn-gem-pool-pytorch-train-inference)
+- [Jun Koda's 2023 code](https://github.com/junkoda/kaggle_g2net2_solution)
+
+**Papers**
+
+- [Kaggle continuous-wave challenge (Tenorio et al., 2025)](https://arxiv.org/abs/2509.06445)
+- [Machine learning in gravitational-wave astronomy (Cuoco et al., 2024)](https://arxiv.org/abs/2412.15046)
+- [Organisers' slides (Bayley, Messenger, Williams, 2022)](https://indico.ego-gw.it/event/464/contributions/4149/attachments/2275/4017/G2net_2022.pdf)
+- [Triplet Attention (Misra et al., 2020)](https://arxiv.org/abs/2010.03045)
+- [Barlow Twins (Zbontar et al., 2021)](https://arxiv.org/pdf/2103.03230.pdf)
+
+**Related posts on this blog**
+
+- [Representing sound](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception)
+- [How Kaggle audio competitions work](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work)
