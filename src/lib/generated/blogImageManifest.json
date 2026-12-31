@@ -125544,5 +125544,145 @@
   "/imgs/blogs/zipformer-fig4.png": {
     "width": 1400,
     "height": 838
+  },
+  "/imgs/blogs/cute-dsl-a-hopper-gemm-in-python-1.png": {
+    "width": 3000,
+    "height": 1568
+  },
+  "/imgs/blogs/cute-dsl-a-hopper-gemm-in-python-2.png": {
+    "width": 2941,
+    "height": 1400
+  },
+  "/imgs/blogs/cute-dsl-a-hopper-gemm-in-python-3.png": {
+    "width": 2579,
+    "height": 1400
+  },
+  "/imgs/blogs/cute-dsl-a-hopper-gemm-in-python-4.png": {
+    "width": 3000,
+    "height": 1592
+  },
+  "/imgs/blogs/cute-dsl-a-hopper-gemm-in-python-5.png": {
+    "width": 3113,
+    "height": 1400
+  },
+  "/imgs/blogs/cute-dsl-a-hopper-gemm-in-python-6.png": {
+    "width": 3470,
+    "height": 1400
+  },
+  "/imgs/blogs/cute-layouts-the-mental-model-1.png": {
+    "width": 2340,
+    "height": 1158
+  },
+  "/imgs/blogs/cute-layouts-the-mental-model-2.png": {
+    "width": 2040,
+    "height": 1606
+  },
+  "/imgs/blogs/cute-layouts-the-mental-model-3.png": {
+    "width": 2200,
+    "height": 1285
+  },
+  "/imgs/blogs/cute-layouts-the-mental-model-4.png": {
+    "width": 2028,
+    "height": 1338
+  },
+  "/imgs/blogs/cute-layouts-the-mental-model-5.png": {
+    "width": 2800,
+    "height": 1649
+  },
+  "/imgs/blogs/cute-layouts-the-mental-model-6.png": {
+    "width": 2310,
+    "height": 1229
+  },
+  "/imgs/blogs/hopper-sm90-for-kernel-writers-wgmma-tma-clusters-1.png": {
+    "width": 2113,
+    "height": 1199
+  },
+  "/imgs/blogs/hopper-sm90-for-kernel-writers-wgmma-tma-clusters-2.png": {
+    "width": 3000,
+    "height": 1122
+  },
+  "/imgs/blogs/hopper-sm90-for-kernel-writers-wgmma-tma-clusters-3.png": {
+    "width": 2220,
+    "height": 990
+  },
+  "/imgs/blogs/hopper-sm90-for-kernel-writers-wgmma-tma-clusters-4.png": {
+    "width": 3000,
+    "height": 1912
+  },
+  "/imgs/blogs/hopper-sm90-for-kernel-writers-wgmma-tma-clusters-5.png": {
+    "width": 2063,
+    "height": 1100
+  },
+  "/imgs/blogs/hopper-sm90-for-kernel-writers-wgmma-tma-clusters-6.png": {
+    "width": 2220,
+    "height": 1000
+  },
+  "/imgs/blogs/reading-an-nsight-compute-profile-1.png": {
+    "width": 2447,
+    "height": 900
+  },
+  "/imgs/blogs/reading-an-nsight-compute-profile-2.png": {
+    "width": 2420,
+    "height": 1329
+  },
+  "/imgs/blogs/reading-an-nsight-compute-profile-3.png": {
+    "width": 2405,
+    "height": 1168
+  },
+  "/imgs/blogs/reading-an-nsight-compute-profile-4.png": {
+    "width": 2447,
+    "height": 1210
+  },
+  "/imgs/blogs/reading-an-nsight-compute-profile-5.png": {
+    "width": 2290,
+    "height": 1260
+  },
+  "/imgs/blogs/reading-an-nsight-compute-profile-6.png": {
+    "width": 2420,
+    "height": 1291
+  },
+  "/imgs/blogs/triton-tilelang-cuda-on-hopper-when-each-wins-1.png": {
+    "width": 1788,
+    "height": 1009
+  },
+  "/imgs/blogs/triton-tilelang-cuda-on-hopper-when-each-wins-2.png": {
+    "width": 1788,
+    "height": 907
+  },
+  "/imgs/blogs/triton-tilelang-cuda-on-hopper-when-each-wins-3.png": {
+    "width": 1788,
+    "height": 1095
+  },
+  "/imgs/blogs/triton-tilelang-cuda-on-hopper-when-each-wins-4.png": {
+    "width": 1780,
+    "height": 915
+  },
+  "/imgs/blogs/triton-tilelang-cuda-on-hopper-when-each-wins-5.png": {
+    "width": 1788,
+    "height": 986
+  },
+  "/imgs/blogs/warp-specialization-producer-consumer-pipelines-1.png": {
+    "width": 2189,
+    "height": 963
+  },
+  "/imgs/blogs/warp-specialization-producer-consumer-pipelines-2.png": {
+    "width": 2270,
+    "height": 909
+  },
+  "/imgs/blogs/warp-specialization-producer-consumer-pipelines-3.png": {
+    "width": 2227,
+    "height": 1021
+  },
+  "/imgs/blogs/warp-specialization-producer-consumer-pipelines-4.png": {
+    "width": 2266,
+    "height": 1240
+  },
+  "/imgs/blogs/warp-specialization-producer-consumer-pipelines-5.png": {
+    "width": 2212,
+    "height": 1043
+  },
+  "/imgs/blogs/warp-specialization-producer-consumer-pipelines-6.png": {
+    "width": 2160,
+    "height": 1235
   }
 }
