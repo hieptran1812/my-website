@@ -2999,6 +2999,42 @@
     "width": 2060,
     "height": 1455
   },
+  "/imgs/blogs/analysing-the-generalisation-and-reliability-of-steering-vectors-1.png": {
+    "width": 1920,
+    "height": 1529
+  },
+  "/imgs/blogs/analysing-the-generalisation-and-reliability-of-steering-vectors-2.png": {
+    "width": 1921,
+    "height": 1539
+  },
+  "/imgs/blogs/analysing-the-generalisation-and-reliability-of-steering-vectors-3.png": {
+    "width": 1920,
+    "height": 1248
+  },
+  "/imgs/blogs/analysing-the-generalisation-and-reliability-of-steering-vectors-4.png": {
+    "width": 1920,
+    "height": 1260
+  },
+  "/imgs/blogs/analysing-the-generalisation-and-reliability-of-steering-vectors-fig1.png": {
+    "width": 2440,
+    "height": 1141
+  },
+  "/imgs/blogs/analysing-the-generalisation-and-reliability-of-steering-vectors-fig2.png": {
+    "width": 2435,
+    "height": 1553
+  },
+  "/imgs/blogs/analysing-the-generalisation-and-reliability-of-steering-vectors-fig3.png": {
+    "width": 2433,
+    "height": 1074
+  },
+  "/imgs/blogs/analysing-the-generalisation-and-reliability-of-steering-vectors-fig4.png": {
+    "width": 2407,
+    "height": 923
+  },
+  "/imgs/blogs/analysing-the-generalisation-and-reliability-of-steering-vectors-fig5.png": {
+    "width": 2443,
+    "height": 965
+  },
   "/imgs/blogs/analyzing-and-steering-reflection-in-large-reasoning-models-a-difficulty-aware-g-1.png": {
     "width": 2240,
     "height": 1521
@@ -5712,6 +5748,14 @@
     "width": 2154,
     "height": 1468
   },
+  "/imgs/blogs/axbench-steering-llms-even-simple-baselines-outperform-sparse-autoencoders-1.png": {
+    "width": 1888,
+    "height": 1431
+  },
+  "/imgs/blogs/axbench-steering-llms-even-simple-baselines-outperform-sparse-autoencoders-2.png": {
+    "width": 2048,
+    "height": 1260
+  },
   "/imgs/blogs/axbench-steering-llms-even-simple-baselines-outperform-sparse-autoencoders-20260109153655.png": {
     "width": 1718,
     "height": 726,
@@ -5720,6 +5764,34 @@
   "/imgs/blogs/axbench-steering-llms-even-simple-baselines-outperform-sparse-autoencoders-20260109161019.png": {
     "width": 1792,
     "height": 865
+  },
+  "/imgs/blogs/axbench-steering-llms-even-simple-baselines-outperform-sparse-autoencoders-3.png": {
+    "width": 2313,
+    "height": 1325
+  },
+  "/imgs/blogs/axbench-steering-llms-even-simple-baselines-outperform-sparse-autoencoders-4.png": {
+    "width": 2112,
+    "height": 1315
+  },
+  "/imgs/blogs/axbench-steering-llms-even-simple-baselines-outperform-sparse-autoencoders-fig1.png": {
+    "width": 1455,
+    "height": 1093
+  },
+  "/imgs/blogs/axbench-steering-llms-even-simple-baselines-outperform-sparse-autoencoders-fig2.png": {
+    "width": 2891,
+    "height": 1208
+  },
+  "/imgs/blogs/axbench-steering-llms-even-simple-baselines-outperform-sparse-autoencoders-fig3.png": {
+    "width": 3274,
+    "height": 1074
+  },
+  "/imgs/blogs/axbench-steering-llms-even-simple-baselines-outperform-sparse-autoencoders-fig4.png": {
+    "width": 1613,
+    "height": 995
+  },
+  "/imgs/blogs/axbench-steering-llms-even-simple-baselines-outperform-sparse-autoencoders-fig5.png": {
+    "width": 3334,
+    "height": 1629
   },
   "/imgs/blogs/b-trees-how-database-indexes-work-1.png": {
     "width": 2196,
@@ -6772,6 +6844,42 @@
   "/imgs/blogs/behavioral-risk-tilt-doubling-down-and-the-disposition-effect-7.png": {
     "width": 1602,
     "height": 1013
+  },
+  "/imgs/blogs/belief-dynamics-reveal-the-dual-nature-of-in-context-learning-and-activation-steering-1.png": {
+    "width": 2400,
+    "height": 1480
+  },
+  "/imgs/blogs/belief-dynamics-reveal-the-dual-nature-of-in-context-learning-and-activation-steering-2.png": {
+    "width": 2400,
+    "height": 1520
+  },
+  "/imgs/blogs/belief-dynamics-reveal-the-dual-nature-of-in-context-learning-and-activation-steering-3.png": {
+    "width": 2400,
+    "height": 1560
+  },
+  "/imgs/blogs/belief-dynamics-reveal-the-dual-nature-of-in-context-learning-and-activation-steering-4.png": {
+    "width": 2600,
+    "height": 1600
+  },
+  "/imgs/blogs/belief-dynamics-reveal-the-dual-nature-of-in-context-learning-and-activation-steering-fig1.png": {
+    "width": 3379,
+    "height": 1171
+  },
+  "/imgs/blogs/belief-dynamics-reveal-the-dual-nature-of-in-context-learning-and-activation-steering-fig2.png": {
+    "width": 2720,
+    "height": 643
+  },
+  "/imgs/blogs/belief-dynamics-reveal-the-dual-nature-of-in-context-learning-and-activation-steering-fig3.png": {
+    "width": 2717,
+    "height": 1222
+  },
+  "/imgs/blogs/belief-dynamics-reveal-the-dual-nature-of-in-context-learning-and-activation-steering-fig4.png": {
+    "width": 1678,
+    "height": 1514
+  },
+  "/imgs/blogs/belief-dynamics-reveal-the-dual-nature-of-in-context-learning-and-activation-steering-fig5.png": {
+    "width": 3282,
+    "height": 1692
   },
   "/imgs/blogs/benchmarking-python-correctly-timeit-pitfalls-and-statistics-1.png": {
     "width": 1792,
@@ -23107,6 +23215,42 @@
     "width": 1792,
     "height": 1212
   },
+  "/imgs/blogs/deep-sequence-models-tend-to-memorize-geometrically-it-is-unclear-why-1.png": {
+    "width": 2600,
+    "height": 1307
+  },
+  "/imgs/blogs/deep-sequence-models-tend-to-memorize-geometrically-it-is-unclear-why-2.png": {
+    "width": 2600,
+    "height": 1508
+  },
+  "/imgs/blogs/deep-sequence-models-tend-to-memorize-geometrically-it-is-unclear-why-3.png": {
+    "width": 2600,
+    "height": 1159
+  },
+  "/imgs/blogs/deep-sequence-models-tend-to-memorize-geometrically-it-is-unclear-why-4.png": {
+    "width": 2600,
+    "height": 1300
+  },
+  "/imgs/blogs/deep-sequence-models-tend-to-memorize-geometrically-it-is-unclear-why-5.png": {
+    "width": 2600,
+    "height": 1174
+  },
+  "/imgs/blogs/deep-sequence-models-tend-to-memorize-geometrically-it-is-unclear-why-fig1.png": {
+    "width": 2905,
+    "height": 2844
+  },
+  "/imgs/blogs/deep-sequence-models-tend-to-memorize-geometrically-it-is-unclear-why-fig2.png": {
+    "width": 1400,
+    "height": 1166
+  },
+  "/imgs/blogs/deep-sequence-models-tend-to-memorize-geometrically-it-is-unclear-why-fig3.png": {
+    "width": 1971,
+    "height": 880
+  },
+  "/imgs/blogs/deep-sequence-models-tend-to-memorize-geometrically-it-is-unclear-why-fig4.png": {
+    "width": 3045,
+    "height": 1492
+  },
   "/imgs/blogs/deepcode-open-agentic-coding-1.png": {
     "width": 2228,
     "height": 1445
@@ -34372,6 +34516,42 @@
     "width": 1792,
     "height": 1235
   },
+  "/imgs/blogs/from-tokens-to-words-on-the-inner-lexicon-of-llms-1.png": {
+    "width": 2369,
+    "height": 1282
+  },
+  "/imgs/blogs/from-tokens-to-words-on-the-inner-lexicon-of-llms-2.png": {
+    "width": 2373,
+    "height": 1176
+  },
+  "/imgs/blogs/from-tokens-to-words-on-the-inner-lexicon-of-llms-3.png": {
+    "width": 2340,
+    "height": 1417
+  },
+  "/imgs/blogs/from-tokens-to-words-on-the-inner-lexicon-of-llms-4.png": {
+    "width": 2427,
+    "height": 1230
+  },
+  "/imgs/blogs/from-tokens-to-words-on-the-inner-lexicon-of-llms-fig1.png": {
+    "width": 2215,
+    "height": 1295
+  },
+  "/imgs/blogs/from-tokens-to-words-on-the-inner-lexicon-of-llms-fig2.png": {
+    "width": 2703,
+    "height": 1187
+  },
+  "/imgs/blogs/from-tokens-to-words-on-the-inner-lexicon-of-llms-fig3.png": {
+    "width": 2758,
+    "height": 880
+  },
+  "/imgs/blogs/from-tokens-to-words-on-the-inner-lexicon-of-llms-fig4.png": {
+    "width": 2739,
+    "height": 1060
+  },
+  "/imgs/blogs/from-tokens-to-words-on-the-inner-lexicon-of-llms-fig5.png": {
+    "width": 2728,
+    "height": 348
+  },
   "/imgs/blogs/fsdp-and-sharding-bugs-1.png": {
     "width": 1792,
     "height": 1247,
@@ -42389,6 +42569,42 @@
   "/imgs/blogs/impossiblebench-measuring-llm-test-exploitation-fig4.png": {
     "width": 3856,
     "height": 898
+  },
+  "/imgs/blogs/improving-instruction-following-in-language-models-through-activation-steering-1.png": {
+    "width": 2600,
+    "height": 1726
+  },
+  "/imgs/blogs/improving-instruction-following-in-language-models-through-activation-steering-2.png": {
+    "width": 2600,
+    "height": 1536
+  },
+  "/imgs/blogs/improving-instruction-following-in-language-models-through-activation-steering-3.png": {
+    "width": 2600,
+    "height": 1625
+  },
+  "/imgs/blogs/improving-instruction-following-in-language-models-through-activation-steering-4.png": {
+    "width": 2600,
+    "height": 1290
+  },
+  "/imgs/blogs/improving-instruction-following-in-language-models-through-activation-steering-fig1.png": {
+    "width": 2765,
+    "height": 862
+  },
+  "/imgs/blogs/improving-instruction-following-in-language-models-through-activation-steering-fig2.png": {
+    "width": 2730,
+    "height": 748
+  },
+  "/imgs/blogs/improving-instruction-following-in-language-models-through-activation-steering-fig3.png": {
+    "width": 2735,
+    "height": 744
+  },
+  "/imgs/blogs/improving-instruction-following-in-language-models-through-activation-steering-fig4.png": {
+    "width": 1794,
+    "height": 627
+  },
+  "/imgs/blogs/improving-instruction-following-in-language-models-through-activation-steering-fig5.png": {
+    "width": 2743,
+    "height": 741
   },
   "/imgs/blogs/incident-command-staying-calm-under-fire-1.png": {
     "width": 1792,
@@ -56446,6 +56662,42 @@
     "width": 3012,
     "height": 868
   },
+  "/imgs/blogs/learning-to-grok-emergence-of-in-context-learning-and-skill-composition-in-modular-arithmetic-tasks-1.png": {
+    "width": 2020,
+    "height": 1180
+  },
+  "/imgs/blogs/learning-to-grok-emergence-of-in-context-learning-and-skill-composition-in-modular-arithmetic-tasks-2.png": {
+    "width": 1999,
+    "height": 1213
+  },
+  "/imgs/blogs/learning-to-grok-emergence-of-in-context-learning-and-skill-composition-in-modular-arithmetic-tasks-3.png": {
+    "width": 2124,
+    "height": 1471
+  },
+  "/imgs/blogs/learning-to-grok-emergence-of-in-context-learning-and-skill-composition-in-modular-arithmetic-tasks-4.png": {
+    "width": 1953,
+    "height": 1350
+  },
+  "/imgs/blogs/learning-to-grok-emergence-of-in-context-learning-and-skill-composition-in-modular-arithmetic-tasks-fig1.png": {
+    "width": 2197,
+    "height": 942
+  },
+  "/imgs/blogs/learning-to-grok-emergence-of-in-context-learning-and-skill-composition-in-modular-arithmetic-tasks-fig2.png": {
+    "width": 2217,
+    "height": 1163
+  },
+  "/imgs/blogs/learning-to-grok-emergence-of-in-context-learning-and-skill-composition-in-modular-arithmetic-tasks-fig3.png": {
+    "width": 2216,
+    "height": 833
+  },
+  "/imgs/blogs/learning-to-grok-emergence-of-in-context-learning-and-skill-composition-in-modular-arithmetic-tasks-fig4.png": {
+    "width": 2204,
+    "height": 1229
+  },
+  "/imgs/blogs/learning-to-grok-emergence-of-in-context-learning-and-skill-composition-in-modular-arithmetic-tasks-fig5.png": {
+    "width": 2146,
+    "height": 1332
+  },
   "/imgs/blogs/learning-to-interpret-weight-differences-in-language-models-1.png": {
     "width": 2260,
     "height": 1460
@@ -58005,6 +58257,42 @@
   "/imgs/blogs/llms-for-recommendation-llm4rec-8.png": {
     "width": 1792,
     "height": 1218
+  },
+  "/imgs/blogs/llms-know-more-than-they-show-on-the-intrinsic-representation-of-llm-hallucinations-1.png": {
+    "width": 3065,
+    "height": 2039
+  },
+  "/imgs/blogs/llms-know-more-than-they-show-on-the-intrinsic-representation-of-llm-hallucinations-2.png": {
+    "width": 3024,
+    "height": 1779
+  },
+  "/imgs/blogs/llms-know-more-than-they-show-on-the-intrinsic-representation-of-llm-hallucinations-3.png": {
+    "width": 3069,
+    "height": 1969
+  },
+  "/imgs/blogs/llms-know-more-than-they-show-on-the-intrinsic-representation-of-llm-hallucinations-4.png": {
+    "width": 3075,
+    "height": 1892
+  },
+  "/imgs/blogs/llms-know-more-than-they-show-on-the-intrinsic-representation-of-llm-hallucinations-fig1.png": {
+    "width": 2401,
+    "height": 949
+  },
+  "/imgs/blogs/llms-know-more-than-they-show-on-the-intrinsic-representation-of-llm-hallucinations-fig2.png": {
+    "width": 2374,
+    "height": 998
+  },
+  "/imgs/blogs/llms-know-more-than-they-show-on-the-intrinsic-representation-of-llm-hallucinations-fig3.png": {
+    "width": 2476,
+    "height": 985
+  },
+  "/imgs/blogs/llms-know-more-than-they-show-on-the-intrinsic-representation-of-llm-hallucinations-fig4.png": {
+    "width": 2481,
+    "height": 1230
+  },
+  "/imgs/blogs/llms-know-more-than-they-show-on-the-intrinsic-representation-of-llm-hallucinations-fig5.png": {
+    "width": 2457,
+    "height": 1397
   },
   "/imgs/blogs/lmcache-kv-cache-layer-deep-dive-1.png": {
     "width": 1792,
@@ -64005,6 +64293,42 @@
   "/imgs/blogs/monitoring-a-run-and-when-to-kill-it-8.png": {
     "width": 1792,
     "height": 1194
+  },
+  "/imgs/blogs/monitoring-latent-world-states-in-language-models-with-propositional-probes-1.png": {
+    "width": 1896,
+    "height": 1172
+  },
+  "/imgs/blogs/monitoring-latent-world-states-in-language-models-with-propositional-probes-2.png": {
+    "width": 1844,
+    "height": 1142
+  },
+  "/imgs/blogs/monitoring-latent-world-states-in-language-models-with-propositional-probes-3.png": {
+    "width": 1824,
+    "height": 1442
+  },
+  "/imgs/blogs/monitoring-latent-world-states-in-language-models-with-propositional-probes-fig1.png": {
+    "width": 2726,
+    "height": 616
+  },
+  "/imgs/blogs/monitoring-latent-world-states-in-language-models-with-propositional-probes-fig2.png": {
+    "width": 2755,
+    "height": 898
+  },
+  "/imgs/blogs/monitoring-latent-world-states-in-language-models-with-propositional-probes-fig3.png": {
+    "width": 2450,
+    "height": 535
+  },
+  "/imgs/blogs/monitoring-latent-world-states-in-language-models-with-propositional-probes-fig4.png": {
+    "width": 2450,
+    "height": 680
+  },
+  "/imgs/blogs/monitoring-latent-world-states-in-language-models-with-propositional-probes-fig5.png": {
+    "width": 2797,
+    "height": 506
+  },
+  "/imgs/blogs/monitoring-latent-world-states-in-language-models-with-propositional-probes-fig6.png": {
+    "width": 2728,
+    "height": 660
   },
   "/imgs/blogs/monolith-1-moe-1.png": {
     "width": 1880,
@@ -73862,6 +74186,38 @@
   "/imgs/blogs/programming-for-quants-python-cpp-and-the-dsa-bar-7.png": {
     "width": 1792,
     "height": 1247
+  },
+  "/imgs/blogs/programming-refusal-with-conditional-activation-steering-1.png": {
+    "width": 2140,
+    "height": 1320
+  },
+  "/imgs/blogs/programming-refusal-with-conditional-activation-steering-2.png": {
+    "width": 2170,
+    "height": 1798
+  },
+  "/imgs/blogs/programming-refusal-with-conditional-activation-steering-3.png": {
+    "width": 2079,
+    "height": 1416
+  },
+  "/imgs/blogs/programming-refusal-with-conditional-activation-steering-4.png": {
+    "width": 2170,
+    "height": 1405
+  },
+  "/imgs/blogs/programming-refusal-with-conditional-activation-steering-fig1.png": {
+    "width": 2743,
+    "height": 784
+  },
+  "/imgs/blogs/programming-refusal-with-conditional-activation-steering-fig2.png": {
+    "width": 3245,
+    "height": 839
+  },
+  "/imgs/blogs/programming-refusal-with-conditional-activation-steering-fig3.png": {
+    "width": 3302,
+    "height": 976
+  },
+  "/imgs/blogs/programming-refusal-with-conditional-activation-steering-fig4.png": {
+    "width": 3286,
+    "height": 894
   },
   "/imgs/blogs/progressive-delivery-in-the-pipeline-canary-and-blue-green-1.png": {
     "width": 1792,
@@ -103773,6 +104129,42 @@
     "width": 3251,
     "height": 2735
   },
+  "/imgs/blogs/towards-universality-studying-mechanistic-similarity-across-language-model-architectures-1.png": {
+    "width": 1780,
+    "height": 1228
+  },
+  "/imgs/blogs/towards-universality-studying-mechanistic-similarity-across-language-model-architectures-2.png": {
+    "width": 2060,
+    "height": 900
+  },
+  "/imgs/blogs/towards-universality-studying-mechanistic-similarity-across-language-model-architectures-3.png": {
+    "width": 2217,
+    "height": 900
+  },
+  "/imgs/blogs/towards-universality-studying-mechanistic-similarity-across-language-model-architectures-4.png": {
+    "width": 2003,
+    "height": 1035
+  },
+  "/imgs/blogs/towards-universality-studying-mechanistic-similarity-across-language-model-architectures-fig1.png": {
+    "width": 2184,
+    "height": 1539
+  },
+  "/imgs/blogs/towards-universality-studying-mechanistic-similarity-across-language-model-architectures-fig2.png": {
+    "width": 1987,
+    "height": 1914
+  },
+  "/imgs/blogs/towards-universality-studying-mechanistic-similarity-across-language-model-architectures-fig3.png": {
+    "width": 1918,
+    "height": 600
+  },
+  "/imgs/blogs/towards-universality-studying-mechanistic-similarity-across-language-model-architectures-fig4.png": {
+    "width": 2080,
+    "height": 565
+  },
+  "/imgs/blogs/towards-universality-studying-mechanistic-similarity-across-language-model-architectures-fig5.png": {
+    "width": 1932,
+    "height": 1166
+  },
   "/imgs/blogs/tp8-ep8-communication-on-one-h200-node-1.png": {
     "width": 1869,
     "height": 905
@@ -104818,6 +105210,42 @@
   "/imgs/blogs/transfer-taxes-and-capital-gains-on-property-7.png": {
     "width": 1792,
     "height": 1291
+  },
+  "/imgs/blogs/transferring-linear-features-across-language-models-with-model-stitching-1.png": {
+    "width": 2353,
+    "height": 1233
+  },
+  "/imgs/blogs/transferring-linear-features-across-language-models-with-model-stitching-2.png": {
+    "width": 2312,
+    "height": 1269
+  },
+  "/imgs/blogs/transferring-linear-features-across-language-models-with-model-stitching-3.png": {
+    "width": 2064,
+    "height": 1396
+  },
+  "/imgs/blogs/transferring-linear-features-across-language-models-with-model-stitching-4.png": {
+    "width": 2284,
+    "height": 1322
+  },
+  "/imgs/blogs/transferring-linear-features-across-language-models-with-model-stitching-fig1.png": {
+    "width": 2760,
+    "height": 1155
+  },
+  "/imgs/blogs/transferring-linear-features-across-language-models-with-model-stitching-fig2.png": {
+    "width": 2726,
+    "height": 700
+  },
+  "/imgs/blogs/transferring-linear-features-across-language-models-with-model-stitching-fig3.png": {
+    "width": 2485,
+    "height": 947
+  },
+  "/imgs/blogs/transferring-linear-features-across-language-models-with-model-stitching-fig4.png": {
+    "width": 2760,
+    "height": 732
+  },
+  "/imgs/blogs/transferring-linear-features-across-language-models-with-model-stitching-fig5.png": {
+    "width": 2485,
+    "height": 1068
   },
   "/imgs/blogs/transformer-circuits-can-realize-clustering-algorithms-1.png": {
     "width": 2028,
