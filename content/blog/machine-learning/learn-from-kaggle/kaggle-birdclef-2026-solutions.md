@@ -8,7 +8,7 @@ category: "machine-learning"
 subcategory: "Learn from Kaggle"
 author: "Hiep Tran"
 featured: true
-readTime: 38
+readTime: 59
 ---
 
 > **TL;DR.** BirdCLEF+ 2026 (March 11 to June 3, 2026, **4,094 teams**, USD 50,000) asked which of **234 species** (162 birds, 35 amphibians, 28 insects, 8 mammals, 1 reptile) call in each 5-second window of 1-minute recordings from the Brazilian Pantanal, on 2 CPU cores within **90 minutes**. Two things were new: Google's **Perch v2** bird model was public and strong, and the hosts released **expert-labelled training soundscapes** for the first time. **Nikita Babych, the 2025 winner, won again alone (private 0.96574)**, 0.00561 clear of a field where ranks 2 to 10 sat within 0.00386. The recipe: teach every CNN to imitate Perch first, then self-train on unlabelled soundscapes with pseudo labels **capped so they can never outshout the trusted labels**, and blend nine models with native Perch in rank space. 2nd place climbed five pseudo-label rounds and refused Perch distillation to stay different; 3rd place rose from public 541 to private 3 on sampling and priors. **The lesson:** when a strong pretrained model is free to everyone, the edge moves to how you mix trusted, borrowed and self-made labels.
@@ -294,6 +294,38 @@ Post-processing was tuned on validation, not the LB: a site prior, a per-file ma
 
 Rows 3 and 4 are one idea: the trusted labels are few, so protect them. The 0.5 sum stopped a handful of windows from dominating; the 0.75 cap and separate clips stopped the model's own guesses from drowning those windows out. Row 10 is the counterintuitive one: more data for the target species hurt, which says the bottleneck was the soundscape domain, not the number of clean calls. Row 11 is the quiet reason Babych held rank 1 on both boards: nothing was tuned to the public LB.
 
+### What the released inference code shows
+
+Babych published the full inference source as a Kaggle dataset under CC0 ([1st place source](https://www.kaggle.com/datasets/nikitababich/birdclef-2026-1st-place-src-inference)), a [submission notebook](https://www.kaggle.com/code/nikitababich/birdclef2026-1st-place-inference) and the [checkpoints](https://www.kaggle.com/datasets/nikitababich/birdclef-2026-1st-place-models). Training code is not there: in the writeup's comment thread the author said he hoped to share it in a dedicated repository, and we found none. The code answers several things the prose leaves open.
+
+The ensemble is nine checkpoints averaged with equal weight as probabilities: two regnety (after 2 and 3 pseudo-label iterations), two eca_nfnet_l0 (one distilled from Perch, one from AudioProtoPNet), two EfficientNetV2-S (1 and 2 iterations), the B3 amphibian and insect specialist (40 epochs against 8 for most others), an MLP-head model (15 epochs) and the genus model (10 epochs), whose log prints "234 species -> 161 genera". Each class is averaged only over the models that cover it, so the specialist and genus heads never dilute classes they were not trained on. Native Perch maps 203 of the 234 classes.
+
+The final fusion is short enough to read in full. This excerpt is from `src/inference/postprocessing.py` (CC0):
+
+```python
+rank_sed = rank_transform(sed_arr)      # per class, over all rows
+rank_perch = rank_transform(perch_arr)
+
+if e["prob_blend"]:
+    sed_base, perch_base = sed_arr, perch_arr
+else:
+    sed_base, perch_base = rank_sed, rank_perch
+
+w = e["weight"]                          # 0.2
+final = rank_sed.copy()
+final[:, mapped_mask] = (
+    (1.0 - w) * sed_base[:, mapped_mask] + w * perch_base[:, mapped_mask]
+)
+```
+
+Line by line: both streams are turned into ranks within each class column, so a model that outputs small probabilities loses nothing. `final` starts as the CNN ranks. Only the columns Perch knows are then overwritten with the 0.8/0.2 mix. So the "Perch at 20 percent" headline applies to 203 classes, and the other 31 are pure CNN rank. Each stream gets its own post-processing before ranking.
+
+Other published settings: the site prior is a logit shift, $\lambda\,(\text{logit}(p_{site}) - \text{logit}(p_{global}))$ with $\lambda = 0.5$ and shrinkage 8, applied to 75 active classes (33 event, 42 texture). Test-time augmentation is a small frame shift, $0.5$ times the centre window maximum plus $0.25$ for each of the windows shifted by two frames; the 2.5 s shift TTA exists in the code but is switched off. Backbones run in OpenVINO and heads in PyTorch. In the notebook's three-file smoke run, loading the nine models took 198 s and the CNN ensemble about 9.5 s per file; the hidden-test runtime is not stated.
+
+Two places where code and writeup disagree are worth knowing if you copy the recipe. The writeup says the mel spectrogram uses "power 1", but the shared front end calls `T.MelSpectrogram` without a `power` argument, and torchaudio's default is 2.0. The writeup says each slice is normalised by its absolute maximum, but on the CNN path the mel is computed over the whole 60 s file, normalised per file and then sliced; only the Perch path normalises each 5 s segment. The code is what produced the score, so follow the code. The Site 22 masking step does not appear in the inference source, so we cannot check it.
+
+**Assessment:** the released code confirms that the gain is in the training recipe, not in inference tricks: equal weights, a modest site prior, a two-frame TTA and one rank blend. Distillation is the floor (0.935+), and the published curve gives self-training about +0.015 (0.935 to 0.950) on one two-seed backbone, so those two carry nearly everything we can measure. Genus and Site 22 masking are worth 0.001 to 0.002 each, which is at or below the seed noise of ±0.003 public that the 9th place measured, so treat them as plausible rather than proven. The advantage over rank 2 (0.00561 private) is not isolated by any published ablation. The overview's only lead is that the winner was far ahead on Insecta, which it attributes to the specialist. The recipe transfers well to real work (distil from a strong foundation model, cap your own pseudo labels below trusted labels, blend the teacher back by rank); the exact sums of 0.5 and 0.75 are tuned to this data.
+
 ## 6. Second place: tennogh, diversity on purpose
 
 tennogh, self-described "a relative beginner", also used Claude for code. The TL;DR is four parts: "Public Perch+Improved distilled SED+Own CNN pipeline+Insecta specialist". The defining choice was strategic: strong public Perch notebooks already existed, so tennogh's own models only had value if they were **different** from them.
@@ -317,6 +349,51 @@ Perch distillation gave about +0.02 across tennogh's backbones (best LB 0.881 to
 
 Where tennogh disagreed with the winner: no distillation versus distillation everywhere, five rounds versus two, LB as the signal versus validation as the signal. Both ended above 0.96. What they share is the idea that **the ensemble, not the single model, is the unit you design**: the winner built diversity into nine Perch students, tennogh kept it by refusing Perch in its own models. The writeup credits "the equal-weighted ensemble and the relative lack of LB overfitting strategies".
 
+### The ablation and the code
+
+tennogh published the training repository under the MIT licence ([2nd place code](https://github.com/FlorentinGe/Birdclef2026-2ndplace)). The stage ladder, best single checkpoint with no TTA or post-processing:
+
+| Stage | Public | Private |
+| --- | --- | --- |
+| Competition data only | 0.881 | 0.869 |
+| With Perch distillation (later discarded) | 0.896 | 0.891 |
+| Focal pseudo-label round | 0.917 | 0.91 |
+| Soundscape pseudo labels, round 1 | 0.919 | 0.926 |
+| Round 2 | 0.922 | 0.929 |
+| Round 3 | 0.934 | 0.933 |
+| Round 4 | 0.938 | 0.935 |
+| Round 5 | 0.933 | 0.932 |
+
+Read it as three jumps with small steps in between: focal pseudo labels (+0.036 public over the competition-data model, which is the fair base since distillation was dropped), the first soundscape round (private 0.91 to 0.926) and round 3, where the pretrained backbones arrived (public 0.922 to 0.934). Round 5 went down, which matches the winner's curve turning over after its second round. The single model tops out near 0.935 private while the seven-member ensemble reached 0.960, so about 0.025 came from combining unlike members.
+
+The solo run times, from the same writeup: public Perch 23 min (0.936 / 0.930 public / private), distilled SED 25 min (0.929 / 0.938), round 1 NFNet 17 min, two V2-S rounds 6 min each, round 5 NFNet 9 min and the Insecta B0 8 min. Three models that share a mel spec run in one loop, which is why the solo times add to 94 minutes while the real submission took about 87. Compute cost about 200 dollars of remote GPU plus two months of a Claude subscription.
+
+The most interesting file is the loss. This is the soft AUC used for the CNNs, from `birdclef/train.py` (MIT), lightly trimmed:
+
+```python
+preds      = torch.sigmoid(logits)
+pos_mask   = targets > 0.5
+neg_mask   = targets < 0.5
+pos_preds  = preds[pos_mask]
+neg_preds  = preds[neg_mask]
+pos_weights = targets[pos_mask] - 0.5
+neg_weights = 0.5 - targets[neg_mask]
+diff        = pos_preds.unsqueeze(1) - neg_preds.unsqueeze(0)
+loss_matrix = F.softplus(-diff * self.margin)
+weighted    = loss_matrix * pos_weights.unsqueeze(1) * neg_weights.unsqueeze(0)
+auc_loss    = weighted.mean()
+```
+
+`pos_preds` and `neg_preds` are flat lists over the whole batch **and every class**, so `diff` compares, say, a frog positive with a bird negative. The metric only ever compares rows within one class. The two weights make an uncertain soft label (close to 0.5) count almost nothing. `softplus` turns "positive should score higher than negative" into a smooth penalty, and the 0.25 BCE term added afterwards anchors the probability scale.
+
+![Two classes each ordered correctly, so per-class AUC is 1.0, while pooling all positives against all negatives finds one inverted pair and reports 0.75](/imgs/blogs/kaggle-birdclef-2026-solutions-16.webp)
+
+In the picture each class is perfectly ordered, so the competition metric is 1.0, yet the pooled loss still sees one wrong pair out of four and keeps pushing. That is not necessarily bad: it forces classes onto a shared scale, which may help when probabilities are later averaged. The repository also contains a second, different soft AUC in the distilled SED trainer (a squared hinge computed per class), which the writeup does not mention.
+
+Two other details differ from the prose. "Mostly equal weights" is in code a percentile-rank blend with per-taxon weights (0.25 or 0.20 per member, lower on Insecta, where the specialist gets 1.25 and zero elsewhere). And what the writeup calls temporal continuity is a gate: if the smoothed Perch context rank is above 0.88 and the Perch rank above 0.75, 0.15 of the larger of the two is blended in. Sonotype mirroring max-pools four named groups.
+
+**Assessment:** the transferable choice is to measure a new member by what it adds to the ensemble, not by its solo score; dropping distillation cost 0.015 per model and tennogh could not say afterwards whether it paid, because no with-and-without ensemble number exists. The soft AUC change is +0.004 public on one run, inside the noise band, so its value is mainly diversity. The LB-as-validation choice was risky (public rank 12) but survived because equal weights leave little to overfit.
+
 ## 7. Third place: kapenon, sampling as the main lever
 
 kapenon's line is the most honest in the competition: "My own ideas could not beat methods based on publicly shared information." The ensemble is three OpenVINO models: the 2025 2nd place `tf_efficientnetv2_s_in21k` fine-tuned with an attention SED head without pseudo labels (weight 0.4), the same with pseudo labels (0.2, kept low because it shares mel settings and architecture with the first), and a Perch-distilled `seresnext26t_32x4d` with a distillation head and an SED head on 256 mel bins (0.4), built from tuckerarrants' public Distilled SED baseline.
@@ -337,6 +414,33 @@ Then the outputs are nudged with **priors**: how often each species occurred at 
 
 The contrast with the winner: one pseudo-label round, no native Perch member, public rank 541. The private board, about twice the size, rewarded per-site sampling, exactly what a 34 percent public split is too small to measure.
 
+### What the submission script adds
+
+There is no training repository and no comment thread, but the [3rd place submission kernel](https://www.kaggle.com/code/kapenon/birdclef2026-3rd-place-submission) is complete inference code. It runs 12 OpenVINO fold models (5 Perch-distilled, 5 without pseudo labels, 2 with), averaged as probabilities inside each family, then 0.4 / 0.4 / 0.2 across families. The no-pseudo-label family also gets an 11-window half-shift TTA with weights 0.4 for the window and 0.3 per neighbour. A debug run took 44 s for 5 files, about 8.8 s per file.
+
+The prior is more careful than the writeup's formula suggests. This is from `prior_logit_for_basename` (public Kaggle notebook; we assume the default Apache 2.0 licence):
+
+```python
+p = g.astype(np.float32).copy()                 # global rate
+if hh >= 0 and hh in HOUR2I:
+    w = HOUR_N[i] / (HOUR_N[i] + PRIOR_K_HOUR)  # K = 8
+    p = w * HOUR_P[i] + (1.0 - w) * p
+if site in SITE2I:
+    w = SITE_N[i] / (SITE_N[i] + PRIOR_K_SITE)  # K = 8
+    p = w * SITE_P[i] + (1.0 - w) * p
+if hh >= 0 and (site, hh) in SH2I:
+    w = SH_N[i] / (SH_N[i] + PRIOR_K_SH)        # K = 4
+    p = w * SH_P[i] + (1.0 - w) * p
+```
+
+(The index lookups `i = ...` are trimmed.) The shrinkage is a **cascade**: the hour estimate pulls away from the global rate, the site estimate pulls away from that result, and the site-by-hour cell pulls away from that. A level with no data leaves the coarser estimate untouched. The table behind it has 739 labelled rows over 9 sites, 13 hours and 25 site-hour cells, so most cells are tiny and the back-off matters.
+
+![Prior shrinkage as three steps on one probability axis: global 0.02, then hour 0.080, site 0.165 and site by hour 0.443, each step sized by how many rows support it (illustrative numbers)](/imgs/blogs/kaggle-birdclef-2026-solutions-20.webp)
+
+The same vector is added to all 12 windows of a file as `logit(pred) + 0.2 * logit(prior)`. Because it includes the base rate and is not a difference from global (the 1st place uses a difference), it shifts classes against each other, which a per-class ranking metric mostly ignores within a column. A press release from the author's employer, Rist, quotes him as saying he focused on model diversity and used AI tools as assistants ([release](https://prtimes.jp/main/html/rd/p/000000127.000023649.html), which we read through a mirror).
+
+**Assessment:** there is no ablation anywhere, so "sampling is the main lever" is the author's judgement, not a measured result, and the jump from public 541 to private 3 cannot be assigned to any one part. What is solid is the construction: hierarchical shrinkage is a standard, cheap and transferable way to use location and time metadata without trusting a two-row cell. The overview's cross-team average of +0.024 for eco-temporal priors supports the idea, while the 9th and 12th places measured zero or negative effects on already-strong ensembles.
+
 ## 8. Ranks 4 to 10
 
 Before the teams, one picture of a choice they disagreed on: how many seconds of sound to show the model at once.
@@ -347,7 +451,42 @@ The top three all trained on 5 seconds, and the 1st, 2nd and 6th report longer w
 
 ### 4th: BirdCLEF+ 2026 Team, Perch as the gate
 
-yiheng, shtljw and tonylica gave frozen Perch v2 the biggest single weight (0.40) and used it as a **ranking prototype** in a "rank-gating composite" over two SED models (0.26) and two Perch-distilled SEDs (0.34). The distilled models add a linear layer into Perch's 1,536-d space, learnable GeM frequency pooling and temporal attention, and they were trained on pseudo labels from a 0.938 SED and a 0.934 distilled model (0.934 to 0.942 LB). Their v2s ladder is in the step figure below: dropping spectrum augmentation, dropping mel mixup and upsampling labelled soundscapes 5x (0.910), last year's Xeno-canto pretraining (0.928), a time-of-day prior "generated by claude code" (0.935), and hop 256 with mel power 2.5 (0.938). Inference splits 4 vCPUs (their count; the overview says 2 cores) into two lanes of 2 with a scheduler; one model runs on OpenVINO, Perch on ONNX Runtime. Their own pretraining on 814K recordings of about 7,489 species did not help, and only Perch-based pseudo labels gave "meaningful gains".
+yiheng, shtljw and tonylica gave a Perch branch the biggest single weight (0.40) and used it as a **ranking prototype** in a "rank-gating composite" over two SED models (0.26) and two Perch-distilled SEDs (0.34). The distilled models add a linear layer into Perch's 1,536-d space, learnable GeM frequency pooling and temporal attention, and they were trained on pseudo labels from a 0.938 SED and a 0.934 distilled model (0.934 to 0.942 LB). Their v2s ladder is in the step figure below: dropping spectrum augmentation, dropping mel mixup and upsampling labelled soundscapes 5x (0.910), last year's Xeno-canto pretraining (0.928), a time-of-day prior "generated by claude code" (0.935), and hop 256 with mel power 2.5 (0.938). Inference splits 4 vCPUs (their count; the overview says 2 cores) into two lanes of 2 with a scheduler; one model runs on OpenVINO, Perch on ONNX Runtime. Their own pretraining on 814K recordings of about 7,489 species did not help, and only Perch-based pseudo labels gave "meaningful gains".
+
+The team's ablations, single model at about 20 minutes each:
+
+| EfficientNetV2-S SED | LB | Perch-distilled SED | LB |
+| --- | --- | --- | --- |
+| Baseline | 0.897 | Baseline (EffNetV2-B3) | 0.914 |
+| No spectrum augmentation or mel mixup, labelled soundscapes upsampled | 0.910 | Last year's EffNetV2-S pretraining | 0.934 |
+| Last year's Xeno-canto pretraining | 0.928 | Pseudo labels from two teachers | 0.942 |
+| Time-of-day prior | 0.935 | SE-ResNeXt26 variant | 0.942 |
+| Hop 256, mel power 2.5 | 0.938 | | |
+
+A teammate, Tony Li, posted the [full inference notebook](https://www.kaggle.com/code/tonylica/bird-blend-lb0-963-final-so-long) in the comments, and it changes one reading of the writeup. The 0.40 "Perch" member is not frozen Perch v2: it is the public Perch plus ProtoSSM pipeline, which **trains inside the submission** (per-class MLP probes, a state-space sequence model and a residual model on Perch embeddings). In the thread the team also corrected the solo score of plain Perch from 0.949 to about 0.928, and said they trained on all the data with a validation split that was "meaningless", using the public leaderboard as CV.
+
+"Rank-gating" turns out to be a weighted rank blend followed by three small nudges. From `blend_public_rank_gates` (public notebook, assumed Apache 2.0), trimmed:
+
+```python
+fake_only = (p_proto > 0.50) & (p_sed < 0.05)
+pred = np.where(fake_only, 0.92 * pred + 0.08 * rank_proto, pred)
+
+proto_cont = ((rank_ctx > 0.88) & (rank_proto > 0.75)
+              & (p_sed < 0.12) & (~fake_only))
+pred = np.where(proto_cont,
+                0.85 * pred + 0.15 * np.maximum(rank_proto, rank_ctx), pred)
+
+sed_only = ((rank_sed > 0.95) & (rank_proto < 0.80)
+            & (~fake_only) & (~proto_cont))   # then a 0.12 nudge toward SED
+```
+
+(The source writes `(1.0 - 0.08)` and `(1.0 - 0.15)`.) The first gate keeps a call that Perch hears and the CNNs miss entirely; the second does the same when Perch is confident across neighbouring windows; the third protects a sharp CNN detection that Perch ignores. The notebook also keeps about 25 named blend presets, which is direct evidence that the weights were tuned on the public board.
+
+![One species-window: Perch branch 0.60 and SED 0.02 trigger the first gate, nudging the blended rank from 0.55 to 0.578, with the three gates drawn beside it](/imgs/blogs/kaggle-birdclef-2026-solutions-19.webp)
+
+Run time in a 20-file dry run: the four lanes of models finished in 5.55 minutes, and the gates fired on 918 cells (Perch only), 5,344 (continuity) and 1,247 (SED only). No leaderboard number isolates any gate.
+
+**Assessment:** the measured gains are the ordinary ones (pretraining +0.018 to +0.020, pseudo labels +0.008). The gates move a cell by a few percent of rank and are unvalidated, so do not copy them expecting a gain. The lane scheduler is the reusable engineering idea. The team finished 3rd public and 4th private, so the public-board tuning did not hurt much here.
 
 ### 5th: Jiacheng Ma, the useful bug
 
@@ -355,27 +494,127 @@ Four Perch-distilled CNN SEDs (hgnetv2b0, EfficientNetV2-S at 5 s and at 10 s on
 
 ![What each step bought for ranks 4, 5 and 8: green steps (distillation, pretraining, pseudo labels) are the biggest in every ladder, blue steps are other tweaks](/imgs/blogs/kaggle-birdclef-2026-solutions-13.webp)
 
+Jiacheng Ma, a third-year undergraduate, published an MIT repository with a slide deck ([5th place code](https://github.com/jak-ma/BirdCLEF2026-5th-solution)). The ablation for the best single model, public scores as ranges:
+
+| Step | Public |
+| --- | --- |
+| Baseline | 0.880 to 0.895 |
+| + data augmentation | 0.895 to 0.905 |
+| + Perch distillation | 0.905 to 0.915 |
+| + pretrained weights | 0.915 to 0.925 |
+| + self-distillation | 0.925 to 0.928 |
+| + one pseudo-label round | 0.928 to 0.935 |
+| + TTA | 0.005 to 0.008 more |
+| + post-processing | 0.005 to 0.01 more |
+
+The bug itself, from `birdclef/augmentations.py` and `transforms.py` (MIT), trimmed:
+
+```python
+for i in range(n_bands):                      # piecewise-linear dB curve
+    l, r = int(bndry[i]), int(bndry[i + 1])
+    for j in range(B):
+        freq_filt[j, l:r, :] = torch.linspace(
+            factors[j, i], factors[j, i + 1], r - l).unsqueeze(-1)
+return features * (10 ** (freq_filt / 10))    # multiplies decibels
+
+# caller
+lms = self.db(self.mel(wave))                 # already in dB
+lms = filt_aug(lms, self.filt_aug_db_range, ...)
+lms = torch.clamp((lms + self.top_db) / self.top_db, 0.0, 1.0)
+```
+
+A real filter would **add** the gain in dB. Here the gain is converted to a power ratio between 0.25 and 3.98 and multiplied into values that are mostly negative. A ratio above 1 therefore makes a band quieter, often flooring it to zero, and a ratio below 1 makes it louder.
+
+![A pixel at minus 40 dB maps to 0.50 untouched, 0.575 with a real 6 dB boost, 0.00 with the bug at plus 6 and 0.87 with the bug at minus 6](/imgs/blogs/kaggle-birdclef-2026-solutions-17.webp)
+
+So the accidental augmentation is a violent, per-band contrast change that can erase a band entirely, closer to frequency masking plus random gamma than to a microphone's response. It runs on the whole training batch with no probability gate. The author says removing it lowered the score by more than 0.01, and that it went unnoticed until after the deadline. Other code details: MixUp is described as audio-level but mixes the normalised spectrograms, and the self-distillation targets are `p * (p > 0.4) + p ** 2` clipped at 1, which counts confident values twice.
+
+**Assessment:** a 0.01 effect is large next to most items on this page, but it was measured after the fact on one model and no one has repeated it. The useful lesson is narrower than "keep your bugs": aggressive band-wise distortion seems to help a student survive the move to new microphones. Test it on your own data before believing it. The same author's finding that shared post-processing across all models "actually hurts LB" is a good warning against applying one chain to unlike members.
+
 ### 6th: Sinan Calisir, one graph to save the clock
 
 ECA-NFNet, EfficientNetV2 (2025 Xeno-canto pretraining) and SwinV2 (resized to 256x256) trained on the 2025 2nd place codebase, with focal BCE, label smoothing 0.05, a square-root class-balanced sampler and SWA of the top 3 checkpoints. Pseudo labels ran as **independent tracks per backbone** (three rounds for NFNet and SwinV2, two for EffNetV2), soft labels kept if any species reached 0.55 and zeroed below 0.05. Without pseudo labels singles sat at 0.900 to 0.915; with them 0.945 to 0.950. The engineering trick: each ensemble is exported as **one OpenVINO graph** that takes the raw waveform, computes the log-mel once and outputs the weighted average, saving 7 to 8 minutes. That time bought more models instead of TTA. The final is an equal rank blend with the public Perch, ProtoSSM and Distilled SED.
 
 ![The 90-minute CPU budget: 2nd place's seven members at 23, 25, 17, 6, 6, 9 and 8 minutes solo (94 summed, about 87 in the real run), 6th place saving 7 to 8 minutes by fusing an ensemble into one graph, and a 30 to 45 minute unoptimised Perch pass](/imgs/blogs/kaggle-birdclef-2026-solutions-12.webp)
 
+No team code was published (we found none on the author's GitHub or Hugging Face), so the writeup is the whole record. The numbers that make it reproducible: 5 s at 32 kHz, 128 mels, waveform mixup 0.5, random filtering down to -20 dB, batch 64 (SwinV2 32), RAdam at 1e-3 for the CNNs, AdamW at 5e-4 in bf16 for SwinV2, 30 to 50 epochs, and validation on labelled soundscapes stratified by site. The pseudo-label threshold was checked, not guessed: on held-out Site 22 the author looked for the lowest threshold with precision at least 0.8 and set 0.55 slightly below it. The 5-fold pairs took about 40 to 45 minutes each and scored 0.954 private before the Perch blend took the total to 0.95762. Also reported as failures: top-k and file-level scaling, five other backbones, hard labels and an own Perch pipeline after two to three weeks.
+
+**Assessment:** the single-graph export is the most copyable engineering here, since computing one mel spectrogram for many models is free accuracy under a time limit. The threshold check is the only precision-based pseudo-label calibration we found in the top ten, and it is worth taking. The jump from about 0.91 to 0.95 with pseudo labels is large and consistent with the other ladders.
+
 ### 7th: 空飛ぶ宝石, fixing the labels by hand
 
 takanashihumbert's biggest investment was data: about **4k multi-label clips re-labelled by hand into 10-second windows**, three taxonomy name mismatches fixed, and Perch's ID `1595929` remapped from Lysapsus limellum to Pseudis limellum. Three 10 s SED students (`tf_efficientnetv2_s` taught by Perch v2, `mambaout_tiny` and `eca_nfnet_l0` taught by AudioProtoPNet-5-BirdSet-XCL) switch distillation on from epoch 6 or 8 without detaching the backbone, and are averaged as a model soup of epochs 24, 28 and 32. Mixup pairs nocturnal species only with nocturnal species (p 0.8). Mel tuning alone moved a single model from "can hardly break 0.92" to 0.94; singles reached 0.946 to 0.949, and a home-made ProtoSSM added about 0.005. The team dropped the public notebook's site-hour prior and heavy post-processing as overfitting risks, and found 90 minutes "more than enough".
+
+![Recording XC128801 with one whole-file label list, then cut into windows at 17 to 27 s and 65 to 75 s that each carry a different species set](/imgs/blogs/kaggle-birdclef-2026-solutions-22.webp)
+
+The hand work is concrete. Audacity spectrograms were used to split recordings like XC128801 into windows with different species sets, secondary labels that could not be confirmed were cut, and several outright errors were found, for example a weeping frog recording labelled as a roadside hawk. The three name mismatches are synonym differences between the official list and Xeno-canto. Front end: n_fft 1024 or 2048, hop 320, 10 s inputs with the 1,000 frames resized to 128 by 512; about 30 epochs at 1e-3, one pseudo-label round, and the teacher sees a random 5 s of each 10 s crop. No code or repository was found.
+
+**Assessment:** the author says the relabelling "may not help modelling that much", and no ablation isolates it, so we cannot credit it with the 7th place. It is the honest reverse of the usual story: clean labels matter in principle, but here the bottleneck was the soundscape domain. The cheaper parts (synonym fixes, mapping the Perch ID) are worth doing in any project that joins two taxonomies.
 
 ### 8th: kazumax, a second stage over the whole minute
 
 Three 5 s SEDs (`efficientnet_v2_b3`, `regnety_016`, `maxxvitv2_nano_rw_256`) learn online from Perch's embedding with a cosine loss at weight 10.0, with soft cross-entropy plus a small penalty on negative logits above -5. Then a **second stage** reads the first stage's scores for all twelve windows of a file: GRU and LSTM sequence models plus LightGBM and XGBoost residual stackers, with site and hour priors and neighbour logits, and separate branches for sonotypes. The private-score ladder is the cleanest in the competition: baseline 0.92496, + Perch distillation 0.94070, + pseudo labels 0.94875, + stackers 0.95675. Fine-tuning on previous BirdCLEF data, extra pseudo-label rounds and distilling Perch's label outputs (not its embedding) did not help. (The writeup header says public 0.94751; the API says 0.95396, unexplained.)
 
+The full ladder, as published:
+
+| Stage | Public | Private |
+| --- | --- | --- |
+| Baseline | 0.90870 | 0.92496 |
+| + Perch distillation | 0.91565 | 0.94070 |
+| + pseudo labels | 0.93608 | 0.94875 |
+| + stackers | 0.94751 | 0.95675 |
+
+The private gains are +0.0157, +0.0081 and +0.0080, so a second-stage model was worth as much as pseudo labelling. The [inference notebook](https://www.kaggle.com/code/kazumax0720/notebook065e4f6688) shows the form. We paraphrase because it carries no licence header: a residual stacker outputs a correction `delta`, optionally bounded with `tanh`, and the final logit is `base_logit + correction_weight * delta`, with the output layer initialised to zero so training starts from the first-stage prediction. Each branch (GRU, LSTM, LightGBM, XGBoost) has a per-class mask and weight, and wherever some branch covers a class, their weighted mean in probability space replaces the first-stage value. The notebook also shows nine SED files (3 architectures by 3 folds) averaged in logit space, window scores taken as the maximum over frame outputs even though the frame loss weight was zero, and each waveform peak-normalised to 0.1, none of which the writeup mentions.
+
+**Assessment:** a stacker over the whole minute is the most transferable alternative to longer inputs: the first-stage models keep their 5 s focus, and context is added afterwards on cheap score sequences. The risk is leakage, because the stacker learns from labelled soundscapes and pseudo labels of the same sites. The private gain says it held up; the public rank of 73 against private 8 says the public split could not see it.
+
 ### 9th: Yannan Chen, public 2nd and the class-interaction module
 
 Yannan Chen trained EfficientNetV2-S (2025 Xeno-canto pretraining) on 10 s inputs split into 2 sub-segments, with an attention head that scores both the clip and the max frame. The novel piece is a zero-initialised **class-interaction** MLP that learns which species co-occur, trained **only on unmixed labelled soundscape rows** (private 0.944 to 0.947 at 5 s, 0.948 to 0.950 at 10 s). External Xeno-canto and iNaturalist data capped at 200 per species added the most (0.955 private), Noisy Student about +0.01 public with private roughly flat. Submissions scored 0.967/0.956 and 0.966/0.956 public/private; a site/hour prior turned net-negative late. The author writes "I missed some good ideas this time", naming Perch distillation in particular, and the CEUR working note is the only top-10 note in the proceedings.
 
+Yannan Chen published an MIT repository ([9th place code](https://github.com/yannan90/birdclef-2026-private-9th-public-2nd-solution)) and a working note with the only multi-seed ablation in the top ten ([Chen, CLEF 2026](https://ceur-ws.org/Vol-4283/paper330.pdf)):
+
+| Config | Input | Class interaction | Public | Private | Local (seeds) |
+| --- | --- | --- | --- | --- | --- |
+| A | 5 s | no | 0.939 | 0.944 | 0.937 ± 0.004 (3) |
+| B | 5 s | yes | 0.939 | 0.947 | 0.937 ± 0.007 (3) |
+| C | 10 s | no | 0.946 | 0.948 | 0.934 ± 0.002 (3) |
+| D | 10 s | yes | 0.952 | 0.949 | 0.933 ± 0.010 (3) |
+| E (+ external) | 10 s | yes | 0.957 | 0.955 | 0.979 (1) |
+
+The note measures seed noise at about ±0.003 public and ±0.0015 private, and local validation correlated with public scores at r = -0.09.
+
+![Private scores of the five configurations as dots with a plus or minus 0.0015 seed-noise band; the external-data step is the largest jump](/imgs/blogs/kaggle-birdclef-2026-solutions-18.webp)
+
+| Distillation chain | Public | Private |
+| --- | --- | --- |
+| N0 (config D) | 0.952 | 0.949 |
+| N1 | 0.953 | 0.953 |
+| N2 | 0.961 | 0.952 |
+| N3 | 0.962 | 0.953 |
+| N5 | 0.962 | 0.951 |
+
+Noisy Student iterations bought public score and then stalled on private. The module itself is a few lines (`train_folds.py`, MIT, trimmed):
+
+```python
+g = logits.mean(dim=1, keepdim=True).expand(-1, self.n_segments, -1)
+mlp_in = torch.cat([logits, g], dim=-1)   # own 234 logits + window mean
+return self.class_interaction(mlp_in)     # added back as a residual
+```
+
+Each 5 s segment sees its own 234 logits and the mean over the two segments, a small MLP (hidden 128, last layer zero) proposes a correction, and only unmixed labelled-soundscape rows pass through it in training. The catch, visible in the code: inference reads the frame-max head, which **bypasses** this residual. So whatever effect the module has comes through gradients into the shared features, and the author wrote in the comments that he was not sure it works, because results were unstable across seeds. Submissions also differ slightly between sources (the note gives 0.949 private for D, the writeup 0.950).
+
+**Assessment:** the external data (capped at 200 per species, private +0.006) is the clearest step above the noise band, followed by 10 s inputs without the module (A to C, +0.004). Class interaction is +0.001 to +0.003 private, at the edge of it, with an inference path that skips the module: a promising hypothesis, not a result. The method of reporting seed spread is the most valuable thing to copy, and it should make you doubt many third-decimal claims elsewhere in this post. Note also that the raw blend of D and E (0.958 private in the writeup) beat both submitted files (0.956).
+
 ### 10th: coolz, fine-tune Perch itself
 
 Instead of distilling Perch into a CNN, coolz **ported Perch v2's CNN to PyTorch** ("with the help of gpt") and fine-tuned it, with a linear layer from 1,536 to 512 dimensions, RoPE positions and a 4-layer transformer SED head over 20 s inputs (four 5 s contexts). One model family, 5 folds, ONNX via OpenVINO: "Actually single model is good enough". Training reweights labels with more than 500 files down and fewer than 80 up, and repeats labelled soundscapes 2.5x. Post-processing stacks ecological priors: site, hour, site by hour, a day/night correction and an amphibian month prior, then per-taxon smoothing. Non-Perch backbones only reached about 0.94.
+
+![A 20 second clip is encoded as tokens, attention spans all 20 seconds, then the tokens are cut into four 5 second chunks each scored separately; three clips cover a minute](/imgs/blogs/kaggle-birdclef-2026-solutions-21.webp)
+
+The [10th place code](https://github.com/610265158/birdclef26) has no licence file, so we paraphrase it. The order of operations is the point: the Perch tokens pass through the four transformer blocks while the whole 20 s is still one sequence, the SED head computes attention and max logits, and only then is the time axis cut into four chunks that are pooled into four 5 s predictions. Each window therefore knows what its neighbours sounded like. Training: 5 folds, about 10 epochs, cosine schedule at 2.5e-4, weight decay 0.05, batch 32, gain of ±4 dB and time or frequency masks, mixup on every batch. The writeup reports the base model without pseudo labels at 0.951 public and calls the pseudo-label benefit "unclear". The repository disagrees with the writeup in places (256 mel features against 128, different sampler settings), and the post-processing priors are not in it, so the published code alone does not reproduce the submission.
+
+**Assessment:** the simplest pipeline in the top ten (one family, five folds) reached private 0.95627, which says that a fine-tuned foundation model plus 20 s context is a strong baseline for anyone who can port the weights. Its weakness is diversity: with one family there is little left to blend.
 
 ## 9. Insects decided the long tail
 
@@ -436,6 +675,31 @@ The other 34 writeups group into five families; their parameters are in the tabl
 | 289 (self) | not stated | public Perch + B0 SED | not stated | not stated | own NS: -0.017 | 60/40 public blend |
 | unranked | 128 mels, 5 s | B0, EffNetV2-S, ECA-NFNet | SED, BCE | not stated | Noisy Student | 6 ONNX, prob blend |
 
+## What the working notes measured
+
+The organisers' [overview](https://ceur-ws.org/Vol-4283/paper317.pdf) has no cross-team ablation table, but several teams wrote working notes with real ones. Only the 9th place note above is from the top ten.
+
+**12th place, loss and consistency** ([Masquelier](https://ceur-ws.org/Vol-4283/paper350.pdf), 5 folds):
+
+| Loss | Consistency term | Soundscape AUC | Public | Private |
+| --- | --- | --- | --- | --- |
+| BCE | no | 0.900 ± 0.041 | 0.926 | 0.931 |
+| BCE | yes | 0.894 ± 0.033 | 0.924 | 0.932 |
+| Asymmetric | no | 0.898 ± 0.036 | 0.925 | 0.931 |
+| Asymmetric | yes | 0.918 ± 0.024 | 0.938 | 0.940 |
+
+Neither change works alone; together they add about 0.009 to 0.012. The same note's inference chain went 0.941 (ensemble) to 0.952 (sliding window), 0.956 (smoothing) and 0.956 (priors, no gain), on private.
+
+**17th place, self-training stages** ([Farazi and Reza](https://ceur-ws.org/Vol-4283/paper340.pdf)): supervised 0.920 private, pseudo-label concatenation 0.939, Noisy Student 0.943, cross-family distillation 0.945, SED ensemble 0.953, full pipeline 0.954. Their other table shows same-family self-training making all four backbones worse, for example RegNetY from 0.938 to 0.929 private.
+
+**27th place, pseudo-label and distillation variants** ([Banthia and others](https://ceur-ws.org/Vol-4283/paper323.pdf), with [code](https://github.com/rashmibanthia/birdclef_2026)): no pseudo labels 0.945 private, positive-only 0.948, dense Perch pseudo labels 0.927, Perch logit distillation 0.943, dual teacher 0.936.
+
+**115th place, what moved private score** ([Deng and Deng](https://ceur-ws.org/Vol-4283/paper334.pdf)): top-1 file scaling +0.011, SED ensemble +0.010, ResidualSSM, taxonomy smoothing and mixup about +0.004 to +0.005, date features -0.005, and manual labels, distillation, temperature and rank space each below 0.001.
+
+Two more notes show how weak validation was. The [13th place](https://ceur-ws.org/Vol-4283/paper349.pdf) found that the correlation between focal-clip validation and the public board fell from 0.68 over 67 submissions to 0.09 among those above 0.92, and to -0.09 above 0.925. The [18th place](https://ceur-ws.org/Vol-4283/paper331.pdf) gained 0.918 to 0.942 public through sampling, file scaling, full audio, class-type smoothing and a bug fix.
+
+**Assessment:** most of these are single runs, and with seed noise near ±0.003 public, only differences of about 0.01 are safe to believe. Three findings repeat across independent notes: the teacher and mixing recipe decide whether pseudo labels help at all, post-processing is worth about as much as a modelling improvement, and local validation stops ranking models exactly when they get good.
+
 ## 11. What did not work
 
 - **Longer inputs on the top teams' pipelines**: 1st (beyond 5 s), 2nd (20 s framework), 6th (10 and 20 s), 9th (15 and 20 s), 13th (longer segments), 32nd (10 and 20 s). The counterexamples are 10th, 11th and 14th, all of which built around 20 s from the start.
@@ -444,7 +708,7 @@ The other 34 writeups group into five families; their parameters are in the tabl
 - **Own large-scale pretraining**: 4th (814K recordings), 13th, 96th, 150th. The 2025 2nd place checkpoints beat almost every team's own attempt. 19th is the exception, with +0.016 from adding non-bird species.
 - **More external data for target species**: 1st ("consistently worse"), 4th (above 100 per species), 110th (2025 train audio, -0.012).
 - **Background-noise augmentation**: 2nd, 13th, 32nd (ESC-50), 110th (-0.012).
-- **Site and hour priors, sometimes**: 9th (net negative above about 0.95), 12th (-0.0002 private), 168th, 1945th (public about 0.727). They helped 3rd, 4th, 8th and 10th, and the overview credits eco-temporal priors with an average +0.024 across the top 20.
+- **Site and hour priors, sometimes**: 9th (net negative above about 0.95), 12th (-0.0002 private), 168th, 1945th (public about 0.727). 3rd, 4th and 10th used them, and the overview credits eco-temporal priors with an average +0.024 across the top 20, but states no control for that figure.
 - **Taxonomy smoothing in rank space**: 115th (0.938 versus 0.944).
 - **Tuning to the public LB**: 60th, 177th, 273rd, and the 9th place's own fall from public 2.
 
@@ -466,90 +730,85 @@ The other 34 writeups group into five families; their parameters are in the tabl
 - Blend in rank space per class, and give the strongest outside model a fixed share.
 - Pick final submissions from validation, not from the public board.
 
-Related posts: [BirdCLEF 2023](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2023-solutions), [BirdCLEF 2024](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2024-solutions), [BirdCLEF+ 2025](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2025-solutions), [Brain-to-text '25](/blog/machine-learning/learn-from-kaggle/kaggle-brain-to-text-25-solutions) and the synthesis [BirdCLEF: five years of winning recipes](/blog/machine-learning/learn-from-kaggle/birdclef-five-years-of-winning-recipes). Earlier steps of the same story: [BirdCLEF 2021](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2021-solutions), [BirdCLEF 2022](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2022-solutions) and [Rainforest Connection](/blog/machine-learning/learn-from-kaggle/kaggle-rainforest-connection-species-detection-solutions).
-
 ## References
 
-### Competition
+Ranks and private scores come from the Kaggle leaderboard and API; public scores and ablations come from each linked writeup, repository or note.
 
-- [BirdCLEF+ 2026 competition page](https://www.kaggle.com/competitions/birdclef-2026)
-- [Kaggle recap topic 705051](https://www.kaggle.com/competitions/birdclef-2026/discussion/705051)
-- [Working notes and best working note awards, topic 702627](https://www.kaggle.com/competitions/birdclef-2026/discussion/702627)
-- [Overview of BirdCLEF+ 2026 (CLEF 2026, CEUR-WS Vol-4283)](https://ceur-ws.org/Vol-4283/paper317.pdf)
+**Competition**
 
-### Writeups by rank
+- [Competition page](https://www.kaggle.com/competitions/birdclef-2026)
+- [Kaggle recap](https://www.kaggle.com/competitions/birdclef-2026/discussion/705051)
+- [Working note awards](https://www.kaggle.com/competitions/birdclef-2026/discussion/702627)
+- [Overview of BirdCLEF+ 2026](https://ceur-ws.org/Vol-4283/paper317.pdf)
 
-- [1st Nikita Babych](https://www.kaggle.com/competitions/birdclef-2026/writeups/1st-place-solution-noisy-student-meets-distillati)
-- [2nd tennogh](https://www.kaggle.com/competitions/birdclef-2026/writeups/2nd-place-diverse-ensemble-with-pseudo-labeling-a)
-- [3rd kapenon](https://www.kaggle.com/competitions/birdclef-2026/writeups/3rd-place-solution)
-- [4th BirdCLEF+ 2026 Team](https://www.kaggle.com/competitions/birdclef-2026/writeups/4-th-place-solution)
-- [5th Jiacheng Ma](https://www.kaggle.com/competitions/birdclef-2026/writeups/5th-place-solution-both-are-all-you-need)
-- [6th Sinan Calisir](https://www.kaggle.com/competitions/birdclef-2026/writeups/6th-place-solution)
-- [7th 空飛ぶ宝石](https://www.kaggle.com/competitions/birdclef-2026/writeups/2026-birdclef-7th-solution)
-- [8th kazumax](https://www.kaggle.com/competitions/birdclef-2026/writeups/8th-place-solution)
-- [9th Yannan Chen](https://www.kaggle.com/competitions/birdclef-2026/writeups/private-9th-public-2nd-solution)
-- [10th coolz](https://www.kaggle.com/competitions/birdclef-2026/writeups/10th-solution-simple-model-as-always)
-- [11th Oh Captain! My Captain!](https://www.kaggle.com/competitions/birdclef-2026/writeups/704258)
-- [12th Bobbing Redstart](https://www.kaggle.com/competitions/birdclef-2026/writeups/12th-place-solution-mixmax-regularization)
-- [13th riesentots](https://www.kaggle.com/competitions/birdclef-2026/writeups/13th-solution)
-- [14th Dieter](https://www.kaggle.com/competitions/birdclef-2026/writeups/14th-place-solo-gold-solution)
-- [16th goonew](https://www.kaggle.com/competitions/birdclef-2026/writeups/16th-place-solution)
-- [17th BUET_Perceptron](https://www.kaggle.com/competitions/birdclef-2026/writeups/not-just-birds-cross-mutation-distillation-meets)
-- [18th Win or lose?](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-18th-place-solution-ensemble-is-all)
-- [19th Arunodhayan](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-solution-writeup-19th-place-sel)
-- [21st ggkush, anilclaw](https://www.kaggle.com/competitions/birdclef-2026/writeups/22nd-place-solution)
-- [23rd Natsume](https://www.kaggle.com/competitions/birdclef-2026/writeups/private-24th-solution)
-- [25th Tucker Arrants](https://www.kaggle.com/competitions/birdclef-2026/writeups/26th-place-solution)
-- [26th The Mythos of Sisyphus](https://www.kaggle.com/competitions/birdclef-2026/writeups/27th-place-solution)
-- [27th RB, AK, S](https://www.kaggle.com/competitions/birdclef-2026/writeups/listen-to-the-pantanal)
-- [32nd Nakamatsu Bird Lab](https://www.kaggle.com/competitions/birdclef-2026/writeups/33th-place-solution-including-manually-data-cleani)
-- [57th Alexander Gremyakov](https://www.kaggle.com/competitions/birdclef-2026/writeups/57th-place-writeup)
-- [60th Musa Peker](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-a-multi-branch-ensemble-solution-6)
-- [74th yukiZ](https://www.kaggle.com/competitions/birdclef-2026/writeups/lb-33thpb-80th-sol)
-- [96th Auto-Claude-Code-Rui](https://www.kaggle.com/competitions/birdclef-2026/writeups/96th-place-solution-only-claude-code-custom-har)
+**Top-team writeups**
+
+| Rank | Team | Writeup | Code | Paper / site |
+| --- | --- | --- | --- | --- |
+| 1st | Nikita Babych | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/1st-place-solution-noisy-student-meets-distillati) | [inference](https://www.kaggle.com/code/nikitababich/birdclef2026-1st-place-inference) · [source](https://www.kaggle.com/datasets/nikitababich/birdclef-2026-1st-place-src-inference) · [models](https://www.kaggle.com/datasets/nikitababich/birdclef-2026-1st-place-models) |  |
+| 2nd | tennogh | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/2nd-place-diverse-ensemble-with-pseudo-labeling-a) | [repo](https://github.com/FlorentinGe/Birdclef2026-2ndplace) |  |
+| 3rd | kapenon | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/3rd-place-solution) | [kernel](https://www.kaggle.com/code/kapenon/birdclef2026-3rd-place-submission) | [release](https://prtimes.jp/main/html/rd/p/000000127.000023649.html) |
+| 4th | BirdCLEF+ 2026 Team | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/4-th-place-solution) | [notebook](https://www.kaggle.com/code/tonylica/bird-blend-lb0-963-final-so-long) |  |
+| 5th | Jiacheng Ma | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/5th-place-solution-both-are-all-you-need) | [repo](https://github.com/jak-ma/BirdCLEF2026-5th-solution) |  |
+| 6th | Sinan Calisir | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/6th-place-solution) |  |  |
+| 7th | 空飛ぶ宝石 | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/2026-birdclef-7th-solution) |  |  |
+| 8th | kazumax | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/8th-place-solution) | [notebook](https://www.kaggle.com/code/kazumax0720/notebook065e4f6688) |  |
+| 9th | Yannan Chen | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/private-9th-public-2nd-solution) | [repo](https://github.com/yannan90/birdclef-2026-private-9th-public-2nd-solution) | [note](https://ceur-ws.org/Vol-4283/paper330.pdf) |
+| 10th | coolz | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/10th-solution-simple-model-as-always) | [repo](https://github.com/610265158/birdclef26) |  |
+| 11th | Oh Captain! My Captain! | deleted | [repo](https://github.com/sahmedcodes/birdclef26-weekend-11thplace-3rd) |  |
+| 12th | Bobbing Redstart | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/12th-place-solution-mixmax-regularization) |  | [note](https://ceur-ws.org/Vol-4283/paper350.pdf) |
+| 13th | riesentots | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/13th-solution) |  | [note](https://ceur-ws.org/Vol-4283/paper349.pdf) |
+| 14th | Dieter | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/14th-place-solo-gold-solution) |  |  |
+| 16th | goonew | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/16th-place-solution) |  |  |
+| 17th | BUET_Perceptron | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/not-just-birds-cross-mutation-distillation-meets) |  | [note](https://ceur-ws.org/Vol-4283/paper340.pdf) |
+| 18th | Win or lose? | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-18th-place-solution-ensemble-is-all) |  | [note](https://ceur-ws.org/Vol-4283/paper331.pdf) |
+| 19th | Arunodhayan | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-solution-writeup-19th-place-sel) |  |  |
+| 21st | ggkush and anilclaw | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/22nd-place-solution) |  |  |
+| 23rd | Natsume | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/private-24th-solution) |  |  |
+| 25th | Tucker Arrants | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/26th-place-solution) |  |  |
+| 26th | The Mythos of Sisyphus | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/27th-place-solution) |  |  |
+| 27th | RB and AK and S | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/listen-to-the-pantanal) | [repo](https://github.com/rashmibanthia/birdclef_2026) | [note](https://ceur-ws.org/Vol-4283/paper323.pdf) |
+| 32nd | Nakamatsu Bird Lab | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/33th-place-solution-including-manually-data-cleani) |  |  |
+| 57th | Alexander Gremyakov | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/57th-place-writeup) |  |  |
+| 60th | Musa Peker | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-a-multi-branch-ensemble-solution-6) |  |  |
+| 74th | yukiZ | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/lb-33thpb-80th-sol) |  |  |
+| 96th | Auto-Claude-Code-Rui | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/96th-place-solution-only-claude-code-custom-har) |  |  |
+| 110th | Taimo | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-118th-place-silver-medal-solut) |  |  |
+| 115th | DTeam | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/protossm-sed-blend-and-why-rank-space-taxonomy-smo) |  | [note](https://ceur-ws.org/Vol-4283/paper334.pdf) |
+| 127th | Mehmet Özer | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/135th-place-solution-efficientnet-b0-sed-perch) | [repo](https://github.com/ozermehmett/birdclef-2026-126th) |  |
+| 129th | Kirderf | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-136th-place-solution-writeup) |  |  |
+| 138th | payanotty | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/137th-solution-protossm-3-sed-models-ensemblep) |  |  |
+| 150th | Blue Bird of Happiness | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/149th-place-solution-private-0-94352) |  |  |
+| 168th | junicus | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/eos9-v68-nfnet-add-on-ai-assisted-birdclef-202) |  |  |
+| 177th | pl | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/robust-multispecies-audio-classification-for-birdc) |  |  |
+| 272nd | chandrasen pandey | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-bronze-eos-oof-gating-and-pcen-si) |  |  |
+| 273rd | Jeki Wan Taufik | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/anchor-based-ensemble-with-controlled-sidecar-corr) |  |  |
+| 1324th | mayakaripel | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/efficient-bird-species-detection-using-distilled-s) |  |  |
+| 1504th | Mikhail Karchevskiy | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-a-tabpfn-inspired-icl-retrieval) |  |  |
+| 1945th | Z & Teacher G | [writeup](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-1935th-place-solution) |  |  |
+
+**Other writeups and threads**
+
 - [Removed team, tom99763](https://www.kaggle.com/competitions/birdclef-2026/writeups/101-place-pure-claude-code-solution)
-- [110th Taimo](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-118th-place-silver-medal-solut)
-- [115th DTeam](https://www.kaggle.com/competitions/birdclef-2026/writeups/protossm-sed-blend-and-why-rank-space-taxonomy-smo)
-- [127th Mehmet Özer](https://www.kaggle.com/competitions/birdclef-2026/writeups/135th-place-solution-efficientnet-b0-sed-perch)
-- [129th Kirderf](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-136th-place-solution-writeup)
-- [138th payanotty](https://www.kaggle.com/competitions/birdclef-2026/writeups/137th-solution-protossm-3-sed-models-ensemblep)
-- [150th Blue Bird of Happiness](https://www.kaggle.com/competitions/birdclef-2026/writeups/149th-place-solution-private-0-94352)
-- [168th junicus](https://www.kaggle.com/competitions/birdclef-2026/writeups/eos9-v68-nfnet-add-on-ai-assisted-birdclef-202)
-- [177th pl](https://www.kaggle.com/competitions/birdclef-2026/writeups/robust-multispecies-audio-classification-for-birdc)
-- [272nd chandrasen pandey](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-bronze-eos-oof-gating-and-pcen-si)
-- [273rd Jeki Wan Taufik](https://www.kaggle.com/competitions/birdclef-2026/writeups/anchor-based-ensemble-with-controlled-sidecar-corr)
-- [1324th mayakaripel](https://www.kaggle.com/competitions/birdclef-2026/writeups/efficient-bird-species-detection-using-distilled-s)
-- [1504th Mikhail Karchevskiy](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-a-tabpfn-inspired-icl-retrieval)
-- [1945th Z & Teacher G](https://www.kaggle.com/competitions/birdclef-2026/writeups/birdclef-2026-1935th-place-solution)
 - [Negative-results map, whymelabs, discussion 704405](https://www.kaggle.com/competitions/birdclef-2026/discussion/704405)
 - [0.92+ solution approach, rommelsharma, discussion 707874](https://www.kaggle.com/competitions/birdclef-2026/discussion/707874)
 - [Claude Code progress log, tom99763, discussion 681146](https://www.kaggle.com/competitions/birdclef-2026/discussion/681146)
 
-### Code
+**Code and earlier work**
 
-- [1st place inference notebook](https://www.kaggle.com/code/nikitababich/birdclef2026-1st-place-inference)
-- [2nd place repository](https://github.com/FlorentinGe/Birdclef2026-2ndplace)
-- [3rd place submission kernel](https://www.kaggle.com/code/kapenon/birdclef2026-3rd-place-submission)
-- [5th place repository](https://github.com/jak-ma/BirdCLEF2026-5th-solution)
-- [9th place repository](https://github.com/yannan90/birdclef-2026-private-9th-public-2nd-solution)
-- [10th place repository](https://github.com/610265158/birdclef26)
-- [11th place repository](https://github.com/sahmedcodes/birdclef26-weekend-11thplace-3rd)
-- [127th place repository](https://github.com/ozermehmett/birdclef-2026-126th)
-- [Public Distilled SED notebook (tuckerarrants)](https://www.kaggle.com/code/tuckerarrants/bc2026-distilled-sed)
-- [Distilled SED baseline discussion 694479](https://www.kaggle.com/competitions/birdclef-2026/discussion/694479)
+- [Public Distilled SED notebook](https://www.kaggle.com/code/tuckerarrants/bc2026-distilled-sed)
+- [Distilled SED baseline thread](https://www.kaggle.com/competitions/birdclef-2026/discussion/694479)
 - [2025 2nd place pretrained backbones](https://www.kaggle.com/datasets/vladimirsydor/bird-clef-2025-pretrained-models)
 
-### Papers and other sources
+**Papers**
 
-- [Perch 2.0 paper](https://doi.org/10.48550/arXiv.2508.04665)
+- [Perch 2.0](https://doi.org/10.48550/arXiv.2508.04665)
 - [AudioProtoPNet-5-BirdSet-XCL](https://huggingface.co/DBD-research-group/AudioProtoPNet-5-BirdSet-XCL)
-- [BirdCLEF 2025 1st place writeup (Multi-Iterative Noisy Student)](https://www.kaggle.com/competitions/birdclef-2025/writeups/nikita-babych-1st-place-solution-multi-iterative-n)
+- [BirdCLEF 2025 1st place writeup](https://www.kaggle.com/competitions/birdclef-2025/writeups/nikita-babych-1st-place-solution-multi-iterative-n)
 - [BirdCLEF 2025 2nd place writeup](https://www.kaggle.com/competitions/birdclef-2025/writeups/volodymyr-vialactea-2nd-place-journey-down-the-rab)
-- [Class Interaction as Domain Recalibration (9th place working note)](https://ceur-ws.org/Vol-4283/paper330.pdf)
-- [Mixup Consistency Regularization (12th place working note)](https://ceur-ws.org/Vol-4283/paper350.pdf)
-- [Cross-Mutated Semi-Supervised Learning (17th place working note)](https://ceur-ws.org/Vol-4283/paper340.pdf)
-- [Listening to the Pantanal (27th place working note)](https://ceur-ws.org/Vol-4283/paper323.pdf)
-- [Perch-Distilled ProtoSSM (115th place working note)](https://ceur-ws.org/Vol-4283/paper334.pdf)
+
+**Related posts on this blog**
+
 - [BirdCLEF: five years of winning recipes](/blog/machine-learning/learn-from-kaggle/birdclef-five-years-of-winning-recipes)
 - [How Kaggle audio competitions work: from whale calls to soundscapes](/blog/machine-learning/learn-from-kaggle/kaggle-audio-competitions-how-they-work)
 - [Kaggle BirdCLEF 2021: how the winners learned to hear silence](/blog/machine-learning/learn-from-kaggle/kaggle-birdclef-2021-solutions)
@@ -560,3 +819,4 @@ Related posts: [BirdCLEF 2023](/blog/machine-learning/learn-from-kaggle/kaggle-b
 - [Brain-to-text '25](/blog/machine-learning/learn-from-kaggle/kaggle-brain-to-text-25-solutions)
 - [Kaggle Cornell Birdcall Identification: training on clean birds, grading on a noisy forest](/blog/machine-learning/learn-from-kaggle/kaggle-cornell-birdcall-identification-solutions)
 - [Kaggle Rainforest Connection Species Audio Detection: what the winners did with the labels nobody gave them](/blog/machine-learning/learn-from-kaggle/kaggle-rainforest-connection-species-detection-solutions)
+- [representing sound: waveforms, spectrograms and perception](/blog/machine-learning/audio-generation/representing-sound-waveforms-spectrograms-and-perception)

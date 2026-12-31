@@ -28,4 +28,5 @@ Status: Wave A DONE 2026-12-10 (12 posts + ARC 2026 paper track; commits 583fe3a
 ## Wave D state (2026-12-31)
 
 - Done (4): birdclef-2021, 2022, 2023, 2024 (manifest backfilled with scripts/reconcileBlogImageManifest.ts; optimize-blog-images ignores direct .webp).
-- Remaining (8): birdclef-2025, 2026, cornell, rainforest, freesound-2018, freesound-2019, 2013-whale-and-bird, g2net.
+- Done (4 more): birdclef-2025, 2026, cornell, rainforest.
+- Remaining (4): freesound-2018, freesound-2019, 2013-whale-and-bird, g2net.
